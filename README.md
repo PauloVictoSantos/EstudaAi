@@ -1,5 +1,30 @@
 # EstudaAI
 
+Duas partes num app só: a **Trilha de 5 anos** (Matemática, Português, Programação e Inglês, com gamificação) e o **modo ENEM** (questões reais dos PDFs, TRI, redação).
+
+## Trilha de 5 anos
+
+| Comando | O que faz |
+|---|---|
+| `npm run content:sync` | Carrega `content/` (currículo, lições publicadas, vocabulário) no MongoDB. Rode depois de cada mudança. |
+| `npm run content:validar [-- --cruzada]` | Validadores: schema, KaTeX, tamanho, duplicatas, contas em Python, testes de código. Relatório em `content/relatorio-validacao.md`. |
+| `npm run content:gerar -- --modulo=mat-1-02 [--planejar]` | Gera as lições do módulo com o Gemini (status `rascunho`). |
+| `npm run content:gerar -- --licao=mat-1-02-05 --instrucao="..."` | Regenera uma lição. |
+| `npm run content:publicar -- --modulo=mat-1-02` | Marca como publicado depois de revisar no VS Code. |
+| `npm run content:importar -- --fonte=ngsl --arquivo=NGSL.csv [--traduzir]` | Importa a NGSL para o vocabulário. |
+| `npm run content:importar -- --fonte=exercism --pasta=... --licao=...` | Converte casos do Exercism em testes Python. |
+
+Telas: `/hoje` (plano do dia), `/trilha`, `/licao/[id]`, `/revisao`, `/chefao/[modulo]`, `/treino/[habilidade]`, `/ingles` (vocabulário, conversa, áudio, escrita), `/perfil` (conquistas, loja), `/progresso`, `/config`, `/admin/conteudo`.
+
+| Parte | Onde |
+|---|---|
+| Regras de jogo (XP, níveis, sequência, liga, chefão) | `src/lib/gamificacao/regras.ts` (puro) e `motor.ts` (servidor, idempotente) |
+| Revisão espaçada, plano do dia, correção | `src/lib/trilha/srs.ts`, `plano.ts`, `correcao.ts`, `servidor.ts` |
+| Geradores paramétricos | `src/lib/geradores/` |
+| Execução de código no navegador (Pyodide) | `public/workers/`, `src/lib/execucao/` |
+| IA (tutor, dissertativa, código, áudio, conversa) | `src/lib/ia/` (teto diário e custo em `ai_chamadas`) |
+
+
 Next.js 15 (App Router) + TypeScript + MongoDB + Motion + Gemini. Usa questões **reais** dos PDFs das provas,
 com texto e imagens como no caderno.
 

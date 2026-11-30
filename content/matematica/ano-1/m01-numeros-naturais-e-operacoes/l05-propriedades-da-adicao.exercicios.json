@@ -1,0 +1,121 @@
+[
+  {
+    "id": "mat-1-01-05-e1",
+    "tipo": "escolha",
+    "dificuldade": 1,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Qual propriedade da adição afirma que a ordem das parcelas não altera a soma?",
+    "dicas": [
+      "Pense em 'comutar' como 'trocar de lugar'.",
+      "Lembre-se do nome da propriedade que permite mudar a ordem dos números."
+    ],
+    "explicacao": "A propriedade Comutativa permite trocar a ordem dos números em uma adição sem mudar o resultado. Por exemplo, $2 + 3 = 3 + 2$.",
+    "alternativas": [
+      "Comutativa",
+      "Associativa",
+      "Distributiva",
+      "Elemento Neutro"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "A propriedade Associativa trata do agrupamento dos números, não da ordem.",
+      "A propriedade Distributiva envolve multiplicação e adição, não apenas a ordem das parcelas na adição.",
+      "O Elemento Neutro da adição é o zero, que não altera o resultado quando somado, mas não se refere à ordem das parcelas."
+    ]
+  },
+  {
+    "id": "mat-1-01-05-e2",
+    "tipo": "numerica",
+    "dificuldade": 1,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Qual é o resultado de $45 + 0$?",
+    "dicas": [
+      "O que acontece quando você adiciona 'nada' a um número?",
+      "Lembre-se da propriedade do elemento neutro."
+    ],
+    "explicacao": "O zero é o elemento neutro da adição. Somar zero a qualquer número não altera o número. Portanto, $45 + 0 = 45$.",
+    "resposta": 45,
+    "tolerancia": 0,
+    "verificacao_python": "45 + 0"
+  },
+  {
+    "id": "mat-1-01-05-e3",
+    "tipo": "gerado",
+    "gerador": "nat.operacoes",
+    "dificuldade": 2,
+    "habilidade": "mat.nat.operacoes"
+  },
+  {
+    "id": "mat-1-01-05-e4",
+    "tipo": "numerica",
+    "dificuldade": 2,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Calcule $18 + 25 + 2$ usando as propriedades da adição para simplificar.",
+    "dicas": [
+      "Tente agrupar números que somam 10 ou 20.",
+      "Reorganize a soma para $18 + 2 + 25$."
+    ],
+    "explicacao": "Usando a propriedade Comutativa, podemos reordenar para $18 + 2 + 25$. Depois, usando a Associativa, agrupamos $(18 + 2) + 25 = 20 + 25 = 45$. Isso simplifica o cálculo.",
+    "resposta": 45,
+    "tolerancia": 0,
+    "verificacao_python": "18 + 25 + 2"
+  },
+  {
+    "id": "mat-1-01-05-e5",
+    "tipo": "escolha",
+    "dificuldade": 3,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Qual das expressões abaixo demonstra corretamente a aplicação da propriedade Associativa?",
+    "dicas": [
+      "A propriedade Associativa envolve mudar o agrupamento dos números, não a ordem ou o valor.",
+      "Procure a opção que tem parênteses mudando de lugar."
+    ],
+    "explicacao": "A propriedade Associativa permite mudar o agrupamento dos números em uma adição sem alterar o resultado. A expressão $(2 + 4) + 6 = 2 + (4 + 6)$ mostra exatamente isso, onde os parênteses (que indicam o agrupamento) mudam de posição.",
+    "alternativas": [
+      "$5 + 3 = 3 + 5$",
+      "$(2 + 4) + 6 = 2 + (4 + 6)$",
+      "$7 + 0 = 7$",
+      "$2 \\times (3 + 4) = 2 \\times 3 + 2 \\times 4$"
+    ],
+    "correta": 1,
+    "erro_de_cada_alternativa": [
+      "Esta é a propriedade Comutativa, que trata da ordem das parcelas.",
+      null,
+      "Esta é a propriedade do Elemento Neutro da adição, onde o zero não altera o resultado.",
+      "Esta é a propriedade Distributiva da multiplicação em relação à adição, não a Associativa da adição."
+    ]
+  },
+  {
+    "id": "mat-1-01-05-e6",
+    "tipo": "numerica",
+    "dificuldade": 4,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Um supermercado vendeu 37 maçãs na segunda, 15 na terça, 23 na quarta e 5 na quinta. Quantas maçãs foram vendidas no total, usando as propriedades da adição para facilitar o cálculo?",
+    "dicas": [
+      "Procure pares de números que, somados, resultem em dezenas exatas (10, 20, 30, etc.) ou que facilitem o cálculo.",
+      "Reorganize a soma para $37 + 23 + 15 + 5$."
+    ],
+    "explicacao": "Para facilitar o cálculo, podemos usar a propriedade Comutativa para reordenar os números: $37 + 23 + 15 + 5$. Em seguida, usamos a propriedade Associativa para agrupar os números que somam dezenas exatas: $(37 + 23) + (15 + 5)$. Resolvendo os parênteses, temos $60 + 20 = 80$. No total, foram vendidas 80 maçãs.",
+    "resposta": 80,
+    "tolerancia": 0,
+    "verificacao_python": "37 + 15 + 23 + 5"
+  },
+  {
+    "id": "mat-1-01-05-e7",
+    "tipo": "lacuna",
+    "dificuldade": 1,
+    "habilidade": "mat.nat.valor-posicional",
+    "enunciado": "O número que vem depois de 9 é o ___.",
+    "dicas": [
+      "Pense na sequência numérica básica.",
+      "Conte a partir do 9."
+    ],
+    "explicacao": "Na sequência dos números naturais, o número que sucede o 9 é o 10.",
+    "revisao": true,
+    "respostas": [
+      "10",
+      "dez"
+    ]
+  }
+]

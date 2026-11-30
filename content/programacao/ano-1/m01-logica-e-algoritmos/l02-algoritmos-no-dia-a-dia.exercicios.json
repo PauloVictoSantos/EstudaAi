@@ -1,0 +1,84 @@
+[
+  {
+    "id": "prog-1-01-02-e1",
+    "tipo": "escolha",
+    "dificuldade": 1,
+    "habilidade": "prog.logica.algoritmos",
+    "enunciado": "Qual destes é um exemplo de algoritmo?",
+    "alternativas": ["Uma receita de bolo", "Um quilo de farinha", "Uma cozinha", "Um forno ligado"],
+    "correta": 0,
+    "erro_de_cada_alternativa": [null, "isso é um dado (ingrediente), não passos", "isso é o ambiente", "isso é um estado, não uma sequência de passos"],
+    "dicas": ["Algoritmo é uma sequência de passos.", "Qual alternativa diz COMO fazer algo?"],
+    "explicacao": "A receita é uma sequência finita e ordenada de passos para chegar ao bolo: um algoritmo."
+  },
+  {
+    "id": "prog-1-01-02-e2",
+    "tipo": "ordenar",
+    "dificuldade": 1,
+    "habilidade": "prog.logica.algoritmos",
+    "enunciado": "Ordene os passos para fazer um café coado.",
+    "blocos": ["Ferver a água", "Colocar o pó no filtro", "Despejar a água quente sobre o pó", "Servir o café na xícara"],
+    "dicas": ["O que precisa acontecer antes de despejar a água?", "Servir é sempre o último passo."],
+    "explicacao": "Ferver a água → colocar o pó → despejar a água → servir. Trocar a ordem estraga o resultado."
+  },
+  {
+    "id": "prog-1-01-02-e3",
+    "tipo": "escolha",
+    "dificuldade": 2,
+    "habilidade": "prog.logica.algoritmos",
+    "enunciado": "Qual passo **não** serve para um algoritmo, por não ser bem definido?",
+    "alternativas": ["Some 10 ao número", "Espere um tempinho", "Se o número for par, divida por 2", "Mostre o resultado"],
+    "correta": 1,
+    "erro_de_cada_alternativa": ["está bem definido", null, "é uma decisão bem definida", "está bem definido"],
+    "dicas": ["Bem definido = só um jeito de entender.", "Quanto tempo é \"um tempinho\"?"],
+    "explicacao": "\"Espere um tempinho\" é ambíguo. \"Espere 5 segundos\" seria bem definido."
+  },
+  {
+    "id": "prog-1-01-02-e4",
+    "tipo": "escolha",
+    "dificuldade": 2,
+    "habilidade": "prog.logica.algoritmos",
+    "enunciado": "Algoritmo: (1) leia A e B; (2) se A > B, a resposta é A; (3) senão, a resposta é B. Com A = 4 e B = 9, qual é a resposta?",
+    "alternativas": ["4", "9", "13", "Nenhuma: o algoritmo trava"],
+    "correta": 1,
+    "erro_de_cada_alternativa": ["4 > 9 é falso", null, "o algoritmo não soma", "o senão cobre o caso falso"],
+    "dicas": ["Faça o teste de mesa: siga cada passo com A = 4 e B = 9.", "4 > 9 é verdadeiro ou falso?"],
+    "explicacao": "4 > 9 é falso, então vale o passo 3: a resposta é B = 9."
+  },
+  {
+    "id": "prog-1-01-02-e5",
+    "tipo": "escolha",
+    "dificuldade": 3,
+    "habilidade": "prog.logica.algoritmos",
+    "enunciado": "\"Enquanto houver louça na pia, lave um prato.\" Que característica garante que esse algoritmo termina?",
+    "alternativas": ["A cada repetição, a louça na pia diminui", "Ele começa com \"enquanto\"", "Lavar prato é fácil", "Ele não tem decisões"],
+    "correta": 0,
+    "erro_de_cada_alternativa": [null, "a palavra não garante nada; o que importa é a condição mudar", "a dificuldade não importa", "\"enquanto\" depende de uma condição"],
+    "dicas": ["Uma repetição termina quando a condição deixa de ser verdadeira.", "O que muda a cada prato lavado?"],
+    "explicacao": "Cada repetição tira um prato da pia. Em algum momento a pia fica vazia, a condição fica falsa e o algoritmo termina (é finito)."
+  },
+  {
+    "id": "prog-1-01-02-e6",
+    "tipo": "numerica",
+    "dificuldade": 4,
+    "habilidade": "prog.logica.algoritmos",
+    "enunciado": "Algoritmo: comece com N = 1. Enquanto N for menor que 50, troque N por N × 3. No fim, mostre N. Qual valor é mostrado?",
+    "resposta": 81,
+    "verificacao_python": "n = 1\nwhile n < 50:\n    n *= 3\nn",
+    "dicas": ["Faça o teste de mesa anotando N a cada volta.", "1 → 3 → 9 → 27 → … quando N deixa de ser menor que 50?"],
+    "explicacao": "N: 1 → 3 → 9 → 27 → 81. Como 81 não é menor que 50, a repetição para e o algoritmo mostra 81."
+  },
+  {
+    "id": "prog-1-01-02-e7",
+    "tipo": "escolha",
+    "dificuldade": 2,
+    "habilidade": "prog.logica.algoritmos",
+    "revisao": true,
+    "enunciado": "Revisão: num app que converte reais em dólares, a cotação do dólar digitada pela pessoa é…",
+    "alternativas": ["entrada", "processamento", "saída", "sintaxe"],
+    "correta": 0,
+    "erro_de_cada_alternativa": [null, "processamento é a conta feita", "saída é o resultado mostrado", "sintaxe são as regras de escrita da linguagem"],
+    "dicas": ["É um dado que chega de fora do programa.", "Entrada → processamento → saída."],
+    "explicacao": "A cotação digitada é um dado que chega ao programa: entrada."
+  }
+]

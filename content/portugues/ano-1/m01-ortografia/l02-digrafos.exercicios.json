@@ -1,0 +1,80 @@
+[
+  {
+    "id": "por-1-01-02-e1",
+    "tipo": "escolha",
+    "dificuldade": 1,
+    "habilidade": "por.orto.digrafos",
+    "enunciado": "Qual palavra tem um **dígrafo**?",
+    "alternativas": ["prato", "ninho", "blusa", "trem"],
+    "correta": 1,
+    "erro_de_cada_alternativa": ["pr é encontro consonantal: os dois sons são pronunciados", null, "bl é encontro consonantal: os dois sons são pronunciados", "tr é encontro consonantal: os dois sons são pronunciados"],
+    "dicas": ["No dígrafo, duas letras viram um só som.", "Em pr, bl e tr você ouve as duas consoantes."],
+    "explicacao": "Em ninho, \"nh\" é um dígrafo: duas letras, um som. Em prato, blusa e trem há encontros consonantais (dois sons)."
+  },
+  {
+    "id": "por-1-01-02-e2",
+    "tipo": "escolha",
+    "dificuldade": 1,
+    "habilidade": "por.silaba.separacao",
+    "enunciado": "Qual é a separação silábica correta de **carro**?",
+    "alternativas": ["ca-rro", "car-ro", "carr-o", "c-ar-ro"],
+    "correta": 1,
+    "erro_de_cada_alternativa": ["rr se separa", null, "toda sílaba precisa de vogal", "toda sílaba precisa de vogal"],
+    "dicas": ["Lembre da regra: rr e ss se separam.", "Cada sílaba precisa de uma vogal."],
+    "explicacao": "O dígrafo rr se separa: car-ro."
+  },
+  {
+    "id": "por-1-01-02-e3",
+    "tipo": "escolha",
+    "dificuldade": 2,
+    "habilidade": "por.orto.digrafos",
+    "enunciado": "Em qual palavra \"qu\" **não** é dígrafo?",
+    "alternativas": ["queijo", "quilo", "quando", "aquele"],
+    "correta": 2,
+    "erro_de_cada_alternativa": ["o u não é pronunciado: é dígrafo", "o u não é pronunciado: é dígrafo", null, "o u não é pronunciado: é dígrafo"],
+    "dicas": ["\"qu\" só é dígrafo quando o u fica mudo.", "Em qual palavra você pronuncia o u?"],
+    "explicacao": "Em quando, o u é pronunciado (\"kuando\"), então qu não é dígrafo. Nas outras, o u é mudo."
+  },
+  {
+    "id": "por-1-01-02-e4",
+    "tipo": "gerado",
+    "gerador": "por.separacao",
+    "dificuldade": 2,
+    "habilidade": "por.silaba.separacao"
+  },
+  {
+    "id": "por-1-01-02-e5",
+    "tipo": "lacuna",
+    "dificuldade": 3,
+    "habilidade": "por.silaba.separacao",
+    "enunciado": "Separe as sílabas de **nascer** usando hífen: ___",
+    "respostas": ["nas-cer"],
+    "dicas": ["Procure o dígrafo da palavra.", "sc é dígrafo e se separa, como rr e ss."],
+    "explicacao": "sc é dígrafo e se separa: nas-cer."
+  },
+  {
+    "id": "por-1-01-02-e6",
+    "tipo": "escolha",
+    "dificuldade": 4,
+    "habilidade": "por.orto.digrafos",
+    "enunciado": "Quantos dígrafos tem a palavra **guerrilheiro**?",
+    "alternativas": ["1", "2", "3", "4"],
+    "correta": 2,
+    "erro_de_cada_alternativa": ["há mais pares com um só som", "ainda falta um", null, "ei é ditongo, não dígrafo: as duas vogais são pronunciadas"],
+    "dicas": ["Procure gu antes de e, rr e lh.", "Dígrafo é um par de letras com um som só. \"ei\" tem dois sons."],
+    "explicacao": "gu (antes de e, com u mudo), rr e lh: 3 dígrafos. \"ei\" é ditongo (duas vogais pronunciadas)."
+  },
+  {
+    "id": "por-1-01-02-e7",
+    "tipo": "escolha",
+    "dificuldade": 2,
+    "habilidade": "por.orto.letras-sons",
+    "revisao": true,
+    "enunciado": "Revisão: em qual palavra o **x** tem som de **ks**?",
+    "alternativas": ["táxi", "caixa", "exato", "auxílio"],
+    "correta": 0,
+    "erro_de_cada_alternativa": [null, "aqui o x soa como ch", "aqui o x soa como z", "aqui o x soa como ss"],
+    "dicas": ["Leia em voz alta, prestando atenção só no x.", "Ks é o som de \"taksi\"."],
+    "explicacao": "Em táxi, o x soa como ks. Em caixa soa ch, em exato soa z e em auxílio soa ss."
+  }
+]

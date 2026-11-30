@@ -1,0 +1,130 @@
+[
+  {
+    "id": "mat-1-01-11-e1",
+    "tipo": "escolha",
+    "dificuldade": 1,
+    "habilidade": "mat.nat.valor-posicional",
+    "enunciado": "Arredonde o número 73 para a dezena mais próxima.",
+    "dicas": [
+      "Pense qual dezena está mais próxima de 73: 70 ou 80?",
+      "Olhe o dígito das unidades (3). Ele está no grupo 0-4 ou 5-9?"
+    ],
+    "explicacao": "Para arredondar 73 para a dezena mais próxima, olhamos o dígito das unidades, que é 3. Como 3 está no grupo de 0 a 4, mantemos o dígito da dezena (7) e substituímos o 3 por 0. Assim, 73 arredondado para a dezena mais próxima é 70.",
+    "alternativas": [
+      "70",
+      "75",
+      "80",
+      "60"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de arredondar para o meio da dezena, ou confundir com a regra do 5.",
+      "Erro de aplicar a regra do 5-9, quando o dígito é 3 (0-4).",
+      "Erro de arredondar para baixo de forma incorreta, talvez subtraindo a unidade."
+    ]
+  },
+  {
+    "id": "mat-1-01-11-e2",
+    "tipo": "numerica",
+    "dificuldade": 1,
+    "habilidade": "mat.nat.valor-posicional",
+    "enunciado": "Qual é o número 14,8 arredondado para a unidade mais próxima?",
+    "dicas": [
+      "A 'unidade' é o número inteiro antes da vírgula.",
+      "Observe o primeiro dígito após a vírgula (8)."
+    ],
+    "explicacao": "Para arredondar 14,8 para a unidade mais próxima, olhamos o primeiro dígito decimal, que é 8. Como 8 está no grupo de 5 a 9, aumentamos o dígito da unidade (4) em uma unidade, tornando-o 5. Descartamos o 8. Assim, 14,8 arredondado para a unidade mais próxima é 15.",
+    "resposta": 15,
+    "tolerancia": 0,
+    "verificacao_python": "round(14.8)"
+  },
+  {
+    "id": "mat-1-01-11-e3",
+    "tipo": "gerado",
+    "gerador": "nat.valor_posicional",
+    "dificuldade": 2,
+    "habilidade": "mat.nat.valor-posicional"
+  },
+  {
+    "id": "mat-1-01-11-e4",
+    "tipo": "lacuna",
+    "dificuldade": 2,
+    "habilidade": "mat.nat.valor-posicional",
+    "enunciado": "O número 358 arredondado para a centena mais próxima é ___.",
+    "dicas": [
+      "A centena é o terceiro dígito da esquerda para a direita.",
+      "Qual dígito você deve observar para decidir se arredonda para 300 ou 400?"
+    ],
+    "explicacao": "Para arredondar 358 para a centena mais próxima, olhamos o dígito das dezenas, que é 5. Como 5 está no grupo de 5 a 9, aumentamos o dígito da centena (3) em uma unidade, tornando-o 4. Os dígitos à direita (5 e 8) viram zero. Assim, 358 arredondado para a centena mais próxima é 400.",
+    "respostas": [
+      "400"
+    ]
+  },
+  {
+    "id": "mat-1-01-11-e5",
+    "tipo": "numerica",
+    "dificuldade": 3,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Estime o resultado da multiplicação $19 \\times 32$ arredondando cada número para a dezena mais próxima antes de multiplicar.",
+    "dicas": [
+      "Primeiro, arredonde 19 para a dezena mais próxima.",
+      "Depois, arredonde 32 para a dezena mais próxima."
+    ],
+    "explicacao": "Para estimar $19 \\times 32$, primeiro arredondamos cada número para a dezena mais próxima. 19 arredondado para a dezena mais próxima é 20 (o 9 indica arredondar para cima). 32 arredondado para a dezena mais próxima é 30 (o 2 indica manter o 3 e zerar o restante). Em seguida, multiplicamos os valores arredondados: $20 \\times 30 = 600$.",
+    "resposta": 600,
+    "tolerancia": 0,
+    "verificacao_python": "round(19, -1) * round(32, -1)"
+  },
+  {
+    "id": "mat-1-01-11-e6",
+    "tipo": "escolha",
+    "dificuldade": 4,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Uma loja vende camisetas por R$ 28,50 cada. Você quer comprar 4 camisetas e tem R$ 110. Usando estimativa e arredondamento para a unidade mais próxima, você tem dinheiro suficiente?",
+    "dicas": [
+      "Primeiro, arredonde o preço de uma camiseta para a unidade mais próxima.",
+      "Depois, multiplique o preço arredondado pelo número de camisetas para obter a estimativa do custo total."
+    ],
+    "explicacao": "Primeiro, arredondamos o preço de R$ 28,50 para a unidade mais próxima. O dígito decimal é 5, então arredondamos para cima, resultando em R$ 29. Em seguida, estimamos o custo total: $29 \\times 4 = 116$. Como R$ 116 (custo estimado) é maior que R$ 110 (dinheiro disponível), você não tem dinheiro suficiente. A alternativa C está correta.",
+    "alternativas": [
+      "Sim, porque R$ 28,50 arredonda para R$ 28, e 28 x 4 = 112, que é maior que 110.",
+      "Sim, porque R$ 28,50 arredonda para R$ 29, e 29 x 4 = 116, que é maior que 110.",
+      "Não, porque R$ 28,50 arredonda para R$ 29, e 29 x 4 = 116, que é maior que 110.",
+      "Não, porque R$ 28,50 arredonda para R$ 28, e 28 x 4 = 112, que é maior que 110."
+    ],
+    "correta": 2,
+    "erro_de_cada_alternativa": [
+      "Erro no arredondamento (28,50 arredonda para 29, não 28) e na conclusão.",
+      "Erro na conclusão. A estimativa de R$ 116 é maior que R$ 110, então a resposta deveria ser 'Não'.",
+      null,
+      "Erro no arredondamento (28,50 arredonda para 29, não 28)."
+    ]
+  },
+  {
+    "id": "mat-1-01-11-e7",
+    "tipo": "escolha",
+    "dificuldade": 1,
+    "habilidade": "mat.nat.valor-posicional",
+    "enunciado": "No número 5.382, qual é o valor posicional do dígito 3?",
+    "dicas": [
+      "Lembre-se da ordem dos valores posicionais: unidades, dezenas, centenas, milhares, etc.",
+      "Comece a contar da direita para a esquerda."
+    ],
+    "explicacao": "No número 5.382, o dígito 2 está na casa das unidades, o dígito 8 está na casa das dezenas, o dígito 3 está na casa das centenas e o dígito 5 está na casa dos milhares. Portanto, o valor posicional do dígito 3 é centenas.",
+    "revisao": true,
+    "alternativas": [
+      "Unidades",
+      "Dezenas",
+      "Centenas",
+      "Milhares"
+    ],
+    "correta": 2,
+    "erro_de_cada_alternativa": [
+      "Confundir o 3 com o dígito das unidades (2).",
+      "Confundir o 3 com o dígito das dezenas (8).",
+      null,
+      "Confundir o 3 com o dígito dos milhares (5)."
+    ]
+  }
+]

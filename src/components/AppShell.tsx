@@ -1,18 +1,34 @@
 'use client';
+// Casca responsiva (seção 6.2): barra inferior com 5 abas no celular, trilho de ícones no tablet,
+// barra lateral com rótulos no desktop. As telas de foco usam <FocoShell> (sem navegação).
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Icon } from './Icon';
 import { spring } from './motion';
 
-const LINKS = [
-  { href: '/prova', label: 'Prova' },
-  { href: '/questoes', label: 'Questões' },
-  { href: '/redacao', label: 'Redação' },
-  { href: '/painel', label: 'Painel' },
-  { href: '/progresso', label: 'Progresso' },
-  { href: '/analise', label: 'Análise' },
+const ABAS = [
+  { href: '/hoje', label: 'Hoje', icon: 'house' },
+  { href: '/trilha', label: 'Trilha', icon: 'map' },
+  { href: '/praticar', label: 'Praticar', icon: 'target' },
+  { href: '/revisao', label: 'Revisão', icon: 'rotate-ccw' },
+  { href: '/ingles', label: 'Inglês', icon: 'languages' },
+  { href: '/perfil', label: 'Perfil', icon: 'user' },
+];
+const LATERAL = [
+  ...ABAS.slice(0, 5),
+  { href: '/progresso', label: 'Progresso', icon: 'chart-line' },
+  { href: '/perfil?aba=conquistas', label: 'Conquistas', icon: 'trophy' },
+  { href: '/perfil?aba=loja', label: 'Loja', icon: 'store' },
+  { href: '/config', label: 'Configurações', icon: 'settings' },
+];
+// Modo ENEM: fora da navegação por enquanto (as rotas continuam funcionando).
+export const ENEM = [
+  { href: '/prova', label: 'Prova', icon: 'target' },
+  { href: '/questoes', label: 'Questões', icon: 'circle-help' },
+  { href: '/painel', label: 'Painel ENEM', icon: 'dashboard' },
+  { href: '/analise', label: 'Análise', icon: 'activity' },
 ];
 
 export function useTheme() {
@@ -38,47 +54,141 @@ export function ThemeButton() {
   );
 }
 
-export function Brand() {
+export function Brand({ compacto = false }: { compacto?: boolean }) {
   return (
-    <Link href="/prova" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 18, fontWeight: 700, fontFamily: 'var(--font-heading)', color: 'inherit', textDecoration: 'none' }}>
-      <motion.span whileHover={{ rotate: 12, scale: 1.08 }} transition={spring} style={{ display: 'grid', placeItems: 'center', width: 32, height: 32, borderRadius: 10, background: 'var(--color-accent)', color: '#fff' }}>
+    <Link href="/hoje" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 18, fontWeight: 700, fontFamily: 'var(--font-heading)', color: 'inherit', textDecoration: 'none', minHeight: 44 }}>
+      <motion.span whileHover={{ rotate: 12, scale: 1.08 }} transition={spring} style={{ display: 'grid', placeItems: 'center', width: 32, height: 32, borderRadius: 10, background: 'var(--color-accent)', color: '#fff', flex: 'none' }}>
         <Icon name="sparkles" />
       </motion.span>
-      EstudaAI
+      {!compacto && <span className="side-label">EstudaAI</span>}
     </Link>
   );
+}
+
+// ---------- estado da barra (sequência, cristais, nível) ----------
+export interface Status { seq: number; cristais: number; protetores: number; corChama: string; nivel: number; titulo: string; pct: number; xpHoje: number; meta: number; tema: string | null; moldura: string | null; fonte: number; som: boolean; email: string }
+let cache: Status | null = null;
+const ouvintes = new Set<(s: Status) => void>();
+/** Pede à barra de status para recarregar (depois de ganhar XP, comprar etc.). */
+export async function atualizarStatus() {
+  try {
+    const r = await fetch('/api/status');
+    if (!r.ok) return;
+    cache = await r.json();
+    const d = document.documentElement;
+    if (cache!.tema) d.style.setProperty('--color-accent', cache!.tema); else d.style.removeProperty('--color-accent');
+    d.style.setProperty('--escala', String(cache!.fonte / 100));
+    try { localStorage.setItem('estudaai.som', cache!.som ? '1' : '0'); localStorage.setItem('estudaai.fonte', String(cache!.fonte)); cache!.tema ? localStorage.setItem('estudaai.tema', cache!.tema) : localStorage.removeItem('estudaai.tema'); } catch { /* modo privado */ }
+    ouvintes.forEach(f => f(cache!));
+  } catch { /* offline */ }
+}
+export function useStatus() {
+  const [s, setS] = useState<Status | null>(cache);
+  useEffect(() => { ouvintes.add(setS); if (!cache) atualizarStatus(); return () => { ouvintes.delete(setS); }; }, []);
+  return s;
+}
+
+export function Chama({ seq, cor, size = 20 }: { seq: number; cor: string; size?: number }) {
+  return <Icon name="flame" size={size} fill={seq ? cor : 'none'} style={{ color: seq ? cor : 'var(--color-muted)', animation: seq ? 'flicker 1.6s ease-in-out infinite' : 'none' }} />;
+}
+
+export function BarraStatus() {
+  const s = useStatus();
+  if (!s) return <div style={{ flex: 1 }} />;
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontWeight: 800, fontSize: 15 }} className="tnum">
+      <Link href="/progresso" title={`Sequência de ${s.seq} dias`} style={{ display: 'flex', gap: 4, alignItems: 'center', color: 'inherit', textDecoration: 'none', minHeight: 44 }}><Chama seq={s.seq} cor={s.corChama} /><span>{s.seq}</span><span className="sr-only"> dias seguidos</span></Link>
+      <Link href="/perfil?aba=loja" title={`${s.cristais} cristais`} style={{ display: 'flex', gap: 4, alignItems: 'center', color: 'inherit', textDecoration: 'none', minHeight: 44 }}><Icon name="gem" size={18} style={{ color: 'var(--cristal)' }} /><span>{s.cristais}</span><span className="sr-only"> cristais</span></Link>
+      <Link href="/perfil" title={`Nível ${s.nivel} · ${s.titulo}`} style={{ display: 'flex', gap: 6, alignItems: 'center', color: 'inherit', textDecoration: 'none', minHeight: 44 }}>
+        <span>Nv {s.nivel}</span>
+        <span className="bar" style={{ width: 44, height: 6 }}><span style={{ display: 'block', width: `${Math.round(s.pct * 100)}%`, background: 'var(--xp)' }} /></span>
+      </Link>
+    </div>
+  );
+}
+
+function ativo(path: string, href: string) {
+  const base = href.split('?')[0];
+  if (href.includes('?')) return false;
+  return path === base || path.startsWith(base + '/');
 }
 
 export function AppShell({ children, extra }: { children: React.ReactNode; extra?: React.ReactNode }) {
   const path = usePathname();
   const router = useRouter();
-  const logout = async () => { await fetch('/api/auth/logout', { method: 'POST' }); router.push('/login'); };
+  const s = useStatus();
+  const logout = useCallback(async () => { await fetch('/api/auth/logout', { method: 'POST' }); router.push('/login'); }, [router]);
   return (
-    <>
-      <header data-noprint="" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', padding: 'var(--space-4)', flexWrap: 'wrap' }}>
-        <Brand />
-        <nav aria-label="Principal" style={{ display: 'flex', gap: 2, marginLeft: 'var(--space-4)', flexWrap: 'wrap', flex: 1 }}>
-          {LINKS.map(l => {
-            const on = path.startsWith(l.href);
-            return (
-              <Link key={l.href} href={l.href} aria-current={on ? 'page' : undefined} style={{ position: 'relative', fontSize: 14, padding: '8px 12px', color: on ? 'var(--color-accent)' : 'inherit', textDecoration: 'none', fontWeight: on ? 600 : 400 }}>
-                {l.label}
-                {on && <motion.span layoutId="nav-underline" transition={spring} style={{ position: 'absolute', left: 12, right: 12, bottom: 2, height: 2, borderRadius: 2, background: 'var(--color-accent)' }} />}
-              </Link>
-            );
-          })}
+    <div className="shell">
+      <aside className="shell-side" aria-label="Navegação" data-noprint="">
+        <div style={{ padding: '0 4px 12px' }}><Brand /></div>
+        <nav aria-label="Principal" style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+          {LATERAL.map(l => (
+            <Link key={l.href} href={l.href} className="side-link" aria-current={ativo(path, l.href) ? 'page' : undefined} title={l.label}>
+              <Icon name={l.icon} size={20} /><span className="side-label">{l.label}</span>
+            </Link>
+          ))}
         </nav>
-        {extra}
-        <ThemeButton />
-        <button className="btn btn-ghost" onClick={logout} aria-label="Sair"><Icon name="log-out" size={16} />Sair</button>
+        <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 16 }}>
+          {s && (
+            <Link href="/perfil" className="side-link" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 6, padding: '8px 12px', minHeight: 0 }} title={`Nível ${s.nivel}`}>
+              <span style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800 }}><span>Nv {s.nivel}</span><span className="side-foot-text text-muted" style={{ fontWeight: 600, fontSize: 12 }}>{s.titulo}</span></span>
+              <span className="bar" style={{ height: 6 }}><span style={{ display: 'block', width: `${Math.round(s.pct * 100)}%`, background: 'var(--xp)' }} /></span>
+              <span className="side-foot-text text-muted" style={{ fontSize: 12 }}>{Math.round(s.pct * 100)}% para o nível {s.nivel + 1}</span>
+            </Link>
+          )}
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
+            <ThemeButton />
+            <button className="btn btn-ghost btn-icon" onClick={logout} aria-label="Sair" title="Sair"><Icon name="log-out" size={18} /></button>
+          </div>
+        </div>
+      </aside>
+      <div className="shell-main">
+        <header className="shell-top" data-noprint="">
+          <span className="so-celular" style={{ display: 'contents' }}><BarraStatus /></span>
+          <div style={{ flex: 1 }} />
+          {extra}
+          <span className="so-desktop" style={{ display: 'contents' }}><BarraStatus /></span>
+          <span className="so-celular" style={{ display: 'contents' }}><ThemeButton /></span>
+        </header>
+        {children}
+      </div>
+      <nav className="shell-bottom" aria-label="Abas" data-noprint="">
+        {ABAS.map(l => (
+          <Link key={l.href} href={l.href} aria-current={ativo(path, l.href) ? 'page' : undefined}>
+            <Icon name={l.icon} size={22} />{l.label}
+          </Link>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
+/** Tela de foco (lição, exercício, chefão, conversa): esconde a navegação. ✕ sai, pedindo confirmação se houver progresso. */
+export function FocoShell({ children, topo, sair = '/hoje', confirmarSaida = false, rodape }: { children: React.ReactNode; topo?: React.ReactNode; sair?: string; confirmarSaida?: boolean; rodape?: React.ReactNode }) {
+  const router = useRouter();
+  const fechar = useCallback(() => {
+    if (confirmarSaida && !confirm('Sair agora? O que você já respondeu fica salvo.')) return;
+    router.push(sair);
+  }, [confirmarSaida, router, sair]);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && !(e.target instanceof HTMLTextAreaElement) && !document.querySelector('[role=dialog]')) fechar(); };
+    addEventListener('keydown', k); return () => removeEventListener('keydown', k);
+  }, [fechar]);
+  return (
+    <div className="foco">
+      <header className="foco-top">
+        <button className="btn btn-ghost btn-icon" onClick={fechar} aria-label="Sair (Esc)" title="Sair (Esc)"><Icon name="x" size={22} /></button>
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 12 }}>{topo}</div>
       </header>
-      {children}
-    </>
+      <main className="foco-corpo">{children}</main>
+      {rodape && <div className="foco-rodape">{rodape}</div>}
+    </div>
   );
 }
 
 export async function api<T>(url: string, init?: RequestInit & { json?: unknown }): Promise<T> {
-  const res = await fetch(url, { ...init, headers: { 'content-type': 'application/json', ...init?.headers }, body: init?.json !== undefined ? JSON.stringify(init.json) : init?.body });
+  const res = await fetch(url, { ...init, headers: { ...(init?.json !== undefined ? { 'content-type': 'application/json' } : {}), ...init?.headers }, body: init?.json !== undefined ? JSON.stringify(init.json) : init?.body });
   if (res.status === 401) { location.href = '/login'; throw new Error('UNAUTHORIZED'); }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw Object.assign(new Error(data.message || data.error || `HTTP ${res.status}`), { code: data.error, status: res.status });

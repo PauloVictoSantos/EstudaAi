@@ -1,0 +1,97 @@
+id	word	pos	meaning_pt	example_en	example_pt	rank	cefr
+voc-0001-be	be	verb	ser, estar	I want to be a teacher.	Eu quero ser professor.	1	A1
+voc-0002-have	have	verb	ter	I have two brothers.	Eu tenho dois irmãos.	2	A1
+voc-0003-do	do	verb	fazer	What do you do on Sundays?	O que você faz aos domingos?	3	A1
+voc-0004-say	say	verb	dizer	Can you say that again?	Você pode dizer isso de novo?	4	A1
+voc-0005-go	go	verb	ir	I go to work by bus.	Eu vou ao trabalho de ônibus.	5	A1
+voc-0006-get	get	verb	conseguir, pegar, receber	I get a lot of emails.	Eu recebo muitos e-mails.	6	A1
+voc-0007-make	make	verb	fazer, fabricar	She makes great coffee.	Ela faz um café ótimo.	7	A1
+voc-0008-know	know	verb	saber, conhecer	I know her sister.	Eu conheço a irmã dela.	8	A1
+voc-0009-think	think	verb	pensar, achar	I think it is a good idea.	Eu acho que é uma boa ideia.	9	A1
+voc-0010-take	take	verb	pegar, levar	Take an umbrella.	Leve um guarda-chuva.	10	A1
+voc-0011-see	see	verb	ver	I can see the river from here.	Eu consigo ver o rio daqui.	11	A1
+voc-0012-come	come	verb	vir	Come to my house tomorrow.	Venha à minha casa amanhã.	12	A1
+voc-0013-want	want	verb	querer	I want a glass of water.	Eu quero um copo de água.	13	A1
+voc-0014-look	look	verb	olhar, parecer	Look at this photo.	Olhe esta foto.	14	A1
+voc-0015-use	use	verb	usar	I use my phone every day.	Eu uso meu celular todo dia.	15	A1
+voc-0016-find	find	verb	encontrar, achar	I can't find my keys.	Não consigo achar minhas chaves.	16	A1
+voc-0017-give	give	verb	dar	Give me a minute, please.	Me dê um minuto, por favor.	17	A1
+voc-0018-tell	tell	verb	contar, dizer (a alguém)	Tell me about your day.	Me conte sobre o seu dia.	18	A1
+voc-0019-work	work	verb	trabalhar	I work in an office.	Eu trabalho num escritório.	19	A1
+voc-0020-call	call	verb	ligar, chamar	Call me later.	Me ligue mais tarde.	20	A1
+voc-0021-time	time	noun	tempo, vez, hora	What time is it?	Que horas são?	21	A1
+voc-0022-year	year	noun	ano	I study English every year.	Eu estudo inglês todo ano.	22	A1
+voc-0023-people	people	noun	pessoas	Many people live here.	Muitas pessoas moram aqui.	23	A1
+voc-0024-way	way	noun	caminho, jeito	This is the way to the bank.	Este é o caminho para o banco.	24	A1
+voc-0025-day	day	noun	dia	Have a nice day!	Tenha um bom dia!	25	A1
+voc-0026-man	man	noun	homem	The man is my uncle.	O homem é meu tio.	26	A1
+voc-0027-thing	thing	noun	coisa	One more thing: be on time.	Mais uma coisa: chegue na hora.	27	A1
+voc-0028-woman	woman	noun	mulher	That woman is a doctor.	Aquela mulher é médica.	28	A1
+voc-0029-life	life	noun	vida	Life in a big city is busy.	A vida numa cidade grande é agitada.	29	A1
+voc-0030-child	child	noun	criança, filho	The child is sleeping.	A criança está dormindo.	30	A1
+voc-0031-world	world	noun	mundo	English is used all over the world.	O inglês é usado no mundo todo.	31	A1
+voc-0032-school	school	noun	escola	The school is near my house.	A escola fica perto da minha casa.	32	A1
+voc-0033-family	family	noun	família	My family is big.	Minha família é grande.	33	A1
+voc-0034-student	student	noun	estudante	I am a student.	Eu sou estudante.	34	A1
+voc-0035-group	group	noun	grupo	We study in a group.	Nós estudamos em grupo.	35	A1
+voc-0036-country	country	noun	país	Brazil is a big country.	O Brasil é um país grande.	36	A1
+voc-0037-problem	problem	noun	problema	No problem!	Sem problema!	37	A1
+voc-0038-hand	hand	noun	mão	Raise your hand.	Levante a mão.	38	A1
+voc-0039-part	part	noun	parte	This is the best part.	Esta é a melhor parte.	39	A1
+voc-0040-place	place	noun	lugar	It is a quiet place.	É um lugar tranquilo.	40	A1
+voc-0041-good	good	adjective	bom	This is a good book.	Este é um bom livro.	41	A1
+voc-0042-new	new	adjective	novo	I have a new job.	Eu tenho um emprego novo.	42	A1
+voc-0043-first	first	adjective	primeiro	This is my first class.	Esta é a minha primeira aula.	43	A1
+voc-0044-last	last	adjective	último, passado	I saw him last week.	Eu o vi semana passada.	44	A1
+voc-0045-long	long	adjective	longo, comprido	It is a long day.	É um dia longo.	45	A1
+voc-0046-great	great	adjective	ótimo, grande	That's a great idea!	É uma ótima ideia!	46	A1
+voc-0047-little	little	adjective	pequeno, pouco	I speak a little English.	Eu falo um pouco de inglês.	47	A1
+voc-0048-own	own	adjective	próprio	I have my own room.	Eu tenho meu próprio quarto.	48	A2
+voc-0049-other	other	adjective	outro	Where is the other shoe?	Onde está o outro sapato?	49	A1
+voc-0050-old	old	adjective	velho, antigo	This is an old house.	Esta é uma casa antiga.	50	A1
+voc-0051-right	right	adjective	certo, direito	You are right.	Você está certo.	51	A1
+voc-0052-big	big	adjective	grande	They live in a big city.	Eles moram numa cidade grande.	52	A1
+voc-0053-high	high	adjective	alto (coisas)	The price is too high.	O preço está alto demais.	53	A1
+voc-0054-different	different	adjective	diferente	We are very different.	Nós somos muito diferentes.	54	A1
+voc-0055-small	small	adjective	pequeno	I want a small coffee.	Eu quero um café pequeno.	55	A1
+voc-0056-large	large	adjective	grande	A large pizza, please.	Uma pizza grande, por favor.	56	A1
+voc-0057-next	next	adjective	próximo	See you next week!	Até a semana que vem!	57	A1
+voc-0058-early	early	adjective	cedo	I wake up early.	Eu acordo cedo.	58	A1
+voc-0059-young	young	adjective	jovem	She is very young.	Ela é muito jovem.	59	A1
+voc-0060-important	important	adjective	importante	This meeting is important.	Esta reunião é importante.	60	A1
+voc-0061-always	always	adverb	sempre	I always drink coffee.	Eu sempre tomo café.	61	A1
+voc-0062-never	never	adverb	nunca	I never eat meat.	Eu nunca como carne.	62	A1
+voc-0063-often	often	adverb	frequentemente	I often read at night.	Eu leio com frequência à noite.	63	A1
+voc-0064-sometimes	sometimes	adverb	às vezes	Sometimes I work at home.	Às vezes eu trabalho em casa.	64	A1
+voc-0065-usually	usually	adverb	geralmente	I usually walk to work.	Eu geralmente vou a pé ao trabalho.	65	A1
+voc-0066-today	today	adverb	hoje	Today is Monday.	Hoje é segunda-feira.	66	A1
+voc-0067-tomorrow	tomorrow	adverb	amanhã	See you tomorrow!	Até amanhã!	67	A1
+voc-0068-yesterday	yesterday	adverb	ontem	I was tired yesterday.	Eu estava cansado ontem.	68	A1
+voc-0069-now	now	adverb	agora	I am busy now.	Eu estou ocupado agora.	69	A1
+voc-0070-here	here	adverb	aqui	Come here, please.	Venha aqui, por favor.	70	A1
+voc-0071-there	there	adverb	lá, ali	The bank is over there.	O banco fica ali.	71	A1
+voc-0072-very	very	adverb	muito	It is very hot today.	Está muito quente hoje.	72	A1
+voc-0073-also	also	adverb	também	I also speak Spanish.	Eu também falo espanhol.	73	A1
+voc-0074-again	again	adverb	de novo	Try again.	Tente de novo.	74	A1
+voc-0075-still	still	adverb	ainda	I still live here.	Eu ainda moro aqui.	75	A1
+voc-0076-together	together	adverb	juntos	Let's study together.	Vamos estudar juntos.	76	A1
+voc-0077-house	house	noun	casa	My house is small.	Minha casa é pequena.	77	A1
+voc-0078-friend	friend	noun	amigo	She is my best friend.	Ela é minha melhor amiga.	78	A1
+voc-0079-water	water	noun	água	Can I have some water?	Pode me dar um pouco de água?	79	A1
+voc-0080-food	food	noun	comida	The food here is good.	A comida aqui é boa.	80	A1
+voc-0081-money	money	noun	dinheiro	I don't have much money.	Eu não tenho muito dinheiro.	81	A1
+voc-0082-job	job	noun	emprego, trabalho	I like my job.	Eu gosto do meu emprego.	82	A1
+voc-0083-city	city	noun	cidade	Manaus is a big city.	Manaus é uma cidade grande.	83	A1
+voc-0084-week	week	noun	semana	I study five days a week.	Eu estudo cinco dias por semana.	84	A1
+voc-0085-morning	morning	noun	manhã	I run in the morning.	Eu corro de manhã.	85	A1
+voc-0086-night	night	noun	noite	Good night!	Boa noite!	86	A1
+voc-0087-question	question	noun	pergunta	Can I ask a question?	Posso fazer uma pergunta?	87	A1
+voc-0088-answer	answer	noun	resposta	The answer is correct.	A resposta está correta.	88	A1
+voc-0089-help	help	verb	ajudar	Can you help me?	Você pode me ajudar?	89	A1
+voc-0090-need	need	verb	precisar	I need more time.	Eu preciso de mais tempo.	90	A1
+voc-0091-like	like	verb	gostar	I like music.	Eu gosto de música.	91	A1
+voc-0092-live	live	verb	morar, viver	I live in Manaus.	Eu moro em Manaus.	92	A1
+voc-0093-learn	learn	verb	aprender	I want to learn English.	Eu quero aprender inglês.	93	A1
+voc-0094-speak	speak	verb	falar	Do you speak English?	Você fala inglês?	94	A1
+voc-0095-understand	understand	verb	entender	I don't understand.	Eu não entendo.	95	A1
+voc-0096-start	start	verb	começar	The class starts at eight.	A aula começa às oito.	96	A1

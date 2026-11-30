@@ -1,0 +1,89 @@
+[
+  {
+    "id": "prog-1-01-05-e1",
+    "tipo": "escolha",
+    "dificuldade": 1,
+    "habilidade": "prog.logica.algoritmos",
+    "enunciado": "O que é **pseudocódigo**?",
+    "alternativas": [
+      "Um algoritmo em português estruturado, para planejar o programa",
+      "Um código com erro de digitação",
+      "Uma linguagem que o computador executa diretamente",
+      "Um comentário dentro do Python"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [null, "pseudo quer dizer \"parecido com\", não \"errado\"", "o computador não executa pseudocódigo", "comentários são outra coisa (próxima lição)"],
+    "dicas": ["\"Pseudo\" significa \"parecido com\".", "Serve para pensar a solução antes de escrever o código."],
+    "explicacao": "Pseudocódigo é um rascunho do algoritmo, em português, com estrutura de programa. Serve para planejar; o computador não o executa."
+  },
+  {
+    "id": "prog-1-01-05-e2",
+    "tipo": "lacuna",
+    "dificuldade": 1,
+    "habilidade": "prog.logica.algoritmos",
+    "enunciado": "Em Python, o comando de pseudocódigo `escreva` vira ___ (digite só o nome do comando).",
+    "respostas": ["print"],
+    "dicas": ["É o comando que mostra algo na tela.", "Você já usou ele na lição 3."],
+    "explicacao": "escreva → print."
+  },
+  {
+    "id": "prog-1-01-05-e3",
+    "tipo": "gerado",
+    "gerador": "prog.saida_expressao",
+    "dificuldade": 2,
+    "habilidade": "prog.py.operadores"
+  },
+  {
+    "id": "prog-1-01-05-e4",
+    "tipo": "ordenar",
+    "dificuldade": 2,
+    "habilidade": "prog.logica.algoritmos",
+    "enunciado": "Ordene o pseudocódigo de \"mostrar um título e a soma de 8 e 5\".",
+    "blocos": ["início", "escreva \"Soma\"", "escreva 8 + 5", "fim"],
+    "dicas": ["Todo pseudocódigo começa com início e termina com fim.", "O título vem antes do resultado."],
+    "explicacao": "início → escreva \"Soma\" → escreva 8 + 5 → fim."
+  },
+  {
+    "id": "prog-1-01-05-e5",
+    "tipo": "codigo",
+    "linguagem": "python",
+    "dificuldade": 3,
+    "habilidade": "prog.py.print",
+    "enunciado": "Traduza este pseudocódigo para Python:\n\n```\ninício\n    escreva \"Dobro de 7:\"\n    escreva 7 * 2\nfim\n```",
+    "codigo_inicial": "# traduza linha a linha\n",
+    "testes_visiveis": "assert saida.splitlines()[0] == \"Dobro de 7:\"",
+    "testes_ocultos": "assert saida.splitlines() == [\"Dobro de 7:\", \"14\"]\nassert \"14\" not in codigo, \"faça o Python calcular 7 * 2\"",
+    "solucao_referencia": "print(\"Dobro de 7:\")\nprint(7 * 2)\n",
+    "dicas": ["Cada escreva vira um print.", "início e fim não existem em Python: não escreva essas palavras."]
+  },
+  {
+    "id": "prog-1-01-05-e6",
+    "tipo": "escolha",
+    "dificuldade": 4,
+    "habilidade": "prog.logica.algoritmos",
+    "enunciado": "Qual pseudocódigo tem um passo **ambíguo**, que não serve para um algoritmo?",
+    "alternativas": [
+      "escreva alguns números pares",
+      "escreva 2 + 2",
+      "escreva \"Olá\"",
+      "escreva 10 / 2"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [null, "está bem definido: mostra 4", "está bem definido: mostra Olá", "está bem definido: mostra 5"],
+    "dicas": ["Bem definido = só um jeito de entender.", "Quantos são \"alguns\"? Quais números?"],
+    "explicacao": "\"Alguns números pares\" é ambíguo: quantos? quais? Um algoritmo precisa de passos precisos, como \"escreva 2, 4 e 6\"."
+  },
+  {
+    "id": "prog-1-01-05-e7",
+    "tipo": "escolha",
+    "dificuldade": 2,
+    "habilidade": "prog.logica.algoritmos",
+    "revisao": true,
+    "enunciado": "Revisão: quantas linhas este programa mostra?\n\n```python\nprint(\"a\")\n\nprint(\"b\")\n```",
+    "alternativas": ["2", "3", "1", "0"],
+    "correta": 0,
+    "erro_de_cada_alternativa": [null, "a linha em branco não mostra nada", "cada print mostra uma linha", "há dois prints"],
+    "dicas": ["Linhas em branco não fazem nada.", "Conte os prints."],
+    "explicacao": "São 2 prints, então 2 linhas (a e b). A linha vazia é ignorada."
+  }
+]

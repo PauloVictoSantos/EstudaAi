@@ -1,0 +1,82 @@
+[
+  {
+    "id": "prog-1-01-01-e1",
+    "tipo": "escolha",
+    "dificuldade": 1,
+    "habilidade": "prog.logica.algoritmos",
+    "enunciado": "O que é um programa?",
+    "alternativas": [
+      "Uma sequência de instruções que o computador executa",
+      "Qualquer arquivo salvo no computador",
+      "Um aparelho eletrônico",
+      "Uma página da internet"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [null, "nem todo arquivo é um programa (fotos, textos…)", "o aparelho é o hardware; o programa é o software", "uma página pode conter programas, mas não é a definição"],
+    "dicas": ["Lembre da comparação com uma receita.", "Programa = instruções."],
+    "explicacao": "Um programa é uma sequência de instruções que o computador executa, uma de cada vez."
+  },
+  {
+    "id": "prog-1-01-01-e2",
+    "tipo": "escolha",
+    "dificuldade": 1,
+    "habilidade": "prog.logica.algoritmos",
+    "enunciado": "O que esta linha de Python faz?\n\n```python\nprint(\"Bom dia\")\n```",
+    "alternativas": ["Mostra o texto Bom dia na tela", "Imprime uma folha de papel", "Pergunta o nome da pessoa", "Dá um erro, porque falta ponto e vírgula"],
+    "correta": 0,
+    "erro_de_cada_alternativa": [null, "print mostra na tela, não na impressora", "quem pergunta é o input (veremos no Módulo 2)", "Python não usa ponto e vírgula no fim da linha"],
+    "dicas": ["print em inglês significa \"imprimir\", mas no sentido de exibir.", "O texto entre aspas é o que aparece."],
+    "explicacao": "print mostra na tela o que está entre os parênteses. Aqui, o texto Bom dia."
+  },
+  {
+    "id": "prog-1-01-01-e3",
+    "tipo": "escolha",
+    "dificuldade": 2,
+    "habilidade": "prog.logica.algoritmos",
+    "enunciado": "Num app de banco, a pessoa digita o valor de uma transferência e o app mostra o saldo novo. Qual parte é o **processamento**?",
+    "alternativas": ["O valor digitado", "A subtração do valor no saldo", "O saldo novo mostrado na tela", "O celular"],
+    "correta": 1,
+    "erro_de_cada_alternativa": ["isso é a entrada", null, "isso é a saída", "isso é o hardware"],
+    "dicas": ["Processamento é o que o programa FAZ com os dados.", "Entrada chega, processamento calcula, saída mostra."],
+    "explicacao": "A entrada é o valor digitado; o processamento é subtrair esse valor do saldo; a saída é mostrar o saldo novo."
+  },
+  {
+    "id": "prog-1-01-01-e4",
+    "tipo": "ordenar",
+    "dificuldade": 2,
+    "habilidade": "prog.logica.algoritmos",
+    "enunciado": "Ordene as etapas de um programa que calcula a média de duas notas.",
+    "blocos": ["Ler a primeira nota", "Ler a segunda nota", "Somar as duas notas", "Dividir a soma por 2", "Mostrar a média"],
+    "dicas": ["Primeiro vem a entrada, depois o processamento, por fim a saída.", "Não dá para dividir antes de somar."],
+    "explicacao": "Entrada (ler as notas) → processamento (somar e dividir por 2) → saída (mostrar a média)."
+  },
+  {
+    "id": "prog-1-01-01-e5",
+    "tipo": "escolha",
+    "dificuldade": 3,
+    "habilidade": "prog.logica.algoritmos",
+    "enunciado": "Por que \"coloque um pouco de açúcar\" seria uma instrução ruim para um computador?",
+    "alternativas": ["Porque é ambígua: \"um pouco\" não é uma quantidade precisa", "Porque computadores não conhecem açúcar", "Porque está em português", "Porque é curta demais"],
+    "correta": 0,
+    "erro_de_cada_alternativa": [null, "o problema não é o assunto, é a falta de precisão", "existem linguagens com palavras em português; o problema é outro", "instruções curtas são ótimas quando são precisas"],
+    "dicas": ["O computador faz exatamente o que você manda.", "Quanto é \"um pouco\"?"],
+    "explicacao": "Instruções para o computador precisam ser precisas. \"Um pouco\" é ambíguo; \"2 colheres (20 g)\" seria preciso."
+  },
+  {
+    "id": "prog-1-01-01-e6",
+    "tipo": "gerado",
+    "gerador": "prog.saida_expressao",
+    "dificuldade": 4,
+    "habilidade": "prog.py.operadores"
+  },
+  {
+    "id": "prog-1-01-01-e7",
+    "tipo": "lacuna",
+    "dificuldade": 2,
+    "habilidade": "prog.logica.algoritmos",
+    "enunciado": "Complete: as regras de escrita de uma linguagem de programação se chamam ___.",
+    "respostas": ["sintaxe", "a sintaxe"],
+    "dicas": ["É a mesma palavra usada na gramática do português.", "Começa com \"sin\"."],
+    "explicacao": "Sintaxe é o conjunto de regras de escrita de uma linguagem. Se você a quebra, o programa dá erro."
+  }
+]

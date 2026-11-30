@@ -1,0 +1,120 @@
+[
+  {
+    "id": "mat-1-01-10-e1",
+    "tipo": "escolha",
+    "dificuldade": 1,
+    "habilidade": "mat.nat.ordem-das-operacoes",
+    "enunciado": "Qual operação você deve resolver primeiro na expressão $15 + (8 - 3) \\times 2$?",
+    "dicas": [
+      "Lembre-se da regra principal: o que está dentro dos parênteses vem primeiro.",
+      "Procure pelos símbolos $( )$ na expressão."
+    ],
+    "explicacao": "A ordem das operações determina que tudo dentro dos parênteses deve ser resolvido primeiro. Na expressão $15 + (8 - 3) \\times 2$, a operação $8 - 3$ está dentro dos parênteses, então ela deve ser calculada antes de qualquer outra.",
+    "alternativas": [
+      "A adição $15 + 8$",
+      "A subtração $8 - 3$",
+      "A multiplicação $3 \\times 2$",
+      "A adição $15 + 2$"
+    ],
+    "correta": 1,
+    "erro_de_cada_alternativa": [
+      "Ignora os parênteses e segue a ordem da esquerda para a direita, priorizando a adição.",
+      null,
+      "Ignora os parênteses e prioriza a multiplicação, mas com o número errado.",
+      "Ignora os parênteses e inverte a ordem da expressão."
+    ]
+  },
+  {
+    "id": "mat-1-01-10-e2",
+    "tipo": "numerica",
+    "dificuldade": 1,
+    "habilidade": "mat.nat.ordem-das-operacoes",
+    "enunciado": "Calcule o valor da expressão: $10 - (4 + 2)$.",
+    "dicas": [
+      "Comece resolvendo a operação que está dentro dos parênteses.",
+      "Primeiro, some os números dentro dos parênteses."
+    ],
+    "explicacao": "Primeiro, resolvemos a operação dentro dos parênteses: $4 + 2 = 6$. Depois, substituímos na expressão original: $10 - 6 = 4$. O resultado é 4.",
+    "resposta": 4,
+    "tolerancia": 0,
+    "verificacao_python": "10 - (4 + 2)"
+  },
+  {
+    "id": "mat-1-01-10-e3",
+    "tipo": "gerado",
+    "gerador": "nat.ordem_operacoes",
+    "dificuldade": 2,
+    "habilidade": "mat.nat.ordem-das-operacoes"
+  },
+  {
+    "id": "mat-1-01-10-e4",
+    "tipo": "numerica",
+    "dificuldade": 2,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Qual é o resultado de $(12 + 8) \\div 4 + 5$?",
+    "dicas": [
+      "Lembre-se da ordem: parênteses, depois divisão, por último adição.",
+      "Comece somando os números dentro dos parênteses."
+    ],
+    "explicacao": "1. Resolva os parênteses: $(12 + 8) = 20$.\n2. A expressão se torna $20 \\div 4 + 5$.\n3. Faça a divisão: $20 \\div 4 = 5$.\n4. A expressão se torna $5 + 5$.\n5. Faça a adição: $5 + 5 = 10$. O resultado é 10.",
+    "resposta": 10,
+    "tolerancia": 0,
+    "verificacao_python": "(12 + 8) / 4 + 5"
+  },
+  {
+    "id": "mat-1-01-10-e5",
+    "tipo": "escolha",
+    "dificuldade": 3,
+    "habilidade": "mat.nat.ordem-das-operacoes",
+    "enunciado": "Em uma loja, um cliente comprou 3 cadernos por R$ 5 cada e 2 canetas por R$ 2 cada. Ele pagou com uma nota de R$ 30. Qual expressão representa o troco que o cliente recebeu?",
+    "dicas": [
+      "Pense em como calcular o total gasto antes de subtrair do valor pago.",
+      "Primeiro, calcule o custo dos cadernos e o custo das canetas. Depois, some esses valores para obter o total gasto. Por fim, subtraia o total gasto do valor pago."
+    ],
+    "explicacao": "Para calcular o troco, primeiro precisamos saber o valor total gasto. O total gasto é a soma do custo dos cadernos ($3 \\times 5$) e o custo das canetas ($2 \\times 2$). Essa soma deve ser feita antes de subtrair do valor pago. Portanto, o total gasto deve estar dentro de parênteses: $(3 \\times 5 + 2 \\times 2)$. A expressão para o troco é $30 - (3 \\times 5 + 2 \\times 2)$.",
+    "alternativas": [
+      "$30 - 3 \\times 5 + 2 \\times 2$",
+      "$30 - (3 \\times 5 + 2 \\times 2)$",
+      "$(30 - 3 \\times 5) + 2 \\times 2$",
+      "$30 - (3 + 5) \\times (2 + 2)$"
+    ],
+    "correta": 1,
+    "erro_de_cada_alternativa": [
+      "Não usa parênteses para agrupar o total gasto, o que faria a subtração ser feita antes da soma do gasto total.",
+      null,
+      "Agrupa apenas o gasto com cadernos, mas não o gasto total, levando a um cálculo incorreto do troco.",
+      "Interpreta a multiplicação como soma e agrupa de forma incorreta os valores."
+    ]
+  },
+  {
+    "id": "mat-1-01-10-e6",
+    "tipo": "numerica",
+    "dificuldade": 4,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Calcule o valor da expressão: $50 \\div (2 \\times (3 + 2)) - 3$.",
+    "dicas": [
+      "Lembre-se de resolver os parênteses mais internos primeiro, depois os externos, e então seguir a ordem de operações.",
+      "Comece somando os números dentro dos parênteses mais internos: $3 + 2$."
+    ],
+    "explicacao": "1. Resolva os parênteses mais internos: $(3 + 2) = 5$.\n2. A expressão se torna $50 \\div (2 \\times 5) - 3$.\n3. Resolva os parênteses externos: $(2 \\times 5) = 10$.\n4. A expressão se torna $50 \\div 10 - 3$.\n5. Faça a divisão: $50 \\div 10 = 5$.\n6. A expressão se torna $5 - 3$.\n7. Faça a subtração: $5 - 3 = 2$. O resultado é 2.",
+    "resposta": 2,
+    "tolerancia": 0,
+    "verificacao_python": "50 / (2 * (3 + 2)) - 3"
+  },
+  {
+    "id": "mat-1-01-10-e7",
+    "tipo": "numerica",
+    "dificuldade": 1,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Qual é o resultado de $7 \\times 8 - 6$?",
+    "dicas": [
+      "Lembre-se da ordem das operações: multiplicação antes da subtração.",
+      "Primeiro, multiplique 7 por 8."
+    ],
+    "explicacao": "Esta é uma revisão de operações básicas sem parênteses. Primeiro, fazemos a multiplicação: $7 \\times 8 = 56$. Depois, fazemos a subtração: $56 - 6 = 50$. O resultado é 50.",
+    "revisao": true,
+    "resposta": 50,
+    "tolerancia": 0,
+    "verificacao_python": "7 * 8 - 6"
+  }
+]

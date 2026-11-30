@@ -1,0 +1,88 @@
+[
+  {
+    "id": "prog-1-01-03-e1",
+    "tipo": "escolha",
+    "dificuldade": 1,
+    "habilidade": "prog.py.print",
+    "enunciado": "Qual é a saída?\n\n```python\nprint(\"2 + 3\")\n```",
+    "alternativas": ["5", "2 + 3", "\"2 + 3\"", "Erro"],
+    "correta": 1,
+    "erro_de_cada_alternativa": ["entre aspas é texto: o Python não calcula", null, "as aspas não aparecem na saída", "é um código válido"],
+    "dicas": ["Entre aspas, tudo é texto.", "As aspas delimitam o texto, mas não são mostradas."],
+    "explicacao": "Entre aspas, é texto: o print mostra 2 + 3 do jeito que está, sem calcular e sem as aspas."
+  },
+  {
+    "id": "prog-1-01-03-e2",
+    "tipo": "escolha",
+    "dificuldade": 1,
+    "habilidade": "prog.py.print",
+    "enunciado": "Qual é a saída?\n\n```python\nprint(\"Tenho\", 30, \"anos\")\n```",
+    "alternativas": ["Tenho30anos", "Tenho 30 anos", "Tenho, 30, anos", "\"Tenho\" 30 \"anos\""],
+    "correta": 1,
+    "erro_de_cada_alternativa": ["a vírgula coloca um espaço entre os itens", null, "as vírgulas do código não aparecem na saída", "as aspas não aparecem na saída"],
+    "dicas": ["A vírgula separa os itens do print.", "Entre cada item, o print coloca um espaço."],
+    "explicacao": "O print mostra os itens separados por um espaço: Tenho 30 anos."
+  },
+  {
+    "id": "prog-1-01-03-e3",
+    "tipo": "codigo",
+    "linguagem": "python",
+    "dificuldade": 2,
+    "habilidade": "prog.py.print",
+    "enunciado": "Escreva um programa que mostre exatamente: `Olá, mundo!`",
+    "codigo_inicial": "# escreva seu código abaixo\n",
+    "testes_visiveis": "assert saida.strip() == \"Olá, mundo!\"",
+    "testes_ocultos": "assert saida.count(\"\\n\") == 1\nassert saida == \"Olá, mundo!\\n\"",
+    "solucao_referencia": "print(\"Olá, mundo!\")\n",
+    "dicas": ["Use print com o texto entre aspas.", "Confira a vírgula, o acento e o ponto de exclamação."]
+  },
+  {
+    "id": "prog-1-01-03-e4",
+    "tipo": "codigo",
+    "linguagem": "python",
+    "dificuldade": 3,
+    "habilidade": "prog.py.print",
+    "enunciado": "Mostre, em duas linhas:\n\n```\nNome: Ana\nIdade: 30\n```",
+    "codigo_inicial": "print(\"Nome: Ana\")\n",
+    "testes_visiveis": "assert saida.splitlines()[0] == \"Nome: Ana\"",
+    "testes_ocultos": "assert len(saida.splitlines()) == 2\nassert saida.splitlines()[1] == \"Idade: 30\"",
+    "solucao_referencia": "print(\"Nome: Ana\")\nprint(\"Idade:\", 30)\n",
+    "dicas": ["Cada print gera uma linha.", "Use print(\"Idade:\", 30) ou print(\"Idade: 30\")."]
+  },
+  {
+    "id": "prog-1-01-03-e5",
+    "tipo": "codigo",
+    "linguagem": "python",
+    "dificuldade": 3,
+    "habilidade": "prog.py.operadores",
+    "enunciado": "Um mês tem 30 dias e cada dia tem 24 horas. Faça o Python **calcular** e mostrar quantas horas tem o mês (só o número).",
+    "codigo_inicial": "",
+    "testes_visiveis": "assert saida.strip() == \"720\"",
+    "testes_ocultos": "assert \"720\" not in codigo, \"faça o Python calcular: não escreva o resultado pronto\"",
+    "solucao_referencia": "print(30 * 24)\n",
+    "dicas": ["Sem aspas, o print calcula a conta antes de mostrar.", "Em Python, a multiplicação é *."]
+  },
+  {
+    "id": "prog-1-01-03-e6",
+    "tipo": "escolha",
+    "dificuldade": 4,
+    "habilidade": "prog.py.print",
+    "enunciado": "Por que este código dá erro?\n\n```python\nPrint(\"oi\")\n```",
+    "alternativas": ["Python diferencia maiúsculas de minúsculas: Print não existe", "Faltou ponto e vírgula", "\"oi\" deveria estar sem aspas", "Faltou um espaço antes do parêntese"],
+    "correta": 0,
+    "erro_de_cada_alternativa": [null, "Python não usa ponto e vírgula no fim da linha", "sem aspas, oi seria um nome de variável inexistente", "o espaço é opcional"],
+    "dicas": ["Compare com os exemplos da lição, letra por letra.", "Python é sensível a maiúsculas."],
+    "explicacao": "O correto é print, com p minúsculo. Para o Python, Print é outro nome, que não existe (NameError)."
+  },
+  {
+    "id": "prog-1-01-03-e7",
+    "tipo": "ordenar",
+    "dificuldade": 2,
+    "habilidade": "prog.logica.algoritmos",
+    "revisao": true,
+    "enunciado": "Revisão: ordene as linhas para o programa mostrar \"Bom dia\", depois a soma 2 + 2, depois \"Tchau\".",
+    "blocos": ["print(\"Bom dia\")", "print(2 + 2)", "print(\"Tchau\")"],
+    "dicas": ["O programa executa de cima para baixo.", "A primeira linha da saída deve ser Bom dia."],
+    "explicacao": "As instruções são executadas de cima para baixo, na ordem em que aparecem."
+  }
+]

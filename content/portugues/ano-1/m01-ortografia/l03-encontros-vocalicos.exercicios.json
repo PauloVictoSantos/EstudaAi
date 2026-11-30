@@ -1,0 +1,80 @@
+[
+  {
+    "id": "por-1-01-03-e1",
+    "tipo": "escolha",
+    "dificuldade": 1,
+    "habilidade": "por.orto.encontros",
+    "enunciado": "Em qual palavra há um **hiato**?",
+    "alternativas": ["saúde", "pai", "céu", "quando"],
+    "correta": 0,
+    "erro_de_cada_alternativa": [null, "\"ai\" fica na mesma sílaba: é ditongo", "\"éu\" fica na mesma sílaba: é ditongo", "\"ua\" fica na mesma sílaba (quan-do): é ditongo"],
+    "dicas": ["No hiato, as vogais ficam em sílabas diferentes.", "Separe as sílabas: em qual palavra as vogais se separam?"],
+    "explicacao": "Sa-ú-de: o \"a\" e o \"u\" ficam em sílabas diferentes, então é hiato. Nas outras, as vogais ficam juntas (ditongo)."
+  },
+  {
+    "id": "por-1-01-03-e2",
+    "tipo": "escolha",
+    "dificuldade": 1,
+    "habilidade": "por.orto.encontros",
+    "enunciado": "Na palavra **pai**, o encontro \"ai\" é um:",
+    "alternativas": ["ditongo", "hiato", "tritongo", "dígrafo"],
+    "correta": 0,
+    "erro_de_cada_alternativa": [null, "as vogais não se separam: \"pai\" tem uma sílaba só", "tritongo tem três vogais/semivogais", "dígrafo é de letras com um só som; aqui há dois sons"],
+    "dicas": ["\"Pai\" tem quantas sílabas?", "Duas vogais na mesma sílaba formam…"],
+    "explicacao": "\"Pai\" tem uma sílaba só: vogal (a) + semivogal (i) juntas formam um ditongo."
+  },
+  {
+    "id": "por-1-01-03-e3",
+    "tipo": "gerado",
+    "gerador": "por.separacao",
+    "dificuldade": 2,
+    "habilidade": "por.silaba.separacao"
+  },
+  {
+    "id": "por-1-01-03-e4",
+    "tipo": "lacuna",
+    "dificuldade": 2,
+    "habilidade": "por.silaba.separacao",
+    "enunciado": "Separe as sílabas de **saúde** usando hífen: ___",
+    "respostas": ["sa-ú-de"],
+    "dicas": ["Fale devagar: quantas palmas você bate?", "O \"a\" e o \"u\" formam hiato: ficam em sílabas diferentes."],
+    "explicacao": "Sa-ú-de: três sílabas. O hiato separa o \"a\" do \"u\"."
+  },
+  {
+    "id": "por-1-01-03-e5",
+    "tipo": "escolha",
+    "dificuldade": 3,
+    "habilidade": "por.orto.encontros",
+    "enunciado": "Qual palavra tem **tritongo**?",
+    "alternativas": ["Paraguai", "poesia", "caixa", "lua"],
+    "correta": 0,
+    "erro_de_cada_alternativa": [null, "po-e-si-a tem dois hiatos", "\"ai\" em cai-xa é ditongo", "lu-a é hiato"],
+    "dicas": ["Tritongo: semivogal + vogal + semivogal na mesma sílaba.", "Procure três vogais/semivogais seguidas numa sílaba só."],
+    "explicacao": "Pa-ra-guai: na última sílaba, \"uai\" tem semivogal (u) + vogal (a) + semivogal (i). É tritongo."
+  },
+  {
+    "id": "por-1-01-03-e6",
+    "tipo": "escolha",
+    "dificuldade": 4,
+    "habilidade": "por.orto.encontros",
+    "enunciado": "Qual par mostra que trocar um ditongo por um hiato muda a palavra?",
+    "alternativas": ["pais / país", "casa / caça", "carro / caro", "mesa / meça"],
+    "correta": 0,
+    "erro_de_cada_alternativa": [null, "a diferença está na consoante (s / ç)", "a diferença está no dígrafo rr", "a diferença está na consoante (s / ç)"],
+    "dicas": ["Procure o par em que só muda a forma de pronunciar as vogais.", "Separe as sílabas de cada palavra do par."],
+    "explicacao": "\"Pais\" (uma sílaba, ditongo) e \"pa-ís\" (duas sílabas, hiato) são palavras diferentes: pai e mãe × nação."
+  },
+  {
+    "id": "por-1-01-03-e7",
+    "tipo": "escolha",
+    "dificuldade": 2,
+    "habilidade": "por.orto.digrafos",
+    "revisao": true,
+    "enunciado": "Revisão: qual palavra tem **dígrafo**?",
+    "alternativas": ["chuva", "trem", "blusa", "pedra"],
+    "correta": 0,
+    "erro_de_cada_alternativa": [null, "\"tr\" é encontro consonantal: os dois sons aparecem", "\"bl\" é encontro consonantal", "\"dr\" é encontro consonantal"],
+    "dicas": ["Dígrafo: duas letras, um som só.", "Procure ch, lh, nh, rr, ss, qu ou gu."],
+    "explicacao": "Em \"chuva\", \"ch\" são duas letras com um único som. Nas outras há encontros consonantais (dois sons)."
+  }
+]

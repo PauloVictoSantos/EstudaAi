@@ -1,0 +1,512 @@
+import 'server-only';
+// Núcleo da trilha no servidor: estado das lições, execuções (lição, revisão, chefão, treino, vocabulário),
+// correção, revisão espaçada e coroas. O gabarito nunca vai para o navegador antes da resposta.
+import { ObjectId } from 'mongodb';
+import { gerar, hashSeed } from '@/lib/geradores';
+import { rng } from '@/lib/geradores/util';
+import * as R from '@/lib/gamificacao/regras';
+import { avaliarConquistas, concederCristais, concederXP, incrementar, marcarDia, progredirMissao, type Ctx, type Novidades } from '@/lib/gamificacao/motor';
+import { corrigirLacuna, corrigirNumerica, corrigirOrdenar } from './correcao';
+import { agendar, novoItem, PALAVRAS_POR_DIA, TETO_DIA_RUIM, TETO_RETORNO, TETO_REVISAO, type Resultado } from './srs';
+import { MATERIA_IDS, MATERIAS, type Materia } from './materias';
+import type { ExecucaoDoc, ExercicioDoc, ItemExecucao, ItemRevisaoDoc, LicaoDoc, ModuloDoc, PalavraDoc } from './db';
+
+export class ErroTrilha extends Error { constructor(public codigo: string, msg: string, public status = 400) { super(msg); } }
+
+// ---------- estado da trilha ----------
+export type StatusLicao = 'bloqueada' | 'disponivel' | 'concluida' | 'dominada' | 'em_producao';
+export interface LicaoNaTrilha { id: string | null; posicao: number; titulo: string; status: StatusLicao; atual: boolean; rachada: boolean; coroas: number; minutos: number; precisao: number | null }
+export interface ModuloNaTrilha {
+  id: string; ano: number; posicao: number; titulo: string; descricao: string | null; projeto: string | null; cenario: string | null;
+  liberado: boolean; licoes: LicaoNaTrilha[]; concluidas: number; total: number; publicadas: number;
+  chefao: { status: 'bloqueado' | 'disponivel' | 'vencido' | 'amanha'; estrelas: number };
+  habilidades: { id: string; nome: string; coroas: number }[];
+}
+
+export async function estadoTrilha(x: Ctx, materia: Materia): Promise<ModuloNaTrilha[]> {
+  const { c, user, dia, prefs } = x;
+  const [mods, licoes, prog, chef, dom, venc, habs] = await Promise.all([
+    c.modulos.find({ materia }).sort({ ano: 1, posicao: 1 }).toArray(),
+    c.licoes.find({ materia, status: 'publicado' }).sort({ posicao: 1 }).toArray(),
+    c.progresso.find({ userId: user._id, materia }).toArray(),
+    c.chefoes.find({ userId: user._id, moduloId: { $regex: `^${materia}-` }, terminadaEm: { $ne: null } }).toArray(),
+    c.dominio.find({ userId: user._id, habilidade: { $regex: `^${materia}\\.` } }).toArray(),
+    c.revisao.find({ userId: user._id, tipo: 'habilidade', vence: { $lt: dia } }, { projection: { itemId: 1 } }).toArray(),
+    c.habilidades.find({ materia }).toArray(),
+  ]);
+  const feitas = new Map(prog.filter(p => p.status === 'concluida').map(p => [p.licaoId, p]));
+  const coroas = new Map(dom.map(d => [d.habilidade, d.coroas]));
+  const rachadas = new Set(venc.map(v => v.itemId));
+  const nomeHab = new Map(habs.map(h => [h._id, h.nome]));
+  const out: ModuloNaTrilha[] = [];
+  let anteriorOk: boolean = true;
+  for (const m of mods) {
+    const doModulo = licoes.filter(l => l.moduloId === m._id);
+    const total = Math.max(m.titulos.length, doModulo.length) || 16;
+    const liberado: boolean = prefs.livre || anteriorOk;
+    let achouAtual = false;
+    const lista: LicaoNaTrilha[] = [];
+    for (let p = 1; p <= total; p++) {
+      const l = doModulo.find(d => d.posicao === p);
+      if (!l) { lista.push({ id: null, posicao: p, titulo: m.titulos[p - 1] ?? `Lição ${p}`, status: 'em_producao', atual: false, rachada: false, coroas: 0, minutos: 12, precisao: null }); continue; }
+      const cr = Math.min(...l.habilidades.map(h => coroas.get(h) ?? 0));
+      const feita = feitas.get(l._id);
+      let status: StatusLicao;
+      if (feita) status = cr >= 4 ? 'dominada' : 'concluida';
+      else if (!liberado) status = 'bloqueada';
+      else if (prefs.livre || !achouAtual) status = 'disponivel';
+      else status = 'bloqueada';
+      const atual = !feita && liberado && !achouAtual;
+      if (atual) achouAtual = true;
+      lista.push({ id: l._id, posicao: p, titulo: l.titulo, status, atual, rachada: !!feita && l.habilidades.some(h => rachadas.has(h)), coroas: Number.isFinite(cr) ? cr : 0, minutos: l.minutos, precisao: feita?.melhor ?? null });
+    }
+    const concluidas = lista.filter(l => l.status === 'concluida' || l.status === 'dominada').length;
+    const tent = chef.filter(t => t.moduloId === m._id);
+    const estrelas = Math.max(0, ...tent.map(t => t.estrelas));
+    const falhouHoje = tent.some(t => t.dia === dia && t.estrelas === 0) && estrelas === 0;
+    const todasFeitas = liberado && concluidas === total;
+    const chefao = { status: (estrelas > 0 ? 'vencido' : !todasFeitas ? 'bloqueado' : falhouHoje ? 'amanha' : 'disponivel') as ModuloNaTrilha['chefao']['status'], estrelas };
+    out.push({
+      id: m._id, ano: m.ano, posicao: m.posicao, titulo: m.titulo, descricao: m.descricao, projeto: m.projeto, cenario: m.cenario, liberado, licoes: lista, concluidas, total,
+      publicadas: doModulo.length, chefao, habilidades: m.habilidades.map(h => ({ id: h, nome: nomeHab.get(h) ?? h, coroas: coroas.get(h) ?? 0 })),
+    });
+    anteriorOk = liberado && estrelas > 0;
+  }
+  return out;
+}
+
+export async function proximasLicoes(x: Ctx) {
+  const out: Partial<Record<Materia, { id: string; titulo: string; minutos: number } | null>> = {};
+  const chefoes: { moduloId: string; titulo: string; materia: Materia }[] = [];
+  for (const m of MATERIA_IDS) {
+    const mods = await estadoTrilha(x, m);
+    const l = mods.flatMap(md => md.licoes).find(li => li.atual && li.id);
+    out[m] = l ? { id: l.id!, titulo: l.titulo, minutos: l.minutos } : null;
+    for (const md of mods) if (md.chefao.status === 'disponivel') chefoes.push({ moduloId: md.id, titulo: md.titulo, materia: m });
+  }
+  return { proximas: out, chefoes };
+}
+
+// ---------- exercício para o navegador ----------
+export interface ExercicioPublico {
+  slot: number; id: string; tipo: 'escolha' | 'numerica' | 'lacuna' | 'ordenar' | 'dissertativa' | 'codigo' | 'cartao';
+  materia: Materia; habilidade: string; dificuldade: number; enunciado: string; alternativas?: string[]; blocos?: string[];
+  dicas: string[]; linguagem?: string; codigoInicial?: string; testesVisiveis?: string; testesOcultos?: string; gerado: boolean; revisao: boolean;
+  palavra?: { word: string; pos: string; exampleEn: string; meaningPt: string; examplePt: string; nova: boolean };
+}
+
+function instanciar(ex: ExercicioDoc, seed: number) {
+  if (ex.tipo !== 'gerado') return null;
+  return gerar(ex.publico.gerador!, seed, ex.publico.params);
+}
+
+function embaralharBlocos(blocos: string[], seed: number) {
+  const r = rng(seed);
+  let b = r.shuffle(blocos);
+  if (b.every((v, i) => v === blocos[i])) b = [...b.slice(1), b[0]];
+  return b;
+}
+
+export function exercicioPublico(ex: ExercicioDoc, slot: number, seed: number): ExercicioPublico {
+  const g = instanciar(ex, seed);
+  const base = { slot, id: ex._id, materia: ex.materia, habilidade: ex.habilidade, dificuldade: ex.dificuldade, gerado: !!g, revisao: ex.revisao };
+  if (g) return { ...base, tipo: g.tipo, enunciado: g.enunciado, alternativas: g.alternativas, dicas: g.dicas };
+  return {
+    ...base, tipo: ex.tipo as ExercicioPublico['tipo'], enunciado: ex.publico.enunciado ?? '', alternativas: ex.publico.alternativas,
+    blocos: ex.tipo === 'ordenar' ? embaralharBlocos(ex.gabarito.blocos!, seed) : undefined, dicas: ex.publico.dicas,
+    linguagem: ex.publico.linguagem, codigoInicial: ex.publico.codigo_inicial, testesVisiveis: ex.publico.testes_visiveis,
+    // App pessoal: os testes ocultos rodam no navegador (seção 10.4). Num app multiusuário, rode-os no servidor.
+    testesOcultos: ex.publico.testes_ocultos,
+  };
+}
+
+function palavraPublica(p: PalavraDoc, slot: number, nova: boolean): ExercicioPublico {
+  return { slot, id: p._id, tipo: 'cartao', materia: 'ing', habilidade: 'ing.vocabulario', dificuldade: 1, enunciado: p.word, dicas: [], gerado: false, revisao: !nova,
+    palavra: { word: p.word, pos: p.pos, exampleEn: p.exampleEn, meaningPt: p.meaningPt, examplePt: p.examplePt, nova } };
+}
+
+// ---------- execuções ----------
+const SLOTS_CHEFAO = 15;
+
+async function exerciciosDisponiveis(x: Ctx, filtro: Record<string, unknown>) {
+  return x.c.exercicios.find({ ...filtro, status: 'publicado', flagged: false }).sort({ licaoId: 1, posicao: 1 }).toArray();
+}
+
+async function licaoAcessivel(x: Ctx, licao: LicaoDoc) {
+  const mods = await estadoTrilha(x, licao.materia);
+  const l = mods.flatMap(m => m.licoes).find(li => li.id === licao._id);
+  return !!l && l.status !== 'bloqueada' && l.status !== 'em_producao';
+}
+
+/** Quantos itens de revisão estão vencidos hoje (com o teto). */
+export async function revisaoPendente(x: Ctx, teto = TETO_REVISAO) {
+  return Math.min(teto, await x.c.revisao.countDocuments({ userId: x.user._id, vence: { $lte: x.dia } }));
+}
+
+export async function palavrasNovasHoje(x: Ctx) {
+  const semana = R.diaDaSemana(x.dia);
+  if (!x.prefs.inglesIntenso && (semana < 1 || semana > 4)) return 0;
+  const introduzidas = await x.c.revisao.countDocuments({ userId: x.user._id, tipo: 'palavra', introduzidaEm: x.dia } as never);
+  const restantes = PALAVRAS_POR_DIA - introduzidas;
+  if (restantes <= 0) return 0;
+  const conhecidas = await x.c.revisao.countDocuments({ userId: x.user._id, tipo: 'palavra' });
+  const total = await x.c.palavras.countDocuments();
+  return Math.max(0, Math.min(restantes, total - conhecidas));
+}
+
+export async function iniciarExecucao(x: Ctx, tipo: ExecucaoDoc['tipo'], ref: string | null, o: { diaRuim?: boolean; qtd?: number } = {}) {
+  const { c, user } = x;
+  const _id = new ObjectId();
+  const seed = (exId: string, extra = 0) => hashSeed(String(user._id), exId, String(_id), extra);
+  let itens: ItemExecucao[] = [];
+  let licao: LicaoDoc | null = null, modulo: ModuloDoc | null = null;
+
+  if (tipo === 'licao') {
+    licao = await c.licoes.findOne({ _id: ref!, status: 'publicado' });
+    if (!licao) throw new ErroTrilha('NOT_FOUND', 'Lição não encontrada.', 404);
+    if (!(await licaoAcessivel(x, licao))) throw new ErroTrilha('BLOQUEADA', 'Conclua a lição anterior (ou o chefão do módulo anterior) para liberar esta.', 403);
+    const exs = await exerciciosDisponiveis(x, { licaoId: licao._id });
+    itens = exs.map(e => ({ k: 'ex', exercicioId: e._id, seedBase: seed(e._id) }));
+    await c.progresso.updateOne({ userId: user._id, licaoId: licao._id }, { $setOnInsert: { moduloId: licao.moduloId, materia: licao.materia, status: 'em_andamento', precisao: null, melhor: null, iniciadaEm: x.agora, concluidaEm: null, diaConclusao: null } }, { upsert: true });
+  } else if (tipo === 'revisao') {
+    const st = await c.stats.findOne({ _id: user._id });
+    const retorno = st?.ultimoDiaAtivo ? R.diffDias(x.dia, st.ultimoDiaAtivo) >= 3 : false;
+    const teto = o.diaRuim ? TETO_DIA_RUIM : retorno ? TETO_RETORNO : TETO_REVISAO;
+    const devidos = await c.revisao.find({ userId: user._id, vence: { $lte: x.dia } }).sort({ vence: 1, prioridade: -1 }).limit(200).toArray();
+    // mais atrasados primeiro, depois habilidades fracas, depois palavras
+    const ordem = (i: ItemRevisaoDoc) => (i.tipo === 'palavra' ? 2 : i.tipo === 'habilidade' && i.sequencia < 2 ? 1 : 0);
+    const escolhidos = devidos.sort((a, b) => a.vence.localeCompare(b.vence) || ordem(a) - ordem(b)).slice(0, teto);
+    for (const it of escolhidos) {
+      if (it.tipo === 'palavra') { itens.push({ k: 'palavra', palavraId: it.itemId, nova: false }); continue; }
+      const ex = it.tipo === 'exercicio' ? await c.exercicios.findOne({ _id: it.itemId, status: 'publicado', flagged: false }) : await exercicioDaHabilidade(x, it.itemId, seed(it.itemId));
+      if (ex) itens.push({ k: 'ex', exercicioId: ex._id, seedBase: seed(ex._id, itens.length) });
+    }
+  } else if (tipo === 'chefao') {
+    modulo = await c.modulos.findOne({ _id: ref! });
+    if (!modulo) throw new ErroTrilha('NOT_FOUND', 'Módulo não encontrado.', 404);
+    const md = (await estadoTrilha(x, modulo.materia)).find(m => m.id === modulo!._id)!;
+    if (md.chefao.status === 'bloqueado') throw new ErroTrilha('BLOQUEADO', 'O chefão libera quando as 16 lições do módulo estão concluídas.', 403);
+    if (md.chefao.status === 'amanha') throw new ErroTrilha('AMANHA', 'Faça a revisão de reforço hoje. Uma nova tentativa, com questões diferentes, libera amanhã.', 403);
+    const doModulo = (await exerciciosDisponiveis(x, { moduloId: modulo._id })).filter(e => e.tipo !== 'dissertativa');
+    const anteriores = (await exerciciosDisponiveis(x, { materia: modulo.materia, moduloId: { $lt: modulo._id } })).filter(e => e.tipo !== 'dissertativa' && e.tipo !== 'codigo');
+    const r = rng(seed(modulo._id));
+    const pegar = (lista: ExercicioDoc[], n: number, maxCodigo = 1) => {
+      const out: ExercicioDoc[] = [], gerados = lista.filter(e => e.tipo === 'gerado');
+      let codigos = 0;
+      for (const e of r.shuffle(lista.filter(e => e.tipo !== 'gerado' && e.dificuldade >= 2))) { if (out.length >= n) break; if (e.tipo === 'codigo' && codigos++ >= maxCodigo) continue; out.push(e); }
+      for (let i = 0; out.length < n && gerados.length && i < n * 3; i++) out.push(gerados[i % gerados.length]); // geradores repetem com números novos
+      for (const e of r.shuffle(lista)) { if (out.length >= n) break; if (!out.includes(e) && e.tipo !== 'codigo') out.push(e); }
+      return out;
+    };
+    const lista = [...pegar(doModulo, anteriores.length ? 10 : SLOTS_CHEFAO), ...pegar(anteriores, 5, 0)];
+    itens = lista.slice(0, SLOTS_CHEFAO).map((e, i) => ({ k: 'ex', exercicioId: e._id, seedBase: seed(e._id, i) }));
+    await c.chefoes.insertOne({ _id: new ObjectId(), userId: user._id, moduloId: modulo._id, execucaoId: _id, acertos: 0, total: itens.length, estrelas: 0, dia: x.dia, iniciadaEm: x.agora, terminadaEm: null });
+  } else if (tipo === 'treino') {
+    // Prática livre, sem bloqueio da trilha. ref: "<habilidade>" | "hab:<id>" | "mod:<id>" | "mat:<m>" | "licao:<id>"
+    const [k, v] = ref?.includes(':') ? [ref.slice(0, ref.indexOf(':')), ref.slice(ref.indexOf(':') + 1)] : ['hab', ref ?? ''];
+    const filtro = k === 'mod' ? { moduloId: v } : k === 'mat' ? { materia: v } : k === 'licao' ? { licaoId: v } : { habilidade: v };
+    const exs = (await exerciciosDisponiveis(x, filtro)).filter(e => e.tipo !== 'dissertativa');
+    if (!exs.length) throw new ErroTrilha('NOT_FOUND', 'Ainda não há exercícios publicados aqui.', 404);
+    const qtd = Math.max(3, Math.min(30, o.qtd ?? 10));
+    const r = rng(seed(ref!)), gerados = exs.filter(e => e.tipo === 'gerado'), fixos = r.shuffle(exs.filter(e => e.tipo !== 'gerado'));
+    const lista = [...fixos.slice(0, gerados.length ? Math.ceil(qtd / 2) : qtd)];
+    // geradores repetem com números novos; sem geradores, os fixos podem repetir para completar
+    for (let i = 0; lista.length < qtd && (gerados.length || fixos.length); i++) lista.push(gerados.length ? gerados[i % gerados.length] : fixos[i % fixos.length]);
+    itens = r.shuffle(lista).map((e, i) => ({ k: 'ex', exercicioId: e._id, seedBase: seed(e._id, i) }));
+  } else if (tipo === 'vocabulario') {
+    const n = await palavrasNovasHoje(x);
+    const conhecidas = new Set((await c.revisao.find({ userId: user._id, tipo: 'palavra' }, { projection: { itemId: 1 } }).toArray()).map(i => i.itemId));
+    const novas = n ? (await c.palavras.find({}).sort({ rank: 1 }).toArray()).filter(p => !conhecidas.has(p._id)).slice(0, n) : [];
+    itens = novas.map(p => ({ k: 'palavra', palavraId: p._id, nova: true }));
+    const devidas = await c.revisao.find({ userId: user._id, tipo: 'palavra', vence: { $lte: x.dia } }).sort({ vence: 1 }).limit(20).toArray();
+    itens.push(...devidas.map(d => ({ k: 'palavra' as const, palavraId: d.itemId, nova: false })));
+  }
+
+  if (!itens.length && tipo !== 'licao') throw new ErroTrilha('VAZIO', tipo === 'revisao' ? 'Nada para revisar hoje. 🎉' : 'Nada para fazer aqui agora.', 409);
+  await c.execucoes.insertOne({ _id, userId: user._id, tipo, refId: ref, itens, dia: x.dia, iniciadaEm: x.agora, terminadaEm: null, combo: 0, maiorCombo: 0, diaRuim: !!o.diaRuim });
+  return { execucaoId: String(_id), tipo, licao: licao && licaoPublica(licao), modulo: modulo && { id: modulo._id, titulo: modulo.titulo, materia: modulo.materia }, itens: await publicarItens(x, itens) };
+}
+
+async function publicarItens(x: Ctx, itens: ItemExecucao[]) {
+  const exIds = itens.flatMap(i => (i.k === 'ex' ? [i.exercicioId] : [])), palIds = itens.flatMap(i => (i.k === 'palavra' ? [i.palavraId] : []));
+  const [exs, pals] = await Promise.all([x.c.exercicios.find({ _id: { $in: exIds } }).toArray(), x.c.palavras.find({ _id: { $in: palIds } }).toArray()]);
+  return itens.flatMap((it, slot) => {
+    if (it.k === 'ex') { const e = exs.find(d => d._id === it.exercicioId); return e ? [exercicioPublico(e, slot, it.seedBase)] : []; }
+    const p = pals.find(d => d._id === it.palavraId); return p ? [palavraPublica(p, slot, it.nova)] : [];
+  });
+}
+
+async function exercicioDaHabilidade(x: Ctx, habilidade: string, seed: number) {
+  const exs = await exerciciosDisponiveis(x, { habilidade, tipo: { $nin: ['dissertativa', 'codigo'] } });
+  if (!exs.length) return null;
+  const gerados = exs.filter(e => e.tipo === 'gerado');
+  return rng(seed).pick(gerados.length ? gerados : exs); // gerado volta com números novos
+}
+
+export const licaoPublica = (l: LicaoDoc) => ({
+  id: l._id, moduloId: l.moduloId, materia: l.materia, ano: l.ano, posicao: l.posicao, titulo: l.titulo, objetivos: l.objetivos, porQueImporta: l.porQueImporta,
+  explicacao: l.explicacao, exemplo: l.exemplo, resumo: l.resumo, minutos: l.minutos, fonte: l.fonte, licenca: l.licenca, habilidades: l.habilidades,
+});
+
+// ---------- correção ----------
+export type RespostaAluno =
+  | { indice: number } | { valor: string } | { texto: string; imagem?: { base64: string; mime: string } } | { ordem: string[] }
+  | { codigo: string; resultado: { testes: { ok: boolean }[]; erro?: unknown; tempoEsgotado?: boolean } } | { lembrou: boolean } | { pular: true };
+
+export interface Correcao {
+  correto: boolean | null; final: boolean; tentativa: number; xp: number; combo: number; bonusCombo: number;
+  explicacao: string | null; certa: string | null; erroComum: string | null; feedbackIA?: unknown;
+}
+
+async function carregar(x: Ctx, execucaoId: string) {
+  if (!ObjectId.isValid(execucaoId)) throw new ErroTrilha('NOT_FOUND', 'Execução não encontrada.', 404);
+  const ex = await x.c.execucoes.findOne({ _id: new ObjectId(execucaoId), userId: x.user._id });
+  if (!ex) throw new ErroTrilha('NOT_FOUND', 'Execução não encontrada.', 404);
+  return ex;
+}
+
+const umaTentativa = (t: ExecucaoDoc['tipo']) => t === 'revisao' || t === 'chefao';
+
+export async function responder(x: Ctx, execucaoId: string, slot: number, resposta: RespostaAluno, dicasVistas: number, nov: Novidades,
+  corrigirIA?: (ex: ExercicioDoc, r: { texto?: string; imagem?: { data: Buffer; mime: string } }, tentativa: number) => Promise<{ correto: boolean; feedback: unknown }>): Promise<Correcao> {
+  const { c, user } = x;
+  const exec = await carregar(x, execucaoId);
+  if (exec.terminadaEm) throw new ErroTrilha('TERMINADA', 'Esta sessão já terminou.', 409);
+  const item = exec.itens[slot];
+  if (!item) throw new ErroTrilha('INVALID_INPUT', 'Item inexistente.');
+  const anteriores = await c.submissoes.find({ execucaoId: exec._id, slot }).sort({ tentativa: 1 }).toArray();
+  if (anteriores.some(s => s.final)) throw new ErroTrilha('JA_RESPONDIDA', 'Você já respondeu esta questão.', 409);
+  const tentativa = anteriores.length + 1;
+
+  // ---- cartão de vocabulário ----
+  if (item.k === 'palavra') {
+    if (!('lembrou' in resposta)) throw new ErroTrilha('INVALID_INPUT', 'Resposta inválida.');
+    const p = await c.palavras.findOne({ _id: item.palavraId });
+    await c.submissoes.insertOne({ _id: new ObjectId(), userId: user._id, execucaoId: exec._id, slot, exercicioId: null, palavraId: item.palavraId, contexto: exec.tipo, tentativa: 1, dicas: 0, resposta, params: null, correto: resposta.lembrou, final: true, xp: 0, criadaEm: x.agora, dia: x.dia });
+    await agendarItem(x, 'palavra', item.palavraId, item.nova ? (resposta.lembrou ? 'acertou' : 'errou') : resposta.lembrou ? 'acertou' : 'errou', { introduzidaEm: item.nova ? x.dia : undefined });
+    if (item.nova) { await incrementar(x, 'palavrasEstudadas'); await progredirMissao(x, 'semana_32_palavras', 1, 'inc', nov); }
+    const feitosHoje = await c.submissoes.countDocuments({ userId: user._id, dia: x.dia, palavraId: { $exists: true } });
+    let xp = 0;
+    if (feitosHoje % 10 === 0) xp = await concederXP(x, { quantia: R.XP.cartoes10, motivo: 'cartoes10', fonteTipo: 'dia', fonteId: `${x.dia}:${feitosHoje / 10}`, materia: 'ing' }, nov);
+    await contarPalavras3(x);
+    if (exec.tipo === 'revisao') await checarRevisaoZerada(x, nov);
+    return { correto: resposta.lembrou, final: true, tentativa: 1, xp, combo: exec.combo, bonusCombo: 0, explicacao: p ? `${p.meaningPt}. ${p.examplePt}` : null, certa: p?.meaningPt ?? null, erroComum: null };
+  }
+
+  const ex = await c.exercicios.findOne({ _id: item.exercicioId });
+  if (!ex) throw new ErroTrilha('NOT_FOUND', 'Exercício não encontrado.', 404);
+  const g = instanciar(ex, item.seedBase);
+  const tipoReal = g?.tipo ?? ex.tipo;
+  let correto: boolean | null = false, erroComum: string | null = null, feedbackIA: unknown, certa: string | null = null;
+
+  if ('pular' in resposta) correto = null;
+  else if (tipoReal === 'escolha' && 'indice' in resposta) {
+    const certaIdx = g ? g.correta! : ex.gabarito.correta!;
+    const alts = g ? g.alternativas! : ex.publico.alternativas!;
+    correto = resposta.indice === certaIdx;
+    certa = alts[certaIdx];
+    if (!correto && !g) erroComum = ex.gabarito.erros?.[resposta.indice] ?? null;
+  } else if (tipoReal === 'numerica' && 'valor' in resposta) {
+    const gab = g ? g.resposta! : ex.gabarito.resposta!;
+    correto = corrigirNumerica(resposta.valor, gab, g?.tolerancia ?? ex.gabarito.tolerancia ?? 0.001);
+    certa = typeof gab === 'number' ? gab.toLocaleString('pt-BR', { maximumFractionDigits: 4 }) : gab;
+  } else if (tipoReal === 'lacuna' && 'valor' in resposta) {
+    correto = corrigirLacuna(resposta.valor, ex.gabarito.respostas!, ex.materia === 'ing' ? 'en' : 'pt');
+    certa = ex.gabarito.respostas![0];
+  } else if (tipoReal === 'ordenar' && 'ordem' in resposta) {
+    correto = corrigirOrdenar(resposta.ordem, ex.gabarito.blocos!);
+    certa = ex.gabarito.blocos!.join(' → ');
+  } else if (tipoReal === 'codigo' && 'codigo' in resposta) {
+    const esperado = `${ex.publico.testes_visiveis}\n${ex.publico.testes_ocultos}`.split('\n').filter(l => l.trim() && !l.trim().startsWith('#')).length;
+    const t = resposta.resultado.testes;
+    correto = !resposta.resultado.erro && !resposta.resultado.tempoEsgotado && t.length === esperado && t.every(r => r.ok);
+    if (correto && anteriores.some(s => s.correto === false)) { await incrementar(x, 'codigoCorrigido'); await avaliarConquistas(x, 'codigo', nov); }
+  } else if (tipoReal === 'dissertativa' && 'texto' in resposta) {
+    if (!corrigirIA) throw new ErroTrilha('SEM_IA', 'Correção por IA indisponível.');
+    const img = resposta.imagem ? { data: Buffer.from(resposta.imagem.base64, 'base64'), mime: resposta.imagem.mime } : undefined;
+    if (img && img.data.length > 4 * 1024 * 1024) throw new ErroTrilha('INVALID_INPUT', 'Imagem grande demais (máx. 4 MB).');
+    const r = await corrigirIA(ex, { texto: resposta.texto || undefined, imagem: img }, tentativa);
+    correto = r.correto; feedbackIA = r.feedback;
+  } else throw new ErroTrilha('INVALID_INPUT', 'Resposta inválida para este tipo de exercício.');
+
+  const dicas = Math.max(dicasVistas, tentativa - 1);
+  const final = correto !== false || umaTentativa(exec.tipo) || tentativa >= 3;
+  // combo: acertos seguidos de primeira
+  let combo = exec.combo;
+  if (correto && tentativa === 1 && dicas === 0) combo++; else if (correto !== null) combo = 0;
+  const bonus = correto ? R.bonusCombo(combo) : 0;
+  let xp = 0;
+  if (correto && exec.tipo !== 'chefao') {
+    xp = await concederXP(x, { quantia: R.xpExercicio(dicas) + bonus, motivo: 'exercicio', fonteTipo: 'submissao', fonteId: `${exec._id}:${slot}`, materia: ex.materia }, nov);
+  }
+  await c.submissoes.insertOne({ _id: new ObjectId(), userId: user._id, execucaoId: exec._id, slot, exercicioId: ex._id, contexto: exec.tipo, tentativa, dicas, resposta: 'imagem' in resposta ? { texto: resposta.texto, imagem: true } : resposta, params: g ? { seed: item.seedBase } : null, correto: correto ?? false, final, xp, feedbackIA, criadaEm: x.agora, dia: x.dia });
+  await c.execucoes.updateOne({ _id: exec._id }, { $set: { combo }, $max: { maiorCombo: combo } });
+  await progredirMissao(x, 'acerte_5_seguidos', combo, 'max', nov);
+  if (correto !== null) {
+    if (correto && tentativa === 1 && dicas === 0) { await incrementar(x, 'semDicaSeguidos'); const st = await c.stats.findOne({ _id: user._id }); await incrementar(x, 'semDicaRecorde', st?.contadores.semDicaSeguidos ?? 0, 'max'); }
+    else await incrementar(x, 'semDicaSeguidos', 0, 'set');
+    await avaliarConquistas(x, 'exercicio', nov);
+  }
+
+  if (final && correto !== null) {
+    await registrarDominio(x, ex.habilidade, !!correto && tentativa <= 2);
+    const res: Resultado = !correto ? 'errou' : dicas > 0 ? 'dificil' : 'acertou';
+    if (exec.tipo === 'licao' && !correto) {
+      // errou na lição: volta amanhã (gerado volta como habilidade, com números novos)
+      if (ex.tipo === 'gerado') await agendarItem(x, 'habilidade', ex.habilidade, 'errou');
+      else await agendarItem(x, 'exercicio', ex._id, 'errou');
+    }
+    if (exec.tipo === 'revisao') {
+      const itemRev = await c.revisao.findOne({ userId: user._id, tipo: 'exercicio', itemId: ex._id, vence: { $lte: x.dia } })
+        ?? await c.revisao.findOne({ userId: user._id, tipo: 'habilidade', itemId: ex.habilidade, vence: { $lte: x.dia } });
+      if (itemRev) await agendarItem(x, itemRev.tipo, itemRev.itemId, res);
+      if (!correto && itemRev?.tipo === 'exercicio') await agendarItem(x, 'habilidade', ex.habilidade, 'errou'); // errar na revisão zera as coroas
+      await checarRevisaoZerada(x, nov);
+    }
+    if (exec.tipo === 'chefao' && correto) await c.chefoes.updateOne({ execucaoId: exec._id }, { $inc: { acertos: 1 } });
+  }
+
+  const explicacao = final || correto ? (g?.explicacao ?? ex.explicacao) : null;
+  return { correto, final, tentativa, xp, combo, bonusCombo: bonus, explicacao, certa: final ? certa : null, erroComum, feedbackIA };
+}
+
+/** Atualiza (ou cria) o item da fila de revisão e as coroas da habilidade. */
+async function agendarItem(x: Ctx, tipo: ItemRevisaoDoc['tipo'], itemId: string, r: Resultado, extra: { introduzidaEm?: string } = {}) {
+  const { c, user } = x;
+  const atual = await c.revisao.findOne({ userId: user._id, tipo, itemId });
+  const novo = agendar(atual ?? novoItem(), r);
+  await c.revisao.updateOne({ userId: user._id, tipo, itemId }, {
+    $set: { vence: R.somaDias(x.dia, novo.intervalo), intervalo: novo.intervalo, ease: novo.ease, sequencia: novo.sequencia, atualizadoEm: x.agora, prioridade: r === 'errou' ? 1 : 0 },
+    $inc: { lapsos: r === 'errou' && atual ? 1 : 0 }, ...(extra.introduzidaEm ? { $setOnInsert: { introduzidaEm: extra.introduzidaEm } } : {}),
+  }, { upsert: true });
+  if (tipo === 'habilidade') {
+    await c.dominio.updateOne({ userId: user._id, habilidade: itemId }, { $set: { coroas: R.coroas(novo.sequencia), atualizadoEm: x.agora }, $setOnInsert: { ultimos: [] } }, { upsert: true });
+    await contarCoroas(x);
+  }
+  return novo;
+}
+
+async function registrarDominio(x: Ctx, habilidade: string, acertou: boolean) {
+  await x.c.dominio.updateOne({ userId: x.user._id, habilidade }, { $push: { ultimos: { $each: [acertou], $slice: -20 } }, $set: { atualizadoEm: x.agora }, $setOnInsert: { coroas: 0 } }, { upsert: true });
+}
+
+async function contarCoroas(x: Ctx) {
+  const doms = await x.c.dominio.find({ userId: x.user._id }).toArray();
+  await incrementar(x, 'habilidades5', doms.filter(d => d.coroas >= 5).length, 'set');
+  const fracoes = await x.c.habilidades.find({ _id: { $regex: '^mat\\.fracoes\\.' } }).toArray();
+  const ok = fracoes.length > 0 && fracoes.every(f => (doms.find(d => d.habilidade === f._id)?.coroas ?? 0) >= 4);
+  await incrementar(x, 'fracoesDominadas', ok ? 1 : 0, 'set');
+}
+async function contarPalavras3(x: Ctx) {
+  await incrementar(x, 'palavras3', await x.c.revisao.countDocuments({ userId: x.user._id, tipo: 'palavra', sequencia: { $gte: 3 } }), 'set');
+}
+
+async function checarRevisaoZerada(x: Ctx, nov: Novidades) {
+  if ((await x.c.revisao.countDocuments({ userId: x.user._id, vence: { $lte: x.dia } })) > 0) return;
+  const ganho = await concederXP(x, { quantia: R.XP.revisaoZerada, motivo: 'revisao_zerada', fonteTipo: 'dia', fonteId: x.dia }, nov);
+  if (!ganho) return;
+  await marcarDia(x, { revisaoZerada: true }, nov);
+  await progredirMissao(x, 'zere_revisao', 1, 'inc', nov);
+  const ontem = await x.c.atividade.findOne({ userId: x.user._id, dia: R.somaDias(x.dia, -1) });
+  const st = await x.c.stats.findOne({ _id: x.user._id });
+  const seguidos = ontem?.revisaoZerada ? (st?.contadores.revisaoZeradaSeguidos ?? 0) + 1 : 1;
+  await incrementar(x, 'revisaoZeradaSeguidos', seguidos, 'set');
+  await incrementar(x, 'revisaoZeradaRecorde', seguidos, 'max');
+  await avaliarConquistas(x, 'revisao', nov);
+}
+
+// ---------- conclusão ----------
+export async function concluir(x: Ctx, execucaoId: string, nov: Novidades) {
+  const { c, user } = x;
+  const exec = await carregar(x, execucaoId);
+  const subs = await c.submissoes.find({ execucaoId: exec._id }).toArray();
+  const finais = exec.itens.map((_, slot) => subs.filter(s => s.slot === slot).sort((a, b) => b.tentativa - a.tentativa)[0]).filter(Boolean);
+  const avaliadas = finais.filter(s => !(s.resposta && typeof s.resposta === 'object' && 'pular' in s.resposta));
+  const acertos = avaliadas.filter(s => s.correto && s.tentativa <= 2).length;
+  const primeira = avaliadas.filter(s => s.correto && s.tentativa === 1 && s.dicas === 0).length;
+  const total = avaliadas.length;
+  const precisao = total ? acertos / total : 0;
+  const minutos = Math.max(1, Math.min(60, Math.round((x.agora.getTime() - exec.iniciadaEm.getTime()) / 6e4)));
+  const xpAntes = subs.reduce((s, d) => s + d.xp, 0);
+  let resultado: Record<string, unknown> = { acertos, total, precisao, primeira, minutos, maiorCombo: exec.maiorCombo };
+  const primeiraVez = !exec.terminadaEm;
+  if (primeiraVez) await c.execucoes.updateOne({ _id: exec._id }, { $set: { terminadaEm: x.agora } });
+
+  if (exec.tipo === 'licao' && primeiraVez) {
+    const licao = (await c.licoes.findOne({ _id: exec.refId! }))!;
+    const concluida = precisao >= R.LIMIAR_LICAO || total === 0;
+    resultado = { ...resultado, concluida, limiar: R.LIMIAR_LICAO };
+    if (concluida) {
+      const antes = await c.progresso.findOneAndUpdate({ userId: user._id, licaoId: licao._id },
+        { $set: { status: 'concluida', precisao, concluidaEm: x.agora }, $max: { melhor: precisao } }, { returnDocument: 'before' });
+      if (!antes?.diaConclusao) await c.progresso.updateOne({ userId: user._id, licaoId: licao._id }, { $set: { diaConclusao: x.dia } });
+      await concederXP(x, { quantia: R.XP.licao, motivo: 'licao', fonteTipo: 'licao', fonteId: licao._id, materia: licao.materia }, nov);
+      const perfeita = total > 0 && primeira === total;
+      if (perfeita) { await concederXP(x, { quantia: R.XP.licaoPerfeita, motivo: 'licao_perfeita', fonteTipo: 'licao', fonteId: licao._id, materia: licao.materia }, nov); await incrementar(x, 'licoesPerfeitas'); }
+      if (subs.every(s => s.dicas === 0)) await progredirMissao(x, 'licao_sem_dica', 1, 'inc', nov);
+      await marcarDia(x, { licao: licao.materia, minutos, diaRuim: exec.diaRuim }, nov);
+      await incrementar(x, 'licoes');
+      await progredirMissao(x, 'duas_licoes', 1, 'inc', nov);
+      // 1 item por habilidade da lição, mesmo acertado: constrói as coroas
+      const coroas: Record<string, number> = {};
+      for (const h of licao.habilidades) {
+        const exsHab = await c.exercicios.find({ licaoId: licao._id, habilidade: h }, { projection: { _id: 1 } }).toArray();
+        const ids = new Set(exsHab.map(e => e._id));
+        const doHab = finais.filter(s => s.exercicioId && ids.has(s.exercicioId));
+        const ok = doHab.length === 0 || doHab.every(s => s.correto && s.tentativa <= 2);
+        const ja = await c.revisao.findOne({ userId: user._id, tipo: 'habilidade', itemId: h });
+        coroas[h] = R.coroas(ja && ok ? ja.sequencia : (await agendarItem(x, 'habilidade', h, ok ? 'acertou' : 'errou')).sequencia);
+      }
+      resultado.coroas = coroas;
+      await avaliarConquistas(x, 'licao', nov);
+      await avaliarConquistas(x, 'coroas', nov);
+    } else {
+      await marcarDia(x, { minutos }, nov);
+    }
+  } else if (exec.tipo === 'chefao' && primeiraVez) {
+    const t = (await c.chefoes.findOne({ execucaoId: exec._id }))!;
+    const estrelas = R.estrelasChefao(acertos, total);
+    await c.chefoes.updateOne({ _id: t._id }, { $set: { acertos, estrelas, terminadaEm: x.agora } });
+    const mod = (await c.modulos.findOne({ _id: t.moduloId }))!;
+    if (estrelas > 0) {
+      await concederXP(x, { quantia: R.XP.chefao, motivo: 'chefao', fonteTipo: 'modulo', fonteId: mod._id, materia: mod.materia }, nov);
+      for (let k = 1; k <= estrelas; k++) await concederXP(x, { quantia: R.XP.chefaoEstrela, motivo: 'chefao_estrela', fonteTipo: 'modulo', fonteId: `${mod._id}:${k}`, materia: mod.materia }, nov);
+      await incrementar(x, 'chefoes');
+      await progredirMissao(x, 'semana_chefao', 1, 'inc', nov);
+      if (estrelas === 3) { await incrementar(x, 'chefaoPerfeito'); await concederCristais(x, 30, 'chefao_3', mod._id, nov); }
+      // Ano 1 concluído numa matéria?
+      const mods = await estadoTrilha(x, mod.materia);
+      if (mods.filter(m => m.ano === 1).every(m => m.chefao.estrelas > 0)) await incrementar(x, 'ano1Concluido', 1, 'set');
+      await avaliarConquistas(x, 'chefao', nov);
+    } else {
+      // revisão de reforço com as habilidades erradas, para hoje
+      const erradas = new Set<string>();
+      for (const s of finais) if (!s.correto && s.exercicioId) { const e = await c.exercicios.findOne({ _id: s.exercicioId }); if (e) erradas.add(e.habilidade); }
+      for (const h of erradas) await c.revisao.updateOne({ userId: user._id, tipo: 'habilidade', itemId: h }, { $set: { vence: x.dia, prioridade: 2, atualizadoEm: x.agora }, $setOnInsert: { intervalo: 0, ease: 2.5, sequencia: 0, lapsos: 0 } }, { upsert: true });
+      resultado.reforco = [...erradas];
+    }
+    resultado = { ...resultado, estrelas, moduloId: mod._id };
+    await marcarDia(x, { minutos }, nov);
+  } else if (primeiraVez) {
+    if (exec.tipo === 'vocabulario') await marcarDia(x, { vocabulario: true, minutos }, nov);
+    else await marcarDia(x, { minutos, diaRuim: exec.diaRuim }, nov);
+  }
+  const xpTotal = (await c.xp.aggregate<{ t: number }>([{ $match: { userId: user._id, criadoEm: { $gte: exec.iniciadaEm } } }, { $group: { _id: null, t: { $sum: '$quantia' } } }]).toArray())[0]?.t ?? xpAntes;
+  if (primeiraVez) await c.execucoes.updateOne({ _id: exec._id }, { $set: { resultado } });
+  return { ...(exec.resultado ?? {}), ...resultado, xp: xpTotal, tipo: exec.tipo };
+}
+
+/** Habilidades com acerto < 60% nas últimas 20 tentativas, ou com 3+ lapsos (seção 11.4). */
+export async function pontosFracos(x: Ctx) {
+  const [doms, lapsos, habs] = await Promise.all([
+    x.c.dominio.find({ userId: x.user._id }).toArray(),
+    x.c.revisao.find({ userId: x.user._id, tipo: { $ne: 'palavra' }, lapsos: { $gte: 3 } }).toArray(),
+    x.c.habilidades.find({}).toArray(),
+  ]);
+  const nome = new Map(habs.map(h => [h._id, h.nome]));
+  return doms.map(d => ({ habilidade: d.habilidade, nome: nome.get(d.habilidade) ?? d.habilidade, materia: d.habilidade.split('.')[0] as Materia, tentativas: d.ultimos.length, precisao: d.ultimos.length ? d.ultimos.filter(Boolean).length / d.ultimos.length : 1, lapsos: lapsos.find(l => l.itemId === d.habilidade)?.lapsos ?? 0, coroas: d.coroas }))
+    .filter(d => (d.tentativas >= 5 && d.precisao < 0.6) || d.lapsos >= 3)
+    .sort((a, b) => a.precisao - b.precisao);
+}
+
+export const nomeMateria = (m: Materia) => MATERIAS[m].nome;

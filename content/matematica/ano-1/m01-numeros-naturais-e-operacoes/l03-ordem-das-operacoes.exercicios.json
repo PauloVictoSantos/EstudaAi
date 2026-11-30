@@ -1,0 +1,71 @@
+[
+  {
+    "id": "mat-1-01-03-e1",
+    "tipo": "escolha",
+    "dificuldade": 1,
+    "habilidade": "mat.nat.ordem-das-operacoes",
+    "enunciado": "Quanto é $2 + 3 \\times 4$?",
+    "alternativas": ["20", "14", "24", "9"],
+    "correta": 1,
+    "erro_de_cada_alternativa": ["fez da esquerda para a direita", null, "multiplicou tudo", "somou todos os números"],
+    "dicas": ["A multiplicação vem antes da adição.", "Calcule 3 × 4 primeiro."],
+    "explicacao": "3 × 4 = 12, depois 2 + 12 = 14."
+  },
+  {
+    "id": "mat-1-01-03-e2",
+    "tipo": "numerica",
+    "dificuldade": 1,
+    "habilidade": "mat.nat.ordem-das-operacoes",
+    "enunciado": "Calcule: $(2 + 3) \\times 4$",
+    "resposta": 20,
+    "verificacao_python": "(2 + 3) * 4",
+    "dicas": ["O que está entre parênteses é feito primeiro.", "2 + 3 = 5. E agora?"],
+    "explicacao": "Parênteses: 2 + 3 = 5. Depois 5 × 4 = 20."
+  },
+  {
+    "id": "mat-1-01-03-e3",
+    "tipo": "gerado",
+    "gerador": "nat.ordem_operacoes",
+    "dificuldade": 2,
+    "habilidade": "mat.nat.ordem-das-operacoes"
+  },
+  {
+    "id": "mat-1-01-03-e4",
+    "tipo": "escolha",
+    "dificuldade": 3,
+    "habilidade": "mat.nat.ordem-das-operacoes",
+    "enunciado": "Quanto é $24 \\div 4 \\times 2$?",
+    "alternativas": ["3", "12", "6", "48"],
+    "correta": 1,
+    "erro_de_cada_alternativa": ["fez a multiplicação antes da divisão", null, "parou na divisão", "multiplicou tudo"],
+    "dicas": ["Multiplicação e divisão têm a mesma prioridade.", "Faça da esquerda para a direita: primeiro 24 ÷ 4."],
+    "explicacao": "Mesma prioridade, da esquerda para a direita: 24 ÷ 4 = 6, depois 6 × 2 = 12."
+  },
+  {
+    "id": "mat-1-01-03-e5",
+    "tipo": "gerado",
+    "gerador": "nat.operacoes",
+    "dificuldade": 3,
+    "habilidade": "mat.nat.operacoes"
+  },
+  {
+    "id": "mat-1-01-03-e6",
+    "tipo": "numerica",
+    "dificuldade": 4,
+    "habilidade": "mat.nat.ordem-das-operacoes",
+    "enunciado": "Ana comprou 3 cadernos de R$ 12 e 2 canetas de R$ 4. Pagou com R$ 50. Escreva a expressão e calcule o troco, em reais.",
+    "resposta": 6,
+    "verificacao_python": "50 - (3 * 12 + 2 * 4)",
+    "dicas": ["O troco é: valor pago − total da compra. O total da compra precisa estar entre parênteses.", "50 − (3 × 12 + 2 × 4). Resolva primeiro o que está dentro dos parênteses."],
+    "explicacao": "50 − (3 × 12 + 2 × 4) = 50 − (36 + 8) = 50 − 44 = 6. O troco é R$ 6."
+  },
+  {
+    "id": "mat-1-01-03-e7",
+    "tipo": "gerado",
+    "gerador": "nat.valor_posicional",
+    "params": { "digitos": [6, 7] },
+    "dificuldade": 2,
+    "habilidade": "mat.nat.valor-posicional",
+    "revisao": true
+  }
+]

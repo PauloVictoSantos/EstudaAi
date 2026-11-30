@@ -4,6 +4,8 @@ import { requireUser } from '@/lib/auth';
 import { cols, ObjectId } from '@/lib/db';
 import { countWords } from '@/lib/essay';
 import { awardXp } from '@/lib/progress';
+import { avaliarConquistas, concederXP, criarCtx, incrementar, progredirMissao } from '@/lib/gamificacao/motor';
+import { XP } from '@/lib/gamificacao/regras';
 
 const c = z.number().min(0).max(200);
 const Body = z.object({ themeTitle: z.string(), mode: z.string(), text: z.string().min(1).max(20000), comps: z.object({ c1: c, c2: c, c3: c, c4: c, c5: c }) });
@@ -26,7 +28,16 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ error: 'INVALID_INPUT' }, { status: 400 });
   const b = parsed.data, { essays } = await cols();
   const doc = { _id: new ObjectId(), userId: user._id, ...b, total: Object.values(b.comps).reduce((x, y) => x + y, 0), words: countWords(b.text), createdAt: new Date() };
+  const ultimas = await essays.find({ userId: user._id }).sort({ createdAt: -1 }).limit(3).toArray();
   await essays.insertOne(doc);
-  const xp = await awardXp(user, 'essay');
+  const xp = await awardXp(user, 'essay', doc.createdAt, String(doc._id));
+  // +20 XP se superar a média das últimas 3 (seção 5.2); contadores das conquistas Redator e Nota 900
+  const x = await criarCtx(user), nov = xp.novidades;
+  const media = ultimas.length ? ultimas.reduce((a, e) => a + e.total, 0) / ultimas.length : Infinity;
+  if (doc.total > media) xp.gained += await concederXP(x, { quantia: XP.redacaoSuperou, motivo: 'redacao_superou', fonteTipo: 'essay', fonteId: String(doc._id), materia: 'por' }, nov);
+  await incrementar(x, 'redacoes');
+  await incrementar(x, 'maiorRedacao', doc.total, 'max');
+  await progredirMissao(x, 'semana_redacao', 1, 'inc', nov);
+  await avaliarConquistas(x, 'redacao', nov);
   return NextResponse.json({ version: view(doc), xp });
 }

@@ -21,7 +21,7 @@ export default function LoginPage() {
     setBusy(true);
     try {
       const r = await api<{ hasExam: boolean }>('/api/auth/login', { method: 'POST', json: { email, password: pw, create } });
-      router.push(r.hasExam ? '/prova' : '/onboarding');
+      router.push('/hoje');
     } catch (err) { setErrs({ form: (err as Error).message }); setBusy(false); }
   };
 
@@ -35,9 +35,9 @@ export default function LoginPage() {
       <main style={{ flex: 1, display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,320px),1fr))', maxWidth: 960, width: '100%', margin: '0 auto' }}>
         <Stagger as="section" style={{ padding: 'var(--space-8) var(--space-4)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: 'var(--space-3)' }} delay={0.08}>
           <motion.span variants={item} style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 99, background: 'var(--color-accent-100)', color: 'var(--color-accent-800)', fontSize: 12 }}>
-            <Icon name="graduation-cap" size={14} />ENEM · Concursos · Outras provas
+            <Icon name="graduation-cap" size={14} />Matemática · Português · Programação · Inglês
           </motion.span>
-          <motion.h1 variants={item} style={{ margin: 0, fontSize: 'clamp(34px,8vw,56px)', textWrap: 'balance' }}>Estude no seu ritmo. Chegue calmo no dia da prova.</motion.h1>
+          <motion.h1 variants={item} style={{ margin: 0, fontSize: 'clamp(34px,8vw,56px)', textWrap: 'balance' }}>Estude no seu ritmo. Um pouco todo dia, por 5 anos.</motion.h1>
           <motion.p variants={item} className="text-muted" style={{ maxWidth: '40ch' }}>Questões reais das provas anteriores que se ajustam ao seu nível, redação corrigida enquanto você escreve e um plano semanal até a data da prova.</motion.p>
         </Stagger>
         <motion.form initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease, delay: 0.2 }} noValidate onSubmit={e => { e.preventDefault(); submit(false); }}

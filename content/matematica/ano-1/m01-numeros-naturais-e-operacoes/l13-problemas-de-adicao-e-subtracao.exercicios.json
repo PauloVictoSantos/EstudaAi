@@ -1,0 +1,109 @@
+[
+  {
+    "id": "mat-1-01-13-e1",
+    "tipo": "escolha",
+    "dificuldade": 1,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Maria comprou 5 maçãs e depois comprou mais 3. Quantas maçãs ela tem no total?",
+    "dicas": [
+      "A palavra 'total' sugere qual operação matemática.",
+      "Comece com as 5 maçãs e adicione as 3 que ela comprou depois."
+    ],
+    "explicacao": "Para encontrar o total, você deve somar as maçãs que Maria comprou: $5 + 3 = 8$. Portanto, Maria tem 8 maçãs no total.",
+    "alternativas": [
+      "5",
+      "3",
+      "8",
+      "2"
+    ],
+    "correta": 2,
+    "erro_de_cada_alternativa": [
+      "Você considerou apenas o primeiro valor, ignorando a adição.",
+      "Você considerou apenas o segundo valor, ignorando a adição.",
+      null,
+      "Você subtraiu os valores em vez de adicioná-los."
+    ]
+  },
+  {
+    "id": "mat-1-01-13-e2",
+    "tipo": "numerica",
+    "dificuldade": 1,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Pedro tinha 10 lápis e deu 4 para seu irmão. Quantos lápis Pedro tem agora?",
+    "dicas": [
+      "A ação de 'dar' algo indica que a quantidade diminuiu.",
+      "Comece com o número inicial de lápis e retire a quantidade que foi dada."
+    ],
+    "explicacao": "Quando Pedro 'deu' lápis, a quantidade diminuiu. Então, você subtrai: $10 - 4 = 6$. Pedro tem 6 lápis agora.",
+    "resposta": 6,
+    "tolerancia": 0,
+    "verificacao_python": "10 - 4"
+  },
+  {
+    "id": "mat-1-01-13-e3",
+    "tipo": "gerado",
+    "gerador": "nat.operacoes",
+    "dificuldade": 2,
+    "habilidade": "mat.nat.operacoes"
+  },
+  {
+    "id": "mat-1-01-13-e4",
+    "tipo": "lacuna",
+    "dificuldade": 2,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Para encontrar o total de objetos quando juntamos duas coleções, usamos a operação de ___.",
+    "dicas": [
+      "A palavra 'juntar' é a chave para identificar a operação.",
+      "Pense na operação que une quantidades."
+    ],
+    "explicacao": "Quando 'juntamos' coleções, estamos adicionando os itens. A operação correta é a adição (ou soma).",
+    "respostas": [
+      "adição",
+      "soma"
+    ]
+  },
+  {
+    "id": "mat-1-01-13-e5",
+    "tipo": "numerica",
+    "dificuldade": 3,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Uma loja vendeu 45 camisetas na segunda-feira e 32 na terça-feira. Na quarta-feira, 18 camisetas foram devolvidas. Quantas camisetas foram vendidas no total, considerando as devoluções?",
+    "dicas": [
+      "Vendas aumentam o total, devoluções diminuem.",
+      "Some as vendas dos dois dias e depois subtraia as devoluções."
+    ],
+    "explicacao": "Primeiro, some as vendas: $45 + 32 = 77$. Depois, subtraia as devoluções: $77 - 18 = 59$. No total, 59 camisetas foram vendidas.",
+    "resposta": 59,
+    "tolerancia": 0,
+    "verificacao_python": "45 + 32 - 18"
+  },
+  {
+    "id": "mat-1-01-13-e6",
+    "tipo": "numerica",
+    "dificuldade": 4,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Um fazendeiro tinha 120 ovelhas. Ele vendeu 35 ovelhas para um vizinho e comprou 20 novas ovelhas. Se 5 ovelhas fugiram, quantas ovelhas o fazendeiro tem agora?",
+    "dicas": [
+      "Analise cada evento separadamente: venda, compra e fuga, e como cada um afeta o total de ovelhas.",
+      "Comece com 120. Subtraia as que vendeu, adicione as que comprou e subtraia as que fugiram."
+    ],
+    "explicacao": "Comece com 120 ovelhas. Vendeu 35: $120 - 35 = 85$. Comprou 20: $85 + 20 = 105$. Fugiram 5: $105 - 5 = 100$. O fazendeiro tem 100 ovelhas.",
+    "resposta": 100,
+    "tolerancia": 0,
+    "verificacao_python": "120 - 35 + 20 - 5"
+  },
+  {
+    "id": "mat-1-01-13-e7",
+    "tipo": "gerado",
+    "gerador": "nat.valor_posicional",
+    "params": {
+      "digitos": [
+        4,
+        6
+      ]
+    },
+    "dificuldade": 2,
+    "habilidade": "mat.nat.valor-posicional",
+    "revisao": true
+  }
+]

@@ -1,16 +1,25 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, Space_Grotesk } from 'next/font/google';
 import { Providers } from '@/components/Providers';
+import 'katex/dist/katex.min.css';
 import './globals.css';
+import './trilha.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 const grotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-grotesk', weight: ['500', '700'] });
 
-export const metadata: Metadata = { title: 'EstudaAI', description: 'Estude no seu ritmo com questões reais das provas.', manifest: '/manifest.json' };
-export const viewport: Viewport = { themeColor: '#ec3013', width: 'device-width', initialScale: 1 };
+export const metadata: Metadata = {
+  title: 'EstudaAI',
+  description: 'Sua trilha de 5 anos: Matemática, Português, Programação e Inglês, e questões reais do ENEM.',
+  manifest: '/manifest.json',
+  icons: { icon: '/icon.svg', apple: '/icon-192.png' },
+  appleWebApp: { capable: true, title: 'EstudaAI', statusBarStyle: 'default' },
+};
+// interactiveWidget: o botão principal sobe junto com o teclado virtual (seção 6.2)
+export const viewport: Viewport = { themeColor: '#ec3013', width: 'device-width', initialScale: 1, interactiveWidget: 'resizes-content' };
 
-// Aplica o tema salvo antes da pintura para não piscar.
-const themeScript = `try{document.documentElement.dataset.theme=localStorage.getItem('estudaai.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}`;
+// Aplica o tema e o tamanho de fonte salvos antes da pintura para não piscar.
+const themeScript = `try{var d=document.documentElement;d.dataset.theme=localStorage.getItem('estudaai.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');var f=localStorage.getItem('estudaai.fonte');if(f)d.style.setProperty('--escala',String(Number(f)/100));var a=localStorage.getItem('estudaai.tema');if(a)d.style.setProperty('--color-accent',a)}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -18,7 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
       <body>
         <Providers>
-          <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>{children}</div>
+          <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>{children}</div>
         </Providers>
       </body>
     </html>

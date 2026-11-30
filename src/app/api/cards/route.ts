@@ -31,6 +31,6 @@ export async function POST(req: Request) {
   if (!doc) return NextResponse.json({ error: 'NOT_FOUND' }, { status: 404 });
   const card = review(doc.card, parsed.data.grade as Grade);
   await cards.updateOne({ _id: id }, { $set: { card } });
-  const xp = await awardXp(user, 'review');
+  const xp = await awardXp(user, 'review', new Date(), `${doc._id}:${card.reps}`);
   return NextResponse.json({ card, xp });
 }

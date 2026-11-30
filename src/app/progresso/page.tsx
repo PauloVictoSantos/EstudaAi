@@ -8,6 +8,7 @@ import { Counter, Dialog, ease, item, spring, Stagger, Tabs } from '@/components
 import { isoDay, XP } from '@/lib/game';
 import * as O from '@/lib/offline';
 import { OptionBody, QuestionBody } from '@/components/Question';
+import { PainelProgresso } from '@/components/trilha/PainelProgresso';
 
 interface Game {
   xp: number; questions: number; reviews: number; essays: number; s: { streak: number; freezes: number }; days: Record<string, 'study' | 'freeze'>;
@@ -96,80 +97,10 @@ export default function ProgressoPage() {
         <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'currentColor' }} />{online ? 'Online' : 'Offline'}
       </motion.span>}>
       <div style={{ width: '100%', maxWidth: 960, margin: '0 auto', padding: '0 var(--space-4) var(--space-4)' }}>
-        <Tabs label="Seções" value={tab} onChange={setTab} tabs={[{ v: 'game', label: 'Progresso', icon: <Icon name="trophy" size={16} /> }, { v: 'off', label: 'Offline', icon: <Icon name="cloud-off" size={16} />, badge: outbox.length }]} />
+        <h1 style={{ margin: 0, fontSize: 28 }}>Progresso</h1>
       </div>
       <AnimatePresence mode="wait">
-        {tab === 'game' && g && (
-          <Stagger as="main" key="game" className="page grid-flow" style={{ maxWidth: 960 }}>
-            <motion.section variants={item} className="card" style={{ flex: '2 1 460px', flexDirection: 'row', gap: 'var(--space-6)', alignItems: 'center', flexWrap: 'wrap', padding: 'var(--space-6)' }}>
-              <div style={{ position: 'relative', width: 132, height: 132, flex: 'none' }}>
-                <svg viewBox="0 0 132 132" style={{ position: 'absolute', inset: 0, transform: 'rotate(-90deg)' }}>
-                  <circle cx={66} cy={66} r={60} fill="none" stroke="var(--line)" strokeWidth={10} />
-                  <motion.circle cx={66} cy={66} r={60} fill="none" stroke="var(--color-accent)" strokeWidth={10} strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: g.level.pct }} transition={{ duration: 1.2, ease }} />
-                </svg>
-                <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', textAlign: 'center' }}>
-                  <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1 }}><span className="text-muted" style={{ fontSize: 11, letterSpacing: '.08em', textTransform: 'uppercase' }}>nível</span><strong style={{ font: '700 44px/1 var(--font-heading)' }}>{g.level.level}</strong></span>
-                </div>
-              </div>
-              <div style={{ flex: '1 1 220px', display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-                <div><strong className="tnum" style={{ fontSize: 30, lineHeight: 1.1 }}><Counter value={g.xp} /> XP</strong><div className="text-muted" style={{ fontSize: 13 }}>{g.level.to - g.xp} XP para o nível {g.level.level + 1}</div></div>
-                <div className="bar" style={{ height: 10 }}><motion.div initial={{ width: 0 }} animate={{ width: `${g.level.pct * 100}%` }} transition={{ duration: 0.8, ease }} style={{ background: 'var(--color-accent)' }} /></div>
-                <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 14 }}>
-                  <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Icon name="flame" size={22} style={{ color: 'var(--color-accent)', animation: g.s.streak ? 'flicker 1.6s ease-in-out infinite' : 'none' }} /><strong>{g.s.streak}</strong> dias seguidos</span>
-                  <span style={{ display: 'flex', gap: 6, alignItems: 'center' }} title="Congelamentos protegem a sequência quando você perde um dia. Renovam todo mês.">
-                    {[0, 1].map(i => <Icon key={i} name="snowflake" style={{ color: 'var(--ice)', opacity: i < g.s.freezes ? 1 : 0.25 }} />)}<span className="text-muted">{g.s.freezes}/2 congelamentos</span>
-                  </span>
-                </div>
-              </div>
-            </motion.section>
-            <motion.section variants={item} className="card" style={{ flex: '1 1 260px' }}>
-              <h5>XP vem do esforço</h5>
-              {([['/questoes', 'Responder questão', 'circle-help', XP.question], ['/painel', 'Fazer revisão', 'rotate-ccw', XP.review], ['/redacao', 'Salvar redação', 'pen-line', XP.essay]] as const).map(([href, l, ic, xp]) => (
-                <motion.div key={href} whileHover={{ x: 4 }}><Link href={href} className="btn btn-secondary" style={{ minHeight: 48, borderRadius: 'var(--radius-md)', justifyContent: 'space-between', width: '100%' }}><span style={{ display: 'flex', gap: 10, alignItems: 'center' }}><Icon name={ic} style={{ color: 'var(--color-accent)' }} />{l}</span><span style={{ color: 'var(--color-accent)' }}>+{xp}</span></Link></motion.div>
-              ))}
-              <p className="text-muted" style={{ margin: 0, fontSize: 12 }}>Errar nunca tira XP. Não existe ranking público: o progresso é só seu.</p>
-            </motion.section>
-            <motion.section variants={item} className="card" style={{ flex: '1 1 100%' }}>
-              <h5>Esta semana</h5>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,minmax(0,1fr))', gap: 8 }}>
-                {Array.from({ length: 7 }, (_, i) => {
-                  const d = new Date(monday); d.setDate(monday.getDate() + i);
-                  const k = isoDay(d), st = g.days[k], isToday = k === today;
-                  return (
-                    <div key={k} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, fontSize: 12 }}>
-                      <span className="text-muted">{['S', 'T', 'Q', 'Q', 'S', 'S', 'D'][i]}</span>
-                      <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ ...spring, delay: i * 0.05 }} title={st === 'freeze' ? 'Congelamento usado' : st ? 'Estudou' : k > today ? '' : 'Sem estudo'}
-                        style={{ display: 'grid', placeItems: 'center', width: '100%', maxWidth: 44, aspectRatio: 1, borderRadius: '50%', background: st === 'study' ? 'var(--color-accent)' : st === 'freeze' ? 'var(--ice-100)' : 'var(--color-bg)', color: st === 'study' ? '#fff' : st === 'freeze' ? 'var(--ice)' : 'inherit', boxShadow: isToday ? '0 0 0 2px var(--color-text)' : 'none' }}>
-                        <Icon name={st === 'freeze' ? 'snowflake' : st === 'study' ? 'flame' : 'circle'} style={{ opacity: st ? 1 : 0.2 }} />
-                      </motion.span>
-                    </div>
-                  );
-                })}
-              </div>
-            </motion.section>
-            <motion.section variants={item} className="card" style={{ flex: '1 1 300px' }}>
-              <h5>Metas da semana</h5>
-              {([['Questões', g.week.q, 60, 'var(--color-accent)'], ['Revisões', g.week.r, 15, 'var(--ice)'], ['Redações', g.week.e, 1, 'var(--warn)']] as const).map(([l, v, t, color]) => (
-                <div key={l} style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14 }}>
-                  <span style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ display: 'flex', gap: 6 }}>{l}{v >= t && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={spring} style={{ color: 'var(--ok)', fontWeight: 800 }}>✓</motion.span>}</span><span className="text-muted tnum">{Math.min(v, t)}/{t}</span></span>
-                  <div className="bar"><motion.div initial={{ width: 0 }} animate={{ width: `${Math.min(100, (v / t) * 100)}%` }} transition={{ duration: 0.6, ease }} style={{ background: v >= t ? 'var(--ok)' : color }} /></div>
-                </div>
-              ))}
-            </motion.section>
-            <motion.section variants={item} className="card" style={{ flex: '2 1 460px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}><h5>Conquistas</h5><span className="text-muted" style={{ fontSize: 12 }}>{g.badges.filter(b => b.ok).length} de {g.badges.length}</span></div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(130px,1fr))', gap: 8 }}>
-                {g.badges.map((b, i) => (
-                  <motion.div key={b.code} title={b.rule} initial={{ opacity: 0, rotateY: 90 }} animate={{ opacity: b.ok ? 1 : 0.5, rotateY: 0 }} transition={{ delay: 0.2 + i * 0.06, ...spring }} whileHover={b.ok ? { y: -4 } : undefined}
-                    style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 12, borderRadius: 'var(--radius-md)', background: b.ok ? 'var(--color-bg)' : 'transparent' }}>
-                    <span style={{ display: 'grid', placeItems: 'center', width: 40, height: 40, borderRadius: 12, background: b.ok ? 'var(--color-accent)' : 'var(--line)', color: b.ok ? '#fff' : 'inherit' }}><Icon name={b.icon} size={20} /></span>
-                    <strong style={{ fontSize: 13, lineHeight: 1.25 }}>{b.name}</strong><span className="text-muted" style={{ fontSize: 11 }}>{b.rule}</span>
-                  </motion.div>
-                ))}
-              </div>
-            </motion.section>
-          </Stagger>
-        )}
+        {tab === 'game' && <motion.div key="game" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ display: 'flex', width: '100%' }}><PainelProgresso /></motion.div>}
 
         {tab === 'off' && (
           <Stagger as="main" key="off" className="page grid-flow" style={{ maxWidth: 960 }}>

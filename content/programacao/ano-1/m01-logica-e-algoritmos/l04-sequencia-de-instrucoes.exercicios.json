@@ -1,0 +1,80 @@
+[
+  {
+    "id": "prog-1-01-04-e1",
+    "tipo": "escolha",
+    "dificuldade": 1,
+    "habilidade": "prog.logica.algoritmos",
+    "enunciado": "Qual é a **primeira** linha que aparece na tela?\n\n```python\nprint(\"B\")\nprint(\"A\")\nprint(\"C\")\n```",
+    "alternativas": ["B", "A", "C", "ABC"],
+    "correta": 0,
+    "erro_de_cada_alternativa": [null, "o Python não ordena em ordem alfabética: ele segue as linhas", "C é a última linha", "cada print gera uma linha separada"],
+    "dicas": ["O Python lê de cima para baixo.", "Qual print está na linha 1?"],
+    "explicacao": "A linha 1 é print(\"B\"), então B aparece primeiro, depois A, depois C."
+  },
+  {
+    "id": "prog-1-01-04-e2",
+    "tipo": "numerica",
+    "dificuldade": 1,
+    "habilidade": "prog.logica.algoritmos",
+    "enunciado": "Quantas linhas aparecem na tela?\n\n```python\nprint(\"Oi\")\n\nprint(5 * 2)\n\nprint(\"Tchau\")\n```",
+    "resposta": 3,
+    "verificacao_python": "3",
+    "dicas": ["Linhas em branco não mostram nada.", "Conte quantos print existem."],
+    "explicacao": "Há 3 prints, então 3 linhas: Oi, 10 e Tchau. As linhas vazias não fazem nada."
+  },
+  {
+    "id": "prog-1-01-04-e3",
+    "tipo": "gerado",
+    "gerador": "prog.saida_expressao",
+    "dificuldade": 2,
+    "habilidade": "prog.py.operadores"
+  },
+  {
+    "id": "prog-1-01-04-e4",
+    "tipo": "ordenar",
+    "dificuldade": 2,
+    "habilidade": "prog.logica.algoritmos",
+    "enunciado": "Ordene as linhas para a saída ser uma contagem regressiva: 3, 2, 1, Já!",
+    "blocos": ["print(3)", "print(2)", "print(1)", "print(\"Já!\")"],
+    "dicas": ["A primeira linha da saída é 3.", "O Python executa de cima para baixo."],
+    "explicacao": "Cada print gera uma linha, na ordem em que aparece: 3, 2, 1, Já!"
+  },
+  {
+    "id": "prog-1-01-04-e5",
+    "tipo": "codigo",
+    "linguagem": "python",
+    "dificuldade": 3,
+    "habilidade": "prog.py.print",
+    "enunciado": "Escreva um programa que mostre, nesta ordem, três linhas:\n\n```\nAcordar\nTomar café\nSair de casa\n```",
+    "codigo_inicial": "print(\"Tomar café\")\n",
+    "testes_visiveis": "assert saida.splitlines()[0] == \"Acordar\"",
+    "testes_ocultos": "assert saida.splitlines() == [\"Acordar\", \"Tomar café\", \"Sair de casa\"]",
+    "solucao_referencia": "print(\"Acordar\")\nprint(\"Tomar café\")\nprint(\"Sair de casa\")\n",
+    "dicas": ["Um print por linha, na ordem pedida.", "A linha \"Tomar café\" já existe, mas precisa ficar no meio."]
+  },
+  {
+    "id": "prog-1-01-04-e6",
+    "tipo": "escolha",
+    "dificuldade": 4,
+    "habilidade": "prog.logica.algoritmos",
+    "enunciado": "O que aparece na tela antes do erro?\n\n```python\nprint(\"um\")\nprint(\"dois\")\nPrint(\"três\")\nprint(\"quatro\")\n```",
+    "alternativas": ["um e dois", "nada", "um, dois e quatro", "um, dois, três e quatro"],
+    "correta": 0,
+    "erro_de_cada_alternativa": [null, "as linhas antes do erro já foram executadas", "o programa para na linha do erro: a linha 4 nunca roda", "Print com P maiúsculo não existe: a linha 3 dá erro"],
+    "dicas": ["Ache a linha com erro: Print com P maiúsculo.", "O que veio antes do erro já foi executado; o que vem depois, não."],
+    "explicacao": "As linhas 1 e 2 rodam (um, dois). A linha 3 dá NameError e o programa para: a linha 4 nunca é executada."
+  },
+  {
+    "id": "prog-1-01-04-e7",
+    "tipo": "escolha",
+    "dificuldade": 2,
+    "habilidade": "prog.py.print",
+    "revisao": true,
+    "enunciado": "Revisão: qual é a saída?\n\n```python\nprint(\"Idade:\", 20 + 5)\n```",
+    "alternativas": ["Idade: 25", "Idade: 20 + 5", "Idade:25", "\"Idade:\" 25"],
+    "correta": 0,
+    "erro_de_cada_alternativa": [null, "sem aspas, 20 + 5 é calculado", "a vírgula coloca um espaço entre os itens", "as aspas não aparecem na saída"],
+    "dicas": ["A conta sem aspas é calculada antes.", "A vírgula separa os itens com um espaço."],
+    "explicacao": "20 + 5 vira 25, e a vírgula põe um espaço: Idade: 25."
+  }
+]

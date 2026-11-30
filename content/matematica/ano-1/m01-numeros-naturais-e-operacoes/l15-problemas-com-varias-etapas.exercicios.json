@@ -1,0 +1,140 @@
+[
+  {
+    "id": "mat-1-01-15-e1",
+    "tipo": "escolha",
+    "dificuldade": 1,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Uma loja de brinquedos recebeu 75 carrinhos. Vendeu 32 na primeira semana e 25 na segunda semana. Quantos carrinhos restaram na loja?",
+    "dicas": [
+      "Pense em quantos carrinhos foram vendidos no total. Você precisa somar as vendas das duas semanas.",
+      "Comece calculando o total de carrinhos vendidos: $32 + 25$."
+    ],
+    "explicacao": "Primeiro, some os carrinhos vendidos nas duas semanas: $32 + 25 = 57$. Depois, subtraia esse total do estoque inicial: $75 - 57 = 18$ carrinhos.",
+    "alternativas": [
+      "18",
+      "43",
+      "48",
+      "63"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Subtraiu apenas a primeira semana de vendas, ignorando a segunda.",
+      "Subtraiu a primeira semana e somou a segunda, em vez de subtrair ambas as vendas.",
+      "Somou as vendas de forma incorreta ou aplicou a operação errada após a soma."
+    ]
+  },
+  {
+    "id": "mat-1-01-15-e2",
+    "tipo": "numerica",
+    "dificuldade": 1,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Um fazendeiro colheu 15 caixas de maçãs, com 20 maçãs em cada caixa. Ele vendeu 180 maçãs. Quantas maçãs sobraram?",
+    "dicas": [
+      "Primeiro, descubra o total de maçãs colhidas antes de qualquer venda.",
+      "Calcule o total de maçãs colhidas multiplicando o número de caixas pelo número de maçãs em cada caixa."
+    ],
+    "explicacao": "Primeiro, calcule o total de maçãs colhidas: $15 \\times 20 = 300$ maçãs. Em seguida, subtraia as maçãs vendidas: $300 - 180 = 120$ maçãs.",
+    "resposta": 120,
+    "tolerancia": 0,
+    "verificacao_python": "15 * 20 - 180"
+  },
+  {
+    "id": "mat-1-01-15-e3",
+    "tipo": "gerado",
+    "gerador": "nat.operacoes",
+    "dificuldade": 2,
+    "habilidade": "mat.nat.operacoes"
+  },
+  {
+    "id": "mat-1-01-15-e4",
+    "tipo": "escolha",
+    "dificuldade": 2,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Uma fábrica produz 250 brinquedos por dia. Ela funciona 5 dias por semana. No final da semana, 120 brinquedos foram embalados para envio. Quantos brinquedos ainda precisam ser embalados?",
+    "dicas": [
+      "Primeiro, calcule a produção total da fábrica durante a semana inteira.",
+      "Comece multiplicando a produção diária (250) pelos dias de trabalho na semana (5)."
+    ],
+    "explicacao": "Primeiro, calcule o total de brinquedos produzidos na semana: $250 \\times 5 = 1250$ brinquedos. Em seguida, subtraia os brinquedos já embalados: $1250 - 120 = 1130$ brinquedos.",
+    "alternativas": [
+      "130",
+      "1130",
+      "1250",
+      "1370"
+    ],
+    "correta": 1,
+    "erro_de_cada_alternativa": [
+      "Subtraiu 120 de 250, ignorando a produção de todos os dias da semana.",
+      null,
+      "Calculou o total de brinquedos produzidos na semana, mas não subtraiu os que já foram embalados.",
+      "Somou os brinquedos embalados ao total produzido, em vez de subtrair."
+    ]
+  },
+  {
+    "id": "mat-1-01-15-e5",
+    "tipo": "numerica",
+    "dificuldade": 3,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Um grupo de 4 amigos comprou 3 pizzas por R$ 45,00 cada. Eles dividiram o custo igualmente. Cada amigo pagou R$ ___.",
+    "dicas": [
+      "Primeiro, calcule o custo total de todas as pizzas antes de dividir entre os amigos.",
+      "Calcule o valor total gasto multiplicando o número de pizzas pelo preço de cada uma."
+    ],
+    "explicacao": "Primeiro, calcule o custo total das 3 pizzas: $3 \\times 45 = 135$ reais. Em seguida, divida o custo total pelo número de amigos: $135 \\div 4 = 33,75$ reais.",
+    "resposta": 33.75,
+    "tolerancia": 0.01,
+    "verificacao_python": "3 * 45 / 4"
+  },
+  {
+    "id": "mat-1-01-15-e6",
+    "tipo": "escolha",
+    "dificuldade": 4,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Uma empresa de ônibus tem 15 ônibus. Cada ônibus tem capacidade para 40 passageiros. Em um dia, 8 ônibus fizeram 3 viagens cada, todos lotados. Os ônibus restantes ficaram parados. Quantos passageiros foram transportados naquele dia?",
+    "dicas": [
+      "Concentre-se apenas nos ônibus que realmente transportaram passageiros e no número de viagens que eles fizeram.",
+      "Calcule quantos passageiros um único ônibus transporta em 3 viagens: $40 \\times 3$."
+    ],
+    "explicacao": "Primeiro, calcule quantos passageiros um ônibus transporta em 3 viagens: $40 \\times 3 = 120$ passageiros por ônibus. Em seguida, multiplique esse valor pelo número de ônibus que operaram: $120 \\times 8 = 960$ passageiros.",
+    "alternativas": [
+      "120",
+      "960",
+      "320",
+      "1800"
+    ],
+    "correta": 1,
+    "erro_de_cada_alternativa": [
+      "Calculou apenas os passageiros de um único ônibus em 3 viagens, ignorando os outros ônibus que operaram.",
+      null,
+      "Calculou os passageiros de 8 ônibus em apenas 1 viagem, ignorando que cada um fez 3 viagens.",
+      "Calculou a capacidade total da frota de 15 ônibus em 3 viagens, ignorando que apenas 8 ônibus operaram."
+    ]
+  },
+  {
+    "id": "mat-1-01-15-e7",
+    "tipo": "escolha",
+    "dificuldade": 1,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Um professor tem 48 lápis para distribuir igualmente entre seus 6 alunos. Quantos lápis cada aluno receberá?",
+    "dicas": [
+      "Pense na operação matemática que usamos para dividir uma quantidade em partes iguais.",
+      "A palavra 'distribuir igualmente' indica que você deve usar a operação de divisão."
+    ],
+    "explicacao": "Para distribuir algo igualmente, usamos a divisão. Divida o total de lápis pelo número de alunos: $48 \\div 6 = 8$ lápis por aluno.",
+    "revisao": true,
+    "alternativas": [
+      "6",
+      "8",
+      "42",
+      "54"
+    ],
+    "correta": 1,
+    "erro_de_cada_alternativa": [
+      "Inverteu a operação, pensando em $6 \\times 8 = 48$ em vez de $48 \\div 6$.",
+      null,
+      "Subtraiu os números em vez de dividi-los.",
+      "Somou os números em vez de dividi-los."
+    ]
+  }
+]

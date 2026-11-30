@@ -1,0 +1,91 @@
+'use client';
+// Configurações (seção 6.5.7): meta diária, folga, lembrete, ordem das matérias, nível de inglês, sons, fonte, modo livre.
+import { useEffect, useState } from 'react';
+import { AppShell, api, atualizarStatus } from '@/components/AppShell';
+import { Icon } from '@/components/Icon';
+import { Segmented } from '@/components/motion';
+
+type M = 'mat' | 'por' | 'prog' | 'ing';
+interface Prefs { fuso: string; virada: number; metaDiaria: number; orcamentoMin: number; folga: number | null; nivelIngles: string; ordem: M[]; favorita: M; lembrete: string; som: boolean; fonte: number; livre: boolean; inglesIntenso: boolean }
+const NOME: Record<M, string> = { mat: 'Matemática', por: 'Português', prog: 'Programação', ing: 'Inglês' };
+const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+
+function Linha({ titulo, desc, children }: { titulo: string; desc?: string; children: React.ReactNode }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '12px 0', borderBottom: '1px solid var(--line)' }}>
+      <span><strong style={{ fontSize: 15 }}>{titulo}</strong>{desc && <span className="text-muted" style={{ display: 'block', fontSize: 13 }}>{desc}</span>}</span>
+      {children}
+    </div>
+  );
+}
+function Chave({ v, on, label }: { v: boolean; on: (v: boolean) => void; label: string }) {
+  return <button role="switch" aria-checked={v} aria-label={label} onClick={() => on(!v)} style={{ alignSelf: 'flex-start', position: 'relative', width: 52, height: 30, borderRadius: 99, border: 0, cursor: 'pointer', background: v ? 'var(--ok-forte)' : 'var(--line)' }}><span style={{ position: 'absolute', top: 3, left: v ? 25 : 3, width: 24, height: 24, borderRadius: '50%', background: '#fff', transition: 'left .2s' }} /></button>;
+}
+
+export default function ConfigPage() {
+  const [p, setP] = useState<Prefs | null>(null), [nome, setNome] = useState(''), [salvo, setSalvo] = useState(''), [notif, setNotif] = useState<string>('');
+  useEffect(() => { api<{ prefs: Prefs; nome: string }>('/api/config').then(d => { setP(d.prefs); setNome(d.nome); }); setNotif(typeof Notification === 'undefined' ? 'indisponível' : Notification.permission); }, []);
+  const salvar = async (parcial: Partial<Prefs>, n?: string) => {
+    if (!p) return;
+    const novo = { ...p, ...parcial }; setP(novo);
+    try { await api('/api/config', { method: 'PUT', json: { prefs: parcial, ...(n != null ? { nome: n } : {}) } }); setSalvo('Salvo ✓'); atualizarStatus(); setTimeout(() => setSalvo(''), 1500); }
+    catch (e) { setSalvo((e as Error).message); }
+  };
+  const mover = (i: number, d: -1 | 1) => { if (!p) return; const o = [...p.ordem]; [o[i], o[i + d]] = [o[i + d], o[i]]; salvar({ ordem: o }); };
+
+  return (
+    <AppShell extra={<span role="status" className="text-muted" style={{ fontSize: 13 }}>{salvo}</span>}>
+      <main className="page" style={{ maxWidth: 960, width: '100%' }}>
+        <h1 style={{ margin: '0 0 8px', fontSize: 28 }}>Configurações</h1>
+        {!p ? <p className="text-muted">Carregando…</p> : (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 400px), 1fr))', gap: '0 32px' }}>
+            <section>
+              <Linha titulo="Seu nome"><input className="input" value={nome} onChange={e => setNome(e.target.value)} onBlur={() => salvar({}, nome)} maxLength={60} placeholder="Como quer ser chamado" /></Linha>
+              <Linha titulo="Meta diária" desc="Constância vale mais que intensidade. Depois de 3× a meta, o XP cai pela metade.">
+                <Segmented label="Meta diária" value={String(p.metaDiaria)} onChange={v => salvar({ metaDiaria: Number(v) })} options={[{ v: '50', label: 'Leve · 50' }, { v: '150', label: 'Normal · 150' }, { v: '250', label: 'Sério · 250' }]} />
+              </Linha>
+              <Linha titulo="Tempo por dia" desc="O plano corta o excedente, começando pela matéria mais adiantada na semana.">
+                <select className="input" value={p.orcamentoMin} onChange={e => salvar({ orcamentoMin: Number(e.target.value) })}>{[20, 30, 40, 55, 70, 90].map(m => <option key={m} value={m}>{m} minutos</option>)}</select>
+              </Linha>
+              <Linha titulo="Folga semanal" desc="Não quebra nem soma a sequência.">
+                <select className="input" value={p.folga ?? ''} onChange={e => salvar({ folga: e.target.value === '' ? null : Number(e.target.value) })}><option value="">Sem folga</option>{DIAS.map((d, i) => <option key={i} value={i}>{d}</option>)}</select>
+              </Linha>
+              <Linha titulo="Lembrete" desc={`Notificações: ${notif === 'granted' ? 'permitidas' : notif === 'denied' ? 'bloqueadas no navegador' : notif === 'indisponível' ? 'indisponíveis aqui (no iPhone, instale o app na tela inicial)' : 'ainda não permitidas'}.`}>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <input className="input" type="time" value={p.lembrete} onChange={e => salvar({ lembrete: e.target.value })} style={{ maxWidth: 160 }} />
+                  {notif === 'default' && <button className="btn btn-secondary" onClick={async () => setNotif(await Notification.requestPermission())}><Icon name="info" size={14} />Permitir</button>}
+                </div>
+              </Linha>
+              <Linha titulo="Fuso horário" desc="O dia de estudo vira às 03:00 no seu fuso: estudar à 00:30 conta para o dia anterior.">
+                <input className="input" value={p.fuso} onChange={e => setP({ ...p, fuso: e.target.value })} onBlur={() => salvar({ fuso: p.fuso })} />
+              </Linha>
+            </section>
+            <section>
+              <Linha titulo="Ordem das matérias" desc="Ordem das lições no plano do dia.">
+                <ol style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {p.ordem.map((m, i) => (
+                    <li key={m} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <span style={{ width: 10, height: 10, borderRadius: '50%', background: `var(--${m})` }} /><span style={{ flex: 1 }}>{i + 1}. {NOME[m]}</span>
+                      <button className="btn btn-ghost btn-icon" disabled={i === 0} onClick={() => mover(i, -1)} aria-label={`Subir ${NOME[m]}`}><Icon name="arrow-up" size={16} /></button>
+                      <button className="btn btn-ghost btn-icon" disabled={i === p.ordem.length - 1} onClick={() => mover(i, 1)} aria-label={`Descer ${NOME[m]}`}><Icon name="arrow-down" size={16} /></button>
+                    </li>
+                  ))}
+                </ol>
+              </Linha>
+              <Linha titulo="Matéria favorita" desc="Usada no modo &quot;dia ruim&quot; (1 lição de 10 min).">
+                <select className="input" value={p.favorita} onChange={e => salvar({ favorita: e.target.value as M })}>{(Object.keys(NOME) as M[]).map(m => <option key={m} value={m}>{NOME[m]}</option>)}</select>
+              </Linha>
+              <Linha titulo="Nível de inglês" desc="Define os cenários de conversa e o tamanho do texto semanal.">
+                <Segmented label="Nível de inglês" value={p.nivelIngles} onChange={v => salvar({ nivelIngles: v })} options={['A1', 'A2', 'B1', 'B2', 'C1'].map(n => ({ v: n, label: n }))} />
+              </Linha>
+              <Linha titulo="Inglês intenso" desc="Palavras novas todos os dias (não só de segunda a quinta)."><Chave v={p.inglesIntenso} on={v => salvar({ inglesIntenso: v })} label="Inglês intenso" /></Linha>
+              <Linha titulo="Tamanho da fonte"><Segmented label="Tamanho da fonte" value={String(p.fonte)} onChange={v => salvar({ fonte: Number(v) })} options={[{ v: '100', label: '100%' }, { v: '115', label: '115%' }, { v: '130', label: '130%' }]} /></Linha>
+              <Linha titulo="Sons"><Chave v={p.som} on={v => salvar({ som: v })} label="Sons" /></Linha>
+              <Linha titulo="Modo livre da trilha" desc="Desliga o bloqueio entre lições e módulos, para pular o que você já domina."><Chave v={p.livre} on={v => salvar({ livre: v })} label="Modo livre" /></Linha>
+            </section>
+          </div>
+        )}
+      </main>
+    </AppShell>
+  );
+}

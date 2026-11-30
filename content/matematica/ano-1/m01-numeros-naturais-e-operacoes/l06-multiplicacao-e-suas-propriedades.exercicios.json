@@ -1,0 +1,121 @@
+[
+  {
+    "id": "mat-1-01-06-e1",
+    "tipo": "escolha",
+    "dificuldade": 1,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Qual propriedade da multiplicação afirma que a ordem dos fatores não altera o produto?",
+    "dicas": [
+      "Pense em como as palavras \"comutar\" e \"associar\" se relacionam com a ordem e o agrupamento.",
+      "Lembre-se do exemplo $3 \\times 4 = 4 \\times 3$."
+    ],
+    "explicacao": "A propriedade Comutativa estabelece que a ordem dos fatores não altera o produto. Por exemplo, $2 \\times 5 = 10$ e $5 \\times 2 = 10$.",
+    "alternativas": [
+      "Propriedade Associativa",
+      "Propriedade Comutativa",
+      "Propriedade Distributiva",
+      "Elemento Neutro"
+    ],
+    "correta": 1,
+    "erro_de_cada_alternativa": [
+      "Confunde com a propriedade que trata do agrupamento.",
+      null,
+      "Confunde com a propriedade que distribui a multiplicação sobre a soma/subtração.",
+      "Confunde com a propriedade que envolve o número 1."
+    ]
+  },
+  {
+    "id": "mat-1-01-06-e2",
+    "tipo": "numerica",
+    "dificuldade": 1,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Calcule o produto de $8 \\times 1 \\times 0$.",
+    "dicas": [
+      "Lembre-se das propriedades do elemento neutro e do elemento nulo.",
+      "Comece multiplicando $8 \\times 1$."
+    ],
+    "explicacao": "Qualquer número multiplicado por 1 é ele mesmo ($8 \\times 1 = 8$). Qualquer número multiplicado por 0 resulta em 0 ($8 \\times 0 = 0$). Portanto, $8 \\times 1 \\times 0 = 0$.",
+    "resposta": 0,
+    "tolerancia": 0,
+    "verificacao_python": "8 * 1 * 0"
+  },
+  {
+    "id": "mat-1-01-06-e3",
+    "tipo": "gerado",
+    "gerador": "nat.operacoes",
+    "dificuldade": 2,
+    "habilidade": "mat.nat.operacoes"
+  },
+  {
+    "id": "mat-1-01-06-e4",
+    "tipo": "numerica",
+    "dificuldade": 2,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Usando a propriedade associativa, qual o produto de $2 \\times 5 \\times 7$?",
+    "dicas": [
+      "A propriedade associativa permite agrupar os fatores da maneira que for mais fácil para você.",
+      "Tente agrupar os números de forma que uma das multiplicações intermediárias seja um número \"redondo\" (como 10)."
+    ],
+    "explicacao": "Podemos agrupar os fatores de diferentes maneiras. Por exemplo, $(2 \\times 5) \\times 7 = 10 \\times 7 = 70$. Ou $2 \\times (5 \\times 7) = 2 \\times 35 = 70$. O resultado é o mesmo.",
+    "resposta": 70,
+    "tolerancia": 0,
+    "verificacao_python": "2 * 5 * 7"
+  },
+  {
+    "id": "mat-1-01-06-e5",
+    "tipo": "lacuna",
+    "dificuldade": 3,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "A propriedade ___ da multiplicação nos diz que $a \\times b = b \\times a$.",
+    "dicas": [
+      "Pense na propriedade que permite \"trocar\" a posição dos fatores.",
+      "A palavra-chave aqui é a \"ordem\" dos fatores."
+    ],
+    "explicacao": "A propriedade Comutativa da multiplicação afirma que a ordem dos fatores não altera o produto.",
+    "respostas": [
+      "Comutativa",
+      "comutativa"
+    ]
+  },
+  {
+    "id": "mat-1-01-06-e6",
+    "tipo": "numerica",
+    "dificuldade": 4,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Um fazendeiro tem 4 galinheiros. Cada galinheiro tem 15 galinhas. Cada galinha bota 2 ovos por dia. Quantos ovos ele coleta em 3 dias?",
+    "dicas": [
+      "Quebre o problema em partes. Primeiro, calcule o total de galinhas. Depois, o total de ovos por dia. Por fim, o total de ovos em 3 dias.",
+      "Comece calculando o número total de galinhas: $4 \\times 15$."
+    ],
+    "explicacao": "1. Total de galinhas: $4 \\times 15 = 60$ galinhas.\n2. Ovos por dia: $60 \\text{ galinhas} \\times 2 \\text{ ovos/galinha} = 120$ ovos por dia.\n3. Ovos em 3 dias: $120 \\text{ ovos/dia} \\times 3 \\text{ dias} = 360$ ovos.",
+    "resposta": 360,
+    "tolerancia": 0,
+    "verificacao_python": "4 * 15 * 2 * 3"
+  },
+  {
+    "id": "mat-1-01-06-e7",
+    "tipo": "escolha",
+    "dificuldade": 1,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Qual das expressões representa a soma $7 + 7 + 7 + 7 + 7$?",
+    "dicas": [
+      "A multiplicação é uma forma abreviada de adição repetida.",
+      "Conte quantas vezes o número 7 aparece na soma."
+    ],
+    "explicacao": "A soma $7 + 7 + 7 + 7 + 7$ significa que o número 7 está sendo adicionado 5 vezes. Isso é representado pela multiplicação $5 \\times 7$.",
+    "revisao": true,
+    "alternativas": [
+      "$7 \\times 4$",
+      "$5 \\times 7$",
+      "$7 + 5$",
+      "$7^5$"
+    ],
+    "correta": 1,
+    "erro_de_cada_alternativa": [
+      "Conta o número de vezes que o 7 aparece de forma errada (4 vezes em vez de 5).",
+      null,
+      "Confunde multiplicação com adição.",
+      "Confunde multiplicação com potenciação."
+    ]
+  }
+]

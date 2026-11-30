@@ -1,0 +1,121 @@
+[
+  {
+    "id": "mat-1-01-08-e1",
+    "tipo": "escolha",
+    "dificuldade": 1,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Qual das alternativas representa uma divisão exata?",
+    "dicas": [
+      "Lembre-se: uma divisão exata não tem sobras.",
+      "Calcule o resto de cada divisão."
+    ],
+    "explicacao": "Uma divisão exata é aquela cujo resto é zero.\n*   A) $15 \\div 4 = 3$ com resto 3.\n*   B) $20 \\div 3 = 6$ com resto 2.\n*   C) $24 \\div 6 = 4$ com resto 0. Esta é uma divisão exata.\n*   D) $19 \\div 5 = 3$ com resto 4.",
+    "alternativas": [
+      "$15 \\div 4$",
+      "$20 \\div 3$",
+      "$24 \\div 6$",
+      "$19 \\div 5$"
+    ],
+    "correta": 2,
+    "erro_de_cada_alternativa": [
+      "Esta divisão resulta em quociente 3 e resto 3.",
+      "Esta divisão resulta em quociente 6 e resto 2.",
+      null,
+      "Esta divisão resulta em quociente 3 e resto 4."
+    ]
+  },
+  {
+    "id": "mat-1-01-08-e2",
+    "tipo": "numerica",
+    "dificuldade": 1,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Você tem 27 figurinhas para dividir igualmente entre 3 amigos. Quantas figurinhas cada amigo receberá?",
+    "dicas": [
+      "Pense em quantos grupos de 3 cabem em 27.",
+      "Realize a operação de divisão $27 \\div 3$."
+    ],
+    "explicacao": "Para dividir 27 figurinhas igualmente entre 3 amigos, você faz $27 \\div 3$. O resultado é 9. Cada amigo receberá 9 figurinhas.",
+    "resposta": 9,
+    "tolerancia": 0,
+    "verificacao_python": "27 / 3"
+  },
+  {
+    "id": "mat-1-01-08-e3",
+    "tipo": "gerado",
+    "gerador": "nat.operacoes",
+    "dificuldade": 2,
+    "habilidade": "mat.nat.operacoes"
+  },
+  {
+    "id": "mat-1-01-08-e4",
+    "tipo": "numerica",
+    "dificuldade": 2,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Um padeiro fez 50 pães e quer colocá-los em sacos, com 8 pães em cada saco. Quantos sacos ele conseguirá encher completamente?",
+    "dicas": [
+      "Pense em quantos grupos de 8 você pode formar com 50 pães.",
+      "Divida 50 por 8 e encontre o quociente."
+    ],
+    "explicacao": "Para saber quantos sacos o padeiro conseguirá encher, você precisa dividir o total de pães (50) pela quantidade de pães por saco (8).\n*   $50 \\div 8 = 6$ com resto 2.\n*   O quociente é 6, o que significa que ele encherá 6 sacos completamente. Os 2 pães restantes não são suficientes para encher outro saco.",
+    "resposta": 6,
+    "tolerancia": 0,
+    "verificacao_python": "50 // 8"
+  },
+  {
+    "id": "mat-1-01-08-e5",
+    "tipo": "escolha",
+    "dificuldade": 3,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Qual das seguintes divisões tem o maior resto?",
+    "dicas": [
+      "Calcule o quociente e o resto para cada divisão.",
+      "Compare os valores dos restos encontrados."
+    ],
+    "explicacao": "*   A) $25 \\div 3 = 8$ com resto 1.\n*   B) $30 \\div 7 = 4$ com resto 2.\n*   C) $42 \\div 5 = 8$ com resto 2.\n*   D) $23 \\div 4 = 5$ com resto 3.\nComparando os restos (1, 2, 2, 3), o maior resto é 3.",
+    "alternativas": [
+      "$25 \\div 3$",
+      "$30 \\div 7$",
+      "$42 \\div 5$",
+      "$23 \\div 4$"
+    ],
+    "correta": 3,
+    "erro_de_cada_alternativa": [
+      "O resto desta divisão é 1.",
+      "O resto desta divisão é 2.",
+      "O resto desta divisão é 2.",
+      null
+    ]
+  },
+  {
+    "id": "mat-1-01-08-e6",
+    "tipo": "numerica",
+    "dificuldade": 4,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Em uma divisão, o dividendo é 75, o quociente é 9 e o resto é 3. Qual é o divisor?",
+    "dicas": [
+      "Use a relação fundamental da divisão: Dividendo = Divisor $\\times$ Quociente + Resto.",
+      "Substitua os valores conhecidos e resolva a equação para o divisor."
+    ],
+    "explicacao": "A relação fundamental da divisão é: Dividendo = Divisor $\\times$ Quociente + Resto.\n*   Substitua os valores dados: $75 = \\text{Divisor} \\times 9 + 3$.\n*   Primeiro, subtraia o resto do dividendo: $75 - 3 = 72$.\n*   Agora, temos $72 = \\text{Divisor} \\times 9$.\n*   Para encontrar o divisor, divida 72 por 9: $72 \\div 9 = 8$.\n*   Portanto, o divisor é 8.",
+    "resposta": 8,
+    "tolerancia": 0,
+    "verificacao_python": "(75 - 3) / 9"
+  },
+  {
+    "id": "mat-1-01-08-e7",
+    "tipo": "lacuna",
+    "dificuldade": 1,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "A operação de divisão é o inverso da operação de ___.",
+    "dicas": [
+      "Pense em qual operação \"desfaz\" o que a divisão faz.",
+      "Se você tem $A \\div B = C$, então $C \\times B = A$."
+    ],
+    "explicacao": "A divisão e a multiplicação são operações inversas. Por exemplo, se $10 \\div 2 = 5$, então $5 \\times 2 = 10$.",
+    "revisao": true,
+    "respostas": [
+      "multiplicação",
+      "multiplicacao"
+    ]
+  }
+]

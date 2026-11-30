@@ -1,0 +1,130 @@
+[
+  {
+    "id": "mat-1-01-12-e1",
+    "tipo": "escolha",
+    "dificuldade": 1,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Qual é o resultado de $19 + 7$ usando cálculo mental?",
+    "dicas": [
+      "Pense em arredondar um dos números para a dezena mais próxima. Isso simplifica a soma inicial.",
+      "Arredonde $19$ para $20$. Some $20 + 7$. Lembre-se de ajustar o resultado final."
+    ],
+    "explicacao": "Para calcular $19 + 7$ mentalmente, arredonde $19$ para $20$. A soma fica $20 + 7 = 27$. Como você adicionou $1$ ao $19$ para arredondar, agora você deve subtrair $1$ do resultado. Então, $27 - 1 = 26$.",
+    "alternativas": [
+      "25",
+      "26",
+      "27",
+      "28"
+    ],
+    "correta": 1,
+    "erro_de_cada_alternativa": [
+      "Você pode ter arredondado $19$ para $20$, somado $20 + 7 = 27$, mas esqueceu de subtrair o $1$ que adicionou.",
+      null,
+      "Você pode ter somado $19 + 7$ diretamente, mas cometeu um pequeno erro na soma das unidades, ou arredondou $19$ para $20$ e não ajustou o resultado.",
+      "Você pode ter arredondado $19$ para $20$, somado $20 + 7 = 27$, e depois adicionado $1$ em vez de subtrair, ou cometeu um erro na soma."
+    ]
+  },
+  {
+    "id": "mat-1-01-12-e2",
+    "tipo": "numerica",
+    "dificuldade": 1,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Calcule $43 - 8$ mentalmente.",
+    "dicas": [
+      "Tente arredondar o número que você está subtraindo para facilitar a operação.",
+      "Pense em $43 - 10$. Depois, ajuste o resultado."
+    ],
+    "explicacao": "Para calcular $43 - 8$ mentalmente, arredonde $8$ para $10$. A subtração fica $43 - 10 = 33$. Como você subtraiu $2$ a mais, agora você deve adicionar $2$ de volta ao resultado. Então, $33 + 2 = 35$.",
+    "resposta": 35,
+    "tolerancia": 0,
+    "verificacao_python": "43 - 8"
+  },
+  {
+    "id": "mat-1-01-12-e3",
+    "tipo": "gerado",
+    "gerador": "nat.operacoes",
+    "dificuldade": 2,
+    "habilidade": "mat.nat.operacoes"
+  },
+  {
+    "id": "mat-1-01-12-e4",
+    "tipo": "escolha",
+    "dificuldade": 2,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Qual é o resultado de $56 + 23$ usando a estratégia de decomposição?",
+    "dicas": [
+      "Decomponha os números em dezenas e unidades. Some as dezenas primeiro, depois as unidades.",
+      "Some as dezenas: $50 + 20$. Depois, some as unidades: $6 + 3$. Junte os resultados."
+    ],
+    "explicacao": "Para calcular $56 + 23$ usando decomposição, some as dezenas: $50 + 20 = 70$. Depois, some as unidades: $6 + 3 = 9$. Por fim, junte os resultados: $70 + 9 = 79$.",
+    "alternativas": [
+      "78",
+      "79",
+      "80",
+      "81"
+    ],
+    "correta": 1,
+    "erro_de_cada_alternativa": [
+      "Você pode ter somado as dezenas corretamente ($50 + 20 = 70$), mas cometeu um erro na soma das unidades ($6 + 3 = 9$), resultando em $70 + 8 = 78$.",
+      null,
+      "Você pode ter somado as dezenas corretamente ($50 + 20 = 70$), mas cometeu um erro na soma das unidades, ou arredondou incorretamente.",
+      "Você pode ter somado as dezenas corretamente ($50 + 20 = 70$), mas cometeu um erro na soma das unidades ($6 + 3 = 9$), resultando em $70 + 11 = 81$ (se somou $6+3$ e adicionou uma dezena extra)."
+    ]
+  },
+  {
+    "id": "mat-1-01-12-e5",
+    "tipo": "numerica",
+    "dificuldade": 3,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Calcule $7 \\times 14$ mentalmente.",
+    "dicas": [
+      "Decomponha um dos fatores em partes mais fáceis de multiplicar. Pense em $14$ como $10 + 4$.",
+      "Multiplique $7 \\times 10$ e $7 \\times 4$ separadamente. Depois, some os resultados."
+    ],
+    "explicacao": "Para calcular $7 \\times 14$ mentalmente, decomponha $14$ em $10 + 4$. Multiplique $7 \\times 10 = 70$. Multiplique $7 \\times 4 = 28$. Some os resultados: $70 + 28 = 98$.",
+    "resposta": 98,
+    "tolerancia": 0,
+    "verificacao_python": "7 * 14"
+  },
+  {
+    "id": "mat-1-01-12-e6",
+    "tipo": "numerica",
+    "dificuldade": 4,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Você comprou 3 pacotes de figurinhas por R$12 cada. Pagou com uma nota de R$50. Quanto recebeu de troco?",
+    "dicas": [
+      "Primeiro, calcule o custo total dos pacotes de figurinhas. Depois, calcule o troco.",
+      "Calcule $3 \\times 12$. Depois, subtraia esse valor de $50$."
+    ],
+    "explicacao": "Primeiro, calcule o custo total dos pacotes: $3 \\times 12$. Decomponha $12$ em $10 + 2$. Então, $3 \\times 10 = 30$ e $3 \\times 2 = 6$. Somando, $30 + 6 = 36$. Você gastou R$36. Agora, calcule o troco: $50 - 36$. Decomponha $36$ em $30 + 6$. $50 - 30 = 20$. $20 - 6 = 14$. Você recebeu R$14 de troco.",
+    "resposta": 14,
+    "tolerancia": 0,
+    "verificacao_python": "50 - (3 * 12)"
+  },
+  {
+    "id": "mat-1-01-12-e7",
+    "tipo": "escolha",
+    "dificuldade": 2,
+    "habilidade": "mat.nat.valor-posicional",
+    "enunciado": "No número $345$, qual é o valor posicional do algarismo $4$?",
+    "dicas": [
+      "Lembre-se da ordem das casas decimais: da direita para a esquerda, temos unidades, dezenas, centenas, etc.",
+      "Comece pelo algarismo mais à direita (o $5$) e identifique sua posição. Em seguida, avance para a esquerda."
+    ],
+    "explicacao": "No número $345$, o algarismo $5$ está na casa das unidades, o algarismo $4$ está na casa das dezenas e o algarismo $3$ está na casa das centenas. Portanto, o valor posicional do algarismo $4$ é $4$ dezenas, que representa $40$.",
+    "revisao": true,
+    "alternativas": [
+      "4 unidades",
+      "4 dezenas",
+      "4 centenas",
+      "4 milhares"
+    ],
+    "correta": 1,
+    "erro_de_cada_alternativa": [
+      "O algarismo $5$ representa as unidades. O $4$ está em outra posição.",
+      null,
+      "O algarismo $3$ representa as centenas. O $4$ está em outra posição.",
+      "O número $345$ não possui algarismos na casa dos milhares."
+    ]
+  }
+]

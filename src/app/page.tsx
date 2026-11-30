@@ -3,5 +3,5 @@ import { currentUser } from '@/lib/auth';
 
 export default async function Home() {
   const user = await currentUser();
-  redirect(!user ? '/login' : user.exam ? '/prova' : '/onboarding');
+  redirect(!user ? '/login' : '/hoje');
 }

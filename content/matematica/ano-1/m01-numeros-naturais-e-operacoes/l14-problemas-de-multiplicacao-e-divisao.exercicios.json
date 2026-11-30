@@ -1,0 +1,130 @@
+[
+  {
+    "id": "mat-1-01-14-e1",
+    "tipo": "escolha",
+    "dificuldade": 1,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Uma loja vende pacotes de figurinhas. Cada pacote contém 5 figurinhas. Se você comprar 3 pacotes, quantas figurinhas terá ao todo?",
+    "dicas": [
+      "Você está juntando grupos do mesmo tamanho. Que operação faz isso?",
+      "Pense em '3 grupos de 5'."
+    ],
+    "explicacao": "Você tem 3 pacotes e cada um tem 5 figurinhas. Para saber o total, você multiplica o número de pacotes pelo número de figurinhas em cada pacote: $3 \\times 5 = 15$.",
+    "alternativas": [
+      "2 figurinhas",
+      "8 figurinhas",
+      "15 figurinhas",
+      "25 figurinhas"
+    ],
+    "correta": 2,
+    "erro_de_cada_alternativa": [
+      "Subtraiu 5 de 3.",
+      "Somou 5 e 3.",
+      null,
+      "Multiplicou 5 por 5 (assumiu que o número de pacotes era 5)."
+    ]
+  },
+  {
+    "id": "mat-1-01-14-e2",
+    "tipo": "numerica",
+    "dificuldade": 1,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Um grupo de 4 amigos decidiu dividir igualmente uma conta de R$ 80 em um restaurante. Quanto cada amigo pagará?",
+    "dicas": [
+      "Quando você distribui algo 'igualmente', qual operação usa?",
+      "Divida o valor total da conta pelo número de amigos."
+    ],
+    "explicacao": "Para dividir a conta igualmente entre os 4 amigos, você usa a divisão. O valor total é R$ 80 e o número de amigos é 4. Então, $80 \\div 4 = 20$. Cada amigo pagará R$ 20.",
+    "resposta": 20,
+    "tolerancia": 0,
+    "verificacao_python": "80 / 4"
+  },
+  {
+    "id": "mat-1-01-14-e3",
+    "tipo": "gerado",
+    "gerador": "nat.operacoes",
+    "dificuldade": 2,
+    "habilidade": "mat.nat.operacoes"
+  },
+  {
+    "id": "mat-1-01-14-e4",
+    "tipo": "escolha",
+    "dificuldade": 2,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Uma fábrica produz 360 brinquedos por dia. Se a produção for dividida igualmente em 4 turnos, quantos brinquedos são produzidos em cada turno?",
+    "dicas": [
+      "A palavra 'dividida igualmente' é uma pista clara sobre a operação.",
+      "Divida o total de brinquedos pelo número de turnos."
+    ],
+    "explicacao": "A produção total de 360 brinquedos é dividida igualmente em 4 turnos. Para saber a produção por turno, você realiza uma divisão: $360 \\div 4 = 90$.",
+    "alternativas": [
+      "90 brinquedos",
+      "356 brinquedos",
+      "364 brinquedos",
+      "1440 brinquedos"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Subtraiu 4 de 360.",
+      "Somou 4 a 360.",
+      "Multiplicou 360 por 4."
+    ]
+  },
+  {
+    "id": "mat-1-01-14-e5",
+    "tipo": "numerica",
+    "dificuldade": 3,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Um ônibus tem capacidade para 45 passageiros. Se 3 ônibus fazem a mesma rota, transportando sua capacidade máxima em cada viagem, quantos passageiros eles podem transportar no total?",
+    "dicas": [
+      "Você tem vários ônibus, cada um com a mesma capacidade. Quer o total.",
+      "Multiplique a capacidade de um ônibus pelo número de ônibus."
+    ],
+    "explicacao": "Cada ônibus transporta 45 passageiros. Com 3 ônibus, a capacidade total é o número de ônibus multiplicado pela capacidade de cada um: $3 \\times 45 = 135$.",
+    "resposta": 135,
+    "tolerancia": 0,
+    "verificacao_python": "45 * 3"
+  },
+  {
+    "id": "mat-1-01-14-e6",
+    "tipo": "numerica",
+    "dificuldade": 4,
+    "habilidade": "mat.nat.ordem-das-operacoes",
+    "enunciado": "Uma empresa comprou 15 caixas de canetas. Cada caixa contém 12 canetas. As canetas serão distribuídas igualmente entre 5 departamentos. Quantas canetas cada departamento receberá?",
+    "dicas": [
+      "Este problema envolve duas etapas. Primeiro, calcule o total de canetas.",
+      "Multiplique o número de caixas pelo número de canetas por caixa. Depois, divida o total pelo número de departamentos."
+    ],
+    "explicacao": "Primeiro, calcule o total de canetas: $15 \\text{ caixas} \\times 12 \\text{ canetas/caixa} = 180 \\text{ canetas}$. Em seguida, distribua essas 180 canetas igualmente entre 5 departamentos: $180 \\div 5 = 36 \\text{ canetas/departamento}$.",
+    "resposta": 36,
+    "tolerancia": 0,
+    "verificacao_python": "(15 * 12) / 5"
+  },
+  {
+    "id": "mat-1-01-14-e7",
+    "tipo": "escolha",
+    "dificuldade": 2,
+    "habilidade": "mat.nat.operacoes",
+    "enunciado": "Qual das seguintes situações exige uma operação de divisão para ser resolvida?",
+    "dicas": [
+      "Pense em qual operação você usa para 'distribuir igualmente' ou 'repartir'.",
+      "Analise cada alternativa e veja se ela se encaixa na definição de divisão."
+    ],
+    "explicacao": "A divisão é usada para distribuir uma quantidade em partes iguais. A alternativa 'Distribuir 50 adesivos igualmente entre 5 crianças' descreve exatamente essa situação, onde você dividiria 50 por 5. As outras alternativas descrevem situações de multiplicação (juntar grupos iguais).",
+    "revisao": true,
+    "alternativas": [
+      "Calcular o custo total de 7 livros que custam R$ 30 cada.",
+      "Saber quantas pessoas cabem em 3 ônibus, se cada um leva 40 pessoas.",
+      "Distribuir 50 adesivos igualmente entre 5 crianças.",
+      "Encontrar o número total de flores em 4 vasos, com 8 flores em cada vaso."
+    ],
+    "correta": 2,
+    "erro_de_cada_alternativa": [
+      "Esta situação exige multiplicação (7 * 30).",
+      "Esta situação exige multiplicação (3 * 40).",
+      null,
+      "Esta situação exige multiplicação (4 * 8)."
+    ]
+  }
+]

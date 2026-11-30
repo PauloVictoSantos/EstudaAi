@@ -1,0 +1,263 @@
+import 'server-only';
+// Motor de gamificação (seção 5.13): tudo calculado no servidor e idempotente.
+// xp_eventos é o livro-razão; user_stats e atividade_diaria são caches recalculáveis.
+import { ObjectId } from 'mongodb';
+import type { UserDoc } from '@/lib/db';
+import { duplicado, tcols, type AtividadeDoc, type StatsDoc, type TCols } from '@/lib/trilha/db';
+import { lerPrefs, type Prefs } from '@/lib/trilha/prefs';
+import type { Materia } from '@/lib/trilha/materias';
+import { hashSeed, rng } from '@/lib/geradores/util';
+import * as R from './regras';
+import { CONQUISTAS, DESAFIOS_SEMANAIS, LOJA, MISSOES_DIARIAS, missao, type Contador, type Gatilho } from './catalogo';
+
+export interface Ctx { user: UserDoc; prefs: Prefs; dia: string; agora: Date; c: TCols }
+export async function criarCtx(user: UserDoc, agora = new Date()): Promise<Ctx> {
+  const prefs = lerPrefs(user.prefs);
+  return { user, prefs, dia: R.diaDeEstudo(agora, prefs.fuso, prefs.virada), agora, c: await tcols() };
+}
+
+/** O que mudou nesta requisição, para a interface mostrar (XP flutuante, conquista, subida de nível). */
+export interface Novidades {
+  xp: number; cristais: number; subiuNivel: number | null; marco: number | null; recuperada: boolean;
+  conquistas: { id: string; nome: string; icone: string; cristais: number }[];
+  missoes: { id: string; titulo: string; xp: number; cristais: number }[];
+}
+export const novidades = (): Novidades => ({ xp: 0, cristais: 0, subiuNivel: null, marco: null, recuperada: false, conquistas: [], missoes: [] });
+
+// ---------- stats ----------
+export async function garantirStats(x: Ctx): Promise<StatsDoc> {
+  const { c, user } = x;
+  const ja = await c.stats.findOne({ _id: user._id });
+  if (ja) return ja;
+  const legado = user.game?.xp ?? 0;
+  const base: StatsDoc = {
+    _id: user._id, xpTotal: 0, nivel: 1, seq: 0, seqMelhor: 0, seqAntesQuebra: null, ultimaRecuperacao: null,
+    cristais: 0, protetores: 0, ultimoDiaAtivo: null, marcos: [], migradoLegado: true, atualizadoEm: x.agora, contadores: {},
+  };
+  try { await c.stats.insertOne(base); } catch (e) { if (!duplicado(e)) throw e; return (await c.stats.findOne({ _id: user._id }))!; }
+  // Migra o XP e os dias do sistema anterior (modo ENEM) para o livro-razão.
+  if (legado > 0) {
+    await c.xp.insertOne({ userId: user._id, quantia: legado, motivo: 'legado', fonteTipo: 'legado', fonteId: 'v1', materia: null, dia: user.game.s.lastDay ?? x.dia, criadoEm: x.agora }).catch(e => { if (!duplicado(e)) throw e; });
+    const nv = R.nivelDe(legado).nivel;
+    await c.stats.updateOne({ _id: user._id }, { $set: { xpTotal: legado, nivel: nv, seqMelhor: user.game.s.streak ?? 0, 'contadores.nivel': nv } });
+  }
+  for (const [dia, tipo] of Object.entries(user.game?.days ?? {})) {
+    await c.atividade.updateOne({ userId: user._id, dia }, { $setOnInsert: { ...atividadeVazia(), conta: tipo === 'study', tipo: tipo === 'study' ? 'normal' : 'protegido' } }, { upsert: true });
+  }
+  return (await c.stats.findOne({ _id: user._id }))!;
+}
+
+const atividadeVazia = (): Omit<AtividadeDoc, 'userId' | 'dia'> => ({
+  xp: 0, minutos: 0, licoes: 0, licoesPorMateria: {}, revisaoZerada: false, metaCumprida: false, conta: false, tipo: 'normal', primeiraAtividade: null, horaLocal: null,
+});
+const semXp = () => { const { xp: _x, ...r } = atividadeVazia(); return r; };
+
+export async function incrementar(x: Ctx, contador: Contador, n = 1, modo: 'inc' | 'max' | 'set' = 'inc') {
+  const k = `contadores.${contador}`;
+  if (modo === 'inc') await x.c.stats.updateOne({ _id: x.user._id }, { $inc: { [k]: n } });
+  else if (modo === 'max') await x.c.stats.updateOne({ _id: x.user._id }, { $max: { [k]: n } });
+  else await x.c.stats.updateOne({ _id: x.user._id }, { $set: { [k]: n } });
+}
+
+// ---------- cristais ----------
+export async function concederCristais(x: Ctx, quantia: number, motivo: string, fonteId: string, nov?: Novidades) {
+  if (!quantia) return false;
+  try { await x.c.cristais.insertOne({ userId: x.user._id, quantia, motivo, fonteId, criadoEm: x.agora }); } catch (e) { if (duplicado(e)) return false; throw e; }
+  await x.c.stats.updateOne({ _id: x.user._id }, { $inc: { cristais: quantia } });
+  if (nov && quantia > 0) nov.cristais += quantia;
+  return true;
+}
+
+// ---------- XP ----------
+export interface EventoXP { quantia: number; motivo: string; fonteTipo: string; fonteId: string; materia?: Materia | null }
+
+/** Concede XP uma única vez por (motivo, fonteTipo, fonteId). Devolve o XP efetivo (0 se já contabilizado). */
+export async function concederXP(x: Ctx, e: EventoXP, nov: Novidades): Promise<number> {
+  const { c, user, dia, prefs } = x;
+  await garantirStats(x);
+  const antes = await c.atividade.findOne({ userId: user._id, dia });
+  const quantia = e.quantia > 0 ? Math.max(1, Math.round(e.quantia * R.fatorDiario(antes?.xp ?? 0, prefs.metaDiaria))) : 0;
+  if (quantia <= 0) return 0;
+  try {
+    await c.xp.insertOne({ userId: user._id, quantia, motivo: e.motivo, fonteTipo: e.fonteTipo, fonteId: e.fonteId, materia: e.materia ?? null, dia, criadoEm: x.agora });
+  } catch (err) { if (duplicado(err)) return 0; throw err; }
+  nov.xp += quantia;
+
+  const hora = R.horaLocal(x.agora, prefs.fuso);
+  const at = (await c.atividade.findOneAndUpdate({ userId: user._id, dia },
+    { $inc: { xp: quantia }, $setOnInsert: { ...semXp(), primeiraAtividade: x.agora, horaLocal: hora } }, { upsert: true, returnDocument: 'after' }))!;
+  await horarios(x, at, hora, nov);
+  if (!at.metaCumprida && at.xp >= prefs.metaDiaria) {
+    await c.atividade.updateOne({ userId: user._id, dia }, { $set: { metaCumprida: true, conta: true } });
+    await concederCristais(x, 5, 'meta', dia, nov);
+    await progredirMissao(x, 'semana_meta_5', 1, 'inc', nov);
+    if (!at.conta) await atualizarSequencia(x, nov);
+  }
+
+  const st = (await c.stats.findOneAndUpdate({ _id: user._id }, { $inc: { xpTotal: quantia }, $set: { ultimoDiaAtivo: dia, atualizadoEm: x.agora } }, { returnDocument: 'after' }))!;
+  const nv = R.nivelDe(st.xpTotal).nivel;
+  if (nv > st.nivel) {
+    await c.stats.updateOne({ _id: user._id }, { $set: { nivel: nv, 'contadores.nivel': nv } });
+    for (let n = st.nivel + 1; n <= nv; n++) await concederCristais(x, R.CRISTAIS_POR_NIVEL, 'nivel', `nivel-${n}`, nov);
+    for (const it of LOJA.filter(i => i.nivel && i.nivel <= nv)) await c.itens.updateOne({ userId: user._id, itemId: it.id }, { $setOnInsert: { em: x.agora, equipado: false } }, { upsert: true });
+    nov.subiuNivel = nv;
+    await avaliarConquistas(x, 'nivel', nov);
+  }
+  return quantia;
+}
+
+async function horarios(x: Ctx, at: AtividadeDoc & { antes7?: boolean; depois22?: boolean; antes8?: boolean }, hora: number, nov: Novidades) {
+  const set: Record<string, boolean> = {};
+  if (hora < 7 && !at.antes7) { set.antes7 = true; await incrementar(x, 'diasAntes7'); }
+  if (hora >= 22 && !at.depois22) { set.depois22 = true; await incrementar(x, 'diasDepois22'); }
+  if (hora < 8 && !at.antes8) { set.antes8 = true; await progredirMissao(x, 'antes_das_8', 1, 'max', nov); }
+  if (Object.keys(set).length) { await x.c.atividade.updateOne({ userId: x.user._id, dia: x.dia }, { $set: set }); await avaliarConquistas(x, 'dia', nov); }
+}
+
+/** Marca o dia: lição concluída ou revisão zerada fazem o dia contar para a sequência. */
+export async function marcarDia(x: Ctx, o: { licao?: Materia; revisaoZerada?: boolean; vocabulario?: boolean; ingles?: boolean; minutos?: number; diaRuim?: boolean }, nov: Novidades) {
+  const { c, user, dia } = x;
+  const inc: Record<string, number> = {}, set: Record<string, unknown> = {};
+  if (o.licao) { inc.licoes = 1; inc[`licoesPorMateria.${o.licao}`] = 1; set.conta = true; }
+  if (o.revisaoZerada) { set.revisaoZerada = true; set.conta = true; }
+  if (o.vocabulario) set.vocabularioFeito = true;
+  if (o.ingles) set.inglesFeito = true;
+  if (o.diaRuim) set.tipo = 'dia_ruim';
+  if (o.minutos) inc.minutos = o.minutos;
+  const antes = await c.atividade.findOneAndUpdate({ userId: user._id, dia },
+    { ...(Object.keys(inc).length ? { $inc: inc } : {}), ...(Object.keys(set).length ? { $set: set } : {}), $setOnInsert: Object.fromEntries(Object.entries({ ...atividadeVazia(), primeiraAtividade: x.agora, horaLocal: R.horaLocal(x.agora, x.prefs.fuso) }).filter(([k]) => !(k in inc) && !(k in set) && !k.startsWith('licoesPorMateria'))) },
+    { upsert: true, returnDocument: 'before' });
+  if (set.conta && !antes?.conta) await atualizarSequencia(x, nov);
+}
+
+// ---------- sequência (seção 5.4) ----------
+export async function atualizarSequencia(x: Ctx, nov: Novidades) {
+  const { c, user, dia, prefs } = x;
+  const st = await garantirStats(x);
+  const docs = await c.atividade.find({ userId: user._id, dia: { $gte: R.somaDias(dia, -420) } }, { projection: { dia: 1, conta: 1, tipo: 1, metaCumprida: 1 } }).toArray();
+  const dias: Record<string, R.DiaResumo> = Object.fromEntries(docs.map(d => [d.dia, { conta: d.conta, tipo: d.tipo, metaCumprida: d.metaCumprida }]));
+  let protetores = st.protetores;
+  const proteger = async (lista: string[]) => {
+    const { tipo: _t, ...resto } = atividadeVazia();
+    for (const d of lista) {
+      await c.atividade.updateOne({ userId: user._id, dia: d }, { $set: { tipo: 'protegido' }, $setOnInsert: resto }, { upsert: true });
+      dias[d] = { conta: false, tipo: 'protegido' };
+    }
+  };
+  // 1) protetores: usados sozinhos se cobrirem todas as faltas
+  const usar = R.usarProtetores(R.diasFaltados(dias, dia, prefs.folga), protetores);
+  if (usar.length) { await proteger(usar); protetores -= usar.length; }
+  let seq = R.calcularSequencia(dias, dia, prefs.folga);
+  const set: Partial<StatsDoc> & Record<string, unknown> = { protetores, atualizadoEm: x.agora };
+  // 2) quebra e recuperação (1×/mês, cumprindo a meta 3 dias seguidos, quebra de no máximo 7 dias atrás)
+  const quebraEm = (st as StatsDoc & { quebraEm?: string }).quebraEm;
+  if (seq < st.seq && st.seq >= 2) { set.seqAntesQuebra = st.seq; set.quebraEm = dia; }
+  else if (st.seqAntesQuebra && quebraEm && R.diffDias(dia, quebraEm) <= 7 && R.podeRecuperar(dias, dia, st.ultimaRecuperacao)) {
+    const lacuna: string[] = [];
+    for (let d = R.somaDias(dia, -3), i = 0; i < 30 && !dias[d]?.conta; d = R.somaDias(d, -1), i++) if (dias[d]?.tipo !== 'protegido') lacuna.push(d);
+    await proteger(lacuna);
+    seq = R.calcularSequencia(dias, dia, prefs.folga);
+    Object.assign(set, { seqAntesQuebra: null, quebraEm: null, ultimaRecuperacao: dia });
+    nov.recuperada = true;
+  }
+  // 3) "De volta ao jogo": 3 dias seguidos depois de 7+ dias parado
+  if (seq === 3 && dias[dia]?.conta) {
+    let d = R.somaDias(dia, -3), parado = 0;
+    while (parado < 60 && !dias[d]?.conta) { d = R.somaDias(d, -1); parado++; }
+    if (parado >= 7 && parado < 60) { await incrementar(x, 'retornos'); await avaliarConquistas(x, 'retorno', nov); }
+  }
+  // 4) marcos
+  const marcos = [...(st.marcos ?? [])];
+  for (const m of R.MARCOS_SEQUENCIA) if (seq >= m && !marcos.includes(m)) {
+    marcos.push(m); nov.marco = m;
+    await concederCristais(x, R.cristaisDoMarco(m), 'marco', `seq-${m}`, nov);
+  }
+  await c.stats.updateOne({ _id: user._id }, { $set: { ...set, seq, marcos, 'contadores.seq': seq }, $max: { seqMelhor: seq } });
+  await avaliarConquistas(x, 'dia', nov);
+  return seq;
+}
+
+// ---------- conquistas ----------
+export async function avaliarConquistas(x: Ctx, gatilho: Gatilho, nov: Novidades) {
+  const st = await x.c.stats.findOne({ _id: x.user._id });
+  if (!st) return;
+  const ja = new Set((await x.c.conquistas.find({ userId: x.user._id }, { projection: { conquistaId: 1 } }).toArray()).map(d => d.conquistaId));
+  for (const cq of CONQUISTAS) {
+    if (ja.has(cq.id) || !cq.gatilhos.includes(gatilho) || !cq.teste(st.contadores as Partial<Record<Contador, number>>)) continue;
+    try { await x.c.conquistas.insertOne({ userId: x.user._id, conquistaId: cq.id, em: x.agora }); } catch (e) { if (duplicado(e)) continue; throw e; }
+    await concederCristais(x, cq.cristais, 'conquista', cq.id, nov);
+    nov.conquistas.push({ id: cq.id, nome: cq.nome, icone: cq.icone, cristais: cq.cristais });
+  }
+}
+
+// ---------- missões (seção 5.6) ----------
+export async function garantirMissoes(x: Ctx) {
+  const { c, user, dia } = x;
+  const semana = R.segundaDe(dia);
+  const existentes = await c.missoes.find({ userId: user._id, periodo: { $in: [dia, semana] } }).toArray();
+  if (!existentes.some(m => m.periodo === dia)) {
+    const pendentes = await c.revisao.countDocuments({ userId: user._id, vence: { $lte: dia } });
+    const conversaHoje = [1, 4, 5].includes(R.diaDaSemana(dia));
+    const r = rng(hashSeed(String(user._id), dia));
+    const opcoes = MISSOES_DIARIAS.filter(m => (m.requer !== 'revisao' || pendentes > 0) && (m.requer !== 'conversa' || conversaHoje));
+    for (const m of r.shuffle(opcoes).slice(0, 3)) await c.missoes.updateOne({ userId: user._id, missaoId: m.id, periodo: dia }, { $setOnInsert: { progresso: 0, alvo: m.alvo, concluidaEm: null } }, { upsert: true });
+  }
+  if (!existentes.some(m => m.periodo === semana)) {
+    const m = DESAFIOS_SEMANAIS[hashSeed(String(user._id), semana) % DESAFIOS_SEMANAIS.length];
+    await c.missoes.updateOne({ userId: user._id, missaoId: m.id, periodo: semana }, { $setOnInsert: { progresso: 0, alvo: m.alvo, concluidaEm: null } }, { upsert: true });
+  }
+  return c.missoes.find({ userId: user._id, periodo: { $in: [dia, semana] } }).toArray();
+}
+
+export async function progredirMissao(x: Ctx, missaoId: string, valor: number, modo: 'inc' | 'max', nov: Novidades) {
+  const m = missao(missaoId);
+  if (!m) return;
+  await garantirMissoes(x);
+  const periodo = m.tipo === 'diaria' ? x.dia : R.segundaDe(x.dia);
+  const filtro = { userId: x.user._id, missaoId, periodo, concluidaEm: null };
+  const doc = await x.c.missoes.findOne(filtro);
+  if (!doc) return; // missão não sorteada hoje
+  const progresso = modo === 'inc' ? doc.progresso + valor : Math.max(doc.progresso, valor);
+  if (progresso === doc.progresso) return;
+  const feita = progresso >= doc.alvo;
+  const r = await x.c.missoes.updateOne(filtro, { $set: { progresso: Math.min(progresso, doc.alvo), ...(feita ? { concluidaEm: x.agora } : {}) } });
+  if (feita && r.modifiedCount) {
+    await concederXP(x, { quantia: m.xp, motivo: 'missao', fonteTipo: 'missao', fonteId: `${missaoId}:${periodo}` }, nov);
+    await concederCristais(x, m.cristais, 'missao', `${missaoId}:${periodo}`, nov);
+    nov.missoes.push({ id: m.id, titulo: m.titulo, xp: m.xp, cristais: m.cristais });
+  }
+}
+
+// ---------- estado para a interface ----------
+export async function estadoJogo(x: Ctx) {
+  const { c, user, dia, prefs } = x;
+  const nov = novidades();
+  await garantirStats(x);
+  // a meta pode ter sido reduzida nas Configurações depois do XP de hoje
+  const hojeDoc = await c.atividade.findOne({ userId: user._id, dia });
+  if (hojeDoc && !hojeDoc.metaCumprida && hojeDoc.xp >= prefs.metaDiaria) {
+    await c.atividade.updateOne({ userId: user._id, dia }, { $set: { metaCumprida: true, conta: true } });
+    await concederCristais(x, 5, 'meta', dia, nov);
+    await progredirMissao(x, 'semana_meta_5', 1, 'inc', nov);
+  }
+  await atualizarSequencia(x, nov);
+  const st = (await c.stats.findOne({ _id: user._id }))!;
+  const seg = R.segundaDe(dia);
+  const semanaDocs = await c.atividade.find({ userId: user._id, dia: { $gte: seg, $lte: R.somaDias(seg, 6) } }).toArray();
+  const hoje = semanaDocs.find(d => d.dia === dia);
+  const diasMeta = semanaDocs.filter(d => d.metaCumprida).length;
+  const missoes = (await garantirMissoes(x)).map(m => ({ ...missao(m.missaoId)!, progresso: m.progresso, alvo: m.alvo, feita: !!m.concluidaEm, semanal: m.periodo !== dia }));
+  const nivel = R.nivelDe(st.xpTotal);
+  return {
+    dia, xpTotal: st.xpTotal, nivel, cristais: st.cristais, protetores: st.protetores, seq: st.seq, seqMelhor: st.seqMelhor,
+    corChama: R.corChama(st.seq), meta: { xp: hoje?.xp ?? 0, alvo: prefs.metaDiaria, cumprida: !!hoje?.metaCumprida },
+    semana: Array.from({ length: 7 }, (_, i) => {
+      const d = R.somaDias(seg, i), a = semanaDocs.find(s => s.dia === d);
+      return { dia: d, conta: !!a?.conta, tipo: a?.tipo ?? (prefs.folga != null && R.diaDaSemana(d) === prefs.folga ? 'folga' : 'normal'), meta: !!a?.metaCumprida, futuro: d > dia, hoje: d === dia };
+    }),
+    liga: { atual: R.liga(diasMeta), dias: diasMeta, proxima: R.proximaLiga(diasMeta) },
+    missoes, novidades: nov, contadores: st.contadores,
+  };
+}
+export type EstadoJogo = Awaited<ReturnType<typeof estadoJogo>>;
+export { ObjectId };

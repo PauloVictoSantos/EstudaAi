@@ -1,0 +1,81 @@
+[
+  {
+    "id": "por-1-01-01-e1",
+    "tipo": "escolha",
+    "dificuldade": 1,
+    "habilidade": "por.orto.letras-sons",
+    "enunciado": "Em qual palavra o **x** tem som de **z**?",
+    "alternativas": ["xícara", "exame", "táxi", "próximo"],
+    "correta": 1,
+    "erro_de_cada_alternativa": ["aqui o x soa como ch", null, "aqui o x soa como ks", "aqui o x soa como ss"],
+    "dicas": ["Leia cada palavra em voz alta, prestando atenção só no x.", "O som de z aparece em palavras começadas por \"ex\" seguido de vogal."],
+    "explicacao": "Em exame, o x soa como z (\"ezame\"). Em xícara soa ch, em táxi soa ks, em próximo soa ss."
+  },
+  {
+    "id": "por-1-01-01-e2",
+    "tipo": "escolha",
+    "dificuldade": 1,
+    "habilidade": "por.orto.letras-sons",
+    "enunciado": "Quantas letras e quantos sons tem a palavra **chuva**?",
+    "alternativas": ["5 letras e 5 sons", "5 letras e 4 sons", "4 letras e 4 sons", "5 letras e 6 sons"],
+    "correta": 1,
+    "erro_de_cada_alternativa": ["contou ch como dois sons", null, "esqueceu uma letra", "contou um som a mais"],
+    "dicas": ["Conte as letras escritas: c-h-u-v-a.", "\"ch\" são duas letras, mas quantos sons?"],
+    "explicacao": "c-h-u-v-a são 5 letras. Os sons são /x/ /u/ /v/ /a/: 4 sons, porque \"ch\" representa um único som."
+  },
+  {
+    "id": "por-1-01-01-e3",
+    "tipo": "escolha",
+    "dificuldade": 2,
+    "habilidade": "por.orto.letras-sons",
+    "enunciado": "Em qual palavra a letra **s** tem som de **z**?",
+    "alternativas": ["sapo", "pensar", "casa", "sol"],
+    "correta": 2,
+    "erro_de_cada_alternativa": ["no início da palavra o s soa como s", "depois de consoante o s soa como s", null, "no início da palavra o s soa como s"],
+    "dicas": ["O s muda de som dependendo das letras vizinhas.", "Procure o s que está entre duas vogais."],
+    "explicacao": "Entre vogais, o s soa como z: ca-s-a. No início (sapo, sol) e depois de consoante (pensar), soa como s."
+  },
+  {
+    "id": "por-1-01-01-e4",
+    "tipo": "lacuna",
+    "dificuldade": 2,
+    "habilidade": "por.orto.letras-sons",
+    "enunciado": "Complete com a letra que fica no início da palavra e não tem som: ___oje é sexta-feira. (digite só a letra)",
+    "respostas": ["h"],
+    "dicas": ["Pense em palavras como hora e homem.", "É uma letra que não é pronunciada no início das palavras."],
+    "explicacao": "Hoje se escreve com h inicial, que não tem som e permanece pela origem da palavra (do latim hodie)."
+  },
+  {
+    "id": "por-1-01-01-e5",
+    "tipo": "escolha",
+    "dificuldade": 3,
+    "habilidade": "por.orto.letras-sons",
+    "enunciado": "Todas as palavras abaixo têm o som de **s**. Em qual delas esse som é escrito com **sc**?",
+    "alternativas": ["massa", "caçula", "nascer", "cedo"],
+    "correta": 2,
+    "erro_de_cada_alternativa": ["aqui o som é escrito com ss", "aqui o som é escrito com ç", null, "aqui o som é escrito com c"],
+    "dicas": ["Olhe para as letras, não para o som.", "Procure as letras s e c juntas."],
+    "explicacao": "Em nascer, o som de s é escrito com sc. Em massa é ss, em caçula é ç, em cedo é c."
+  },
+  {
+    "id": "por-1-01-01-e6",
+    "tipo": "escolha",
+    "dificuldade": 4,
+    "habilidade": "por.orto.letras-sons",
+    "enunciado": "Qual palavra tem **mais letras do que sons**?",
+    "alternativas": ["pato", "casa", "guerra", "lago"],
+    "correta": 2,
+    "erro_de_cada_alternativa": ["4 letras e 4 sons", "4 letras e 4 sons (s com som de z continua sendo um som)", null, "4 letras e 4 sons"],
+    "dicas": ["Procure grupos de duas letras que formam um só som.", "\"gu\" antes de e e \"rr\" são dois desses grupos."],
+    "explicacao": "Guerra tem 6 letras (g-u-e-r-r-a) e 4 sons (/g/ /e/ /R/ /a/): \"gu\" e \"rr\" representam um som cada."
+  },
+  {
+    "id": "por-1-01-01-e7",
+    "tipo": "dissertativa",
+    "dificuldade": 3,
+    "habilidade": "por.orto.letras-sons",
+    "enunciado": "Explique, com suas palavras e um exemplo, por que não dá para escolher a letra certa só pelo som da palavra.",
+    "resposta_referencia": "Porque um mesmo som pode ser escrito com letras diferentes (o som de s pode ser s, ss, c, ç, sc, x, xc) e uma mesma letra pode ter sons diferentes (x em xícara, exame, táxi). Exemplo: cela e sela soam igual mas se escrevem diferente.",
+    "explicacao": "Um mesmo som pode ser escrito de várias formas (s, ss, ç, sc…) e uma letra pode ter vários sons (x). Por isso a ortografia depende de memória visual e regras, não só do som."
+  }
+]

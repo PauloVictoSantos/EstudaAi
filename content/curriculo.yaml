@@ -1,0 +1,335 @@
+# Árvore da trilha: matéria > ano > módulo > lições (seção 4.3 e 12 do documento v2).
+# IDs: mat-1-01 = matéria, ano, módulo. Lições: mat-1-01-03. Exercícios: mat-1-01-03-e4.
+# "licoes" lista os 16 títulos do módulo, em ordem. Módulos sem títulos são planejados por
+#   npm run content:gerar -- --modulo=<id> --planejar
+# "habilidades" liga cada exercício a uma habilidade (coroas, revisão e pontos fracos).
+
+matematica:
+  - ano: 1
+    modulos:
+      - id: mat-1-01
+        titulo: Números naturais e operações
+        descricao: Sistema decimal, as 4 operações e a ordem das operações.
+        bncc: [EF06MA01, EF06MA02, EF06MA03]
+        habilidades:
+          mat.nat.valor-posicional: Valor posicional
+          mat.nat.operacoes: As 4 operações
+          mat.nat.ordem-das-operacoes: Ordem das operações
+        licoes:
+          - Sistema de numeração decimal
+          - Valor posicional e números grandes
+          - Ordem das operações
+          - Adição e subtração com reagrupamento
+          - Propriedades da adição
+          - Multiplicação e suas propriedades
+          - Multiplicação por números de dois algarismos
+          - Divisão exata e divisão com resto
+          - Divisão por números de dois algarismos
+          - Expressões numéricas com parênteses
+          - Estimativa e arredondamento
+          - Cálculo mental
+          - Problemas de adição e subtração
+          - Problemas de multiplicação e divisão
+          - Problemas com várias etapas
+          - Revisão do módulo
+      - id: mat-1-02
+        titulo: Múltiplos e divisores
+        descricao: Primos, MMC, MDC e critérios de divisibilidade.
+        bncc: [EF06MA04, EF06MA05, EF06MA06]
+        habilidades:
+          mat.div.criterios: Critérios de divisibilidade
+          mat.div.primos: Números primos
+          mat.div.mdc-mmc: MDC e MMC
+      - id: mat-1-03
+        titulo: Frações I
+        descricao: Conceito, equivalência, comparação e simplificação.
+        bncc: [EF06MA07]
+        habilidades:
+          mat.fracoes.conceito: Conceito de fração
+          mat.fracoes.equivalencia: Frações equivalentes
+          mat.fracoes.comparacao: Comparação de frações
+      - id: mat-1-04
+        titulo: Frações II
+        descricao: As 4 operações com frações e problemas.
+        bncc: [EF06MA09, EF06MA10]
+        habilidades:
+          mat.fracoes.soma: Adição e subtração de frações
+          mat.fracoes.produto: Multiplicação e divisão de frações
+      - id: mat-1-05
+        titulo: Decimais
+        descricao: Leitura, operações e conversão entre fração e decimal.
+        bncc: [EF06MA08, EF06MA11]
+        habilidades:
+          mat.dec.conversao: Fração e decimal
+          mat.dec.operacoes: Operações com decimais
+      - id: mat-1-06
+        titulo: Porcentagem
+        descricao: Cálculo, aumentos, descontos e problemas do dia a dia.
+        bncc: [EF06MA13]
+        habilidades:
+          mat.pct.calculo: Cálculo de porcentagem
+          mat.pct.aumento-desconto: Aumentos e descontos
+      - id: mat-1-07
+        titulo: Razão, proporção e regra de três
+        descricao: Regra de três simples e composta.
+        bncc: [EF07MA17]
+        habilidades:
+          mat.prop.razao: Razão e proporção
+          mat.prop.regra-de-tres: Regra de três
+      - id: mat-1-08
+        titulo: Potências, raízes e expressões
+        bncc: [EF06MA03]
+        habilidades:
+          mat.pot.potencias-raizes: Potências e raízes
+      - id: mat-1-09
+        titulo: Equações do 1º grau
+        bncc: [EF07MA18]
+        habilidades:
+          mat.eq.primeiro-grau: Equação do 1º grau
+      - id: mat-1-10
+        titulo: Geometria e medidas
+        descricao: Perímetro, área, ângulos e unidades de medida.
+        bncc: [EF06MA24, EF06MA25]
+        habilidades:
+          mat.geo.area-perimetro: Área e perímetro
+          mat.geo.angulos: Ângulos
+          mat.med.unidades: Unidades de medida
+
+portugues:
+  - ano: 1
+    modulos:
+      - id: por-1-01
+        titulo: Ortografia
+        descricao: Letras e sons, dígrafos, encontros vocálicos e consonantais.
+        habilidades:
+          por.orto.letras-sons: Letras e sons
+          por.orto.digrafos: Dígrafos
+          por.orto.encontros: Encontros vocálicos e consonantais
+          por.orto.grafia-s: S, SS, Ç, SC e XC
+          por.orto.grafia-x-ch: X e CH
+        licoes:
+          - Letras e sons
+          - Dígrafos
+          - Encontros vocálicos
+          - Encontros consonantais
+          - S, SS, Ç e SC
+          - X e CH
+          - G e J
+          - Z e S com som de z
+          - Uso do H
+          - Por que, porque, por quê e porquê
+          - Mas e mais; mal e mau
+          - A, há e à (primeiro contato)
+          - Onde e aonde
+          - Palavras que confundem (parônimos)
+          - Ditado comentado
+          - Revisão do módulo
+      - id: por-1-02
+        titulo: Sílaba e tonicidade
+        habilidades:
+          por.silaba.separacao: Separação silábica
+          por.silaba.tonicidade: Sílaba tônica
+      - id: por-1-03
+        titulo: Acentuação gráfica
+        descricao: Regras do Acordo Ortográfico de 1990.
+        habilidades:
+          por.acento.regras: Regras de acentuação
+      - id: por-1-04
+        titulo: Classes de palavras I
+        descricao: Substantivo, adjetivo, artigo e numeral.
+        habilidades:
+          por.classes.substantivo-plural: Substantivo e plural
+          por.classes.adjetivo: Adjetivo
+      - id: por-1-05
+        titulo: Classes de palavras II
+        descricao: Pronome e verbo (tempos e modos básicos).
+        habilidades:
+          por.classes.pronome: Pronome
+          por.classes.verbo: Verbo
+      - id: por-1-06
+        titulo: Classes de palavras III
+        descricao: Advérbio, preposição, conjunção e interjeição.
+        habilidades:
+          por.classes.invariaveis: Palavras invariáveis
+      - id: por-1-07
+        titulo: Frase, oração e período
+        habilidades:
+          por.sintaxe.frase-oracao: Frase, oração e período
+      - id: por-1-08
+        titulo: Pontuação
+        descricao: Vírgula, ponto, dois-pontos, travessão e aspas.
+        habilidades:
+          por.pontuacao.virgula: Vírgula
+          por.pontuacao.sinais: Outros sinais
+      - id: por-1-09
+        titulo: Leitura de textos curtos
+        descricao: Tema, ideia principal e inferência.
+        habilidades:
+          por.leitura.ideia-principal: Ideia principal
+          por.leitura.inferencia: Inferência
+      - id: por-1-10
+        titulo: Parágrafo
+        descricao: Tópico frasal, desenvolvimento e conclusão.
+        habilidades:
+          por.escrita.paragrafo: Parágrafo
+
+programacao:
+  - ano: 1
+    modulos:
+      - id: prog-1-01
+        titulo: Lógica e algoritmos
+        descricao: O que é um programa, sequência, pseudocódigo e print.
+        projeto: Cartão de apresentação no terminal
+        habilidades:
+          prog.logica.algoritmos: Algoritmos
+          prog.py.print: print e strings
+          prog.py.operadores: Operadores
+        licoes:
+          - O que é um programa
+          - Algoritmos no dia a dia
+          - Seu primeiro print
+          - Sequência de instruções
+          - Pseudocódigo
+          - Comentários e legibilidade
+          - Números e operações no Python
+          - Divisão inteira e resto
+          - Textos (strings) e aspas
+          - Juntando textos
+          - Erros comuns e como ler mensagens de erro
+          - Fluxogramas
+          - Depurando passo a passo
+          - Pequenos desafios de lógica
+          - Projeto - cartão de apresentação
+          - Revisão do módulo
+      - id: prog-1-02
+        titulo: Variáveis, tipos e input
+        projeto: Conversor de unidades
+        habilidades:
+          prog.py.variaveis: Variáveis e tipos
+          prog.py.input: input e conversão
+      - id: prog-1-03
+        titulo: Operadores, expressões e strings
+        projeto: Gerador de recibo
+        habilidades:
+          prog.py.strings: Strings e f-strings
+      - id: prog-1-04
+        titulo: Condições
+        projeto: Calculadora
+        habilidades:
+          prog.py.condicoes: if / elif / else
+      - id: prog-1-05
+        titulo: Laços
+        projeto: Jogo de adivinhação
+        habilidades:
+          prog.py.lacos: while, for e range
+      - id: prog-1-06
+        titulo: Funções
+        projeto: Biblioteca de funções de matemática
+        habilidades:
+          prog.py.funcoes: Funções
+      - id: prog-1-07
+        titulo: Listas e tuplas
+        projeto: Lista de tarefas
+        habilidades:
+          prog.py.listas: Listas e tuplas
+      - id: prog-1-08
+        titulo: Dicionários, conjuntos e strings avançadas
+        projeto: Contador de palavras de um texto
+        habilidades:
+          prog.py.dicionarios: Dicionários e conjuntos
+      - id: prog-1-09
+        titulo: Arquivos e tratamento de erros
+        projeto: Leitor de planilhas
+        habilidades:
+          prog.py.arquivos: Arquivos (texto, CSV, JSON)
+          prog.py.excecoes: try / except
+      - id: prog-1-10
+        titulo: Projeto integrador
+        projeto: Mini-sistema de notas (CSV → relatório)
+        habilidades:
+          prog.py.projeto: Projeto integrador
+
+ingles:
+  - ano: 1
+    modulos:
+      - id: ing-1-01
+        titulo: Greetings and to be
+        descricao: Alfabeto e pronúncia, cumprimentos, to be (afirmativa).
+        cefr: A1
+        cenario: Apresentar-se
+        habilidades:
+          ing.a1.cumprimentos: Cumprimentos
+          ing.a1.to-be: Verbo to be
+        licoes:
+          - Hello and goodbye
+          - Introducing yourself
+          - The verb to be (I am)
+          - To be with he, she and it
+          - To be with we, you and they
+          - Contractions (I'm, you're, he's)
+          - The alphabet
+          - Spelling your name
+          - Numbers 1 to 20
+          - Personal pronouns
+          - Adjectives with to be
+          - Classroom English
+          - Polite expressions
+          - Listening - meeting people
+          - Writing - a short introduction
+          - Revisão do módulo
+      - id: ing-1-02
+        titulo: To be (negative and questions)
+        descricao: Países, profissões, negativa e pergunta com to be.
+        cefr: A1
+        cenario: Conhecer um colega
+        habilidades:
+          ing.a1.to-be-neg: To be (negativa e pergunta)
+      - id: ing-1-03
+        titulo: Numbers, time and there is/are
+        cefr: A1
+        cenario: Marcar um horário
+        habilidades:
+          ing.a1.numeros: Números
+          ing.a1.there-is: There is / there are
+      - id: ing-1-04
+        titulo: Present simple (affirmative)
+        cefr: A1
+        cenario: Contar a rotina
+        habilidades:
+          ing.a1.presente-simples: Presente simples
+      - id: ing-1-05
+        titulo: Present simple (negative and questions)
+        cefr: A1
+        cenario: Entrevista sobre hábitos
+        habilidades:
+          ing.a1.do-does: do / does
+      - id: ing-1-06
+        titulo: Possessives and family
+        cefr: A1
+        cenario: Mostrar fotos da família
+        habilidades:
+          ing.a1.possessivos: Possessivos
+      - id: ing-1-07
+        titulo: Food and shopping
+        cefr: A1
+        cenario: Pedir um café
+        habilidades:
+          ing.a1.contaveis: Some/any, contáveis e incontáveis
+      - id: ing-1-08
+        titulo: Present continuous
+        cefr: A1
+        cenario: Ligação - o que você está fazendo?
+        habilidades:
+          ing.a1.presente-continuo: Presente contínuo
+      - id: ing-1-09
+        titulo: Can and can't
+        cefr: A1
+        cenario: Perguntar o caminho
+        habilidades:
+          ing.a1.can: Can / can't
+      - id: ing-1-10
+        titulo: A1 review and was/were
+        cefr: A2
+        cenario: Contar o fim de semana
+        habilidades:
+          ing.a2.was-were: Was / were

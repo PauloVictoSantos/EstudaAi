@@ -1,0 +1,79 @@
+[
+  {
+    "id": "mat-1-01-02-e1",
+    "tipo": "escolha",
+    "dificuldade": 1,
+    "habilidade": "mat.nat.valor-posicional",
+    "enunciado": "No número 47.382, qual é o valor do algarismo 7?",
+    "alternativas": ["7", "700", "7.000", "70.000"],
+    "correta": 2,
+    "erro_de_cada_alternativa": ["confundiu valor absoluto com valor posicional", "contou uma casa a menos", null, "contou uma casa a mais"],
+    "dicas": ["Cada casa vale 10 vezes a casa da direita.", "Conte as casas a partir das unidades: 2 (U), 8 (D), 3 (C), 7 (?)."],
+    "explicacao": "O 7 está na casa dos milhares, então vale 7 × 1.000 = 7.000."
+  },
+  {
+    "id": "mat-1-01-02-e2",
+    "tipo": "escolha",
+    "dificuldade": 1,
+    "habilidade": "mat.nat.valor-posicional",
+    "enunciado": "Qual é o **maior** número?",
+    "alternativas": ["58.099", "58.120", "9.999", "58.102"],
+    "correta": 1,
+    "erro_de_cada_alternativa": ["olhou só os últimos algarismos", null, "achou que algarismos maiores tornam o número maior", "comparou a dezena antes da centena"],
+    "dicas": ["Primeiro conte quantos algarismos cada número tem.", "Com a mesma quantidade de algarismos, compare da esquerda para a direita."],
+    "explicacao": "9.999 tem só 4 algarismos. Entre os outros, 58.1__ é maior que 58.0__, e 58.120 > 58.102 porque 2 dezenas > 0 dezenas."
+  },
+  {
+    "id": "mat-1-01-02-e3",
+    "tipo": "gerado",
+    "gerador": "nat.valor_posicional",
+    "params": { "digitos": [5, 7] },
+    "dificuldade": 2,
+    "habilidade": "mat.nat.valor-posicional"
+  },
+  {
+    "id": "mat-1-01-02-e4",
+    "tipo": "numerica",
+    "dificuldade": 2,
+    "habilidade": "mat.nat.valor-posicional",
+    "enunciado": "Qual número é $6 \\times 10.000 + 3 \\times 100 + 5$?",
+    "resposta": 60305,
+    "verificacao_python": "6*10000 + 3*100 + 5",
+    "dicas": ["Calcule cada parcela separadamente.", "60.000 + 300 + 5. Cuidado com as casas vazias (zeros)."],
+    "explicacao": "60.000 + 300 + 5 = 60.305. As unidades de milhar e as dezenas ficam com zero."
+  },
+  {
+    "id": "mat-1-01-02-e5",
+    "tipo": "ordenar",
+    "dificuldade": 3,
+    "habilidade": "mat.nat.valor-posicional",
+    "enunciado": "Coloque os números em ordem **crescente** (do menor para o maior).",
+    "blocos": ["9.870", "10.007", "10.070", "10.700", "17.000"],
+    "dicas": ["Quem tem menos algarismos é o menor.", "Entre os de 5 algarismos, compare da esquerda para a direita."],
+    "explicacao": "9.870 tem 4 algarismos. Depois: 10.007 < 10.070 < 10.700 < 17.000, comparando da esquerda para a direita."
+  },
+  {
+    "id": "mat-1-01-02-e6",
+    "tipo": "numerica",
+    "dificuldade": 4,
+    "habilidade": "mat.nat.valor-posicional",
+    "enunciado": "No número 2.637.104, qual é a diferença entre o valor posicional do 6 e o valor posicional do 7?",
+    "resposta": 593000,
+    "verificacao_python": "600000 - 7000",
+    "dicas": ["Encontre a casa de cada algarismo: o 6 e o 7 estão em classes diferentes?", "6 vale 600.000 e 7 vale 7.000. Agora subtraia."],
+    "explicacao": "O 6 está na centena de milhar (600.000) e o 7 na unidade de milhar (7.000). 600.000 − 7.000 = 593.000."
+  },
+  {
+    "id": "mat-1-01-02-e7",
+    "tipo": "escolha",
+    "dificuldade": 2,
+    "habilidade": "mat.nat.valor-posicional",
+    "revisao": true,
+    "enunciado": "Revisão da lição anterior: como se escreve \"setecentos mil e noventa\"?",
+    "alternativas": ["700.090", "700.900", "70.090", "7.000.090"],
+    "correta": 0,
+    "erro_de_cada_alternativa": [null, "colocou o 9 na centena", "escreveu setenta mil", "escreveu sete milhões"],
+    "dicas": ["Classe dos milhares: setecentos → 700.", "Classe das unidades: noventa → 090."],
+    "explicacao": "Milhares: 700. Unidades: 090. Resultado: 700.090."
+  }
+]
