@@ -10,7 +10,7 @@ minutos: 14
 status: publicado
 fonte: conteúdo próprio
 licenca: CC BY 4.0
-revisado_em: 2026-11-25
+revisado_em: 2026-12-03
 ---
 
 ## Por que isso importa

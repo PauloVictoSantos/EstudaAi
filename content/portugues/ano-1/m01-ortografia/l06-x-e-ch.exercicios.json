@@ -5,8 +5,13 @@
     "dificuldade": 1,
     "habilidade": "por.orto.grafia-x-ch",
     "enunciado": "Complete com **x** ou **ch**: cai___a",
-    "respostas": ["x"],
-    "dicas": ["Olhe o que vem antes: \"ai\" é um ditongo.", "Depois de ditongo, usa-se…"],
+    "respostas": [
+      "x"
+    ],
+    "dicas": [
+      "Olhe o que vem antes: \"ai\" é um ditongo.",
+      "Depois de ditongo, usa-se…"
+    ],
     "explicacao": "Caixa: depois do ditongo \"ai\", usa-se x."
   },
   {
@@ -14,11 +19,24 @@
     "tipo": "escolha",
     "dificuldade": 1,
     "habilidade": "por.orto.grafia-x-ch",
-    "enunciado": "Qual palavra está escrita corretamente?",
-    "alternativas": ["enxergar", "enchergar", "inxergar", "enxerguar"],
+    "enunciado": "Qual é a grafia correta do verbo que significa \"ver\"?",
+    "alternativas": [
+      "enxergar",
+      "enchergar",
+      "inxergar",
+      "enxerguar"
+    ],
     "correta": 0,
-    "erro_de_cada_alternativa": [null, "depois de en- inicial usa-se x", "a palavra começa com en-, não in-", "não há u depois do g"],
-    "dicas": ["A palavra começa com en-.", "Depois de en- inicial, usa-se x."],
+    "erro_de_cada_alternativa": [
+      null,
+      "depois de en- inicial usa-se x",
+      "a palavra começa com en-, não in-",
+      "não há u depois do g"
+    ],
+    "dicas": [
+      "A palavra começa com en-.",
+      "Depois de en- inicial, usa-se x."
+    ],
     "explicacao": "Enxergar: depois de en- inicial, usa-se x (como enxada e enxame)."
   },
   {
@@ -27,10 +45,23 @@
     "dificuldade": 2,
     "habilidade": "por.orto.grafia-x-ch",
     "enunciado": "Por que **encher** se escreve com ch, se depois de en- costuma vir x?",
-    "alternativas": ["Porque vem de \"cheio\", que já tem ch", "Porque depois de ditongo usa-se ch", "Porque é uma palavra de origem indígena", "Porque depois de me- usa-se ch"],
+    "alternativas": [
+      "Porque vem de \"cheio\", que já tem ch",
+      "Porque depois de ditongo usa-se ch",
+      "Porque é uma palavra de origem indígena",
+      "Porque depois de me- usa-se ch"
+    ],
     "correta": 0,
-    "erro_de_cada_alternativa": [null, "a regra do ditongo pede x, não ch", "palavras indígenas costumam usar x", "a regra do me- pede x, e encher não começa com me-"],
-    "dicas": ["Pense na família da palavra.", "Encher = deixar…"],
+    "erro_de_cada_alternativa": [
+      null,
+      "a regra do ditongo pede x, não ch",
+      "palavras indígenas costumam usar x",
+      "a regra do me- pede x, e encher não começa com me-"
+    ],
+    "dicas": [
+      "Pense na família da palavra.",
+      "Encher = deixar…"
+    ],
     "explicacao": "Encher vem de cheio. A família mantém o ch: cheio → encher → enchente."
   },
   {
@@ -39,8 +70,13 @@
     "dificuldade": 2,
     "habilidade": "por.orto.grafia-x-ch",
     "enunciado": "Complete com **x** ou **ch**: pei___e",
-    "respostas": ["x"],
-    "dicas": ["Antes do som há o ditongo \"ei\".", "Regra 1: depois de ditongo…"],
+    "respostas": [
+      "x"
+    ],
+    "dicas": [
+      "Antes do som há o ditongo \"ei\".",
+      "Regra 1: depois de ditongo…"
+    ],
     "explicacao": "Peixe: depois do ditongo \"ei\", usa-se x."
   },
   {
@@ -49,10 +85,23 @@
     "dificuldade": 3,
     "habilidade": "por.orto.grafia-x-ch",
     "enunciado": "Em qual palavra há **erro** de grafia?",
-    "alternativas": ["chícara", "chuva", "peixe", "mexer"],
+    "alternativas": [
+      "chícara",
+      "chuva",
+      "peixe",
+      "mexer"
+    ],
     "correta": 0,
-    "erro_de_cada_alternativa": [null, "chuva está certa, com ch", "peixe está certa: x depois de ditongo", "mexer está certa: x depois de me-"],
-    "dicas": ["Uma delas se escreve com x, de memória.", "Pense no objeto em que se toma café."],
+    "erro_de_cada_alternativa": [
+      null,
+      "chuva está certa, com ch",
+      "peixe está certa: x depois de ditongo",
+      "mexer está certa: x depois de me-"
+    ],
+    "dicas": [
+      "Uma delas se escreve com x, de memória.",
+      "Pense no objeto em que se toma café."
+    ],
     "explicacao": "O certo é xícara, com x. Chuva, peixe e mexer estão corretas."
   },
   {
@@ -61,10 +110,23 @@
     "dificuldade": 4,
     "habilidade": "por.orto.grafia-x-ch",
     "enunciado": "Qual palavra é **exceção** à regra \"depois de en- inicial, usa-se x\"?",
-    "alternativas": ["enchente", "enxada", "enxame", "enxoval"],
+    "alternativas": [
+      "enchente",
+      "enxada",
+      "enxame",
+      "enxoval"
+    ],
     "correta": 0,
-    "erro_de_cada_alternativa": [null, "segue a regra: x depois de en-", "segue a regra: x depois de en-", "segue a regra: x depois de en-"],
-    "dicas": ["Procure a palavra que vem de outra com ch.", "Uma delas é da família de \"cheio\"."],
+    "erro_de_cada_alternativa": [
+      null,
+      "segue a regra: x depois de en-",
+      "segue a regra: x depois de en-",
+      "segue a regra: x depois de en-"
+    ],
+    "dicas": [
+      "Procure a palavra que vem de outra com ch.",
+      "Uma delas é da família de \"cheio\"."
+    ],
     "explicacao": "Enchente vem de encher/cheio, por isso mantém o ch. As outras seguem a regra."
   },
   {
@@ -74,8 +136,13 @@
     "habilidade": "por.orto.grafia-s",
     "revisao": true,
     "enunciado": "Revisão: complete com **s**, **ss** ou **ç**: dan___a",
-    "respostas": ["ç"],
-    "dicas": ["Depois de consoante (n), ss não pode aparecer.", "Com s, \"dansa\" não existe. Qual letra dá o som de s antes do a?"],
+    "respostas": [
+      "ç"
+    ],
+    "dicas": [
+      "Depois de consoante (n), ss não pode aparecer.",
+      "Com s, \"dansa\" não existe. Qual letra dá o som de s antes do a?"
+    ],
     "explicacao": "Dança, com ç: ss nunca vem depois de consoante, e o ç pode vir antes de a."
   }
 ]
