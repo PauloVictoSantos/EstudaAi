@@ -14,6 +14,8 @@ type ItemRun = { k: 'ex'; exercicioId: string; seedBase: number } | { k: 'palavr
 export interface ExecucaoLocal {
   clienteId: string; tipo: 'licao' | 'vocabulario'; ref: string | null; iniciadaEm: number; itens: ItemRun[];
   respostas: { slot: number; resposta: unknown; dicas: number; em: number }[]; concluida: boolean; titulo: string;
+  /** a lição atingiu os 70% e foi apagada dos downloads (não baixar de novo até sincronizar) */
+  licaoConcluida?: boolean;
 }
 
 // ---------- IndexedDB ----------
@@ -36,12 +38,54 @@ const salvarExecucao = (e: ExecucaoLocal) => tx<void>('execucoes', 'readwrite', 
 const apagarExecucao = (id: string) => tx<void>('execucoes', 'readwrite', s => s.delete(id));
 
 // ---------- baixar e sincronizar ----------
-export async function baixarPacote(): Promise<PacoteOffline> {
-  const r = await fetch('/api/offline/trilha', { cache: 'no-store' });
-  if (!r.ok) throw new Error(r.status === 401 ? 'Entre na sua conta para baixar.' : 'Não consegui baixar o pacote. Verifique a internet.');
-  const p = await r.json() as PacoteOffline;
-  await salvarPacote(p);
-  return p;
+// ---------- downloads (como na Netflix: limite, apagar ao concluir, baixar a próxima) ----------
+export type MateriaId = 'mat' | 'por' | 'prog' | 'ing';
+export interface ConfigOffline { limite: 4 | 8 | 12 | 20; materias: MateriaId[]; automatico: boolean }
+const CONFIG_PADRAO: ConfigOffline = { limite: 8, materias: ['ing', 'prog', 'mat', 'por'], automatico: true };
+export function lerConfig(): ConfigOffline {
+  try { return { ...CONFIG_PADRAO, ...JSON.parse(localStorage.getItem('estudaai.offline') ?? '{}') }; } catch { return CONFIG_PADRAO; }
+}
+export function salvarConfig(c: ConfigOffline) { try { localStorage.setItem('estudaai.offline', JSON.stringify(c)); } catch { /* modo privado */ } }
+
+async function pedirLicoes(limite: number, excluir: string[], materias: MateriaId[]) {
+  const q = new URLSearchParams({ limite: String(limite), materias: materias.join(','), excluir: excluir.join(',') });
+  const r = await fetch(`/api/offline/trilha?${q}`, { cache: 'no-store' });
+  if (!r.ok) throw new Error(r.status === 401 ? 'Entre na sua conta para baixar.' : 'Não consegui baixar. Verifique a internet.');
+  return r.json() as Promise<PacoteOffline>;
+}
+/** Lições concluídas offline que ainda não foram enviadas: não podem voltar para os downloads. */
+const concluidasPendentes = async () => (await listarExecucoes()).filter(e => e.licaoConcluida && e.ref).map(e => e.ref!);
+
+/** Completa os downloads até o limite (mantém o que já está baixado). Devolve quantas lições entraram. */
+export async function completarDownloads(cfg = lerConfig()): Promise<{ pacote: PacoteOffline; novas: number }> {
+  const atual = await lerPacote();
+  const mantidas = (atual?.licoes ?? []).filter(l => cfg.materias.includes(l.licao.materia)).slice(0, cfg.limite);
+  const falta = cfg.limite - mantidas.length;
+  const excluir = [...mantidas.map(l => l.licao.id), ...(await concluidasPendentes())];
+  const vindo = falta > 0 || !atual ? await pedirLicoes(Math.max(0, falta), excluir, cfg.materias) : null;
+  const pacote: PacoteOffline = { versao: Date.now(), dia: vindo?.dia ?? atual!.dia, licoes: [...mantidas, ...(vindo?.licoes ?? [])], palavras: vindo?.palavras ?? atual!.palavras };
+  await salvarPacote(pacote);
+  return { pacote: { ...pacote, baixadoEm: Date.now() }, novas: vindo?.licoes.length ?? 0 };
+}
+/** Compatibilidade: baixa até o limite configurado. */
+export const baixarPacote = async () => (await completarDownloads()).pacote;
+
+export async function removerLicao(licaoId: string) {
+  const p = await lerPacote();
+  if (!p || !p.licoes.some(l => l.licao.id === licaoId)) return false;
+  await salvarPacote({ ...p, licoes: p.licoes.filter(l => l.licao.id !== licaoId) });
+  return true;
+}
+export async function apagarDownloads() {
+  const p = await lerPacote();
+  if (p) await salvarPacote({ ...p, licoes: [], palavras: { novas: [], revisar: [] } });
+}
+/** Depois de concluir uma lição: apaga dos downloads e, com internet e downloads inteligentes, baixa a próxima. */
+export async function aposConcluir(licaoId: string) {
+  const removida = await removerLicao(licaoId);
+  const cfg = lerConfig();
+  if (removida && cfg.automatico && navigator.onLine) completarDownloads(cfg).catch(() => {});
+  return removida;
 }
 
 let sincronizando: Promise<{ enviadas: number; novidades?: unknown }> | null = null;
@@ -54,7 +98,7 @@ export function sincronizar() {
       const vazias = todas.filter(e => !e.respostas.length && Date.now() - e.iniciadaEm > 6 * 3600e3);
       for (const v of vazias) await apagarExecucao(v.clienteId);
       if (!prontas.length || !navigator.onLine) return { enviadas: 0 };
-      const r = await fetch('/api/offline/trilha', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ execucoes: prontas.map(({ titulo: _t, ...e }) => e) }) });
+      const r = await fetch('/api/offline/trilha', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ execucoes: prontas.map(({ titulo: _t, licaoConcluida: _c, ...e }) => e) }) });
       if (!r.ok) return { enviadas: 0 };
       const d = await r.json() as { resultados: { clienteId: string; status: string }[]; novidades: unknown };
       for (const res of d.resultados) await apagarExecucao(res.clienteId);
@@ -127,10 +171,13 @@ export function sessaoLocal(p: PacoteOffline, alvo: { licaoId: string } | { voca
       const precisao = total ? acertos / total : 0;
       const concluida = run.tipo === 'vocabulario' || precisao >= LIMIAR_LICAO || total === 0;
       run.concluida = true;
+      run.licaoConcluida = run.tipo === 'licao' && concluida && total > 0;
       await salvarExecucao(run);
+      // como na Netflix: o que foi concluído sai dos downloads (e a próxima lição entra, se houver internet)
+      const removida = run.licaoConcluida && run.ref ? await aposConcluir(run.ref) : false;
       sincronizar().catch(() => {});
       const xp = [...estado.values()].reduce((s, e) => s + e.xp, 0) + (run.tipo === 'licao' && concluida ? XP.licao : 0);
-      return { tipo: run.tipo, acertos, total, precisao, minutos: Math.max(1, Math.round((Date.now() - run.iniciadaEm) / 6e4)), xp, concluida, limiar: LIMIAR_LICAO, offline: true };
+      return { tipo: run.tipo, acertos, total, precisao, minutos: Math.max(1, Math.round((Date.now() - run.iniciadaEm) / 6e4)), xp, concluida, limiar: LIMIAR_LICAO, offline: true, removidaDosDownloads: removida };
     },
   };
   return { sessao: { execucaoId: run.clienteId, tipo: run.tipo, itens: itensPub, licao: 'licaoId' in alvo ? { id: alvo.licaoId, titulo: run.titulo } : null }, motor };

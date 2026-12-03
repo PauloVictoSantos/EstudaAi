@@ -44,7 +44,7 @@ export default function LicaoPage({ params }: { params: Promise<{ id: string }> 
   if (!s) return <FocoShell sair="/trilha"><p className="text-muted">Abrindo a lição…</p></FocoShell>;
   const l = s.licao, cor = `var(--${l.materia})`, ingles = l.materia === 'ing';
 
-  if (fase === 'exercicios') return <Player sessao={s} sair={`/trilha?m=${l.materia}`} titulo={`L${l.posicao} · ${l.titulo}`} onFim={r => { setRes(r); setFase('fim'); scrollTo(0, 0); }} />;
+  if (fase === 'exercicios') return <Player sessao={s} sair={`/trilha?m=${l.materia}`} titulo={`L${l.posicao} · ${l.titulo}`} onFim={r => { setRes(r); setFase('fim'); scrollTo(0, 0); if (r.concluida !== false) import('@/lib/offline-trilha').then(m => m.aposConcluir(l.id)).catch(() => {}); }} />;
   if (fase === 'fim' && res) return (
     <FocoShell sair="/hoje">
       <Resumo r={res} cor={cor} titulo={res.concluida === false ? 'Quase lá!' : 'Lição concluída!'} acoes={<>

@@ -19,7 +19,7 @@ const ABAS = [
 const LATERAL = [
   ...ABAS.slice(0, 5),
   { href: '/progresso', label: 'Progresso', icon: 'chart-line' },
-  { href: '/offline', label: 'Offline', icon: 'cloud-off' },
+  { href: '/offline', label: 'Downloads', icon: 'download' },
   { href: '/perfil?aba=conquistas', label: 'Conquistas', icon: 'trophy' },
   { href: '/perfil?aba=loja', label: 'Loja', icon: 'store' },
   { href: '/config', label: 'Configurações', icon: 'settings' },

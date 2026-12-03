@@ -8,19 +8,28 @@ import type { UserDoc } from '@/lib/db';
 import { criarCtx, type Ctx, type Novidades } from '@/lib/gamificacao/motor';
 import { somaDias } from '@/lib/gamificacao/regras';
 import { duplicado } from './db';
-import { MATERIA_IDS } from './materias';
+import { MATERIA_IDS, type Materia } from './materias';
 import { concluir, ErroTrilha, estadoTrilha, licaoPublica, responder } from './servidor';
 
-const LICOES_POR_MATERIA = 4; // a atual + as 3 seguintes
+export const LIMITES_OFFLINE = [4, 8, 12, 20] as const;
+export const LIMITE_MAXIMO = 20;
 
-export async function montarPacote(x: Ctx) {
+/**
+ * Escolhe até `limite` lições: a partir da lição atual de cada matéria, alternando entre as matérias
+ * (1 de cada, depois a 2ª de cada…). `excluir`: lições que o aparelho já tem ou já concluiu offline.
+ */
+export async function montarPacote(x: Ctx, o: { limite?: number; materias?: Materia[]; excluir?: string[] } = {}) {
   const { c, user, dia } = x;
-  const ids: string[] = [];
-  for (const m of MATERIA_IDS) {
+  const limite = Math.max(0, Math.min(LIMITE_MAXIMO, o.limite ?? 8));
+  const fora = new Set(o.excluir ?? []);
+  const filas: string[][] = [];
+  for (const m of o.materias?.length ? o.materias : MATERIA_IDS) {
     const lista = (await estadoTrilha(x, m)).flatMap(md => md.licoes).filter(l => l.id);
     const i = lista.findIndex(l => l.atual);
-    if (i >= 0) ids.push(...lista.slice(i, i + LICOES_POR_MATERIA).map(l => l.id!));
+    if (i >= 0) filas.push(lista.slice(i).map(l => l.id!).filter(id => !fora.has(id)).slice(0, limite));
   }
+  const ids: string[] = [];
+  for (let k = 0; ids.length < limite && filas.some(q => q.length > k); k++) for (const q of filas) if (q[k] && ids.length < limite) ids.push(q[k]);
   const [licoes, exercicios, conhecidas, devidas] = await Promise.all([
     c.licoes.find({ _id: { $in: ids }, status: 'publicado' }).toArray(),
     c.exercicios.find({ licaoId: { $in: ids }, status: 'publicado', flagged: false, tipo: { $ne: 'dissertativa' } }).sort({ licaoId: 1, posicao: 1 }).toArray(),

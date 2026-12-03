@@ -173,6 +173,13 @@ describe('fluxo da trilha', () => {
     const c = await tcols();
     expect(await c.xp.findOne({ userId: user._id, motivo: 'licao', fonteId: 'por-1-01-01' })).toMatchObject({ dia: '2026-12-02' });
     const xpAntes = (await c.stats.findOne({ _id: user._id }))!.xpTotal;
+    // limite, alternância entre matérias e exclusão do que o aparelho já tem/concluiu
+    const quatro = await montarPacote(x, { limite: 4, materias: ['mat', 'prog'] });
+    expect(quatro.licoes.map(k => k.licao.materia)).toEqual(['mat', 'prog', 'mat', 'prog']);
+    const sem = await montarPacote(x, { limite: 2, materias: ['por'], excluir: ['por-1-01-02'] });
+    expect(sem.licoes.map(k => k.licao.id)).not.toContain('por-1-01-02');
+    expect(sem.licoes).toHaveLength(2);
+    expect((await montarPacote(x, { limite: 99 })).licoes.length).toBeLessThanOrEqual(20);
     expect(await importarExecucao(user, run, novidades())).toMatchObject({ status: 'ja_importada' });
     expect((await c.stats.findOne({ _id: user._id }))!.xpTotal).toBe(xpAntes);
   });

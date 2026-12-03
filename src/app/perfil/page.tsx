@@ -56,7 +56,7 @@ function Conteudo() {
 
             {aba === 'geral' && (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12 }}>
-                {[['/progresso', 'chart-line', 'Progresso', 'XP por semana, mapa de calor, pontos fracos'], ['/config', 'settings', 'Configurações', 'Meta, folga, lembrete, nível de inglês, fonte'], ['/praticar', 'target', 'Praticar', 'Só exercícios, do que você quiser'], ['/offline', 'cloud-off', 'Modo offline', 'Baixar lições para estudar sem internet'],
+                {[['/progresso', 'chart-line', 'Progresso', 'XP por semana, mapa de calor, pontos fracos'], ['/config', 'settings', 'Configurações', 'Meta, folga, lembrete, nível de inglês, fonte'], ['/praticar', 'target', 'Praticar', 'Só exercícios, do que você quiser'], ['/offline', 'download', 'Downloads (offline)', 'Baixar lições para estudar sem internet'],
                   ['/admin/conteudo', 'wrench', 'Admin de conteúdo', 'Relatos de erro e custos de IA']].map(([href, ic, t, d]) => (
                   <Link key={href} href={href} className="cartao" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, textDecoration: 'none', color: 'inherit' }}>
                     <Icon name={ic} size={22} style={{ color: 'var(--color-accent)' }} /><span style={{ flex: 1 }}><strong>{t}</strong><br /><span className="text-muted" style={{ fontSize: 13 }}>{d}</span></span><Icon name="chevron-right" />
