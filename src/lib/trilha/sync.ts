@@ -34,7 +34,7 @@ export async function sincronizar(mods: ModuloCarregado[], licoes: LicaoCarregad
       const doc: Omit<ExercicioDoc, '_id' | 'flagged'> = {
         licaoId: l.fm.id, moduloId: mod.id, materia: mod.materia, habilidade: e.gerador ? e.habilidade || GERADORES[e.gerador].habilidade : e.habilidade, tipo: e.tipo,
         dificuldade: e.dificuldade, revisao: !!e.revisao, posicao: i + 1,
-        publico: { enunciado: e.enunciado, alternativas: e.alternativas, gerador: e.gerador, params: e.params, linguagem: e.linguagem, codigo_inicial: e.codigo_inicial, testes_visiveis: e.testes_visiveis, testes_ocultos: e.testes_ocultos, dicas: e.dicas ?? [] },
+        publico: { enunciado: e.enunciado, audio: e.audio, frase: e.frase, alternativas: e.alternativas, gerador: e.gerador, params: e.params, linguagem: e.linguagem, codigo_inicial: e.codigo_inicial, testes_visiveis: e.testes_visiveis, testes_ocultos: e.testes_ocultos, dicas: e.dicas ?? [] },
         gabarito: { correta: e.correta, erros: e.erro_de_cada_alternativa, resposta: e.resposta, tolerancia: e.tolerancia, respostas: e.respostas, blocos: e.blocos, referencia: e.resposta_referencia, solucao: e.solucao_referencia },
         explicacao: e.explicacao ?? null, status: 'publicado',
       };

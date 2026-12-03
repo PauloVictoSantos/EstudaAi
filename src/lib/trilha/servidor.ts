@@ -2,11 +2,11 @@ import 'server-only';
 // Núcleo da trilha no servidor: estado das lições, execuções (lição, revisão, chefão, treino, vocabulário),
 // correção, revisão espaçada e coroas. O gabarito nunca vai para o navegador antes da resposta.
 import { ObjectId } from 'mongodb';
-import { gerar, hashSeed } from '@/lib/geradores';
+import { hashSeed } from '@/lib/geradores';
 import { rng } from '@/lib/geradores/util';
 import * as R from '@/lib/gamificacao/regras';
 import { avaliarConquistas, concederCristais, concederXP, incrementar, marcarDia, progredirMissao, type Ctx, type Novidades } from '@/lib/gamificacao/motor';
-import { corrigirLacuna, corrigirNumerica, corrigirOrdenar } from './correcao';
+import { avaliar, exercicioPublico, palavraPublica, type RespostaAluno } from './publico';
 import { agendar, novoItem, PALAVRAS_POR_DIA, TETO_DIA_RUIM, TETO_RETORNO, TETO_REVISAO, type Resultado } from './srs';
 import { MATERIA_IDS, MATERIAS, type Materia } from './materias';
 import type { ExecucaoDoc, ExercicioDoc, ItemExecucao, ItemRevisaoDoc, LicaoDoc, ModuloDoc, PalavraDoc } from './db';
@@ -87,43 +87,8 @@ export async function proximasLicoes(x: Ctx) {
   return { proximas: out, chefoes };
 }
 
-// ---------- exercício para o navegador ----------
-export interface ExercicioPublico {
-  slot: number; id: string; tipo: 'escolha' | 'numerica' | 'lacuna' | 'ordenar' | 'dissertativa' | 'codigo' | 'cartao';
-  materia: Materia; habilidade: string; dificuldade: number; enunciado: string; alternativas?: string[]; blocos?: string[];
-  dicas: string[]; linguagem?: string; codigoInicial?: string; testesVisiveis?: string; testesOcultos?: string; gerado: boolean; revisao: boolean;
-  palavra?: { word: string; pos: string; exampleEn: string; meaningPt: string; examplePt: string; nova: boolean };
-}
-
-function instanciar(ex: ExercicioDoc, seed: number) {
-  if (ex.tipo !== 'gerado') return null;
-  return gerar(ex.publico.gerador!, seed, ex.publico.params);
-}
-
-function embaralharBlocos(blocos: string[], seed: number) {
-  const r = rng(seed);
-  let b = r.shuffle(blocos);
-  if (b.every((v, i) => v === blocos[i])) b = [...b.slice(1), b[0]];
-  return b;
-}
-
-export function exercicioPublico(ex: ExercicioDoc, slot: number, seed: number): ExercicioPublico {
-  const g = instanciar(ex, seed);
-  const base = { slot, id: ex._id, materia: ex.materia, habilidade: ex.habilidade, dificuldade: ex.dificuldade, gerado: !!g, revisao: ex.revisao };
-  if (g) return { ...base, tipo: g.tipo, enunciado: g.enunciado, alternativas: g.alternativas, dicas: g.dicas };
-  return {
-    ...base, tipo: ex.tipo as ExercicioPublico['tipo'], enunciado: ex.publico.enunciado ?? '', alternativas: ex.publico.alternativas,
-    blocos: ex.tipo === 'ordenar' ? embaralharBlocos(ex.gabarito.blocos!, seed) : undefined, dicas: ex.publico.dicas,
-    linguagem: ex.publico.linguagem, codigoInicial: ex.publico.codigo_inicial, testesVisiveis: ex.publico.testes_visiveis,
-    // App pessoal: os testes ocultos rodam no navegador (seção 10.4). Num app multiusuário, rode-os no servidor.
-    testesOcultos: ex.publico.testes_ocultos,
-  };
-}
-
-function palavraPublica(p: PalavraDoc, slot: number, nova: boolean): ExercicioPublico {
-  return { slot, id: p._id, tipo: 'cartao', materia: 'ing', habilidade: 'ing.vocabulario', dificuldade: 1, enunciado: p.word, dicas: [], gerado: false, revisao: !nova,
-    palavra: { word: p.word, pos: p.pos, exampleEn: p.exampleEn, meaningPt: p.meaningPt, examplePt: p.examplePt, nova } };
-}
+// exercício para a tela e correção: ver ./publico.ts (compartilhado com o modo offline)
+export type { ExercicioPublico, RespostaAluno } from './publico';
 
 // ---------- execuções ----------
 const SLOTS_CHEFAO = 15;
@@ -187,8 +152,8 @@ export async function iniciarExecucao(x: Ctx, tipo: ExecucaoDoc['tipo'], ref: st
     const md = (await estadoTrilha(x, modulo.materia)).find(m => m.id === modulo!._id)!;
     if (md.chefao.status === 'bloqueado') throw new ErroTrilha('BLOQUEADO', 'O chefão libera quando as 16 lições do módulo estão concluídas.', 403);
     if (md.chefao.status === 'amanha') throw new ErroTrilha('AMANHA', 'Faça a revisão de reforço hoje. Uma nova tentativa, com questões diferentes, libera amanhã.', 403);
-    const doModulo = (await exerciciosDisponiveis(x, { moduloId: modulo._id })).filter(e => e.tipo !== 'dissertativa');
-    const anteriores = (await exerciciosDisponiveis(x, { materia: modulo.materia, moduloId: { $lt: modulo._id } })).filter(e => e.tipo !== 'dissertativa' && e.tipo !== 'codigo');
+    const doModulo = (await exerciciosDisponiveis(x, { moduloId: modulo._id })).filter(e => e.tipo !== 'dissertativa' && e.tipo !== 'falar');
+    const anteriores = (await exerciciosDisponiveis(x, { materia: modulo.materia, moduloId: { $lt: modulo._id } })).filter(e => e.tipo !== 'dissertativa' && e.tipo !== 'codigo' && e.tipo !== 'falar');
     const r = rng(seed(modulo._id));
     const pegar = (lista: ExercicioDoc[], n: number, maxCodigo = 1) => {
       const out: ExercicioDoc[] = [], gerados = lista.filter(e => e.tipo === 'gerado');
@@ -237,7 +202,7 @@ async function publicarItens(x: Ctx, itens: ItemExecucao[]) {
 }
 
 async function exercicioDaHabilidade(x: Ctx, habilidade: string, seed: number) {
-  const exs = await exerciciosDisponiveis(x, { habilidade, tipo: { $nin: ['dissertativa', 'codigo'] } });
+  const exs = await exerciciosDisponiveis(x, { habilidade, tipo: { $nin: ['dissertativa', 'codigo', 'falar'] } });
   if (!exs.length) return null;
   const gerados = exs.filter(e => e.tipo === 'gerado');
   return rng(seed).pick(gerados.length ? gerados : exs); // gerado volta com números novos
@@ -249,10 +214,6 @@ export const licaoPublica = (l: LicaoDoc) => ({
 });
 
 // ---------- correção ----------
-export type RespostaAluno =
-  | { indice: number } | { valor: string } | { texto: string; imagem?: { base64: string; mime: string } } | { ordem: string[] }
-  | { codigo: string; resultado: { testes: { ok: boolean }[]; erro?: unknown; tempoEsgotado?: boolean } } | { lembrou: boolean } | { pular: true };
-
 export interface Correcao {
   correto: boolean | null; final: boolean; tentativa: number; xp: number; combo: number; bonusCombo: number;
   explicacao: string | null; certa: string | null; erroComum: string | null; feedbackIA?: unknown;
@@ -295,39 +256,19 @@ export async function responder(x: Ctx, execucaoId: string, slot: number, respos
 
   const ex = await c.exercicios.findOne({ _id: item.exercicioId });
   if (!ex) throw new ErroTrilha('NOT_FOUND', 'Exercício não encontrado.', 404);
-  const g = instanciar(ex, item.seedBase);
-  const tipoReal = g?.tipo ?? ex.tipo;
-  let correto: boolean | null = false, erroComum: string | null = null, feedbackIA: unknown, certa: string | null = null;
-
-  if ('pular' in resposta) correto = null;
-  else if (tipoReal === 'escolha' && 'indice' in resposta) {
-    const certaIdx = g ? g.correta! : ex.gabarito.correta!;
-    const alts = g ? g.alternativas! : ex.publico.alternativas!;
-    correto = resposta.indice === certaIdx;
-    certa = alts[certaIdx];
-    if (!correto && !g) erroComum = ex.gabarito.erros?.[resposta.indice] ?? null;
-  } else if (tipoReal === 'numerica' && 'valor' in resposta) {
-    const gab = g ? g.resposta! : ex.gabarito.resposta!;
-    correto = corrigirNumerica(resposta.valor, gab, g?.tolerancia ?? ex.gabarito.tolerancia ?? 0.001);
-    certa = typeof gab === 'number' ? gab.toLocaleString('pt-BR', { maximumFractionDigits: 4 }) : gab;
-  } else if (tipoReal === 'lacuna' && 'valor' in resposta) {
-    correto = corrigirLacuna(resposta.valor, ex.gabarito.respostas!, ex.materia === 'ing' ? 'en' : 'pt');
-    certa = ex.gabarito.respostas![0];
-  } else if (tipoReal === 'ordenar' && 'ordem' in resposta) {
-    correto = corrigirOrdenar(resposta.ordem, ex.gabarito.blocos!);
-    certa = ex.gabarito.blocos!.join(' → ');
-  } else if (tipoReal === 'codigo' && 'codigo' in resposta) {
-    const esperado = `${ex.publico.testes_visiveis}\n${ex.publico.testes_ocultos}`.split('\n').filter(l => l.trim() && !l.trim().startsWith('#')).length;
-    const t = resposta.resultado.testes;
-    correto = !resposta.resultado.erro && !resposta.resultado.tempoEsgotado && t.length === esperado && t.every(r => r.ok);
-    if (correto && anteriores.some(s => s.correto === false)) { await incrementar(x, 'codigoCorrigido'); await avaliarConquistas(x, 'codigo', nov); }
-  } else if (tipoReal === 'dissertativa' && 'texto' in resposta) {
+  const av = avaliar(ex, item.seedBase, resposta);
+  if (!av) throw new ErroTrilha('INVALID_INPUT', 'Resposta inválida para este tipo de exercício.');
+  const g = ex.tipo === 'gerado' ? av : null;
+  let correto = av.correto, feedbackIA: unknown;
+  const { erroComum, certa } = av;
+  if (av.precisaIA && 'texto' in resposta) {
     if (!corrigirIA) throw new ErroTrilha('SEM_IA', 'Correção por IA indisponível.');
     const img = resposta.imagem ? { data: Buffer.from(resposta.imagem.base64, 'base64'), mime: resposta.imagem.mime } : undefined;
     if (img && img.data.length > 4 * 1024 * 1024) throw new ErroTrilha('INVALID_INPUT', 'Imagem grande demais (máx. 4 MB).');
     const r = await corrigirIA(ex, { texto: resposta.texto || undefined, imagem: img }, tentativa);
     correto = r.correto; feedbackIA = r.feedback;
-  } else throw new ErroTrilha('INVALID_INPUT', 'Resposta inválida para este tipo de exercício.');
+  }
+  if (av.tipoReal === 'codigo' && correto && anteriores.some(s => s.correto === false)) { await incrementar(x, 'codigoCorrigido'); await avaliarConquistas(x, 'codigo', nov); }
 
   const dicas = Math.max(dicasVistas, tentativa - 1);
   const final = correto !== false || umaTentativa(exec.tipo) || tentativa >= 3;

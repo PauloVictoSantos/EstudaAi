@@ -21,7 +21,7 @@ export interface ExercicioDoc {
   _id: string; licaoId: string | null; moduloId: string; materia: Materia; habilidade: string; tipo: TipoExercicio;
   dificuldade: number; revisao: boolean; posicao: number;
   /** o que pode ir para o navegador */
-  publico: { enunciado?: string; alternativas?: string[]; blocos?: string[]; gerador?: string; params?: Record<string, unknown>; linguagem?: string; codigo_inicial?: string; testes_visiveis?: string; testes_ocultos?: string; dicas: string[] };
+  publico: { enunciado?: string; audio?: string; frase?: string; alternativas?: string[]; blocos?: string[]; gerador?: string; params?: Record<string, unknown>; linguagem?: string; codigo_inicial?: string; testes_visiveis?: string; testes_ocultos?: string; dicas: string[] };
   /** gabarito: nunca vai para o navegador antes da resposta */
   gabarito: { correta?: number; erros?: (string | null)[]; resposta?: number | string; tolerancia?: number; respostas?: string[]; blocos?: string[]; referencia?: string; solucao?: string };
   explicacao: string | null; status: Status; flagged: boolean;
@@ -35,6 +35,8 @@ export type ItemExecucao =
   | { k: 'palavra'; palavraId: string; nova: boolean };
 export interface ExecucaoDoc {
   _id: ObjectId; userId: ObjectId; tipo: 'licao' | 'revisao' | 'chefao' | 'treino' | 'vocabulario'; refId: string | null;
+  /** id gerado no aparelho quando a sessão foi feita offline (evita importar duas vezes) */
+  clienteId?: string;
   itens: ItemExecucao[]; dia: string; iniciadaEm: Date; terminadaEm: Date | null; combo: number; maiorCombo: number; diaRuim?: boolean;
   resultado?: Record<string, unknown>;
 }
@@ -122,6 +124,7 @@ async function indices(d: Db) {
     c('licao_progresso').createIndex({ userId: 1, licaoId: 1 }, { unique: true }),
     c('licao_progresso').createIndex({ userId: 1, diaConclusao: 1 }),
     c('trilha_execucoes').createIndex({ userId: 1, iniciadaEm: -1 }),
+    c('trilha_execucoes').createIndex({ userId: 1, clienteId: 1 }, { unique: true, partialFilterExpression: { clienteId: { $type: 'string' } } }),
     c('submissoes').createIndex({ execucaoId: 1, slot: 1, tentativa: 1 }, { unique: true }),
     c('submissoes').createIndex({ userId: 1, criadaEm: -1 }),
     c('revisao_itens').createIndex({ userId: 1, tipo: 1, itemId: 1 }, { unique: true }),

@@ -10,7 +10,7 @@ import { MATERIAS, materiaPorSlug, type Materia } from './materias';
 
 export const STATUS = ['rascunho', 'validado', 'revisado', 'publicado', 'rejeitado'] as const;
 export type Status = (typeof STATUS)[number];
-export const TIPOS = ['escolha', 'numerica', 'gerado', 'lacuna', 'ordenar', 'dissertativa', 'codigo'] as const;
+export const TIPOS = ['escolha', 'numerica', 'gerado', 'lacuna', 'ordenar', 'dissertativa', 'codigo', 'falar'] as const;
 export type TipoExercicio = (typeof TIPOS)[number];
 
 const ID_LICAO = /^(mat|por|prog|ing)-[1-5]-\d{2}-\d{2}$/;
@@ -45,6 +45,9 @@ export const ExercicioArquivo = z.object({
   testes_visiveis: z.string().optional(),
   testes_ocultos: z.string().optional(),
   solucao_referencia: z.string().optional(),
+  // inglês: texto lido em voz alta (listening) em escolha/lacuna; frase que o aluno deve falar (tipo falar)
+  audio: z.string().max(600).optional(),
+  frase: z.string().max(300).optional(),
   dicas: z.array(z.string()).max(3).optional(),
   explicacao: z.string().optional(),
   revisao: z.boolean().optional(), // revisa a lição anterior
@@ -53,7 +56,7 @@ export const ExercicioArquivo = z.object({
   if (e.tipo !== 'gerado') {
     if (!e.enunciado) falta('enunciado');
     if (!e.explicacao && e.tipo !== 'codigo') falta('explicacao');
-    if ((e.dicas?.length ?? 0) < 2 && e.tipo !== 'dissertativa') falta('dicas (2)');
+    if ((e.dicas?.length ?? 0) < 2 && e.tipo !== 'dissertativa' && e.tipo !== 'falar') falta('dicas (2)');
   }
   if (e.tipo === 'escolha') {
     if (!e.alternativas) falta('alternativas');
@@ -66,6 +69,8 @@ export const ExercicioArquivo = z.object({
   if (e.tipo === 'numerica' && e.resposta == null) falta('resposta');
   if (e.tipo === 'lacuna') { if (!e.respostas) falta('respostas'); if (e.enunciado && !e.enunciado.includes('___')) ctx.addIssue({ code: 'custom', message: 'lacuna precisa de ___ no enunciado', path: ['enunciado'] }); }
   if (e.tipo === 'ordenar' && !e.blocos) falta('blocos');
+  if (e.tipo === 'falar' && !e.frase) falta('frase');
+  if (e.audio && e.tipo !== 'escolha' && e.tipo !== 'lacuna') ctx.addIssue({ code: 'custom', message: 'audio só vale para escolha e lacuna', path: ['audio'] });
   if (e.tipo === 'gerado') { if (!e.gerador) falta('gerador'); else if (!GERADORES[e.gerador]) ctx.addIssue({ code: 'custom', message: `gerador desconhecido: ${e.gerador}`, path: ['gerador'] }); }
   if (e.tipo === 'codigo') for (const k of ['linguagem', 'codigo_inicial', 'testes_visiveis', 'testes_ocultos', 'solucao_referencia'] as const) if (e[k] == null || (k !== 'codigo_inicial' && !e[k])) falta(k);
 });

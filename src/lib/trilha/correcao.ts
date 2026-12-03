@@ -34,3 +34,15 @@ export function corrigirLacuna(resposta: string, aceitas: string[], idioma: 'pt'
 
 export const corrigirOrdenar = (resposta: string[], certa: string[]) =>
   resposta.length === certa.length && resposta.every((x, i) => x === certa[i]);
+
+/** Exercício de fala: compara o que o reconhecimento de voz ouviu com a frase-alvo, palavra por palavra. */
+const palavrasEn = (s: string) => s.normalize('NFC').toLowerCase().replace(/[’‘`´]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/).filter(Boolean);
+export function corrigirFala(dito: string, alvo: string, limiar = 0.8) {
+  const a = palavrasEn(alvo), d = palavrasEn(dito);
+  if (!a.length) return { ok: false, pct: 0 };
+  // maior subsequência comum: respeita a ordem, tolera uma palavra a mais ou a menos
+  const t = Array.from({ length: a.length + 1 }, () => new Array<number>(d.length + 1).fill(0));
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= d.length; j++) t[i][j] = a[i - 1] === d[j - 1] ? t[i - 1][j - 1] + 1 : Math.max(t[i - 1][j], t[i][j - 1]);
+  const pct = t[a.length][d.length] / Math.max(a.length, d.length);
+  return { ok: pct >= limiar, pct };
+}

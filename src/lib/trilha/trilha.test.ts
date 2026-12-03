@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import katex from 'katex';
 import { GERADORES, gerar, hashSeed } from '@/lib/geradores';
 import { agendar, novoItem } from './srs';
-import { corrigirLacuna, corrigirNumerica, corrigirOrdenar, lerNumero } from './correcao';
+import { corrigirFala, corrigirLacuna, corrigirNumerica, corrigirOrdenar, lerNumero } from './correcao';
 import * as R from '@/lib/gamificacao/regras';
 import { montarPlano } from './plano';
 
@@ -62,6 +62,12 @@ describe('correção pelo sistema', () => {
     expect(corrigirLacuna('Café', ['café'], 'pt')).toBe(true);
     expect(corrigirLacuna('cafe', ['café'], 'pt')).toBe(false);
     expect(corrigirLacuna('DOESN’T', ["doesn't"], 'en')).toBe(true);
+  });
+  it('fala: tolera maiúsculas, pontuação e pequenas falhas, mas não frase diferente', () => {
+    expect(corrigirFala('good evening how are you', 'Good evening! How are you?').ok).toBe(true);
+    expect(corrigirFala('good evening how are', 'Good evening! How are you?').ok).toBe(true); // 4/5
+    expect(corrigirFala('good morning', 'Good evening! How are you?').ok).toBe(false);
+    expect(corrigirFala('I’m from Brazil', "I'm from Brazil.").ok).toBe(true);
   });
   it('ordenar', () => {
     expect(corrigirOrdenar(['a', 'b'], ['a', 'b'])).toBe(true);

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gerado pelo workflow a partir de SITE_URL. -->
+<resources>
+    <string name="asset_statements" translatable="false">[{ \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": { \"namespace\": \"web\", \"site\": \"https://estudaai-phi.vercel.app\" } }]</string>
+</resources>

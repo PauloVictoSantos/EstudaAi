@@ -2,13 +2,14 @@
 // - Imagens das questões do ENEM e o Pyodide (CDN): cache-first, são imutáveis.
 // - Páginas: stale-while-revalidate (o esqueleto do app abre sem internet).
 // - API: sempre pela rede; sem conexão devolve a última resposta guardada de GETs (plano de hoje, lição aberta).
-const CACHE = 'estudaai-v3', IMAGES = 'estudaai-img-v1', PYODIDE = 'estudaai-pyodide-v0.27.2', API = 'estudaai-api-v1';
-const SHELL = ['/hoje', '/trilha', '/revisao', '/ingles', '/perfil', '/progresso', '/manifest.json', '/icon-192.png', '/workers/python.js'];
+const CACHE = 'estudaai-v4', IMAGES = 'estudaai-img-v1', PYODIDE = 'estudaai-pyodide-v0.27.2', API = 'estudaai-api-v1';
+const SHELL = ['/offline', '/hoje', '/trilha', '/revisao', '/ingles', '/perfil', '/progresso', '/manifest.json', '/icon-192.png', '/workers/python.js'];
 const MANTER = [CACHE, IMAGES, PYODIDE, API];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => !MANTER.includes(k)).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 
+const paraOffline = () => new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Offline</title><script>location.replace("/offline")</script><p style="font-family:sans-serif;padding:24px">Sem internet. <a href="/offline">Abrir o modo offline</a></p>', { headers: { 'content-type': 'text/html; charset=utf-8' } });
 const cacheFirst = (nome, req) => caches.open(nome).then(async c => (await c.match(req)) || fetch(req).then(res => { if (res.ok || res.type === 'opaque') c.put(req, res.clone()); return res; }));
 
 self.addEventListener('fetch', e => {
@@ -26,7 +27,9 @@ self.addEventListener('fetch', e => {
   }
   e.respondWith(caches.open(CACHE).then(async c => {
     const hit = await c.match(e.request);
-    const net = fetch(e.request).then(res => { if (res.ok) c.put(e.request, res.clone()); return res; }).catch(() => hit || c.match('/hoje'));
+    // sem internet e sem cópia desta página: leva para o modo offline (que fica guardado no aparelho)
+    const net = fetch(e.request).then(res => { if (res.ok) c.put(e.request, res.clone()); return res; }).catch(() => hit || (e.request.mode === 'navigate' && url.pathname !== '/offline'
+      ? paraOffline() : Response.error()));
     return hit || net;
   }));
 });

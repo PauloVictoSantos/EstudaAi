@@ -23,12 +23,15 @@ export function som(tipo: 'ok' | 'fim') {
   try {
     if (localStorage.getItem('estudaai.som') === '0') return;
     audio ??= new AudioContext();
-    const notas = tipo === 'ok' ? [660, 880] : [523, 659, 784];
+    // acerto: dois toques curtos · fim de lição: arpejo de dó maior até a oitava, com a última nota longa
+    const notas = tipo === 'ok' ? [660, 880] : [523, 659, 784, 1047, 784, 1047];
+    const passo = tipo === 'ok' ? 0.09 : 0.12;
     notas.forEach((f, i) => {
-      const o = audio!.createOscillator(), g = audio!.createGain(), t = audio!.currentTime + i * 0.09;
-      o.frequency.value = f; o.type = 'sine';
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
-      o.connect(g).connect(audio!.destination); o.start(t); o.stop(t + 0.15);
+      const o = audio!.createOscillator(), g = audio!.createGain(), t = audio!.currentTime + i * passo;
+      const dur = tipo === 'fim' && i === notas.length - 1 ? 0.6 : 0.14;
+      o.frequency.value = f; o.type = tipo === 'fim' ? 'triangle' : 'sine';
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(audio!.destination); o.start(t); o.stop(t + dur + 0.01);
     });
   } catch { /* sem áudio */ }
   try { if (tipo === 'ok') navigator.vibrate?.(20); } catch { /* sem vibração */ }

@@ -71,10 +71,17 @@ export default function LicaoPage({ params }: { params: Promise<{ id: string }> 
             <h1 style={{ margin: '10px 0 6px', fontSize: 'clamp(26px, 4vw, 32px)' }}>{l.titulo}</h1>
             <ul style={{ margin: 0, paddingLeft: 18, color: 'var(--color-muted)', fontSize: 14 }}>{l.objetivos.map(o => <li key={o}>{o}</li>)}</ul>
           </header>
-          {l.porQueImporta && <section id="porque" style={{ padding: '12px 16px', borderRadius: 14, background: `color-mix(in srgb, ${cor} 10%, var(--color-surface))` }}><strong style={{ fontSize: 14 }}>Por que isso importa</strong><Markdown ingles={false}>{l.porQueImporta}</Markdown></section>}
-          <section id="explicacao"><Markdown className="md-leitura" ingles={false}>{l.explicacao}</Markdown></section>
-          {l.exemplo && <section id="exemplo" className="cartao"><h2 style={{ margin: 0, fontSize: 20 }}>Exemplo resolvido</h2><Markdown className="md-leitura">{l.exemplo}</Markdown></section>}
-          {l.resumo.length > 0 && <section id="resumo" className="cartao" style={{ borderColor: cor }}><h2 style={{ margin: 0, fontSize: 20 }}>Resumo</h2><ul style={{ margin: 0, paddingLeft: 18 }}>{l.resumo.map(r => <li key={r}><Markdown>{r}</Markdown></li>)}</ul></section>}
+          {l.porQueImporta && <section id="porque" style={{ padding: '12px 16px', borderRadius: 14, background: `color-mix(in srgb, ${cor} 10%, var(--color-surface))` }}><strong style={{ fontSize: 14 }}>Por que isso importa</strong><Markdown ouvir={ingles}>{l.porQueImporta}</Markdown></section>}
+          <section id="explicacao"><Markdown className="md-leitura" ouvir={ingles}>{l.explicacao}</Markdown></section>
+          {l.exemplo && <section id="exemplo" className="cartao"><h2 style={{ margin: 0, fontSize: 20 }}>Exemplo resolvido</h2><Markdown className="md-leitura" ouvir={ingles}>{l.exemplo}</Markdown></section>}
+          {l.resumo.length > 0 && <section id="resumo" className="cartao" style={{ borderColor: cor }}><h2 style={{ margin: 0, fontSize: 20 }}>Resumo</h2><ul style={{ margin: 0, paddingLeft: 18 }}>{l.resumo.map(r => <li key={r}><Markdown ouvir={ingles}>{r}</Markdown></li>)}</ul></section>}
+          {ingles && (
+            <section className="cartao" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+              <Icon name="volume" size={22} style={{ color: 'var(--ing)' }} />
+              <span style={{ flex: '1 1 200px' }}><strong>Ouça e fale</strong><br /><span className="text-muted" style={{ fontSize: 13 }}>Toque no alto-falante ao lado das frases em inglês. Depois, grave você falando e receba correção.</span></span>
+              <Link href={`/ingles/audio?tarefa=${encodeURIComponent(`Use what you learned in the lesson "${l.titulo}". Speak for about 30 seconds.`)}`} className="btn btn-secondary"><Icon name="mic" size={16} />Gravar minha fala</Link>
+            </section>
+          )}
           {l.fonte && <p className="text-muted" style={{ margin: 0, fontSize: 12 }}>Fonte: {l.fonte}{l.licenca ? ` · ${l.licenca}` : ''}</p>}
           <div ref={sentinela} style={{ height: 1 }} />
           {!fimTexto && <button className="btn btn-secondary" onClick={irParaExercicios} style={{ alignSelf: 'center' }}>Pular para os exercícios</button>}

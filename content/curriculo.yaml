@@ -10,7 +10,7 @@ matematica:
       - id: mat-1-01
         titulo: Números naturais e operações
         descricao: Sistema decimal, as 4 operações e a ordem das operações.
-        bncc: [EF06MA01, EF06MA02, EF06MA03]
+        bncc: [ EF06MA01, EF06MA02, EF06MA03 ]
         habilidades:
           mat.nat.valor-posicional: Valor posicional
           mat.nat.operacoes: As 4 operações
@@ -35,7 +35,7 @@ matematica:
       - id: mat-1-02
         titulo: Múltiplos e divisores
         descricao: Primos, MMC, MDC e critérios de divisibilidade.
-        bncc: [EF06MA04, EF06MA05, EF06MA06]
+        bncc: [ EF06MA04, EF06MA05, EF06MA06 ]
         habilidades:
           mat.div.criterios: Critérios de divisibilidade
           mat.div.primos: Números primos
@@ -43,7 +43,7 @@ matematica:
       - id: mat-1-03
         titulo: Frações I
         descricao: Conceito, equivalência, comparação e simplificação.
-        bncc: [EF06MA07]
+        bncc: [ EF06MA07 ]
         habilidades:
           mat.fracoes.conceito: Conceito de fração
           mat.fracoes.equivalencia: Frações equivalentes
@@ -51,49 +51,259 @@ matematica:
       - id: mat-1-04
         titulo: Frações II
         descricao: As 4 operações com frações e problemas.
-        bncc: [EF06MA09, EF06MA10]
+        bncc: [ EF06MA09, EF06MA10 ]
         habilidades:
           mat.fracoes.soma: Adição e subtração de frações
           mat.fracoes.produto: Multiplicação e divisão de frações
       - id: mat-1-05
         titulo: Decimais
         descricao: Leitura, operações e conversão entre fração e decimal.
-        bncc: [EF06MA08, EF06MA11]
+        bncc: [ EF06MA08, EF06MA11 ]
         habilidades:
           mat.dec.conversao: Fração e decimal
           mat.dec.operacoes: Operações com decimais
       - id: mat-1-06
         titulo: Porcentagem
         descricao: Cálculo, aumentos, descontos e problemas do dia a dia.
-        bncc: [EF06MA13]
+        bncc: [ EF06MA13 ]
         habilidades:
           mat.pct.calculo: Cálculo de porcentagem
           mat.pct.aumento-desconto: Aumentos e descontos
       - id: mat-1-07
         titulo: Razão, proporção e regra de três
         descricao: Regra de três simples e composta.
-        bncc: [EF07MA17]
+        bncc: [ EF07MA17 ]
         habilidades:
           mat.prop.razao: Razão e proporção
           mat.prop.regra-de-tres: Regra de três
       - id: mat-1-08
         titulo: Potências, raízes e expressões
-        bncc: [EF06MA03]
+        bncc: [ EF06MA03 ]
         habilidades:
           mat.pot.potencias-raizes: Potências e raízes
       - id: mat-1-09
         titulo: Equações do 1º grau
-        bncc: [EF07MA18]
+        bncc: [ EF07MA18 ]
         habilidades:
           mat.eq.primeiro-grau: Equação do 1º grau
       - id: mat-1-10
         titulo: Geometria e medidas
         descricao: Perímetro, área, ângulos e unidades de medida.
-        bncc: [EF06MA24, EF06MA25]
+        bncc: [ EF06MA24, EF06MA25 ]
         habilidades:
           mat.geo.area-perimetro: Área e perímetro
           mat.geo.angulos: Ângulos
           mat.med.unidades: Unidades de medida
+  - ano: 2
+    modulos:
+      - id: mat-2-01
+        titulo: Números inteiros
+        descricao: Negativos, reta numérica, módulo e as 4 operações com sinais.
+        habilidades:
+          mat.int.operacoes: Operações com inteiros
+      - id: mat-2-02
+        titulo: Expressões algébricas
+        descricao: Variáveis, valor numérico, monômios e polinômios.
+        habilidades:
+          mat.alg.expressoes: Expressões algébricas
+      - id: mat-2-03
+        titulo: Inequações do 1º grau
+        descricao: Desigualdades, intervalos e problemas.
+        habilidades:
+          mat.alg.inequacoes: Inequações do 1º grau
+      - id: mat-2-04
+        titulo: Sistemas de equações do 1º grau
+        descricao: Métodos da substituição e da adição.
+        habilidades:
+          mat.alg.sistemas: Sistemas lineares 2×2
+      - id: mat-2-05
+        titulo: Produtos notáveis e fatoração
+        descricao: Quadrado da soma, diferença de quadrados, fator comum.
+        habilidades:
+          mat.alg.fatoracao: Produtos notáveis e fatoração
+      - id: mat-2-06
+        titulo: Equações do 2º grau
+        descricao: Bhaskara, soma e produto, problemas.
+        habilidades:
+          mat.alg.segundo-grau: Equação do 2º grau
+      - id: mat-2-07
+        titulo: Funções e função afim
+        descricao: Conceito de função, gráfico da reta, coeficientes.
+        habilidades:
+          mat.fun.afim: Função afim
+      - id: mat-2-08
+        titulo: Função quadrática
+        descricao: Parábola, vértice, raízes e máximo/mínimo.
+        habilidades:
+          mat.fun.quadratica: Função quadrática
+      - id: mat-2-09
+        titulo: "Geometria plana: Pitágoras e semelhança"
+        descricao: Teorema de Pitágoras, semelhança de triângulos, áreas.
+        habilidades:
+          mat.geo.pitagoras: Teorema de Pitágoras
+          mat.geo.semelhanca: Semelhança
+      - id: mat-2-10
+        titulo: Estatística básica e probabilidade
+        descricao: Média, mediana, moda, gráficos e probabilidade simples.
+        habilidades:
+          mat.est.medidas: Medidas de tendência central
+          mat.prob.basica: Probabilidade simples
+  - ano: 3
+    modulos:
+      - id: mat-3-01
+        titulo: Função exponencial
+        descricao: Potências, crescimento e decaimento, equações exponenciais.
+        habilidades:
+          mat.fun.exponencial: Função exponencial
+      - id: mat-3-02
+        titulo: Logaritmos
+        descricao: Definição, propriedades e função logarítmica.
+        habilidades:
+          mat.fun.logaritmo: Logaritmos
+      - id: mat-3-03
+        titulo: Trigonometria no triângulo retângulo
+        descricao: Seno, cosseno, tangente e ângulos notáveis.
+        habilidades:
+          mat.trig.triangulo: Razões trigonométricas
+      - id: mat-3-04
+        titulo: Ciclo trigonométrico
+        descricao: Radianos, ciclo e funções seno e cosseno.
+        habilidades:
+          mat.trig.ciclo: Ciclo trigonométrico
+      - id: mat-3-05
+        titulo: Progressão aritmética
+        descricao: Termo geral e soma dos termos.
+        habilidades:
+          mat.seq.pa: Progressão aritmética
+      - id: mat-3-06
+        titulo: Progressão geométrica
+        descricao: Termo geral, soma finita e infinita.
+        habilidades:
+          mat.seq.pg: Progressão geométrica
+      - id: mat-3-07
+        titulo: Análise combinatória
+        descricao: Princípio multiplicativo, permutações, arranjos e combinações.
+        habilidades:
+          mat.comb.contagem: Contagem
+      - id: mat-3-08
+        titulo: Probabilidade
+        descricao: Eventos, probabilidade condicional e independência.
+        habilidades:
+          mat.prob.condicional: Probabilidade
+      - id: mat-3-09
+        titulo: Geometria espacial
+        descricao: Prismas, pirâmides, cilindros, cones e esferas.
+        habilidades:
+          mat.geo.espacial: Volumes e áreas
+      - id: mat-3-10
+        titulo: Matemática financeira
+        descricao: Juros simples e compostos, financiamentos e parcelas.
+        habilidades:
+          mat.fin.juros: Juros e financiamentos
+  - ano: 4
+    modulos:
+      - id: mat-4-01
+        titulo: "Geometria analítica: ponto e reta"
+        descricao: Distância, ponto médio, equação da reta.
+        habilidades:
+          mat.ga.reta: Retas no plano
+      - id: mat-4-02
+        titulo: Circunferência e cônicas
+        descricao: Equação da circunferência, elipse, parábola e hipérbole.
+        habilidades:
+          mat.ga.conicas: Cônicas
+      - id: mat-4-03
+        titulo: Matrizes
+        descricao: Operações, matriz inversa e aplicações.
+        habilidades:
+          mat.lin.matrizes: Matrizes
+      - id: mat-4-04
+        titulo: Determinantes e sistemas lineares
+        descricao: Determinantes, escalonamento e regra de Cramer.
+        habilidades:
+          mat.lin.sistemas: Sistemas lineares
+      - id: mat-4-05
+        titulo: Números complexos
+        descricao: Forma algébrica e trigonométrica, operações.
+        habilidades:
+          mat.cpx.operacoes: Números complexos
+      - id: mat-4-06
+        titulo: Polinômios e equações algébricas
+        descricao: Divisão de polinômios, raízes e relações de Girard.
+        habilidades:
+          mat.pol.raizes: Polinômios
+      - id: mat-4-07
+        titulo: Lógica matemática e conjuntos
+        descricao: Proposições, conectivos, tabelas-verdade e conjuntos.
+        habilidades:
+          mat.log.proposicoes: Lógica proposicional
+      - id: mat-4-08
+        titulo: Estatística descritiva
+        descricao: Variância, desvio padrão, quartis e boxplot.
+        habilidades:
+          mat.est.dispersao: Medidas de dispersão
+      - id: mat-4-09
+        titulo: Regressão e distribuições
+        descricao: Correlação, regressão linear, distribuições binomial e normal.
+        habilidades:
+          mat.est.regressao: Regressão e distribuições
+      - id: mat-4-10
+        titulo: "Matemática discreta: grafos e contagem"
+        descricao: Grafos, caminhos, árvores e recursão.
+        habilidades:
+          mat.disc.grafos: Grafos
+  - ano: 5
+    modulos:
+      - id: mat-5-01
+        titulo: Limites
+        descricao: Noção intuitiva, limites laterais e continuidade.
+        habilidades:
+          mat.calc.limites: Limites
+      - id: mat-5-02
+        titulo: Derivadas
+        descricao: Definição, regras de derivação e regra da cadeia.
+        habilidades:
+          mat.calc.derivadas: Derivadas
+      - id: mat-5-03
+        titulo: Aplicações de derivadas
+        descricao: Taxas de variação, máximos, mínimos e otimização.
+        habilidades:
+          mat.calc.otimizacao: Otimização
+      - id: mat-5-04
+        titulo: Integrais
+        descricao: Integral indefinida e definida, técnicas de integração.
+        habilidades:
+          mat.calc.integrais: Integrais
+      - id: mat-5-05
+        titulo: Aplicações de integrais
+        descricao: Áreas, volumes e valor médio.
+        habilidades:
+          mat.calc.aplic-integrais: Aplicações de integrais
+      - id: mat-5-06
+        titulo: Vetores e espaços vetoriais
+        descricao: Combinação linear, base e dimensão.
+        habilidades:
+          mat.lin.vetores: Espaços vetoriais
+      - id: mat-5-07
+        titulo: Transformações lineares
+        descricao: Matriz de uma transformação, núcleo e imagem.
+        habilidades:
+          mat.lin.transformacoes: Transformações lineares
+      - id: mat-5-08
+        titulo: Autovalores e autovetores
+        descricao: Polinômio característico e diagonalização.
+        habilidades:
+          mat.lin.autovalores: Autovalores
+      - id: mat-5-09
+        titulo: Probabilidade e estatística aplicada
+        descricao: Inferência, intervalos de confiança e testes de hipótese.
+        habilidades:
+          mat.est.inferencia: Inferência estatística
+      - id: mat-5-10
+        titulo: Cálculo numérico e otimização
+        descricao: Erros, raízes de equações, métodos iterativos e gradiente.
+        habilidades:
+          mat.num.metodos: Métodos numéricos
 
 portugues:
   - ano: 1
@@ -172,6 +382,214 @@ portugues:
         descricao: Tópico frasal, desenvolvimento e conclusão.
         habilidades:
           por.escrita.paragrafo: Parágrafo
+  - ano: 2
+    modulos:
+      - id: por-2-01
+        titulo: Sujeito e predicado
+        descricao: Os termos essenciais da oração.
+        habilidades:
+          por.sint.sujeito-predicado: Sujeito e predicado
+      - id: por-2-02
+        titulo: Tipos de sujeito
+        descricao: Simples, composto, oculto, indeterminado e oração sem sujeito.
+        habilidades:
+          por.sint.tipos-sujeito: Tipos de sujeito
+      - id: por-2-03
+        titulo: Complementos verbais
+        descricao: Verbos transitivos e intransitivos, objeto direto e indireto.
+        habilidades:
+          por.sint.complementos: Objeto direto e indireto
+      - id: por-2-04
+        titulo: Adjuntos e predicativos
+        descricao: Adjunto adnominal e adverbial, predicativo do sujeito.
+        habilidades:
+          por.sint.adjuntos: Adjuntos e predicativos
+      - id: por-2-05
+        titulo: Concordância verbal
+        descricao: Verbo com sujeito composto, coletivo, "haver" e "fazer".
+        habilidades:
+          por.conc.verbal: Concordância verbal
+      - id: por-2-06
+        titulo: Concordância nominal
+        descricao: Adjetivo com vários substantivos, "meio", "bastante", "anexo".
+        habilidades:
+          por.conc.nominal: Concordância nominal
+      - id: por-2-07
+        titulo: Regência verbal e nominal
+        descricao: Assistir, visar, aspirar, preferir; regência dos nomes.
+        habilidades:
+          por.reg.regencia: Regência
+      - id: por-2-08
+        titulo: Crase
+        descricao: Quando usar e quando não usar o acento grave.
+        habilidades:
+          por.reg.crase: Crase
+      - id: por-2-09
+        titulo: Tipos e gêneros textuais
+        descricao: Narração, descrição, dissertação, injunção; gêneros do dia a dia.
+        habilidades:
+          por.texto.generos: Gêneros textuais
+      - id: por-2-10
+        titulo: Resumo e paráfrase
+        descricao: Identificar o essencial e reescrever com suas palavras.
+        habilidades:
+          por.texto.resumo: Resumo
+  - ano: 3
+    modulos:
+      - id: por-3-01
+        titulo: Interpretação de textos complexos
+        descricao: Textos longos, ironia, pressupostos e subentendidos.
+        habilidades:
+          por.leitura.complexos: Interpretação avançada
+      - id: por-3-02
+        titulo: Figuras de linguagem
+        descricao: Metáfora, metonímia, ironia, hipérbole, antítese e outras.
+        habilidades:
+          por.estilo.figuras: Figuras de linguagem
+      - id: por-3-03
+        titulo: Coesão referencial
+        descricao: Pronomes, sinônimos e elipse para retomar ideias.
+        habilidades:
+          por.texto.coesao-ref: Coesão referencial
+      - id: por-3-04
+        titulo: Coesão sequencial e conectivos
+        descricao: Conectivos de causa, oposição, conclusão e adição.
+        habilidades:
+          por.texto.conectivos: Conectivos
+      - id: por-3-05
+        titulo: Coerência
+        descricao: Progressão, não contradição e relação com o tema.
+        habilidades:
+          por.texto.coerencia: Coerência
+      - id: por-3-06
+        titulo: Estrutura da dissertação
+        descricao: Introdução, desenvolvimento e conclusão.
+        habilidades:
+          por.red.estrutura: Estrutura dissertativa
+      - id: por-3-07
+        titulo: Tese e argumentação
+        descricao: Formular uma tese e defendê-la.
+        habilidades:
+          por.red.tese: Tese e argumentos
+      - id: por-3-08
+        titulo: Tipos de argumento e repertório
+        descricao: Exemplo, dado, autoridade, causa e consequência.
+        habilidades:
+          por.red.repertorio: Repertório
+      - id: por-3-09
+        titulo: Introdução e conclusão
+        descricao: Contextualização e proposta de intervenção.
+        habilidades:
+          por.red.proposta: Proposta de intervenção
+      - id: por-3-10
+        titulo: Redação completa
+        descricao: Escrever, revisar e reescrever uma dissertação.
+        habilidades:
+          por.red.completa: Redação completa
+  - ano: 4
+    modulos:
+      - id: por-4-01
+        titulo: "Redação: as 5 competências"
+        descricao: Como a redação é avaliada, competência por competência.
+        habilidades:
+          por.red.competencias: Competências da redação
+      - id: por-4-02
+        titulo: "Redação: treino com temas"
+        descricao: Treino semanal com temas variados e reescrita.
+        habilidades:
+          por.red.treino: Treino de redação
+      - id: por-4-03
+        titulo: Ofício e requerimento
+        descricao: Estrutura e linguagem de documentos oficiais.
+        habilidades:
+          por.prof.oficio: Ofício e requerimento
+      - id: por-4-04
+        titulo: Parecer e relatório
+        descricao: Fundamentação, análise e conclusão.
+        habilidades:
+          por.prof.parecer: Parecer e relatório
+      - id: por-4-05
+        titulo: E-mail formal
+        descricao: Assunto, saudação, objetividade e fechamento.
+        habilidades:
+          por.prof.email: E-mail formal
+      - id: por-4-06
+        titulo: "Literatura: Romantismo"
+        descricao: José de Alencar e a prosa romântica (domínio público).
+        habilidades:
+          por.lit.romantismo: Romantismo
+      - id: por-4-07
+        titulo: "Literatura: Realismo e Naturalismo"
+        descricao: Machado de Assis e Aluísio Azevedo.
+        habilidades:
+          por.lit.realismo: Realismo e Naturalismo
+      - id: por-4-08
+        titulo: "Literatura: Pré-Modernismo"
+        descricao: Lima Barreto e Euclides da Cunha.
+        habilidades:
+          por.lit.pre-modernismo: Pré-Modernismo
+      - id: por-4-09
+        titulo: Pronomes e colocação pronominal
+        descricao: Próclise, mesóclise e ênclise; pronomes de tratamento.
+        habilidades:
+          por.gram.colocacao: Colocação pronominal
+      - id: por-4-10
+        titulo: Pontuação e estilo avançados
+        descricao: Vírgula em orações, ponto e vírgula, ritmo do texto.
+        habilidades:
+          por.pontuacao.avancada: Pontuação avançada
+  - ano: 5
+    modulos:
+      - id: por-5-01
+        titulo: "Redação oficial: princípios"
+        descricao: Impessoalidade, clareza, concisão e formalidade (Manual da Presidência).
+        habilidades:
+          por.oficial.principios: Princípios da redação oficial
+      - id: por-5-02
+        titulo: Padrão ofício e comunicações oficiais
+        descricao: Partes do documento, fechos e pronomes de tratamento.
+        habilidades:
+          por.oficial.padrao: Padrão ofício
+      - id: por-5-03
+        titulo: Clareza e concisão
+        descricao: Cortar redundâncias e escolher a palavra exata.
+        habilidades:
+          por.estilo.clareza: Clareza e concisão
+      - id: por-5-04
+        titulo: Linguagem simples
+        descricao: Escrever para ser entendido pelo cidadão.
+        habilidades:
+          por.estilo.linguagem-simples: Linguagem simples
+      - id: por-5-05
+        titulo: Estilo e revisão de texto
+        descricao: Revisar o próprio texto em etapas.
+        habilidades:
+          por.estilo.revisao: Revisão de texto
+      - id: por-5-06
+        titulo: Variação linguística
+        descricao: Norma-padrão, variedades e adequação.
+        habilidades:
+          por.ling.variacao: Variação linguística
+      - id: por-5-07
+        titulo: Semântica e pragmática
+        descricao: Sentido, ambiguidade e contexto.
+        habilidades:
+          por.ling.semantica: Semântica
+      - id: por-5-08
+        titulo: Relatórios técnicos
+        descricao: Estrutura, dados, tabelas e recomendações.
+        habilidades:
+          por.prof.relatorio-tecnico: Relatório técnico
+      - id: por-5-09
+        titulo: Textos longos
+        descricao: Planejamento, roteiro e organização em seções.
+        habilidades:
+          por.escrita.textos-longos: Textos longos
+      - id: por-5-10
+        titulo: Projeto final de escrita
+        descricao: Um texto longo, do planejamento à revisão final.
+        habilidades:
+          por.escrita.projeto: Projeto de escrita
 
 programacao:
   - ano: 1
@@ -248,6 +666,254 @@ programacao:
         projeto: Mini-sistema de notas (CSV → relatório)
         habilidades:
           prog.py.projeto: Projeto integrador
+  - ano: 2
+    modulos:
+      - id: prog-2-01
+        titulo: Classes e objetos
+        descricao: Atributos, métodos e o construtor __init__.
+        projeto: Agenda de contatos com classes
+        habilidades:
+          prog.oo.classes: Classes e objetos
+      - id: prog-2-02
+        titulo: Herança e composição
+        descricao: Reaproveitar código com herança e composição.
+        projeto: Sistema de formas geométricas
+        habilidades:
+          prog.oo.heranca: Herança e composição
+      - id: prog-2-03
+        titulo: Módulos, pacotes e ambientes virtuais
+        descricao: import, pip e venv.
+        projeto: Pacote de utilitários
+        habilidades:
+          prog.py.modulos: Módulos e pacotes
+      - id: prog-2-04
+        titulo: Testes automatizados
+        descricao: pytest, casos de teste e TDD.
+        projeto: Testes para a biblioteca de funções
+        habilidades:
+          prog.eng.testes: Testes automatizados
+      - id: prog-2-05
+        titulo: Git e GitHub
+        descricao: Commits, branches, merge e pull requests.
+        projeto: Publicar um projeto no GitHub
+        habilidades:
+          prog.eng.git: Git
+      - id: prog-2-06
+        titulo: Pilhas, filas e listas ligadas
+        descricao: Estruturas de dados lineares.
+        projeto: Desfazer/refazer com pilhas
+        habilidades:
+          prog.ed.lineares: Estruturas lineares
+      - id: prog-2-07
+        titulo: Árvores e grafos
+        descricao: Árvores binárias, BFS e DFS.
+        projeto: Mapa de rotas
+        habilidades:
+          prog.ed.arvores-grafos: Árvores e grafos
+      - id: prog-2-08
+        titulo: Busca e ordenação
+        descricao: Busca binária, ordenações e noção de complexidade.
+        projeto: Comparador de algoritmos
+        habilidades:
+          prog.alg.ordenacao: Busca e ordenação
+      - id: prog-2-09
+        titulo: Pandas e análise de dados
+        descricao: DataFrames, filtros, agrupamentos e gráficos.
+        projeto: Relatório de uma planilha real
+        habilidades:
+          prog.dados.pandas: Pandas
+      - id: prog-2-10
+        titulo: "Projeto: extrator de dados"
+        descricao: Extrair dados de PDFs e planilhas.
+        projeto: Extrator de dados de PDFs e planilhas
+        habilidades:
+          prog.projeto.extrator: Projeto integrador
+  - ano: 3
+    modulos:
+      - id: prog-3-01
+        titulo: "SQL: consultas básicas"
+        descricao: SELECT, WHERE, ORDER BY e LIMIT (exercícios com PGlite).
+        projeto: Consultas num banco de exemplo
+        habilidades:
+          prog.sql.consultas: Consultas SQL
+      - id: prog-3-02
+        titulo: "SQL: JOIN e agregações"
+        descricao: JOIN, GROUP BY, HAVING e subconsultas.
+        projeto: Relatórios em SQL
+        habilidades:
+          prog.sql.joins: JOIN e agregações
+      - id: prog-3-03
+        titulo: Modelagem de dados
+        descricao: Entidades, relacionamentos e normalização.
+        projeto: Modelo de um sistema de notas
+        habilidades:
+          prog.sql.modelagem: Modelagem de dados
+      - id: prog-3-04
+        titulo: HTML e CSS
+        descricao: Estrutura de páginas, layout com flexbox e grid.
+        projeto: Página pessoal responsiva
+        habilidades:
+          prog.web.html-css: HTML e CSS
+      - id: prog-3-05
+        titulo: JavaScript
+        descricao: Variáveis, funções, arrays, objetos e o DOM.
+        projeto: Lista de tarefas no navegador
+        habilidades:
+          prog.web.javascript: JavaScript
+      - id: prog-3-06
+        titulo: TypeScript
+        descricao: Tipos, interfaces e por que tipar.
+        projeto: Converter um projeto JS para TS
+        habilidades:
+          prog.web.typescript: TypeScript
+      - id: prog-3-07
+        titulo: APIs REST e HTTP
+        descricao: Métodos, status, JSON e fetch.
+        projeto: Consumir uma API pública
+        habilidades:
+          prog.web.rest: APIs REST
+      - id: prog-3-08
+        titulo: Node.js no servidor
+        descricao: Servidor HTTP, rotas e acesso a banco.
+        projeto: API de tarefas
+        habilidades:
+          prog.web.node: Node.js
+      - id: prog-3-09
+        titulo: React
+        descricao: Componentes, props, estado e efeitos.
+        projeto: Interface para a API de tarefas
+        habilidades:
+          prog.web.react: React
+      - id: prog-3-10
+        titulo: "Projeto: Next.js com login e banco"
+        descricao: Sistema web completo.
+        projeto: Sistema web com login e banco de dados
+        habilidades:
+          prog.projeto.web: Projeto web
+  - ano: 4
+    modulos:
+      - id: prog-4-01
+        titulo: Código limpo
+        descricao: Nomes, funções pequenas e refatoração.
+        projeto: Refatorar um projeto antigo
+        habilidades:
+          prog.eng.codigo-limpo: Código limpo
+      - id: prog-4-02
+        titulo: Padrões de projeto
+        descricao: Strategy, Observer, Factory e Adapter.
+        projeto: Aplicar padrões num projeto
+        habilidades:
+          prog.eng.padroes: Padrões de projeto
+      - id: prog-4-03
+        titulo: Arquitetura de software
+        descricao: Camadas, separação de responsabilidades e módulos.
+        projeto: Desenhar a arquitetura de um sistema
+        habilidades:
+          prog.eng.arquitetura: Arquitetura
+      - id: prog-4-04
+        titulo: Autenticação e segurança
+        descricao: Senhas, sessões, tokens e OWASP Top 10.
+        projeto: Auditar a segurança do projeto web
+        habilidades:
+          prog.seg.owasp: Segurança web
+      - id: prog-4-05
+        titulo: Linux e terminal
+        descricao: Comandos, permissões, processos e scripts.
+        projeto: Script de automação
+        habilidades:
+          prog.ops.linux: Linux
+      - id: prog-4-06
+        titulo: Docker
+        descricao: Imagens, contêineres e docker compose.
+        projeto: Conteinerizar o projeto web
+        habilidades:
+          prog.ops.docker: Docker
+      - id: prog-4-07
+        titulo: CI/CD e deploy
+        descricao: Integração contínua e publicação automática.
+        projeto: Pipeline de testes e deploy
+        habilidades:
+          prog.ops.cicd: CI/CD
+      - id: prog-4-08
+        titulo: Cache e filas
+        descricao: Redis, filas de tarefas e processamento assíncrono.
+        projeto: Fila de envio de e-mails
+        habilidades:
+          prog.ops.cache-filas: Cache e filas
+      - id: prog-4-09
+        titulo: Desempenho e observabilidade
+        descricao: Medir, logs, métricas e gargalos.
+        projeto: Painel de métricas
+        habilidades:
+          prog.ops.observabilidade: Observabilidade
+      - id: prog-4-10
+        titulo: "Projeto: sistema em produção"
+        descricao: Um sistema completo no ar.
+        projeto: Sistema completo em produção
+        habilidades:
+          prog.projeto.producao: Projeto em produção
+  - ano: 5
+    modulos:
+      - id: prog-5-01
+        titulo: Sistemas distribuídos
+        descricao: Consistência, falhas e comunicação entre serviços.
+        projeto: Dois serviços que conversam
+        habilidades:
+          prog.dist.fundamentos: Sistemas distribuídos
+      - id: prog-5-02
+        titulo: Escalabilidade
+        descricao: Escala horizontal, balanceamento e bancos replicados.
+        projeto: Teste de carga
+        habilidades:
+          prog.dist.escala: Escalabilidade
+      - id: prog-5-03
+        titulo: Ciência de dados
+        descricao: Limpeza, exploração e visualização de dados.
+        projeto: Análise exploratória completa
+        habilidades:
+          prog.dados.ciencia: Ciência de dados
+      - id: prog-5-04
+        titulo: Machine learning aplicado
+        descricao: Regressão, classificação e avaliação de modelos.
+        projeto: Modelo preditivo simples
+        habilidades:
+          prog.ml.aplicado: Machine learning
+      - id: prog-5-05
+        titulo: LLMs e engenharia de prompts
+        descricao: Como usar modelos de linguagem por API.
+        projeto: Assistente com API de IA
+        habilidades:
+          prog.ia.llm: LLMs
+      - id: prog-5-06
+        titulo: RAG e agentes
+        descricao: Busca em documentos, ferramentas e agentes.
+        projeto: Perguntas sobre seus próprios documentos
+        habilidades:
+          prog.ia.rag-agentes: RAG e agentes
+      - id: prog-5-07
+        titulo: Algoritmos avançados
+        descricao: Programação dinâmica, guloso e grafos avançados.
+        projeto: Resolver problemas de maratona
+        habilidades:
+          prog.alg.avancados: Algoritmos avançados
+      - id: prog-5-08
+        titulo: Complexidade computacional
+        descricao: Big-O, P vs NP e análise de algoritmos.
+        projeto: Analisar e otimizar um algoritmo
+        habilidades:
+          prog.alg.complexidade: Complexidade
+      - id: prog-5-09
+        titulo: Especialização
+        descricao: "Escolha um caminho: dados, web, mobile ou IA."
+        projeto: Projeto da especialização
+        habilidades:
+          prog.esp.trilha: Especialização
+      - id: prog-5-10
+        titulo: "Projeto: produto próprio"
+        descricao: Do problema ao produto publicado.
+        projeto: Produto próprio, publicado
+        habilidades:
+          prog.projeto.produto: Produto próprio
 
 ingles:
   - ano: 1
@@ -333,3 +999,291 @@ ingles:
         cenario: Contar o fim de semana
         habilidades:
           ing.a2.was-were: Was / were
+  - ano: 2
+    modulos:
+      - id: ing-2-01
+        titulo: "Past simple: regular verbs"
+        descricao: "Passado com -ed: afirmativa, negativa e pergunta."
+        cefr: A2
+        cenario: Contar o que fez ontem
+        habilidades:
+          ing.a2.past-regular: Past simple (regulares)
+      - id: ing-2-02
+        titulo: "Past simple: irregular verbs"
+        descricao: Os verbos irregulares mais usados.
+        cefr: A2
+        cenario: Contar uma viagem
+        habilidades:
+          ing.a2.past-irregular: Past simple (irregulares)
+      - id: ing-2-03
+        titulo: Past continuous
+        descricao: "O que estava acontecendo: was/were + -ing."
+        cefr: A2
+        cenario: Contar uma história
+        habilidades:
+          ing.a2.past-continuous: Past continuous
+      - id: ing-2-04
+        titulo: "Future: will and going to"
+        descricao: Planos, previsões e decisões na hora.
+        cefr: A2
+        cenario: Fazer planos para o fim de semana
+        habilidades:
+          ing.a2.future: Futuro
+      - id: ing-2-05
+        titulo: Comparatives and superlatives
+        descricao: Bigger, the biggest, more interesting.
+        cefr: A2
+        cenario: Loja de roupas
+        habilidades:
+          ing.a2.comparativos: Comparativos e superlativos
+      - id: ing-2-06
+        titulo: Modal verbs
+        descricao: Can, could, should, must e have to.
+        cefr: A2
+        cenario: Consulta médica simples
+        habilidades:
+          ing.a2.modais: Verbos modais
+      - id: ing-2-07
+        titulo: At the restaurant
+        descricao: Pedir, recomendar e pagar a conta.
+        cefr: A2
+        cenario: Restaurante
+        habilidades:
+          ing.a2.restaurante: Inglês de restaurante
+      - id: ing-2-08
+        titulo: Phrasal verbs at work
+        descricao: Get up, turn on, look for, find out…
+        cefr: A2
+        cenario: Problema no trabalho
+        habilidades:
+          ing.a2.phrasal: Phrasal verbs
+      - id: ing-2-09
+        titulo: Travel and hotels
+        descricao: Check-in, reservas e pedidos no hotel.
+        cefr: A2
+        cenario: Hotel
+        habilidades:
+          ing.a2.viagem: Inglês de viagem
+      - id: ing-2-10
+        titulo: A2 review
+        descricao: Revisão do ano e ponte para o B1.
+        cefr: B1
+        cenario: Contar uma história
+        habilidades:
+          ing.a2.revisao: Revisão A2
+  - ano: 3
+    modulos:
+      - id: ing-3-01
+        titulo: Present perfect
+        descricao: "Have/has + particípio: experiências e resultados."
+        cefr: B1
+        cenario: Falar de experiências
+        habilidades:
+          ing.b1.present-perfect: Present perfect
+      - id: ing-3-02
+        titulo: Present perfect vs past simple
+        descricao: Quando usar cada um.
+        cefr: B1
+        cenario: Contar uma viagem
+        habilidades:
+          ing.b1.pp-vs-past: Present perfect × past simple
+      - id: ing-3-03
+        titulo: First conditional
+        descricao: If + presente, will + verbo.
+        cefr: B1
+        cenario: Combinar planos
+        habilidades:
+          ing.b1.first-conditional: First conditional
+      - id: ing-3-04
+        titulo: Second conditional
+        descricao: "Situações hipotéticas: If I had…, I would…"
+        cefr: B1
+        cenario: E se você…?
+        habilidades:
+          ing.b1.second-conditional: Second conditional
+      - id: ing-3-05
+        titulo: Passive voice
+        descricao: Is made, was built, has been done.
+        cefr: B1
+        cenario: Explicar como algo funciona
+        habilidades:
+          ing.b1.passive: Voz passiva
+      - id: ing-3-06
+        titulo: Reported speech
+        descricao: He said that…, she asked if…
+        cefr: B1
+        cenario: Contar uma conversa
+        habilidades:
+          ing.b1.reported: Discurso indireto
+      - id: ing-3-07
+        titulo: Relative clauses
+        descricao: Who, which, that, where.
+        cefr: B1
+        cenario: Descrever pessoas e lugares
+        habilidades:
+          ing.b1.relative: Orações relativas
+      - id: ing-3-08
+        titulo: Giving opinions
+        descricao: I think, in my opinion, I agree/disagree.
+        cefr: B1
+        cenario: Discutir um tema
+        habilidades:
+          ing.b1.opinioes: Dar opiniões
+      - id: ing-3-09
+        titulo: "Listening: slow podcasts"
+        descricao: Compreensão de áudios em inglês simplificado.
+        cefr: B1
+        cenario: Comentar um podcast
+        habilidades:
+          ing.b1.listening: Listening B1
+      - id: ing-3-10
+        titulo: B1 review
+        descricao: Revisão do ano.
+        cefr: B1
+        cenario: Entrevista simples
+        habilidades:
+          ing.b1.revisao: Revisão B1
+  - ano: 4
+    modulos:
+      - id: ing-4-01
+        titulo: Third and mixed conditionals
+        descricao: If I had known…, I would have…
+        cefr: B2
+        cenario: Falar de arrependimentos
+        habilidades:
+          ing.b2.conditionals: Condicionais avançadas
+      - id: ing-4-02
+        titulo: Advanced passives and causatives
+        descricao: Have something done, it is said that…
+        cefr: B2
+        cenario: Serviços e reparos
+        habilidades:
+          ing.b2.passives: Passiva avançada
+      - id: ing-4-03
+        titulo: Idioms and expressions
+        descricao: Expressões idiomáticas do dia a dia.
+        cefr: B2
+        cenario: Conversa informal
+        habilidades:
+          ing.b2.idioms: Idioms
+      - id: ing-4-04
+        titulo: Formal emails
+        descricao: Pedidos, reclamações e respostas formais.
+        cefr: B2
+        cenario: Reclamar de um serviço
+        habilidades:
+          ing.b2.emails: E-mails formais
+      - id: ing-4-05
+        titulo: Writing reports
+        descricao: Estrutura, linguagem impessoal e recomendações.
+        cefr: B2
+        cenario: Apresentar resultados
+        habilidades:
+          ing.b2.reports: Relatórios
+      - id: ing-4-06
+        titulo: Presentations
+        descricao: Abrir, organizar e fechar uma apresentação.
+        cefr: B2
+        cenario: Apresentar um projeto
+        habilidades:
+          ing.b2.presentations: Apresentações
+      - id: ing-4-07
+        titulo: Debates
+        descricao: Argumentar, concordar e discordar com educação.
+        cefr: B2
+        cenario: Debate de opinião
+        habilidades:
+          ing.b2.debates: Debates
+      - id: ing-4-08
+        titulo: Job interviews
+        descricao: Experiência, pontos fortes e perguntas difíceis.
+        cefr: B2
+        cenario: Entrevista de emprego
+        habilidades:
+          ing.b2.interviews: Entrevistas de emprego
+      - id: ing-4-09
+        titulo: Listening at natural speed
+        descricao: Áudios em ritmo normal, sotaques diferentes.
+        cefr: B2
+        cenario: Reunião de equipe
+        habilidades:
+          ing.b2.listening: Listening B2
+      - id: ing-4-10
+        titulo: B2 review
+        descricao: Revisão do ano.
+        cefr: B2
+        cenario: Reunião de equipe
+        habilidades:
+          ing.b2.revisao: Revisão B2
+  - ano: 5
+    modulos:
+      - id: ing-5-01
+        titulo: Nuance and register
+        descricao: Escolher palavras pelo tom e pelo contexto.
+        cefr: C1
+        cenario: Conversa livre
+        habilidades:
+          ing.c1.registro: Registro e nuance
+      - id: ing-5-02
+        titulo: Formal and informal English
+        descricao: Do bate-papo ao documento oficial.
+        cefr: C1
+        cenario: Reunião com cliente
+        habilidades:
+          ing.c1.formal-informal: Formal × informal
+      - id: ing-5-03
+        titulo: Technical English for programmers
+        descricao: Vocabulário de software, bugs e arquitetura.
+        cefr: C1
+        cenario: Apresentação técnica
+        habilidades:
+          ing.c1.tecnico: Inglês técnico
+      - id: ing-5-04
+        titulo: Reading documentation
+        descricao: Ler documentação e READMEs com rapidez.
+        cefr: C1
+        cenario: Explicar uma biblioteca
+        habilidades:
+          ing.c1.documentacao: Ler documentação
+      - id: ing-5-05
+        titulo: Reading articles
+        descricao: Artigos, papers e textos longos.
+        cefr: C1
+        cenario: Conversa sobre notícias
+        habilidades:
+          ing.c1.artigos: Ler artigos
+      - id: ing-5-06
+        titulo: Negotiation
+        descricao: Propor, ceder e fechar acordos.
+        cefr: C1
+        cenario: Negociação
+        habilidades:
+          ing.c1.negociacao: Negociação
+      - id: ing-5-07
+        titulo: Meetings
+        descricao: Conduzir, interromper e resumir reuniões.
+        cefr: C1
+        cenario: Reunião de equipe
+        habilidades:
+          ing.c1.reunioes: Reuniões
+      - id: ing-5-08
+        titulo: Code review in English
+        descricao: Comentar código com clareza e educação.
+        cefr: C1
+        cenario: Code review em inglês
+        habilidades:
+          ing.c1.code-review: Code review
+      - id: ing-5-09
+        titulo: Discussing the news
+        descricao: Conversa livre sobre temas complexos.
+        cefr: C1
+        cenario: Conversa livre sobre notícias
+        habilidades:
+          ing.c1.noticias: Temas complexos
+      - id: ing-5-10
+        titulo: C1 review
+        descricao: Revisão final dos 5 anos.
+        cefr: C1
+        cenario: Conversa livre
+        habilidades:
+          ing.c1.revisao: Revisão C1

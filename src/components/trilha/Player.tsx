@@ -11,12 +11,16 @@ import { Markdown } from './Markdown';
 import { Tutor } from './Tutor';
 import { celebrar, som, type Novidades } from './Celebracoes';
 import { executar, preaquecer } from '@/lib/execucao/cliente';
+import type { MotorSessao } from '@/lib/offline-trilha';
+import { escutarIngles, ouvirIngles, temReconhecimento, temVoz } from '@/lib/fala';
 import type { ResultadoExecucao } from '@/lib/execucao/harness';
 
 const EditorCodigo = dynamic(() => import('./EditorCodigo').then(m => m.EditorCodigo), { ssr: false, loading: () => <div className="cartao" style={{ minHeight: 220, display: 'grid', placeItems: 'center' }}><span className="text-muted">Carregando editor…</span></div> });
 
 export interface ItemPublico {
-  slot: number; id: string; tipo: 'escolha' | 'numerica' | 'lacuna' | 'ordenar' | 'dissertativa' | 'codigo' | 'cartao';
+  slot: number; id: string; tipo: 'escolha' | 'numerica' | 'lacuna' | 'ordenar' | 'dissertativa' | 'codigo' | 'cartao' | 'falar';
+  /** listening: texto lido em voz alta · falar: frase que o aluno deve dizer */
+  audio?: string; frase?: string;
   materia: 'mat' | 'por' | 'prog' | 'ing'; habilidade: string; dificuldade: number; enunciado: string; alternativas?: string[]; blocos?: string[];
   dicas: string[]; linguagem?: string; codigoInicial?: string; testesVisiveis?: string; testesOcultos?: string; gerado: boolean; revisao: boolean;
   palavra?: { word: string; pos: string; exampleEn: string; meaningPt: string; examplePt: string; nova: boolean };
@@ -38,7 +42,9 @@ async function reduzirImagem(f: File): Promise<{ base64: string; mime: 'image/jp
   } finally { URL.revokeObjectURL(url); }
 }
 
-export function Player({ sessao, onFim, sair, titulo }: { sessao: Sessao; onFim: (r: Resultado) => void; sair: string; titulo?: string }) {
+/** `motor`: corrige no próprio aparelho (modo offline). Sem ele, corrige no servidor. */
+export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao; onFim: (r: Resultado) => void; sair: string; titulo?: string; motor?: MotorSessao }) {
+  const offline = !!motor?.offline;
   const itens = sessao.itens;
   const [idx, setIdx] = useState(0);
   const [correcoes, setCorrecoes] = useState<Record<number, Correcao>>({});
@@ -47,7 +53,7 @@ export function Player({ sessao, onFim, sair, titulo }: { sessao: Sessao; onFim:
   const [texto, setTexto] = useState(''), [imagem, setImagem] = useState<{ base64: string; mime: 'image/jpeg' } | null>(null);
   const [codigo, setCodigo] = useState(''), [execucao, setExecucao] = useState<ResultadoExecucao | null>(null), [rodando, setRodando] = useState<string | null>(null);
   const [revisaoIA, setRevisaoIA] = useState<Record<string, unknown> | null>(null);
-  const [virado, setVirado] = useState(false);
+  const [virado, setVirado] = useState(false), [fala, setFala] = useState('');
   const [enviando, setEnviando] = useState(false), [erro, setErro] = useState(''), [semIA, setSemIA] = useState(false);
   const [combo, setCombo] = useState(0), [xpFlut, setXpFlut] = useState<{ n: number; k: number } | null>(null);
   const [tutor, setTutor] = useState(false), [acertos, setAcertos] = useState(0), [aviso, setAviso] = useState('');
@@ -69,7 +75,7 @@ export function Player({ sessao, onFim, sair, titulo }: { sessao: Sessao; onFim:
   // novo item: limpa o rascunho
   useEffect(() => {
     if (!it) return;
-    setSel(null); setValor(''); setOrdem([]); setTexto(''); setImagem(null); setExecucao(null); setRevisaoIA(null); setVirado(false); setDicas(0); setErro(''); setSemIA(false);
+    setSel(null); setValor(''); setOrdem([]); setTexto(''); setImagem(null); setExecucao(null); setRevisaoIA(null); setVirado(false); setFala(''); setDicas(0); setErro(''); setSemIA(false);
     setCodigo(it.codigoInicial ?? '');
     if (it.tipo === 'codigo') preaquecer((it.linguagem as 'python') ?? 'python');
   }, [it]);
@@ -79,15 +85,16 @@ export function Player({ sessao, onFim, sair, titulo }: { sessao: Sessao; onFim:
     if (it.tipo === 'escolha') return sel == null ? null : { indice: sel };
     if (it.tipo === 'numerica' || it.tipo === 'lacuna') return valor.trim() ? { valor: valor.trim() } : null;
     if (it.tipo === 'ordenar') return ordem.length === it.blocos!.length ? { ordem } : null;
+    if (it.tipo === 'falar') return fala.trim() ? { valor: fala.trim() } : null;
     if (it.tipo === 'dissertativa') return texto.trim() || imagem ? { texto: texto.trim(), ...(imagem ? { imagem } : {}) } : null;
     return null;
-  }, [it, sel, valor, ordem, texto, imagem]);
+  }, [it, sel, valor, ordem, texto, imagem, fala]);
 
   const enviar = useCallback(async (resposta: unknown) => {
     if (!it || enviando) return;
     setEnviando(true); setErro('');
     try {
-      const r = await api<Correcao>('/api/trilha/responder', { method: 'POST', json: { execucaoId: sessao.execucaoId, slot: it.slot, resposta, dicas: dicasVistas } });
+      const r: Correcao = motor ? await motor.responder(it.slot, resposta, dicasVistas) : await api<Correcao>('/api/trilha/responder', { method: 'POST', json: { execucaoId: sessao.execucaoId, slot: it.slot, resposta, dicas: dicasVistas } });
       setCorrecoes(m => ({ ...m, [it.slot]: r }));
       setCombo(r.combo);
       if (r.correto) { som('ok'); if (chefao) setAcertos(a => a + 1); }
@@ -108,7 +115,7 @@ export function Player({ sessao, onFim, sair, titulo }: { sessao: Sessao; onFim:
   const concluir = useCallback(async () => {
     setConcluindo(true);
     try {
-      const r = await api<Resultado>('/api/trilha/concluir', { method: 'POST', json: { execucaoId: sessao.execucaoId } });
+      const r = (motor ? await motor.concluir() : await api<Resultado>('/api/trilha/concluir', { method: 'POST', json: { execucaoId: sessao.execucaoId } })) as Resultado;
       som('fim'); celebrar(r.novidades); onFim(r);
     } catch (e) { setErro((e as Error).message); setConcluindo(false); }
   }, [sessao.execucaoId, onFim]);
@@ -159,7 +166,7 @@ export function Player({ sessao, onFim, sair, titulo }: { sessao: Sessao; onFim:
       if (it.tipo === 'escolha' && respondendo && /^[1-6]$/.test(e.key)) { const i = Number(e.key) - 1; if (i < (it.alternativas?.length ?? 0)) setSel(i); }
       if (it.tipo === 'cartao') { if (e.key === ' ') { e.preventDefault(); setVirado(true); } if (virado && (e.key === '1' || e.key === '2')) enviar({ lembrou: e.key === '2' }); }
       if ((e.key === 'h' || e.key === 'H') && permiteDica && respondendo) setDicas(d => Math.min(it.dicas.length, d + 1));
-      if ((e.key === 'n' || e.key === 'N') && it.tipo !== 'cartao') setTutor(true);
+      if ((e.key === 'n' || e.key === 'N') && it.tipo !== 'cartao' && !offline) setTutor(true);
     };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k);
   }, [it, c, mostrarFeedback, respondendo, tentarDeNovo, avancar, verificar, enviar, virado, permiteDica, tutor]);
@@ -178,11 +185,13 @@ export function Player({ sessao, onFim, sair, titulo }: { sessao: Sessao; onFim:
       {tentarDeNovo && c!.erroComum && <p style={{ margin: 0, fontSize: 14 }}>Parece que você {c!.erroComum}.</p>}
       {tentarDeNovo && it.dicas[c!.tentativa - 1] && <p style={{ margin: 0, fontSize: 15 }}><strong>Dica {c!.tentativa}:</strong> {it.dicas[c!.tentativa - 1]}</p>}
       {!tentarDeNovo && !c!.correto && c!.certa && <p style={{ margin: 0, fontSize: 15 }}>Resposta: <strong>{c!.certa}</strong></p>}
+      {!tentarDeNovo && it.audio && <p style={{ margin: 0, fontSize: 14 }} lang="en"><strong lang="pt-BR">Transcrição:</strong> “{it.audio}” <button className="btn btn-ghost" style={{ minHeight: 32, paddingInline: 6 }} onClick={() => ouvirIngles(it.audio!)}><Icon name="volume" size={14} />Ouvir de novo</button></p>}
+      {it.tipo === 'falar' && fala && <p style={{ margin: 0, fontSize: 14 }}><strong>Você disse:</strong> <span lang="en">“{fala}”</span></p>}
       {!tentarDeNovo && c!.explicacao && <Markdown className="md-feedback" ingles={false}>{c!.explicacao}</Markdown>}
       {c!.feedbackIA && <FeedbackDissertativa f={c!.feedbackIA} />}
       <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', fontSize: 13 }}>
-        {!chefao && <button className="btn btn-ghost" onClick={() => setTutor(true)} style={{ paddingInline: 4 }}><Icon name="lightbulb" size={14} />Não entendi</button>}
-        <button className="btn btn-ghost" onClick={reportar} style={{ paddingInline: 4 }}><Icon name="flag" size={14} />Reportar erro</button>
+        {!chefao && !offline && <button className="btn btn-ghost" onClick={() => setTutor(true)} style={{ paddingInline: 4 }}><Icon name="lightbulb" size={14} />Não entendi</button>}
+        {!offline && <button className="btn btn-ghost" onClick={reportar} style={{ paddingInline: 4 }}><Icon name="flag" size={14} />Reportar erro</button>}
       </div>
       {tentarDeNovo
         ? <button className="btn-principal" style={{ ['--cor' as string]: 'var(--xp)' }} onClick={() => setTentandoDeNovo(c!.tentativa)} autoFocus>TENTAR DE NOVO</button>
@@ -236,8 +245,10 @@ export function Player({ sessao, onFim, sair, titulo }: { sessao: Sessao; onFim:
             {it.tipo === 'cartao' && it.palavra ? (
               <CartaoPalavra p={it.palavra} virado={virado} />
             ) : (
-              <Markdown className="enunciado" ingles={inglesItem}>{it.enunciado}</Markdown>
+              <Markdown className="enunciado" ouvir={inglesItem && !it.audio}>{it.enunciado}</Markdown>
             )}
+            {it.audio && <Ouvir key={it.slot} texto={it.audio} />}
+            {it.tipo === 'falar' && it.frase && <Falar key={it.slot} frase={it.frase} valor={fala} setValor={setFala} travado={mostrarFeedback} onPular={() => enviar({ pular: true })} />}
 
             {it.tipo === 'escolha' && (
               <div role="radiogroup" aria-label="Alternativas" className={it.alternativas!.every(a => a.length < 28) ? 'opcoes-2col' : ''} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -281,7 +292,7 @@ export function Player({ sessao, onFim, sair, titulo }: { sessao: Sessao; onFim:
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
                   <EditorCodigo valor={codigo} onChange={setCodigo} linguagem={(it.linguagem as 'python') ?? 'python'} onExecutar={() => rodarCodigo(false)} onEnviar={() => rodarCodigo(true)} />
                   {(rodando || execucao) && <ResultadoCodigo r={execucao} rodando={rodando} visiveis={it.testesVisiveis ?? ''} />}
-                  {execucao && c && !revisaoIA && <button className="btn btn-secondary" style={{ alignSelf: 'flex-start' }} onClick={pedirRevisaoIA} disabled={enviando}><Icon name="sparkles" size={16} />Pedir revisão do professor (IA)</button>}
+                  {execucao && c && !revisaoIA && !offline && <button className="btn btn-secondary" style={{ alignSelf: 'flex-start' }} onClick={pedirRevisaoIA} disabled={enviando}><Icon name="sparkles" size={16} />Pedir revisão do professor (IA)</button>}
                   {revisaoIA && <RevisaoIA r={revisaoIA} />}
                 </div>
               </div>
@@ -295,7 +306,7 @@ export function Player({ sessao, onFim, sair, titulo }: { sessao: Sessao; onFim:
             {respondendo && it.tipo !== 'cartao' && (
               <div style={{ display: 'flex', gap: 16, fontSize: 14 }}>
                 {permiteDica && dicasVistas < it.dicas.length && <button className="btn btn-ghost" style={{ paddingInline: 0 }} onClick={() => setDicas(d => d + 1)}><Icon name="lightbulb" size={16} />Dica <span className="tecla so-desktop">H</span></button>}
-                {!chefao && <button className="btn btn-ghost" style={{ paddingInline: 0 }} onClick={() => setTutor(true)}><Icon name="circle-help" size={16} />Não entendi <span className="tecla so-desktop">N</span></button>}
+                {!chefao && !offline && <button className="btn btn-ghost" style={{ paddingInline: 0 }} onClick={() => setTutor(true)}><Icon name="circle-help" size={16} />Não entendi <span className="tecla so-desktop">N</span></button>}
               </div>
             )}
             {erro && !semIA && <p role="alert" style={{ margin: 0, padding: '8px 12px', borderRadius: 10, background: 'var(--warn-100)', color: 'var(--warn)', fontSize: 14 }}>{erro}</p>}
@@ -392,6 +403,61 @@ function FeedbackDissertativa({ f }: { f: Record<string, unknown> }) {
       {typeof f.explicacao === 'string' && <Markdown>{f.explicacao}</Markdown>}
       {typeof f.dica === 'string' && f.dica && <p style={{ margin: 0 }}><strong>Dica:</strong> {f.dica}</p>}
       <span className="text-muted" style={{ fontSize: 12 }}>Nota da IA: {String(f.nota ?? '—')}/10 (estimativa)</span>
+    </div>
+  );
+}
+
+/** Listening: ouve a frase (velocidade normal ou devagar); a transcrição só aparece depois da resposta. */
+function Ouvir({ texto }: { texto: string }) {
+  const [tocando, setTocando] = useState(false), [vezes, setVezes] = useState(0);
+  const tocar = async (v: number) => { setTocando(true); setVezes(n => n + 1); await ouvirIngles(texto, v); setTocando(false); };
+  if (!temVoz()) return <p className="cartao" style={{ margin: 0 }}>Seu navegador não tem voz para ler o áudio. Transcrição: <span lang="en">“{texto}”</span></p>;
+  return (
+    <div className="cartao" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap', borderColor: 'var(--ing)' }}>
+      <button onClick={() => tocar(1)} disabled={tocando} aria-label="Ouvir o áudio" autoFocus
+        style={{ width: 64, height: 64, borderRadius: '50%', border: 0, cursor: 'pointer', display: 'grid', placeItems: 'center', background: 'var(--ing)', color: 'var(--texto-sobre-materia)', animation: tocando ? 'pulse 1s infinite' : 'none' }}>
+        <Icon name="volume" size={30} />
+      </button>
+      <div style={{ flex: 1, minWidth: 160, display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <strong>{tocando ? 'Tocando…' : vezes ? 'Ouvir de novo' : 'Toque para ouvir'}</strong>
+        <button className="btn btn-ghost" style={{ alignSelf: 'flex-start', paddingInline: 0, minHeight: 32 }} onClick={() => tocar(0.75)} disabled={tocando}><Icon name="timer" size={14} />Ouvir devagar (0,75×)</button>
+      </div>
+      {vezes > 0 && <span className="text-muted" style={{ fontSize: 12 }}>{vezes}× ouvido</span>}
+    </div>
+  );
+}
+
+/** Exercício de fala: ouve o modelo, fala no microfone e o sistema compara com a frase. */
+function Falar({ frase, valor, setValor, travado, onPular }: { frase: string; valor: string; setValor: (v: string) => void; travado: boolean; onPular: () => void }) {
+  const [ouvindo, setOuvindo] = useState(false), [erro, setErro] = useState('');
+  const parar = useRef<() => void>(() => {});
+  const gravar = async () => {
+    if (ouvindo) { parar.current(); return; }
+    setErro(''); setValor(''); setOuvindo(true);
+    const r = escutarIngles(setValor);
+    parar.current = r.parar;
+    try { setValor(await r.promessa); } catch (e) { setErro((e as Error).message); }
+    setOuvindo(false);
+  };
+  return (
+    <div className="cartao" style={{ alignItems: 'center', textAlign: 'center', gap: 12, borderColor: 'var(--ing)' }}>
+      <strong lang="en" style={{ fontSize: 22, lineHeight: 1.3 }}>{frase}</strong>
+      <button className="btn btn-ghost" onClick={() => ouvirIngles(frase, 0.85)}><Icon name="volume" size={16} />Ouvir o modelo</button>
+      {temReconhecimento() ? (
+        <>
+          <button onClick={gravar} disabled={travado} aria-pressed={ouvindo} aria-label={ouvindo ? 'Parar' : 'Falar no microfone'}
+            style={{ width: 80, height: 80, borderRadius: '50%', border: 0, cursor: 'pointer', display: 'grid', placeItems: 'center', color: '#fff', background: ouvindo ? 'var(--erro)' : 'var(--ing)', animation: ouvindo ? 'pulse 1s infinite' : 'none' }}>
+            <Icon name={ouvindo ? 'square' : 'mic'} size={34} />
+          </button>
+          <span aria-live="polite" lang="en" style={{ minHeight: 24, fontSize: 16 }}>{valor ? `“${valor}”` : <span className="text-muted" lang="pt-BR">{ouvindo ? 'Ouvindo… fale a frase em inglês' : 'Toque no microfone e leia a frase em voz alta'}</span>}</span>
+        </>
+      ) : (
+        <>
+          <p className="text-muted" style={{ margin: 0, fontSize: 14 }}>Seu navegador não reconhece voz (funciona no Chrome e no Edge). Ouça o modelo, repita em voz alta e pule.</p>
+          <button className="btn btn-secondary" onClick={onPular} disabled={travado}>Pular este exercício</button>
+        </>
+      )}
+      {erro && <p role="alert" style={{ margin: 0, fontSize: 14, color: 'var(--warn)' }}>{erro}</p>}
     </div>
   );
 }

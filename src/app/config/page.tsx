@@ -2,6 +2,7 @@
 // Configurações (seção 6.5.7): meta diária, folga, lembrete, ordem das matérias, nível de inglês, sons, fonte, modo livre.
 import { useEffect, useState } from 'react';
 import { AppShell, api, atualizarStatus } from '@/components/AppShell';
+import Link from 'next/link';
 import { Icon } from '@/components/Icon';
 import { Segmented } from '@/components/motion';
 
@@ -85,7 +86,45 @@ export default function ConfigPage() {
             </section>
           </div>
         )}
+        <AppEOffline />
       </main>
     </AppShell>
+  );
+}
+
+const APK_URL = process.env.NEXT_PUBLIC_APK_URL || 'https://github.com/PauloVictoSantos/EstudaAi/releases/latest/download/estudaai.apk';
+
+/** Download do app Android (APK, fora da Play Store) e atalho para o modo offline. */
+function AppEOffline() {
+  const [android, setAndroid] = useState<boolean | null>(null), [noApp, setNoApp] = useState(false);
+  useEffect(() => {
+    setAndroid(/android/i.test(navigator.userAgent));
+    // dentro do app instalado (TWA) o site abre como "standalone" vindo de android-app://
+    setNoApp(document.referrer.startsWith('android-app://') || matchMedia('(display-mode: standalone)').matches);
+  }, []);
+  return (
+    <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 400px), 1fr))', gap: 16, marginTop: 24 }}>
+      <div className="cartao" style={{ gap: 10 }}>
+        <strong style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 17 }}><Icon name="download" size={20} style={{ color: 'var(--ok-forte)' }} />App para Android</strong>
+        {noApp ? <span>Você já está usando o app. ✓</span> : (
+          <>
+            <span className="text-muted" style={{ fontSize: 14 }}>Instale o EstudaAI como app no celular Android, sem a Play Store (arquivo APK). Ele abre em tela cheia, com ícone próprio, e funciona offline.</span>
+            {android === false && <span style={{ fontSize: 13, padding: '8px 12px', borderRadius: 10, background: 'var(--warn-100)', color: 'var(--warn)' }}>O APK é só para Android. Abra esta página no celular Android para instalar.</span>}
+            <a className="btn btn-primary" href={APK_URL} style={{ alignSelf: 'flex-start' }} download><Icon name="download" size={16} />Baixar APK</a>
+            <ol style={{ margin: 0, paddingLeft: 18, fontSize: 14, display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <li>Toque em <strong>Baixar APK</strong> e abra o arquivo quando terminar.</li>
+              <li>Se aparecer &quot;instalação bloqueada&quot;, toque em <strong>Configurações</strong> e permita <strong>instalar apps desconhecidos</strong> para o navegador.</li>
+              <li>Toque em <strong>Instalar</strong> e abra o EstudaAI pelo ícone. Entre com a mesma conta.</li>
+            </ol>
+            <span className="text-muted" style={{ fontSize: 12 }}>O app usa o Chrome do celular por baixo: microfone, voz e modo offline funcionam igual ao site. Atualizações do site chegam sozinhas, sem reinstalar.</span>
+          </>
+        )}
+      </div>
+      <div className="cartao" style={{ gap: 10 }}>
+        <strong style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 17 }}><Icon name="cloud-off" size={20} style={{ color: 'var(--ice)' }} />Modo offline</strong>
+        <span className="text-muted" style={{ fontSize: 14 }}>Baixe as próximas lições de cada matéria para estudar sem internet. O que você fizer offline é enviado sozinho quando a conexão voltar.</span>
+        <Link className="btn btn-secondary" href="/offline" style={{ alignSelf: 'flex-start' }}><Icon name="cloud-off" size={16} />Abrir o modo offline</Link>
+      </div>
+    </section>
   );
 }

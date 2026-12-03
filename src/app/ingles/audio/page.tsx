@@ -1,7 +1,8 @@
 'use client';
 // Áudio para correção (seções 3.6, 6.5.7 e 10.5): grava até 90 s e recebe transcrição, gramática,
 // pronúncia e uma versão melhorada (lida em voz alta para comparar).
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { FocoShell } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
 import { celebrar, type Novidades } from '@/components/trilha/Celebracoes';
@@ -15,8 +16,12 @@ interface Correcao {
 }
 const falar = (t: string) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = 0.92; speechSynthesis.speak(u); } catch { /* sem voz */ } };
 
-export default function AudioPage() {
-  const [tarefa, setTarefa] = useState(TAREFAS[new Date().getDay() % TAREFAS.length]);
+export default function AudioPage() { return <Suspense><Audio /></Suspense>; }
+
+function Audio() {
+  // a lição de inglês pode mandar uma tarefa própria (?tarefa=…)
+  const pedida = useSearchParams().get('tarefa');
+  const [tarefa, setTarefa] = useState(pedida?.slice(0, 280) || TAREFAS[new Date().getDay() % TAREFAS.length]);
   const [estado, setEstado] = useState<'pronto' | 'gravando' | 'enviando' | 'analisado'>('pronto');
   const [seg, setSeg] = useState(0), [nivel, setNivel] = useState(0), [erro, setErro] = useState('');
   const [audio, setAudio] = useState<string | null>(null), [r, setR] = useState<Correcao | null>(null), [xp, setXp] = useState(0);

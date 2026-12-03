@@ -4,12 +4,26 @@
     "tipo": "escolha",
     "dificuldade": 1,
     "habilidade": "ing.a1.cumprimentos",
-    "enunciado": "Como perguntar \"De onde você é?\"",
-    "alternativas": ["Where are you from?", "What's your name?", "What do you do?", "How are you?"],
+    "audio": "Where are you from?",
+    "enunciado": "🎧 Ouça a pergunta. O que a pessoa quer saber?",
+    "alternativas": [
+      "De onde você é",
+      "Qual é o seu nome",
+      "O que você faz",
+      "Como você está"
+    ],
     "correta": 0,
-    "erro_de_cada_alternativa": [null, "pergunta o nome", "pergunta a profissão", "pergunta como a pessoa está"],
-    "dicas": ["Where = onde.", "From indica origem."],
-    "explicacao": "Where are you from? = De onde você é?"
+    "erro_de_cada_alternativa": [
+      null,
+      "seria What's your name?",
+      "seria What do you do?",
+      "seria How are you?"
+    ],
+    "dicas": [
+      "Where = onde.",
+      "From indica origem."
+    ],
+    "explicacao": "\"Where are you from?\" = De onde você é?"
   },
   {
     "id": "ing-1-01-02-e2",
@@ -17,10 +31,21 @@
     "dificuldade": 1,
     "habilidade": "ing.a1.to-be",
     "enunciado": "Complete: *I ___ from Brazil.*",
-    "alternativas": ["am", "is", "are"],
+    "alternativas": [
+      "am",
+      "is",
+      "are"
+    ],
     "correta": 0,
-    "erro_de_cada_alternativa": [null, "is é para he/she/it", "are é para you/we/they"],
-    "dicas": ["Com I, o verbo to be é sempre o mesmo.", "I'm = I am."],
+    "erro_de_cada_alternativa": [
+      null,
+      "is é para he/she/it",
+      "are é para you/we/they"
+    ],
+    "dicas": [
+      "Com I, o verbo to be é sempre o mesmo.",
+      "I'm = I am."
+    ],
     "explicacao": "Com I, usamos am: I am (I'm) from Brazil."
   },
   {
@@ -29,10 +54,23 @@
     "dificuldade": 2,
     "habilidade": "ing.a1.to-be",
     "enunciado": "Qual frase está correta?",
-    "alternativas": ["I'm an engineer.", "I'm engineer.", "I'm a engineer.", "I engineer."],
+    "alternativas": [
+      "I'm an engineer.",
+      "I'm engineer.",
+      "I'm a engineer.",
+      "I engineer."
+    ],
     "correta": 0,
-    "erro_de_cada_alternativa": [null, "falta o artigo: em inglês a profissão precisa de a/an", "engineer começa com som de vogal: use an", "falta o verbo to be (am)"],
-    "dicas": ["Profissão em inglês sempre leva artigo.", "Antes de som de vogal, o artigo é an."],
+    "erro_de_cada_alternativa": [
+      null,
+      "falta o artigo: em inglês a profissão precisa de a/an",
+      "engineer começa com som de vogal: use an",
+      "falta o verbo to be (am)"
+    ],
+    "dicas": [
+      "Profissão em inglês sempre leva artigo.",
+      "Antes de som de vogal, o artigo é an."
+    ],
     "explicacao": "I'm an engineer: verbo to be (am) + artigo an (antes de som de vogal) + profissão."
   },
   {
@@ -41,8 +79,13 @@
     "dificuldade": 2,
     "habilidade": "ing.a1.cumprimentos",
     "enunciado": "Complete a resposta: — Nice to meet you! — Nice to meet you, ___!",
-    "respostas": ["too"],
-    "dicas": ["Uma palavra que significa \"também\".", "Tem três letras e dois o."],
+    "respostas": [
+      "too"
+    ],
+    "dicas": [
+      "Uma palavra que significa \"também\".",
+      "Tem três letras e dois o."
+    ],
     "explicacao": "Nice to meet you, too! = O prazer é meu! (too = também)"
   },
   {
@@ -51,21 +94,31 @@
     "dificuldade": 3,
     "habilidade": "ing.a1.to-be",
     "enunciado": "Ordene as palavras para formar a frase.",
-    "blocos": ["My", "sister", "is", "a", "doctor"],
-    "dicas": ["Em inglês: sujeito + verbo + complemento.", "O sujeito é \"My sister\"."],
+    "blocos": [
+      "My",
+      "sister",
+      "is",
+      "a",
+      "doctor"
+    ],
+    "dicas": [
+      "Em inglês: sujeito + verbo + complemento.",
+      "O sujeito é \"My sister\"."
+    ],
     "explicacao": "My sister (sujeito) is (verbo to be) a doctor (complemento)."
   },
   {
     "id": "ing-1-01-02-e6",
-    "tipo": "escolha",
-    "dificuldade": 4,
+    "tipo": "falar",
+    "dificuldade": 3,
     "habilidade": "ing.a1.to-be",
-    "enunciado": "Qual frase tem **dois** erros?",
-    "alternativas": ["i'm from brazil.", "I'm from Brazil.", "I am from Brazil.", "My name is Ana."],
-    "correta": 0,
-    "erro_de_cada_alternativa": [null, "está correta", "está correta", "está correta"],
-    "dicas": ["Olhe as letras maiúsculas.", "Em inglês, I e nomes de países sempre começam com maiúscula."],
-    "explicacao": "Em \"i'm from brazil\", I deve ser maiúsculo e Brazil também (nome de país)."
+    "enunciado": "🎤 Apresente-se lendo a frase em voz alta.",
+    "frase": "Hi! I'm Ana. I'm from Brazil. Nice to meet you!",
+    "dicas": [
+      "Ouça o modelo e repita no mesmo ritmo.",
+      "I'm se pronuncia \"aim\"."
+    ],
+    "explicacao": "Nome (I'm…), origem (I'm from…) e cortesia (Nice to meet you!)."
   },
   {
     "id": "ing-1-01-02-e7",
@@ -74,10 +127,23 @@
     "habilidade": "ing.a1.cumprimentos",
     "revisao": true,
     "enunciado": "Revisão: você está saindo do trabalho às 22h. Como se despedir?",
-    "alternativas": ["Good night!", "Good evening!", "Good morning!", "Hello!"],
+    "alternativas": [
+      "Good night!",
+      "Good evening!",
+      "Good morning!",
+      "Hello!"
+    ],
     "correta": 0,
-    "erro_de_cada_alternativa": [null, "good evening é para chegar", "é noite", "hello é cumprimento de chegada"],
-    "dicas": ["Você está saindo, não chegando.", "À noite, há uma expressão para chegar e outra para sair."],
+    "erro_de_cada_alternativa": [
+      null,
+      "good evening é para chegar",
+      "é noite",
+      "hello é cumprimento de chegada"
+    ],
+    "dicas": [
+      "Você está saindo, não chegando.",
+      "À noite, há uma expressão para chegar e outra para sair."
+    ],
     "explicacao": "Ao se despedir à noite, diga Good night!"
   }
 ]

@@ -19,6 +19,7 @@ const ABAS = [
 const LATERAL = [
   ...ABAS.slice(0, 5),
   { href: '/progresso', label: 'Progresso', icon: 'chart-line' },
+  { href: '/offline', label: 'Offline', icon: 'cloud-off' },
   { href: '/perfil?aba=conquistas', label: 'Conquistas', icon: 'trophy' },
   { href: '/perfil?aba=loja', label: 'Loja', icon: 'store' },
   { href: '/config', label: 'Configurações', icon: 'settings' },
@@ -118,6 +119,16 @@ export function AppShell({ children, extra }: { children: React.ReactNode; extra
   const router = useRouter();
   const s = useStatus();
   const logout = useCallback(async () => { await fetch('/api/auth/logout', { method: 'POST' }); router.push('/login'); }, [router]);
+  const [online, setOnline] = useState(true);
+  useEffect(() => {
+    // envia o que foi estudado offline assim que houver internet (o módulo só é baixado quando precisa)
+    const enviar = () => import('@/lib/offline-trilha').then(m => m.sincronizar()).then(r => { if (r.enviadas) import('./trilha/Celebracoes').then(c => c.celebrar(r.novidades as never)); }).catch(() => {});
+    setOnline(navigator.onLine);
+    if (navigator.onLine) enviar();
+    const on = () => { setOnline(true); enviar(); }, off = () => setOnline(false);
+    addEventListener('online', on); addEventListener('offline', off);
+    return () => { removeEventListener('online', on); removeEventListener('offline', off); };
+  }, []);
   return (
     <div className="shell">
       <aside className="shell-side" aria-label="Navegação" data-noprint="">
@@ -151,6 +162,11 @@ export function AppShell({ children, extra }: { children: React.ReactNode; extra
           <span className="so-desktop" style={{ display: 'contents' }}><BarraStatus /></span>
           <span className="so-celular" style={{ display: 'contents' }}><ThemeButton /></span>
         </header>
+        {!online && path !== '/offline' && (
+          <Link href="/offline" role="status" style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '0 16px 8px', padding: '10px 14px', borderRadius: 12, background: 'var(--warn-100)', color: 'var(--warn)', fontSize: 14, fontWeight: 600, textDecoration: 'none' }}>
+            <Icon name="wifi-off" size={16} />Sem internet. Toque para estudar no modo offline →
+          </Link>
+        )}
         {children}
       </div>
       <nav className="shell-bottom" aria-label="Abas" data-noprint="">

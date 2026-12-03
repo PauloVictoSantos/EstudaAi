@@ -9,6 +9,9 @@ import { tcols } from './db';
 import { gerar } from '@/lib/geradores';
 import { concluir, estadoTrilha, iniciarExecucao, responder, revisaoPendente, type RespostaAluno } from './servidor';
 import { criarCtx, estadoJogo, novidades, type Ctx } from '@/lib/gamificacao/motor';
+import { importarExecucao, montarPacote } from './offline';
+import { avaliar, type RespostaAluno as Resp } from './publico';
+import { randomUUID } from 'node:crypto';
 import { emptyGame } from '@/lib/progress';
 
 let mongo: MongoMemoryServer;
@@ -50,7 +53,9 @@ describe('fluxo da trilha', () => {
   it('lição 1 de Matemática: só ela está liberada', async () => {
     const x = await criarCtx(user, dia(0));
     const mods = await estadoTrilha(x, 'mat');
-    expect(mods).toHaveLength(10);
+    expect(mods).toHaveLength(50); // 10 módulos × 5 anos
+    expect(mods.map(m => m.ano)).toEqual([...mods.map(m => m.ano)].sort()); // do Ano 1 ao Ano 5
+    expect(mods[10]).toMatchObject({ id: 'mat-2-01', liberado: false });
     const [l1, l2] = mods[0].licoes;
     expect(l1).toMatchObject({ id: 'mat-1-01-01', status: 'disponivel', atual: true });
     expect(l2.status).toBe('bloqueada');
@@ -145,6 +150,31 @@ describe('fluxo da trilha', () => {
     expect((await iniciarExecucao(x, 'treino', 'mat:ing', { qtd: 10 })).itens.every(i => i.materia === 'ing')).toBe(true);
     expect((await iniciarExecucao(x, 'treino', 'hab:mat.nat.ordem-das-operacoes')).itens).toHaveLength(10);
     await expect(iniciarExecucao(x, 'treino', 'mod:mat-1-09')).rejects.toThrow(/Ainda não há exercícios/);
+  });
+
+  it('offline: pacote, estudo sem internet e sincronização idempotente', async () => {
+    const x = await criarCtx(user, dia(8));
+    const p = await montarPacote(x);
+    const l = p.licoes.find(k => k.licao.id === 'por-1-01-01')!;
+    expect(l).toBeTruthy();
+    expect(l.exercicios.some(e => e.tipo === 'dissertativa')).toBe(false); // precisa de IA: fica de fora
+    expect(p.palavras.novas.length).toBeGreaterThan(0);
+    // "no aparelho": responde certo usando a mesma correção do navegador
+    const itens = l.exercicios.map((e, i) => ({ k: 'ex' as const, exercicioId: e._id, seedBase: 1000 + i }));
+    const respostas = l.exercicios.map((e, slot) => {
+      const certa: Resp = e.tipo === 'escolha' ? { indice: e.gabarito.correta! } : e.tipo === 'lacuna' ? { valor: e.gabarito.respostas![0] } : e.tipo === 'ordenar' ? { ordem: e.gabarito.blocos! } : { valor: String(e.gabarito.resposta) };
+      expect(avaliar(e, itens[slot].seedBase, certa)?.correto).toBe(true);
+      return { slot, resposta: certa, dicas: 0, em: dia(8).getTime() + slot * 6e4 };
+    });
+    const run = { clienteId: randomUUID(), tipo: 'licao' as const, ref: 'por-1-01-01', iniciadaEm: dia(8).getTime(), itens, respostas, concluida: true };
+    // sincroniza dois dias depois: o XP vale para o dia em que estudou
+    const r = await importarExecucao(user, run, novidades());
+    expect(r).toMatchObject({ status: 'importada', aceitas: itens.length, resultado: { concluida: true } });
+    const c = await tcols();
+    expect(await c.xp.findOne({ userId: user._id, motivo: 'licao', fonteId: 'por-1-01-01' })).toMatchObject({ dia: '2026-12-02' });
+    const xpAntes = (await c.stats.findOne({ _id: user._id }))!.xpTotal;
+    expect(await importarExecucao(user, run, novidades())).toMatchObject({ status: 'ja_importada' });
+    expect((await c.stats.findOne({ _id: user._id }))!.xpTotal).toBe(xpAntes);
   });
 
   it('chefão só libera com o módulo inteiro concluído', async () => {

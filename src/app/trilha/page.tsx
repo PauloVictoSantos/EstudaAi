@@ -39,8 +39,9 @@ function Chefao({ md, m }: { md: Modulo; m: M }) {
 function Caminho({ mods, m, aoEscolher }: { mods: Modulo[]; m: M; aoEscolher?: (id: string) => void }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      {mods.map(md => (
-        <section key={md.id} aria-labelledby={`t-${md.id}`} style={{ opacity: md.liberado ? 1 : 0.6 }}>
+      {mods.map((md, i) => (<div key={md.id} style={{ display: 'contents' }}>
+        {(i === 0 || mods[i - 1].ano !== md.ano) && <h2 style={{ margin: i ? '16px 0 0' : 0, fontSize: 20 }}>Ano {md.ano}</h2>}
+        <section aria-labelledby={`t-${md.id}`} style={{ opacity: md.liberado ? 1 : 0.6 }}>
           <header style={{ position: 'sticky', top: 'var(--top-h)', zIndex: 5, padding: '10px 12px', borderRadius: 14, background: md.liberado ? `var(--${m})` : 'var(--line)', color: md.liberado ? 'var(--texto-sobre-materia)' : 'inherit', display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ flex: 1, minWidth: 0 }}><span style={{ fontSize: 12, fontWeight: 700, opacity: 0.85 }}>Ano {md.ano} · Módulo {md.posicao}</span><strong id={`t-${md.id}`} style={{ display: 'block' }}>{md.titulo}</strong></span>
             <span className="tnum" style={{ fontSize: 13, fontWeight: 700 }}>{md.concluidas}/{md.total}</span>
@@ -62,7 +63,7 @@ function Caminho({ mods, m, aoEscolher }: { mods: Modulo[]; m: M; aoEscolher?: (
             </div>
           ) : <p className="text-muted" style={{ fontSize: 14, padding: '8px 12px' }}><Icon name="lock" size={14} /> Libera com pelo menos 1 estrela no chefão do módulo anterior, ou use &quot;Liberar todas as lições&quot; lá em cima.</p>}
         </section>
-      ))}
+      </div>))}
     </div>
   );
 }
@@ -131,15 +132,18 @@ function TrilhaConteudo() {
               {(['mat', 'por', 'prog', 'ing'] as M[]).map(x => (
                 <div key={x} style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 'calc(100dvh - 140px)', overflowY: 'auto', paddingRight: 4 }}>
                   <h5 style={{ margin: 0, display: 'flex', gap: 6, alignItems: 'center', color: `var(--${x})` }}><Icon name={ICONE[x]} />{NOME[x]}</h5>
-                  {dados[x].map(md => (
-                    <button key={md.id} onClick={() => setSel(md.id)} className="cartao" aria-pressed={modSel?.md.id === md.id}
+                  {dados[x].map((md, i) => (<div key={md.id} style={{ display: 'contents' }}>
+                    {(i === 0 || dados[x][i - 1].ano !== md.ano) && <strong className="text-muted" style={{ fontSize: 12, letterSpacing: '.06em', textTransform: 'uppercase', marginTop: i ? 12 : 0 }}>Ano {md.ano}</strong>}
+                    <button onClick={() => setSel(md.id)} className="cartao" aria-pressed={modSel?.md.id === md.id}
                       style={{ all: 'unset', boxSizing: 'border-box', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 8, padding: 12, borderRadius: 14, background: 'var(--color-surface)', border: `${modSel?.md.id === md.id ? 2 : 1}px solid ${modSel?.md.id === md.id ? `var(--${x})` : 'var(--line)'}`, opacity: md.liberado ? 1 : 0.55 }}>
                       <span style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 700 }} className="text-muted"><span>Ano {md.ano} · M{md.posicao}</span><span className="tnum">{md.concluidas}/{md.total}</span></span>
                       <strong style={{ fontSize: 14 }}>{md.titulo}</strong>
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>{md.licoes.map(l => <No key={l.posicao} l={l} m={x} compacto />)}</div>
+                      {(md.liberado || md.publicadas > 0)
+                        ? <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>{md.licoes.map(l => <No key={l.posicao} l={l} m={x} compacto />)}</div>
+                        : <span className="text-muted" style={{ fontSize: 12 }}>{md.total} lições · ainda não geradas</span>}
                       {md.chefao.estrelas > 0 && <span style={{ fontSize: 12, color: 'var(--xp-texto)' }}>Chefão {'★'.repeat(md.chefao.estrelas)}</span>}
                     </button>
-                  ))}
+                  </div>))}
                 </div>
               ))}
               {modSel && <Detalhe md={modSel.md} m={modSel.m} />}

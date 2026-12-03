@@ -1,6 +1,6 @@
 # Relatório de validação
 
-03/12/2026, 09:23:37 · 29 lições · 0 erros
+03/12/2026, 10:45:36 · 29 lições · 0 erros
 
 ## mat-1-01-10 — Expressões numéricas com parênteses
 

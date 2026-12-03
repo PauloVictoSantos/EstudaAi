@@ -1,0 +1,47 @@
+// App Android "casca" (Trusted Web Activity): abre o site em tela cheia usando o Chrome do aparelho.
+// O conteúdo vem do site, então atualizações do site chegam sem reinstalar o app.
+plugins {
+    id 'com.android.application'
+}
+
+def siteUrl = (System.getenv('SITE_URL') ?: 'https://estudaai-phi.vercel.app').replaceAll('/+$', '')
+def siteHost = new URI(siteUrl).host
+
+android {
+    namespace 'com.estudaai.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.estudaai.app'
+        minSdk 21
+        targetSdk 34
+        versionCode((System.getenv('VERSION_CODE') ?: '1') as int)
+        versionName System.getenv('VERSION_NAME') ?: '1.0'
+        manifestPlaceholders = [hostName: siteHost, launchUrl: siteUrl + '/hoje']
+    }
+
+    signingConfigs {
+        release {
+            storeFile file(System.getenv('KEYSTORE_PATH') ?: 'estudaai.jks')
+            storePassword System.getenv('KEYSTORE_PASSWORD')
+            keyAlias System.getenv('KEY_ALIAS') ?: 'estudaai'
+            keyPassword System.getenv('KEY_PASSWORD') ?: System.getenv('KEYSTORE_PASSWORD')
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}
