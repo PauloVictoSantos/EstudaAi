@@ -8,10 +8,10 @@ habilidades:
   - mat.nat.operacoes
   - mat.nat.ordem-das-operacoes
 minutos: 12
-status: validado
+status: publicado
 fonte: gemini-2.5-flash
 licenca: CC BY 4.0
-revisado_em: null
+revisado_em: 2026-12-03
 ---
 
 ## Por que isso importa
