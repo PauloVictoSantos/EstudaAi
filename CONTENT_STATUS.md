@@ -28,7 +28,7 @@ Ordem de produção: Linguagens (Inglês → Espanhol → Francês), Matemática
 | Programação | prog-1-04 | Condições | 0 | 0 | ⬜ vazio |
 | Programação | prog-1-05 | Laços | 0 | 0 | ⬜ vazio |
 | Inglês | ing-1-01 | Greetings and to be | 8 | 144 | ✅ completo |
-| Inglês | ing-1-02 | To be (negative and questions) | 0 | 0 | ⬜ vazio |
+| Inglês | ing-1-02 | To be (negative and questions) | 8 | 144 | ✅ completo |
 | Inglês | ing-1-03 | Numbers, time and there is/are | 0 | 0 | ⬜ vazio |
 | Inglês | ing-1-04 | Present simple (affirmative) | 0 | 0 | ⬜ vazio |
 | Inglês | ing-1-05 | Present simple (negative and questions) | 0 | 0 | ⬜ vazio |

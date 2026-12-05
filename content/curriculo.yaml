@@ -942,6 +942,18 @@ ingles:
         cenario: Conhecer um colega
         habilidades:
           ing.a1.to-be-neg: To be (negativa e pergunta)
+          ing.a1.paises: Países e nacionalidades
+          ing.a1.profissoes: Profissões
+          ing.a1.wh: Perguntas com what, where, who, how
+        licoes:
+          - Countries and nationalities
+          - Jobs (a / an)
+          - Negative sentences with to be
+          - Yes/no questions with to be
+          - Short answers (Yes, I am / No, I'm not)
+          - Questions with what and where
+          - Who, how and how old
+          - Meeting a new colleague
       - id: ing-1-03
         titulo: Numbers, time and there is/are
         cefr: A1
