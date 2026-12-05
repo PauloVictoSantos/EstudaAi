@@ -5,6 +5,7 @@ import { AppShell, api, atualizarStatus } from '@/components/AppShell';
 import Link from 'next/link';
 import { Icon } from '@/components/Icon';
 import { Segmented } from '@/components/motion';
+import { Notificacoes } from '@/components/Notificacoes';
 
 type M = 'mat' | 'por' | 'prog' | 'ing';
 interface Prefs { fuso: string; virada: number; metaDiaria: number; orcamentoMin: number; folga: number | null; nivelIngles: string; ordem: M[]; favorita: M; lembrete: string; som: boolean; fonte: number; livre: boolean; inglesIntenso: boolean; maratona: boolean }
@@ -24,8 +25,8 @@ function Chave({ v, on, label }: { v: boolean; on: (v: boolean) => void; label: 
 }
 
 export default function ConfigPage() {
-  const [p, setP] = useState<Prefs | null>(null), [nome, setNome] = useState(''), [salvo, setSalvo] = useState(''), [notif, setNotif] = useState<string>('');
-  useEffect(() => { api<{ prefs: Prefs; nome: string }>('/api/config').then(d => { setP(d.prefs); setNome(d.nome); }); setNotif(typeof Notification === 'undefined' ? 'indisponível' : Notification.permission); }, []);
+  const [p, setP] = useState<Prefs | null>(null), [nome, setNome] = useState(''), [salvo, setSalvo] = useState('');
+  useEffect(() => { api<{ prefs: Prefs; nome: string }>('/api/config').then(d => { setP(d.prefs); setNome(d.nome); }); }, []);
   const salvar = async (parcial: Partial<Prefs>, n?: string) => {
     if (!p) return;
     const novo = { ...p, ...parcial }; setP(novo);
@@ -51,11 +52,9 @@ export default function ConfigPage() {
               <Linha titulo="Folga semanal" desc="Não quebra nem soma a sequência.">
                 <select className="input" value={p.folga ?? ''} onChange={e => salvar({ folga: e.target.value === '' ? null : Number(e.target.value) })}><option value="">Sem folga</option>{DIAS.map((d, i) => <option key={i} value={i}>{d}</option>)}</select>
               </Linha>
-              <Linha titulo="Lembrete" desc={`Notificações: ${notif === 'granted' ? 'permitidas' : notif === 'denied' ? 'bloqueadas no navegador' : notif === 'indisponível' ? 'indisponíveis aqui (no iPhone, instale o app na tela inicial)' : 'ainda não permitidas'}.`}>
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <input className="input" type="time" value={p.lembrete} onChange={e => salvar({ lembrete: e.target.value })} style={{ maxWidth: 160 }} />
-                  {notif === 'default' && <button className="btn btn-secondary" onClick={async () => setNotif(await Notification.requestPermission())}><Icon name="info" size={14} />Permitir</button>}
-                </div>
+              <Linha titulo="Lembrete" desc="Se você ainda não estudou, avisamos neste horário. Às 21h vem outro aviso quando o seu fogo está em risco. No dia de folga, nada.">
+                <input className="input" type="time" value={p.lembrete} onChange={e => salvar({ lembrete: e.target.value })} style={{ maxWidth: 160 }} />
+                <Notificacoes />
               </Linha>
               <Linha titulo="Fuso horário" desc="O dia de estudo vira às 03:00 no seu fuso: estudar à 00:30 conta para o dia anterior.">
                 <input className="input" value={p.fuso} onChange={e => setP({ ...p, fuso: e.target.value })} onBlur={() => salvar({ fuso: p.fuso })} />

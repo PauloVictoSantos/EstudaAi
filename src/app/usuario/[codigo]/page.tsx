@@ -7,7 +7,7 @@ import { Icon } from '@/components/Icon';
 import { Avatar, Selo } from '@/components/Social';
 
 interface Perfil {
-  codigo: string; nome: string; nivel: number; titulo: string; xpTotal: number; seq: number; seqMelhor: number; corChama: string; estudouHoje: boolean;
+  codigo: string; nome: string; foto: string | null; xpSemana: number; nivel: number; titulo: string; xpTotal: number; seq: number; seqMelhor: number; corChama: string; estudouHoje: boolean;
   liga: string | null; diasMeta: number; moldura: string | null; eu: boolean; segue: boolean; meSegue: boolean; seguidores: number; seguindo: number;
   conquistas: { id: string; nome: string; descricao: string; icone: string; em: string }[];
 }
@@ -33,7 +33,7 @@ export default function UsuarioPage({ params }: { params: Promise<{ codigo: stri
         {erro ? <p role="alert">{erro}</p> : !p ? <p className="text-muted">Carregando…</p> : (
           <>
             <section className="cartao" style={{ flexDirection: 'row', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-              <Avatar nome={p.nome} moldura={p.moldura} size={72} />
+              <Avatar nome={p.nome} moldura={p.moldura} foto={p.foto} size={72} />
               <div style={{ flex: '1 1 200px', minWidth: 0 }}>
                 <h1 style={{ margin: 0, fontSize: 26 }}>{p.nome}</h1>
                 <span className="text-muted">Nível {p.nivel} · {p.titulo}</span>
@@ -65,9 +65,9 @@ export default function UsuarioPage({ params }: { params: Promise<{ codigo: stri
                 <span className="text-muted" style={{ fontSize: 12 }}>{p.diasMeta} {p.diasMeta === 1 ? 'dia' : 'dias'} de meta</span>
               </div>
               <div className="cartao" style={{ gap: 4 }}>
-                <span className="text-muted" style={{ fontSize: 13 }}>XP total</span>
-                <strong className="tnum" style={{ fontSize: 26 }}>{p.xpTotal.toLocaleString('pt-BR')}</strong>
-                <span className="text-muted" style={{ fontSize: 12 }}>Nível {p.nivel}</span>
+                <span className="text-muted" style={{ fontSize: 13 }}>Pontos</span>
+                <strong className="tnum" style={{ fontSize: 26, color: 'var(--xp-texto)' }}>{p.xpTotal.toLocaleString('pt-BR')}</strong>
+                <span className="text-muted" style={{ fontSize: 12 }}>+{p.xpSemana.toLocaleString('pt-BR')} esta semana</span>
               </div>
             </section>
 

@@ -40,9 +40,20 @@ self.addEventListener('fetch', e => {
 // Ao sair da conta: apaga respostas guardadas da API (são do usuário anterior).
 self.addEventListener('message', e => { if (e.data === 'sair') e.waitUntil(caches.delete(API)); });
 
-// Web Push (fase 7): mostra o lembrete enviado pelo servidor.
+// Web Push: mostra o lembrete enviado pelo servidor (/api/cron/lembretes).
 self.addEventListener('push', e => {
   const d = (() => { try { return e.data.json(); } catch { return { titulo: 'EstudaAI', corpo: e.data ? e.data.text() : 'Hora de estudar!' }; } })();
-  e.waitUntil(self.registration.showNotification(d.titulo || 'EstudaAI', { body: d.corpo, icon: '/icon-192.png', badge: '/icon-192.png', data: { url: d.url || '/hoje' } }));
+  e.waitUntil(self.registration.showNotification(d.titulo || 'EstudaAI', {
+    body: d.corpo, icon: '/icon-192.png', badge: '/icon-192.png', data: { url: d.url || '/hoje' },
+    ...(d.tag ? { tag: d.tag, renotify: true } : {}),
+  }));
 });
-self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil(self.clients.openWindow(e.notification.data?.url || '/hoje')); });
+// Toque na notificação: reaproveita uma janela do app aberta; senão abre uma nova.
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL(e.notification.data?.url || '/hoje', self.location.origin).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ws => {
+    const w = ws.find(c => c.url.startsWith(self.location.origin));
+    return w ? w.focus().then(f => (f || w).navigate(url)).catch(() => self.clients.openWindow(url)) : self.clients.openWindow(url);
+  }));
+});

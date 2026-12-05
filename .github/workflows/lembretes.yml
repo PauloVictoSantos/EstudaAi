@@ -1,0 +1,26 @@
+# Dispara os lembretes de estudo (notificações) a cada 15 minutos.
+# O servidor decide, no fuso de cada aluno, quem recebe agora (ver src/app/api/cron/lembretes/route.ts).
+#
+# Configure no GitHub (Settings → Secrets and variables → Actions):
+#   secret CRON_SECRET  → o mesmo valor da variável CRON_SECRET na Vercel
+#   variável SITE_URL   → opcional (padrão: https://estudaai-phi.vercel.app)
+# Obs.: o GitHub pode atrasar execuções agendadas alguns minutos; o lembrete chega em até ~15–30 min do horário.
+name: Lembretes
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+jobs:
+  disparar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Chamar o servidor
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://estudaai-phi.vercel.app' }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then echo "Falta o secret CRON_SECRET"; exit 1; fi
+          curl -fsS --max-time 90 -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/cron/lembretes"

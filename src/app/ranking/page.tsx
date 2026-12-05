@@ -5,17 +5,18 @@ import Link from 'next/link';
 import { motion } from 'motion/react';
 import { AppShell, api, Chama } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
-import { spring } from '@/components/motion';
+import { spring, Tabs } from '@/components/motion';
 import { Avatar, Selo } from '@/components/Social';
 
-interface Linha { posicao: number; codigo: string; nome: string; nivel: number; titulo: string; seq: number; seqMelhor: number; corChama: string; estudouHoje: boolean; liga: string | null; moldura: string | null; eu: boolean }
-interface Ranking { meuCodigo: string; seguindo: number; ranking: Linha[] }
+interface Linha { posicao: number; codigo: string; nome: string; foto: string | null; xpTotal: number; xpSemana: number; nivel: number; titulo: string; seq: number; seqMelhor: number; corChama: string; estudouHoje: boolean; liga: string | null; moldura: string | null; eu: boolean }
+interface Ranking { por: 'total' | 'semana'; meuCodigo: string; seguindo: number; ranking: Linha[] }
 const PODIO = ['#eab308', '#94a3b8', '#b45309'];
 
 export default function RankingPage() {
   const [r, setR] = useState<Ranking | null>(null), [erro, setErro] = useState('');
   const [busca, setBusca] = useState(''), [msg, setMsg] = useState(''), [busy, setBusy] = useState(false), [copiado, setCopiado] = useState(false);
-  const carregar = useCallback(() => api<Ranking>('/api/ranking').then(setR).catch(e => setErro(e.message)), []);
+  const [por, setPor] = useState<'total' | 'semana'>('total');
+  const carregar = useCallback(() => api<Ranking>(`/api/ranking?por=${por}`).then(setR).catch(e => setErro(e.message)), [por]);
   useEffect(() => { carregar(); }, [carregar]);
 
   const seguir = async () => {
@@ -35,7 +36,7 @@ export default function RankingPage() {
       <main className="page" style={{ maxWidth: 720, width: '100%', display: 'flex', flexDirection: 'column', gap: 16 }}>
         <header>
           <h1 style={{ margin: 0, fontSize: 28, display: 'flex', alignItems: 'center', gap: 8 }}><Icon name="trophy" size={26} style={{ color: 'var(--xp)' }} />Ranking</h1>
-          <p className="text-muted" style={{ margin: '4px 0 0' }}>Quem está com o fogo mais alto entre você e as pessoas que você segue.</p>
+          <p className="text-muted" style={{ margin: '4px 0 0' }}>Quem tem mais pontos (XP) entre você e as pessoas que você segue.</p>
         </header>
 
         <section className="cartao" style={{ gap: 10 }}>
@@ -53,6 +54,7 @@ export default function RankingPage() {
           )}
         </section>
 
+        <Tabs label="Período" value={por} onChange={v => setPor(v as 'total' | 'semana')} tabs={[{ v: 'total', label: 'Pontos totais' }, { v: 'semana', label: 'Esta semana' }]} />
         {erro ? <p role="alert">{erro}</p> : !r ? <p className="text-muted">Carregando ranking…</p> : (
           <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
             {r.ranking.map((u, i) => (
@@ -63,14 +65,16 @@ export default function RankingPage() {
                     {u.posicao <= 3 ? <Icon name="crown" size={22} fill={PODIO[u.posicao - 1]} style={{ color: PODIO[u.posicao - 1] }} /> : u.posicao}
                     <span className="sr-only">{u.posicao}º lugar</span>
                   </span>
-                  <Avatar nome={u.nome} moldura={u.moldura} size={40} />
+                  <Avatar nome={u.nome} moldura={u.moldura} foto={u.foto} size={44} />
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <strong style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.nome}{u.eu && <span className="text-muted" style={{ fontWeight: 400 }}> (você)</span>}</strong>
-                    <span className="text-muted" style={{ fontSize: 13 }}>Nv {u.nivel} · {u.titulo}</span>
+                    <span className="text-muted" style={{ fontSize: 13, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>Nv {u.nivel} · {u.titulo}
+                      <span className="tnum" title={`${u.seq} dias seguidos`} style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}><Chama seq={u.seq} cor={u.corChama} size={13} />{u.seq}</span></span>
                   </span>
                   <Selo liga={u.liga} />
-                  <span className="tnum" title={`${u.seq} dias seguidos${u.estudouHoje ? ' · já estudou hoje' : ''}`} style={{ display: 'flex', alignItems: 'center', gap: 4, fontWeight: 800, fontSize: 18, minWidth: 56, justifyContent: 'flex-end' }}>
-                    <Chama seq={u.seq} cor={u.corChama} size={22} />{u.seq}
+                  <span className="tnum" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', minWidth: 72, lineHeight: 1.1 }}>
+                    <strong style={{ fontSize: 18, color: 'var(--xp-texto)' }}>{(r.por === 'semana' ? u.xpSemana : u.xpTotal).toLocaleString('pt-BR')}</strong>
+                    <span className="text-muted" style={{ fontSize: 11 }}>pontos</span>
                   </span>
                 </Link>
               </motion.li>
@@ -80,7 +84,7 @@ export default function RankingPage() {
         {r && r.seguindo === 0 && (
           <p className="text-muted" style={{ margin: 0, textAlign: 'center' }}>Você ainda não segue ninguém. Peça o código de amigo de alguém (fica nesta tela) ou digite o e-mail da pessoa.</p>
         )}
-        <p className="text-muted" style={{ margin: 0, fontSize: 12 }}>O fogo conta os dias seguidos de estudo. O selo é a liga da semana: Bronze (3 dias de meta), Prata (4), Ouro (5) e Diamante (6+).</p>
+        <p className="text-muted" style={{ margin: 0, fontSize: 12 }}>Pontos = XP ganho estudando (lições, revisões, inglês…). O fogo conta os dias seguidos de estudo. O selo é a liga da semana: Bronze (3 dias de meta), Prata (4), Ouro (5) e Diamante (6+).</p>
       </main>
     </AppShell>
   );

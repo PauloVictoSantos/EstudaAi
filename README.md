@@ -86,3 +86,11 @@ O link "Esqueci minha senha" envia um e-mail pelo [Resend](https://resend.com). 
 - `APP_URL` (opcional): endereço do site usado no link, ex.: `https://estudaai-phi.vercel.app`.
 
 Sem `RESEND_API_KEY`, em desenvolvimento o link aparece no terminal do `npm run dev`.
+
+## Notificações (lembrete de estudo)
+
+1. Na Vercel, crie as variáveis `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` e `CRON_SECRET` (os valores estão no `.env.local`; para gerar chaves novas: `npx web-push generate-vapid-keys`). Trocar as chaves VAPID desliga as notificações de todos os aparelhos já inscritos.
+2. No GitHub (Settings → Secrets and variables → Actions), crie o secret `CRON_SECRET` com o mesmo valor. O workflow `Lembretes` chama `/api/cron/lembretes` a cada 15 minutos.
+3. No app, cada pessoa ativa em Configurações → Lembrete → "Ativar notificações".
+
+Regras: lembrete no horário escolhido se ainda não estudou; às 21h, aviso de "fogo em risco" se tem sequência e não estudou; no máximo 1 de cada por dia; nada no dia de folga.

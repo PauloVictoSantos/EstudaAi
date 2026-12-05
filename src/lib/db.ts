@@ -15,7 +15,7 @@ export interface Exam {
   plan: { weeks: number; days: number; week1: { f: string; q: string }[] } | null;
 }
 export interface GameState { xp: number; questions: number; reviews: number; essays: number; s: Streak; days: Record<string, 'study' | 'freeze'> }
-export interface UserDoc { _id: ObjectId; email: string; passwordHash: string; createdAt: Date; exam: Exam | null; game: GameState; prefs?: Record<string, unknown>; nome?: string; admin?: boolean; codigo?: string }
+export interface UserDoc { _id: ObjectId; email: string; passwordHash: string; createdAt: Date; exam: Exam | null; game: GameState; prefs?: Record<string, unknown>; nome?: string; admin?: boolean; codigo?: string; fotoEm?: Date | null }
 
 export interface SourceDoc {
   _id: ObjectId; slug: string; title: string; kind: 'ENEM' | 'OUTRA';

@@ -4,14 +4,15 @@ import { corpo, rota } from '@/lib/api';
 import { ObjectId } from '@/lib/db';
 import { codigoDe, MAX_SEGUINDO, ordemRanking, resumoPublico, social } from '@/lib/social';
 
-/** Ranking: você + quem você segue, ordenado pelo fogo. */
-export const GET = rota(async x => {
+/** Ranking: você + quem você segue, ordenado pelos pontos. ?por=semana → só o XP desta semana. */
+export const GET = rota(async (x, req) => {
+  const por = new URL(req.url).searchParams.get('por') === 'semana' ? 'semana' : 'total';
   const { users, seguindo } = await social();
   const ids = (await seguindo.find({ seguidorId: x.user._id }).limit(MAX_SEGUINDO).toArray()).map(s => s.seguidoId);
   const outros = ids.length ? await users.find({ _id: { $in: ids } }).toArray() : [];
   const [eu, ...lista] = await Promise.all([x.user, ...outros].map(resumoPublico));
-  const ranking = [{ ...eu, eu: true }, ...lista.map(r => ({ ...r, eu: false }))].sort(ordemRanking);
-  return { meuCodigo: await codigoDe(x.user), seguindo: lista.length, ranking: ranking.map((r, i) => ({ ...r, posicao: i + 1 })) };
+  const ranking = [{ ...eu, eu: true }, ...lista.map(r => ({ ...r, eu: false }))].sort(ordemRanking(por));
+  return { por, meuCodigo: await codigoDe(x.user), seguindo: lista.length, ranking: ranking.map((r, i) => ({ ...r, posicao: i + 1 })) };
 });
 
 const Acao = z.object({ acao: z.enum(['seguir', 'deixar']), busca: z.string().trim().min(1).max(200) });

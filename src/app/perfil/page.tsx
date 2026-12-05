@@ -7,11 +7,12 @@ import { motion } from 'motion/react';
 import { AppShell, api, atualizarStatus, Chama } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
 import { spring, Tabs } from '@/components/motion';
+import { Avatar, prepararFoto } from '@/components/Social';
 
 interface Conquista { id: string; nome: string; descricao: string; icone: string; categoria: string; cristais: number; em: string | null }
 interface Item { id: string; nome: string; tipo: 'protetor' | 'tema' | 'moldura'; preco: number; descricao: string; cor?: string; nivel?: number; tenho: boolean; equipado: boolean }
 interface Perfil {
-  email: string; nome: string | null; conquistas: Conquista[]; secretas: number; loja: Item[]; titulos: { nivel: number; titulo: string }[];
+  email: string; nome: string | null; foto: string | null; conquistas: Conquista[]; secretas: number; loja: Item[]; titulos: { nivel: number; titulo: string }[];
   jogo: { xpTotal: number; nivel: { nivel: number; pct: number; falta: number; titulo: string }; cristais: number; protetores: number; seq: number; seqMelhor: number; corChama: string };
 }
 type Aba = 'geral' | 'conquistas' | 'loja';
@@ -27,6 +28,15 @@ function Conteudo() {
     try { await api('/api/loja', { method: 'POST', json: { itemId: it.id, acao } }); await carregar(); atualizarStatus(); setMsg(acao === 'comprar' ? `${it.nome} comprado!` : acao === 'equipar' ? `${it.nome} equipado.` : 'Item removido.'); }
     catch (e) { setMsg((e as Error).message); }
   };
+  const [enviando, setEnviando] = useState(false);
+  const trocarFoto = async (f: File | undefined) => {
+    if (!f) return;
+    setEnviando(true); setMsg('');
+    try { await api('/api/avatar', { method: 'POST', json: { imagem: await prepararFoto(f) } }); await carregar(); setMsg('Foto atualizada!'); }
+    catch (e) { setMsg((e as Error).message); }
+    setEnviando(false);
+  };
+  const tirarFoto = async () => { setMsg(''); try { await api('/api/avatar', { method: 'DELETE' }); await carregar(); setMsg('Foto removida.'); } catch (e) { setMsg((e as Error).message); } };
   const moldura = p?.loja.find(i => i.tipo === 'moldura' && i.equipado)?.cor;
   const nome = p?.nome || p?.email.split('@')[0] || '';
 
@@ -36,9 +46,14 @@ function Conteudo() {
         {!p ? <p className="text-muted">Carregando…</p> : (
           <>
             <section className="cartao" style={{ flexDirection: 'row', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-              <span style={{ padding: 4, borderRadius: '50%', background: moldura ?? 'var(--line)' }}>
-                <span style={{ display: 'grid', placeItems: 'center', width: 72, height: 72, borderRadius: '50%', background: 'var(--color-accent)', color: '#fff', font: '700 30px/1 var(--font-heading)', border: '3px solid var(--color-surface)' }}>{nome.slice(0, 1).toUpperCase()}</span>
-              </span>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+                <label title="Trocar foto" style={{ position: 'relative', cursor: enviando ? 'wait' : 'pointer', opacity: enviando ? 0.6 : 1 }}>
+                  <Avatar nome={nome} moldura={moldura ?? null} foto={p.foto} size={72} />
+                  <span style={{ position: 'absolute', right: 0, bottom: 0, display: 'grid', placeItems: 'center', width: 26, height: 26, borderRadius: '50%', background: 'var(--color-accent)', color: '#fff', border: '2px solid var(--color-surface)' }}><Icon name="camera" size={14} /></span>
+                  <input type="file" accept="image/*" className="sr-only" disabled={enviando} onChange={e => { trocarFoto(e.target.files?.[0]); e.target.value = ''; }} aria-label="Escolher foto de perfil" />
+                </label>
+                {p.foto && <button className="btn btn-ghost" onClick={tirarFoto} style={{ fontSize: 12, minHeight: 28, padding: '2px 8px' }}>Remover foto</button>}
+              </div>
               <div style={{ flex: '1 1 200px', minWidth: 0 }}>
                 <h1 style={{ margin: 0, fontSize: 26 }}>{nome}</h1>
                 <span className="text-muted">Nível {p.jogo.nivel.nivel} · {p.jogo.nivel.titulo}</span>
