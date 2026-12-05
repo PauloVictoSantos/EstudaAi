@@ -57,7 +57,7 @@ afterAll(async () => { await closeDb(); await mongo?.stop(); });
 async function fazerLicao(id: string) {
   const x = await criarCtx(user, agora);
   const s = await iniciarExecucao(x, 'licao', id);
-  for (const it of s.itens) await responder(x, s.execucaoId, it.slot, { indice: 0 }, 0, novidades());
+  for (const it of s.itens) await responder(x, s.execucaoId, it.slot, { indice: it.alternativas!.indexOf('certa') }, 0, novidades());
   return concluir(x, s.execucaoId, novidades());
 }
 

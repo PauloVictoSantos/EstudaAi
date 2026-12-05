@@ -251,20 +251,25 @@ describe('correção de cada tipo de questão (do arquivo ao avaliar)', () => {
     };
   };
   const ok = (ex: ExercicioDoc, r: Parameters<typeof avaliar>[2]) => avaliar(ex, 7, r)!.correto;
+  /** posição na tela (as alternativas são embaralhadas pela seed) */
+  const na = (ex: ExercicioDoc, texto: string) => ({ indice: exercicioPublico(ex, 0, 7).alternativas!.indexOf(texto) });
 
   it('múltipla escolha de texto', () => {
     const ex = doBanco({ id: 'esp-1-01-01-e1', tipo: 'escolha', enunciado: 'Hola = ?', alternativas: ['oi', 'tchau'], correta: 0 });
-    expect([ok(ex, { indice: 0 }), ok(ex, { indice: 1 })]).toEqual([true, false]);
+    expect([ok(ex, na(ex, 'oi')), ok(ex, na(ex, 'tchau'))]).toEqual([true, false]);
   });
   it('múltipla escolha com imagem', () => {
     const ex = doBanco({ id: 'esp-1-01-01-e2', tipo: 'escolha', enunciado: '¿Cuál es la manzana?', alternativas: ['a', 'b'], correta: 1, imagens: [{ emoji: '🍌', alt: 'banana' }, { emoji: '🍎', alt: 'maçã' }] });
-    expect(exercicioPublico(ex, 0, 1).imagens).toHaveLength(2);
-    expect([ok(ex, { indice: 1 }), ok(ex, { indice: 0 })]).toEqual([true, false]);
+    const pub = exercicioPublico(ex, 0, 7);
+    expect(pub.imagens).toHaveLength(2);
+    // a imagem acompanha a sua alternativa quando a ordem muda
+    expect(pub.imagens![pub.alternativas!.indexOf('b')].alt).toBe('maçã');
+    expect([ok(ex, na(ex, 'b')), ok(ex, na(ex, 'a'))]).toEqual([true, false]);
   });
   it('ouvir e escolher', () => {
     const ex = doBanco({ id: 'fra-1-01-01-e1', tipo: 'escolha', audio: 'Bonjour', enunciado: 'Ouça', alternativas: ['bom dia', 'boa noite'], correta: 0 });
     expect(exercicioPublico(ex, 0, 1).audio).toBe('Bonjour');
-    expect(ok(ex, { indice: 0 })).toBe(true);
+    expect(ok(ex, na(ex, 'bom dia'))).toBe(true);
   });
   it('ouvir e digitar (ditado)', () => {
     const ex = doBanco({ id: 'fra-1-01-01-e2', tipo: 'ditado', audio: 'Je suis là.', enunciado: 'Ouça e escreva', resposta: 'Je suis là.' });
@@ -290,5 +295,44 @@ describe('correção de cada tipo de questão (do arquivo ao avaliar)', () => {
   it('numérica com tolerância', () => {
     const ex = doBanco({ id: 'fis-1-01-01-e1', tipo: 'numerica', enunciado: 'g = ? m/s²', resposta: 9.8, tolerancia: 0.05 });
     expect([ok(ex, { valor: '9,8' }), ok(ex, { valor: '9.83' }), ok(ex, { valor: '10' })]).toEqual([true, true, false]);
+  });
+});
+
+describe('ordem das alternativas', () => {
+  const ex = (alternativas: string[], correta = 0, id = 'ing-1-01-01-e1') => ({
+    _id: id, licaoId: 'ing-1-01-01', moduloId: 'ing-1-01', materia: 'ing', habilidade: 'x', tipo: 'escolha', dificuldade: 1, revisao: false, posicao: 1,
+    publico: { enunciado: '?', alternativas, dicas: [] }, gabarito: { correta, erros: alternativas.map((_, i) => (i === correta ? null : `erro ${i}`)) },
+    explicacao: null, status: 'publicado', flagged: false,
+  }) as unknown as ExercicioDoc;
+
+  it('a certa não fica sempre em primeiro, e a correção segue a posição na tela', () => {
+    const posicoes = new Set<number>();
+    for (let k = 1; k <= 40; k++) {
+      const e = ex(['certa', 'b', 'c', 'd'], 0, `ing-1-01-01-e${k}`);
+      const alts = exercicioPublico(e, 0, 1).alternativas!;
+      expect([...alts].sort()).toEqual(['b', 'c', 'certa', 'd']);
+      const i = alts.indexOf('certa');
+      posicoes.add(i);
+      expect(avaliar(e, 1, { indice: i })!.correto).toBe(true);
+      expect(avaliar(e, 1, { indice: alts.indexOf('c') })).toMatchObject({ correto: false, certa: 'certa', erroComum: 'erro 2' });
+    }
+    expect(posicoes.size).toBeGreaterThanOrEqual(3);
+  });
+
+  it('a mesma questão aparece na mesma ordem em qualquer rodada (a repetição na fila corrige igual)', () => {
+    const e = ex(['certa', 'b', 'c', 'd'], 0, 'esp-1-02-03-e7');
+    const alts = exercicioPublico(e, 0, 11).alternativas!;
+    for (const seed of [12, 999, 123456]) {
+      expect(exercicioPublico(e, 0, seed).alternativas).toEqual(alts);
+      expect(avaliar(e, seed, { indice: alts.indexOf('certa') })!.correto).toBe(true);
+    }
+  });
+
+  it('verdadeiro/falso e "todas as anteriores" mantêm a ordem do arquivo', () => {
+    for (let k = 1; k <= 10; k++) {
+      expect(exercicioPublico(ex(['Verdadeiro', 'Falso'], 0, `x-e${k}`), 0, 3).alternativas).toEqual(['Verdadeiro', 'Falso']);
+      const t = ['2', '4', 'Todas as anteriores'];
+      expect(exercicioPublico(ex(t, 2, `x-e${k}`), 0, 3).alternativas).toEqual(t);
+    }
   });
 });

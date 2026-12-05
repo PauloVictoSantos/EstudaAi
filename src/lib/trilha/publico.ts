@@ -38,14 +38,34 @@ export function embaralharBlocos(blocos: string[], seed: number) {
   return b;
 }
 
+/** Alternativas que citam as outras ("todas as anteriores") perdem o sentido fora da ordem do arquivo. */
+const ORDEM_FIXA = /anteriores|\btodas as\b|\bnenhuma das\b|\bambas\b|\bas duas\b/i;
+
+/**
+ * Ordem das alternativas na tela (posição na tela → índice no arquivo), para que a resposta certa não fique sempre no
+ * mesmo lugar. Sorteada pelo ID da questão, e não pela seed do item: a repetição na fila (outra seed) mostra a mesma
+ * tela que o aluno já tem, e servidor, modo offline e navegador corrigem igual. `null` = ordem do arquivo.
+ */
+export function ordemAlternativas(ex: ExercicioDoc): number[] | null {
+  const alts = ex.publico.alternativas;
+  if (ex.tipo !== 'escolha' || !alts || alts.length < 2) return null;
+  if (alts.length === 2 && alts[0] === 'Verdadeiro' && alts[1] === 'Falso') return null;
+  if (alts.some(a => ORDEM_FIXA.test(a))) return null;
+  let h = 0x2c1b3c6d;
+  for (const ch of ex._id) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0;
+  return rng(h).shuffle(alts.map((_, i) => i));
+}
+
 export function exercicioPublico(ex: ExercicioDoc, slot: number, seed: number): ExercicioPublico {
   const g = instanciar(ex, seed);
   const base = { slot, id: ex._id, materia: ex.materia, habilidade: ex.habilidade, dificuldade: ex.dificuldade, gerado: !!g, revisao: ex.revisao };
   if (g) return { ...base, tipo: g.tipo, enunciado: g.enunciado, alternativas: g.alternativas, dicas: g.dicas };
+  const ordem = ordemAlternativas(ex), alts = ex.publico.alternativas, imgs = ex.publico.imagens;
   return {
-    ...base, tipo: ex.tipo as ExercicioPublico['tipo'], enunciado: ex.publico.enunciado ?? '', alternativas: ex.publico.alternativas,
+    ...base, tipo: ex.tipo as ExercicioPublico['tipo'], enunciado: ex.publico.enunciado ?? '', alternativas: ordem ? ordem.map(i => alts![i]) : alts,
     blocos: ex.tipo === 'ordenar' ? embaralharBlocos(ex.gabarito.blocos!, seed) : undefined, dicas: ex.publico.dicas,
-    audio: ex.publico.audio, frase: ex.publico.frase, audioUrl: ex.publico.audio_url, imagem: ex.publico.imagem, imagens: ex.publico.imagens,
+    audio: ex.publico.audio, frase: ex.publico.frase, audioUrl: ex.publico.audio_url, imagem: ex.publico.imagem,
+    imagens: ordem && imgs?.length === alts!.length ? ordem.map(i => imgs[i]) : imgs,
     pares: ex.tipo === 'pares' ? { esquerda: ex.gabarito.pares!.map(p => p[0]), direita: embaralharBlocos(ex.gabarito.pares!.map(p => p[1]), seed) } : undefined,
     linguagem: ex.publico.linguagem, codigoInicial: ex.publico.codigo_inicial, testesVisiveis: ex.publico.testes_visiveis,
     // App pessoal: os testes ocultos rodam no navegador (seção 10.4). Num app multiusuário, rode-os no servidor.
@@ -69,9 +89,12 @@ export function avaliar(ex: ExercicioDoc, seed: number, resposta: RespostaAluno)
   if (tipoReal === 'escolha' && 'indice' in resposta) {
     const certaIdx = g ? g.correta! : ex.gabarito.correta!;
     const alts = g ? g.alternativas! : ex.publico.alternativas!;
-    r.correto = resposta.indice === certaIdx;
+    // o aluno marca a posição na tela; volta para o índice do arquivo
+    const ordem = g ? null : ordemAlternativas(ex);
+    const marcada = ordem ? ordem[resposta.indice] ?? -1 : resposta.indice;
+    r.correto = marcada === certaIdx;
     r.certa = alts[certaIdx];
-    if (!r.correto && !g) r.erroComum = ex.gabarito.erros?.[resposta.indice] ?? null;
+    if (!r.correto && !g) r.erroComum = ex.gabarito.erros?.[marcada] ?? null;
   } else if (tipoReal === 'numerica' && 'valor' in resposta) {
     const gab = g ? g.resposta! : ex.gabarito.resposta!;
     r.correto = corrigirNumerica(resposta.valor, gab, g?.tolerancia ?? ex.gabarito.tolerancia ?? 0.001);

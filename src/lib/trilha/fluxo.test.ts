@@ -10,7 +10,7 @@ import { gerar } from '@/lib/geradores';
 import { concluir, estadoTrilha, iniciarExecucao, responder, revisaoPendente, type RespostaAluno } from './servidor';
 import { criarCtx, estadoJogo, novidades, type Ctx } from '@/lib/gamificacao/motor';
 import { importarExecucao, montarPacote } from './offline';
-import { avaliar, type RespostaAluno as Resp } from './publico';
+import { avaliar, ordemAlternativas, type RespostaAluno as Resp } from './publico';
 import { randomUUID } from 'node:crypto';
 import { emptyGame } from '@/lib/progress';
 
@@ -41,7 +41,12 @@ async function resposta(x: Ctx, execId: string, slot: number, certo: boolean): P
   const ex = (await c.exercicios.findOne({ _id: it.exercicioId }))!;
   const g = ex.tipo === 'gerado' ? gerar(ex.publico.gerador!, it.seedBase, ex.publico.params) : null;
   const tipo = g?.tipo ?? ex.tipo;
-  if (tipo === 'escolha') { const k = g ? g.correta! : ex.gabarito.correta!; return { indice: certo ? k : (k + 1) % (g ? g.alternativas! : ex.publico.alternativas!).length }; }
+  if (tipo === 'escolha') {
+    // posição na tela: as alternativas aparecem embaralhadas
+    const n = (g ? g.alternativas! : ex.publico.alternativas!).length, ordem = g ? null : ordemAlternativas(ex);
+    const k = g ? g.correta! : ex.gabarito.correta!, naTela = ordem ? ordem.indexOf(k) : k;
+    return { indice: certo ? naTela : (naTela + 1) % n };
+  }
   if (tipo === 'numerica') { const v = Number(g ? g.resposta : ex.gabarito.resposta); return { valor: String(certo ? v : v + 1000) }; }
   if (tipo === 'lacuna') return { valor: certo ? ex.gabarito.respostas![0] : 'zzz' };
   if (tipo === 'ordenar') return { ordem: certo ? ex.gabarito.blocos! : [...ex.gabarito.blocos!].reverse() };
@@ -183,7 +188,7 @@ describe('fluxo da trilha', () => {
     // "no aparelho": responde certo usando a mesma correção do navegador
     const itens = l.exercicios.map((e, i) => ({ k: 'ex' as const, exercicioId: e._id, seedBase: 1000 + i }));
     const respostas = l.exercicios.map((e, slot) => {
-      const certa: Resp = e.tipo === 'escolha' ? { indice: e.gabarito.correta! } : e.tipo === 'lacuna' ? { valor: e.gabarito.respostas![0] } : e.tipo === 'ordenar' ? { ordem: e.gabarito.blocos! } : { valor: String(e.gabarito.resposta) };
+      const certa: Resp = e.tipo === 'escolha' ? { indice: ordemAlternativas(e)?.indexOf(e.gabarito.correta!) ?? e.gabarito.correta! } : e.tipo === 'lacuna' ? { valor: e.gabarito.respostas![0] } : e.tipo === 'ordenar' ? { ordem: e.gabarito.blocos! } : { valor: String(e.gabarito.resposta) };
       expect(avaliar(e, itens[slot].seedBase, certa)?.correto).toBe(true);
       return { slot, resposta: certa, dicas: 0, em: dia(8).getTime() + slot * 6e4 };
     });
