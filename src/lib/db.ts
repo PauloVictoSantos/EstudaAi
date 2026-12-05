@@ -15,7 +15,7 @@ export interface Exam {
   plan: { weeks: number; days: number; week1: { f: string; q: string }[] } | null;
 }
 export interface GameState { xp: number; questions: number; reviews: number; essays: number; s: Streak; days: Record<string, 'study' | 'freeze'> }
-export interface UserDoc { _id: ObjectId; email: string; passwordHash: string; createdAt: Date; exam: Exam | null; game: GameState; prefs?: Record<string, unknown>; nome?: string; admin?: boolean }
+export interface UserDoc { _id: ObjectId; email: string; passwordHash: string; createdAt: Date; exam: Exam | null; game: GameState; prefs?: Record<string, unknown>; nome?: string; admin?: boolean; codigo?: string }
 
 export interface SourceDoc {
   _id: ObjectId; slug: string; title: string; kind: 'ENEM' | 'OUTRA';
@@ -52,6 +52,8 @@ export interface SessionDoc {
   startAbilities: Record<string, Ability>; startedAt: Date; endedAt: Date | null;
 }
 export interface CardDoc { _id: ObjectId; userId: ObjectId; questionId: ObjectId; chosen: string; card: Card; createdAt: Date }
+/** Pedido de redefinição de senha: guarda só o hash do token enviado por e-mail. */
+export interface ResetDoc { _id: ObjectId; userId: ObjectId; hash: string; expiresAt: Date; usedAt: Date | null; createdAt: Date }
 export interface EssayDoc {
   _id: ObjectId; userId: ObjectId; themeTitle: string; mode: string; text: string;
   comps: Record<'c1' | 'c2' | 'c3' | 'c4' | 'c5', number>; total: number; words: number; createdAt: Date;
@@ -88,6 +90,7 @@ export async function cols() {
     cards: d.collection<CardDoc>('cards'),
     essays: d.collection<EssayDoc>('essays'),
     images: d.collection<ImageDoc>('images'),
+    resets: d.collection<ResetDoc>('resets'),
   };
 }
 
@@ -103,6 +106,8 @@ async function ensureIndexes(d: Db) {
     d.collection('essays').createIndex({ userId: 1, createdAt: -1 }),
     d.collection('images').createIndex({ questionId: 1 }),
     d.collection('images').createIndex({ sourceId: 1 }),
+    d.collection('resets').createIndex({ hash: 1 }, { unique: true }),
+    d.collection('resets').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
   ]);
 }
 

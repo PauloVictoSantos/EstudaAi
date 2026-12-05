@@ -18,9 +18,10 @@ const ABAS = [
 ];
 const LATERAL = [
   ...ABAS.slice(0, 5),
+  { href: '/ranking', label: 'Ranking', icon: 'trophy' },
   { href: '/progresso', label: 'Progresso', icon: 'chart-line' },
   { href: '/offline', label: 'Downloads', icon: 'download' },
-  { href: '/perfil?aba=conquistas', label: 'Conquistas', icon: 'trophy' },
+  { href: '/perfil?aba=conquistas', label: 'Conquistas', icon: 'award' },
   { href: '/perfil?aba=loja', label: 'Loja', icon: 'store' },
   { href: '/config', label: 'Configurações', icon: 'settings' },
 ];
@@ -116,9 +117,8 @@ function ativo(path: string, href: string) {
 
 export function AppShell({ children, extra }: { children: React.ReactNode; extra?: React.ReactNode }) {
   const path = usePathname();
-  const router = useRouter();
   const s = useStatus();
-  const logout = useCallback(async () => { await fetch('/api/auth/logout', { method: 'POST' }); router.push('/login'); }, [router]);
+  const logout = useCallback(async () => { await fetch('/api/auth/logout', { method: 'POST' }); navigator.serviceWorker?.controller?.postMessage('sair'); location.assign('/login'); }, []);
   const [online, setOnline] = useState(true);
   useEffect(() => {
     // envia o que foi estudado offline assim que houver internet (o módulo só é baixado quando precisa)

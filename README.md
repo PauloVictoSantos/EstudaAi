@@ -76,3 +76,13 @@ O gabarito nunca vai para o navegador durante a sessão: a correção acontece e
 npm test          # TRI, TCT, FSRS, gamificação, parser, identificação de arquivos, microdados
 npm run typecheck
 ```
+
+## Redefinição de senha (e-mail)
+
+O link "Esqueci minha senha" envia um e-mail pelo [Resend](https://resend.com). Configure no `.env.local` e na Vercel:
+
+- `RESEND_API_KEY`: chave da API do Resend.
+- `EMAIL_FROM`: remetente, ex.: `EstudaAI <nao-responda@seudominio.com>` (sem domínio verificado, use `onboarding@resend.dev`, que só entrega para o e-mail da sua conta no Resend).
+- `APP_URL` (opcional): endereço do site usado no link, ex.: `https://estudaai-phi.vercel.app`.
+
+Sem `RESEND_API_KEY`, em desenvolvimento o link aparece no terminal do `npm run dev`.

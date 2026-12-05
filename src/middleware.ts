@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { jwtVerify } from 'jose';
 
-const PUBLIC = ['/login', '/api/auth', '/manifest.json', '/sw.js', '/workers/', '/icon', '/.well-known/', '/api/assetlinks'];
+const PUBLIC = ['/login', '/redefinir', '/api/auth', '/manifest.json', '/sw.js', '/workers/', '/icon', '/.well-known/', '/api/assetlinks'];
 const key = () => new TextEncoder().encode(process.env.AUTH_SECRET || 'dev-secret-troque-em-producao');
 
 export async function middleware(req: NextRequest) {
