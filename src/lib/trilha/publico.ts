@@ -18,6 +18,9 @@ export type RespostaAluno =
   | { indice: number } | { valor: string } | { texto: string; imagem?: { base64: string; mime: string } } | { ordem: string[] }
   | { codigo: string; resultado: { testes: { ok: boolean }[]; erro?: unknown; tempoEsgotado?: boolean } } | { lembrou: boolean } | { pular: true };
 
+/** Semente de uma repetição: a 1ª rodada usa a semente original; ao voltar na fila, um exercício gerado traz números novos. */
+export const seedDaRodada = (seedBase: number, rodada = 1) => (rodada <= 1 ? seedBase : (seedBase + rodada * 7919) % 2147483647);
+
 export function instanciar(ex: ExercicioDoc, seed: number) {
   if (ex.tipo !== 'gerado') return null;
   return gerar(ex.publico.gerador!, seed, ex.publico.params);

@@ -94,17 +94,24 @@ describe('fluxo da trilha', () => {
     await expect(responder(x, String(exec._id), 0, { indice: 0 }, 0, novidades())).rejects.toThrow(/terminou/);
   });
 
-  it('errar 3 vezes: escada de dicas e o item vai para a revisão de amanhã', async () => {
+  it('errou: mostra a resposta na hora, a questão volta na fila (rodada 2) e a nota conta só a 1ª resposta', async () => {
     const x = await criarCtx(user, dia(0));
     const s = await iniciarExecucao(x, 'licao', 'mat-1-01-02');
+    expect(s.correcaoLocal.sementes.length).toBe(s.itens.length);
+    expect(s.correcaoLocal.exercicios.length).toBeGreaterThan(0);
     const errada = await resposta(x, s.execucaoId, 0, false);
     const r1 = await responder(x, s.execucaoId, 0, errada, 0, novidades());
-    expect(r1).toMatchObject({ correto: false, final: false, tentativa: 1, certa: null });
+    expect(r1).toMatchObject({ correto: false, final: true, tentativa: 1 });
+    expect(r1.certa).toBeTruthy();
     expect(r1.erroComum).toBeTruthy();
-    await responder(x, s.execucaoId, 0, errada, 1, novidades());
-    const r3 = await responder(x, s.execucaoId, 0, errada, 2, novidades());
-    expect(r3).toMatchObject({ final: true, tentativa: 3 });
-    expect(r3.certa).toBeTruthy();
+    // sem rodada nova, não aceita responder de novo
+    await expect(responder(x, s.execucaoId, 0, errada, 0, novidades())).rejects.toThrow(/já respondeu/);
+    // voltou no fim da fila: rodada 2
+    const certa = await resposta(x, s.execucaoId, 0, true);
+    const r2 = await responder(x, s.execucaoId, 0, certa, 0, novidades(), undefined, 2);
+    expect(r2).toMatchObject({ correto: true, final: true });
+    expect(r2.xp).toBeGreaterThan(0);
+    await expect(responder(x, s.execucaoId, 0, certa, 0, novidades(), undefined, 2)).rejects.toThrow(/repetição/);
     for (const it of s.itens.slice(1)) await responder(x, s.execucaoId, it.slot, await resposta(x, s.execucaoId, it.slot, true), 0, novidades());
     const fim = await concluir(x, s.execucaoId, novidades());
     expect(fim).toMatchObject({ concluida: true, acertos: 6, total: 7 });

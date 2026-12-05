@@ -44,6 +44,8 @@ export interface SubmissaoDoc {
   _id: ObjectId; userId: ObjectId; execucaoId: ObjectId; slot: number; exercicioId: string | null; palavraId?: string; contexto: ExecucaoDoc['tipo'];
   tentativa: number; dicas: number; resposta: unknown; params: Record<string, unknown> | null; correto: boolean; final: boolean; xp: number;
   feedbackIA?: unknown; criadaEm: Date; dia: string;
+  /** 2, 3…: a questão voltou na fila depois de um erro (não conta na nota da lição) */
+  repeticao?: number;
 }
 export interface ItemRevisaoDoc {
   userId: ObjectId; tipo: 'exercicio' | 'habilidade' | 'palavra'; itemId: string; vence: string;

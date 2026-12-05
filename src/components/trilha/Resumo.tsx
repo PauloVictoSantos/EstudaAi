@@ -51,7 +51,7 @@ export function Resumo({ r, cor, titulo, acoes }: { r: Resultado; cor: string; t
           <span className="text-muted" style={{ fontSize: 12, textAlign: 'left' }}>As coroas sobem com acertos espaçados: amanhã, em ~3, ~8 e ~21 dias.</span>
         </div>
       )}
-      {!concluida && <p style={{ margin: 0, maxWidth: 420 }}>Para concluir, acerte pelo menos {Math.round(Number(r.limiar ?? 0.7) * 100)}% (vale o que você resolveu em até 2 tentativas). Os erros já foram para a revisão. Bora de novo?</p>}
+      {!concluida && <p style={{ margin: 0, maxWidth: 420 }}>Para concluir, acerte pelo menos {Math.round(Number(r.limiar ?? 0.7) * 100)}% (vale a primeira resposta de cada questão; as que voltaram na fila servem para fixar). Os erros já foram para a revisão. Bora de novo?</p>}
       {Array.isArray(r.reforco) && (r.reforco as string[]).length > 0 && <p style={{ margin: 0, maxWidth: 420 }}>Montei uma <Link href="/revisao">revisão de reforço</Link> com {(r.reforco as string[]).length} habilidade(s). Uma nova tentativa, com questões diferentes, libera amanhã.</p>}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%', maxWidth: 480 }}>{acoes}</div>
     </div>

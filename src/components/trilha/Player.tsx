@@ -1,6 +1,7 @@
 'use client';
-// Executa uma sessão (lição, revisão, chefão, treino, vocabulário): exercício por exercício, com escada de dicas,
-// combo, XP flutuante e folha de feedback (seções 3.2, 5.11, 6.5.4, 6.5.5 e 6.7).
+// Executa uma sessão (lição, revisão, chefão, treino, vocabulário) como uma fila (src/lib/trilha/fila.ts):
+// acertou sai; errou mostra a resposta certa e volta no fim da fila; pular manda para o fim. A correção é feita
+// no aparelho na hora e salva no servidor em segundo plano (src/lib/trilha/motorOnline.ts).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { AnimatePresence, motion } from 'motion/react';
@@ -12,6 +13,8 @@ import { Tutor } from './Tutor';
 import { celebrar, som, type Novidades } from './Celebracoes';
 import { executar, preaquecer } from '@/lib/execucao/cliente';
 import type { MotorSessao } from '@/lib/offline-trilha';
+import { aplicar, atual, criarFila, progresso as progressoFila, terminou, type Fila } from '@/lib/trilha/fila';
+import { criarMotorOnline, type CorrecaoLocalDados } from '@/lib/trilha/motorOnline';
 import { escutarIngles, ouvirIngles, temReconhecimento, temVoz } from '@/lib/fala';
 import type { ResultadoExecucao } from '@/lib/execucao/harness';
 
@@ -25,8 +28,8 @@ export interface ItemPublico {
   dicas: string[]; linguagem?: string; codigoInicial?: string; testesVisiveis?: string; testesOcultos?: string; gerado: boolean; revisao: boolean;
   palavra?: { word: string; pos: string; exampleEn: string; meaningPt: string; examplePt: string; nova: boolean };
 }
-export interface Sessao { execucaoId: string; tipo: 'licao' | 'revisao' | 'chefao' | 'treino' | 'vocabulario'; itens: ItemPublico[]; licao?: { id: string; titulo: string } | null; modulo?: { id: string; titulo: string } | null }
-interface Correcao { correto: boolean | null; final: boolean; tentativa: number; xp: number; combo: number; bonusCombo: number; explicacao: string | null; certa: string | null; erroComum: string | null; feedbackIA?: Record<string, unknown>; novidades?: Novidades }
+export interface Sessao { execucaoId: string; tipo: 'licao' | 'revisao' | 'chefao' | 'treino' | 'vocabulario'; itens: ItemPublico[]; licao?: { id: string; titulo: string } | null; modulo?: { id: string; titulo: string } | null; correcaoLocal?: CorrecaoLocalDados }
+interface Correcao { correto: boolean | null; final: boolean; tentativa: number; xp: number; combo: number; bonusCombo: number; explicacao: string | null; certa: string | null; erroComum: string | null; feedbackIA?: Record<string, unknown>; novidades?: Novidades; pendente?: boolean }
 export type Resultado = Record<string, unknown> & { xp: number; acertos: number; total: number; precisao: number; minutos: number; tipo: string; novidades?: Novidades };
 
 const cor = (m: string) => `var(--${m})`;
@@ -43,11 +46,13 @@ async function reduzirImagem(f: File): Promise<{ base64: string; mime: 'image/jp
 }
 
 /** `motor`: corrige no próprio aparelho (modo offline). Sem ele, corrige no servidor. */
+/** `motor`: corrige no próprio aparelho sem internet (modo offline). Sem ele, o motor online corrige na hora e salva em segundo plano. */
 export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao; onFim: (r: Resultado) => void; sair: string; titulo?: string; motor?: MotorSessao }) {
   const offline = !!motor?.offline;
   const itens = sessao.itens;
-  const [idx, setIdx] = useState(0);
-  const [correcoes, setCorrecoes] = useState<Record<number, Correcao>>({});
+  const chefao = sessao.tipo === 'chefao';
+  const [fila, setFila] = useState<Fila>(() => criarFila(itens.map(i => i.slot)));
+  const [correcoes, setCorrecoes] = useState<Record<string, Correcao>>({});
   const [dicas, setDicas] = useState(0);
   const [sel, setSel] = useState<number | null>(null), [valor, setValor] = useState(''), [ordem, setOrdem] = useState<string[]>([]);
   const [texto, setTexto] = useState(''), [imagem, setImagem] = useState<{ base64: string; mime: 'image/jpeg' } | null>(null);
@@ -56,29 +61,42 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
   const [virado, setVirado] = useState(false), [fala, setFala] = useState('');
   const [enviando, setEnviando] = useState(false), [erro, setErro] = useState(''), [semIA, setSemIA] = useState(false);
   const [combo, setCombo] = useState(0), [xpFlut, setXpFlut] = useState<{ n: number; k: number } | null>(null);
-  const [tutor, setTutor] = useState(false), [acertos, setAcertos] = useState(0), [aviso, setAviso] = useState('');
+  const [tutor, setTutor] = useState(false), [aviso, setAviso] = useState('');
   const [concluindo, setConcluindo] = useState(false);
-  const it = itens[idx];
-  const c = it ? correcoes[it.slot] : undefined;
-  const fase: 'responder' | 'feedback' = c && (c.final || c.correto === false) ? 'feedback' : 'responder';
-  const chefao = sessao.tipo === 'chefao', permiteDica = !chefao && it?.tipo !== 'cartao';
-  const tentativasFeitas = c?.tentativa ?? 0;
-  const dicasVistas = Math.max(dicas, tentativasFeitas);
-  const tentarDeNovo = !!c && !c.final && c.correto === false;
-  const inglesItem = it?.materia === 'ing';
-  // "Tentar de novo" volta para a fase de resposta mantendo a tentativa contada no servidor
-  const [tentandoDeNovo, setTentandoDeNovo] = useState<number | null>(null);
-  const mostrarFeedback = fase === 'feedback' && tentandoDeNovo !== c?.tentativa;
-  const respondendo = !mostrarFeedback;
-  useEffect(() => { setTentandoDeNovo(null); }, [idx]);
 
-  // novo item: limpa o rascunho
+  // Motor online: corrige no aparelho e salva em segundo plano; quando o servidor confirma, chegam XP e conquistas.
+  const m = useMemo<MotorSessao>(() => motor ?? criarMotorOnline(sessao, {
+    aoConfirmar: (slot, rodada, r) => {
+      setCorrecoes(cs => { const k = `${slot}:${rodada}`; return cs[k] ? { ...cs, [k]: { ...cs[k], xp: r.xp, pendente: false } } : cs; });
+      setCombo(r.combo);
+      if (r.xp) { setXpFlut({ n: r.xp, k: Date.now() }); setTimeout(() => setXpFlut(null), 700); }
+      celebrar(r.novidades as Novidades | undefined);
+    },
+    aoFalhar: msg => { setAviso(msg); setTimeout(() => setAviso(''), 6000); },
+  }), [motor, sessao]);
+
+  const entrada = atual(fila);
+  const chave = entrada ? `${entrada.slot}:${entrada.rodada}` : '';
+  const it = useMemo(() => {
+    if (!entrada) return undefined;
+    const base = itens.find(i => i.slot === entrada.slot);
+    return (entrada.rodada > 1 ? (m.itemDaRodada?.(entrada.slot, entrada.rodada) as ItemPublico | null) : null) ?? base;
+  }, [chave]); // eslint-disable-line react-hooks/exhaustive-deps
+  const c = chave ? correcoes[chave] : undefined;
+  const mostrarFeedback = !!c;
+  const respondendo = !mostrarFeedback;
+  const permiteDica = !chefao && it?.tipo !== 'cartao';
+  const dicasVistas = dicas;
+  const inglesItem = it?.materia === 'ing';
+  const repeticao = (entrada?.rodada ?? 1) > 1;
+
+  // nova questão ou nova rodada da mesma questão: limpa o rascunho
   useEffect(() => {
     if (!it) return;
     setSel(null); setValor(''); setOrdem([]); setTexto(''); setImagem(null); setExecucao(null); setRevisaoIA(null); setVirado(false); setFala(''); setDicas(0); setErro(''); setSemIA(false);
     setCodigo(it.codigoInicial ?? '');
     if (it.tipo === 'codigo') preaquecer((it.linguagem as 'python') ?? 'python');
-  }, [it]);
+  }, [chave]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const respostaAtual = useCallback(() => {
     if (!it) return null;
@@ -91,39 +109,45 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
   }, [it, sel, valor, ordem, texto, imagem, fala]);
 
   const enviar = useCallback(async (resposta: unknown) => {
-    if (!it || enviando) return;
+    if (!it || !entrada || enviando || c) return;
     setEnviando(true); setErro('');
     try {
-      const r: Correcao = motor ? await motor.responder(it.slot, resposta, dicasVistas) : await api<Correcao>('/api/trilha/responder', { method: 'POST', json: { execucaoId: sessao.execucaoId, slot: it.slot, resposta, dicas: dicasVistas } });
-      setCorrecoes(m => ({ ...m, [it.slot]: r }));
+      const k = `${entrada.slot}:${entrada.rodada}`;
+      const r = await m.responder(entrada.slot, resposta, dicasVistas, entrada.rodada) as Correcao;
+      setCorrecoes(cs => ({ ...cs, [k]: { ...r, marcada: resposta } as Correcao }));
       setCombo(r.combo);
-      if (r.correto) { som('ok'); if (chefao) setAcertos(a => a + 1); }
+      if (r.correto) som('ok');
       if (r.xp) { setXpFlut({ n: r.xp, k: Date.now() }); setTimeout(() => setXpFlut(null), 700); }
-      if (!r.final && r.correto === false) { setSel(null); setDicas(d => Math.max(d, r.tentativa)); }
       celebrar(r.novidades);
-      if (it.tipo === 'cartao') avancar(true);
+      if (it.tipo === 'cartao') avancarCom(r);
     } catch (e) {
       const err = e as Error & { code?: string };
       if (err.code === 'SEM_IA' || err.code === 'LIMITE_IA') setSemIA(true);
       setErro(err.message);
     }
     setEnviando(false);
-  }, [it, enviando, sessao.execucaoId, dicasVistas, chefao]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [it, entrada, enviando, c, m, dicasVistas, fila]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const verificar = useCallback(() => { const r = respostaAtual(); if (r) enviar(r); }, [respostaAtual, enviar]);
 
   const concluir = useCallback(async () => {
     setConcluindo(true);
     try {
-      const r = (motor ? await motor.concluir() : await api<Resultado>('/api/trilha/concluir', { method: 'POST', json: { execucaoId: sessao.execucaoId } })) as Resultado;
+      const r = (await m.concluir()) as Resultado;
       som('fim'); celebrar(r.novidades); onFim(r);
     } catch (e) { setErro((e as Error).message); setConcluindo(false); }
-  }, [sessao.execucaoId, onFim]);
+  }, [m, onFim]);
 
-  const avancar = useCallback((forcar = false) => {
-    if (!forcar && tentarDeNovo) return;
-    if (idx + 1 < itens.length) setIdx(idx + 1); else concluir();
-  }, [idx, itens.length, concluir, tentarDeNovo]);
+  /** Sai do feedback: acertou sai da fila; errou volta no fim (no chefão, não volta); dispensada sai. */
+  const avancarCom = useCallback((r: Correcao | undefined = c) => {
+    if (!r) return;
+    const nova = aplicar(fila, r.correto === true ? 'acerto' : r.correto === false ? 'erro' : 'dispensa', !chefao);
+    if (terminou(nova)) { setFila(nova); concluir(); } else setFila(nova);
+  }, [c, fila, chefao, concluir]);
+  const avancar = useCallback(() => avancarCom(), [avancarCom]);
+
+  /** Pular: vai para o fim da fila, sem contar como erro nem acerto. */
+  const pular = useCallback(() => { if (respondendo && fila.pendentes.length > 1) setFila(f => aplicar(f, 'pulo')); }, [respondendo, fila.pendentes.length]);
 
   const rodarCodigo = async (comOcultos: boolean) => {
     if (!it || rodando) return;
@@ -137,7 +161,7 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
   const pedirRevisaoIA = async () => {
     if (!it || !execucao) return;
     setEnviando(true);
-    try { setRevisaoIA(await api('/api/trilha/codigo', { method: 'POST', json: { exercicioId: it.id, codigo, tentativa: Math.max(1, tentativasFeitas), resultado: execucao } })); }
+    try { setRevisaoIA(await api('/api/trilha/codigo', { method: 'POST', json: { exercicioId: it.id, codigo, tentativa: entrada?.rodada ?? 1, resultado: execucao } })); }
     catch (e) { setErro((e as Error).message); }
     setEnviando(false);
   };
@@ -158,7 +182,7 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
       if (e.key === 'Enter' && !e.shiftKey && !(alvo.tagName === 'TEXTAREA') && !alvo.closest('.cm-editor')) {
         if (alvo.tagName === 'BUTTON' && !digitando) return; // Enter num botão já aciona o botão
         e.preventDefault();
-        if (mostrarFeedback) { if (tentarDeNovo) setTentandoDeNovo(c!.tentativa); else avancar(); }
+        if (mostrarFeedback) { if (!concluindo) avancar(); }
         else if (it.tipo !== 'codigo' && it.tipo !== 'cartao') verificar();
         return;
       }
@@ -167,35 +191,52 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
       if (it.tipo === 'cartao') { if (e.key === ' ') { e.preventDefault(); setVirado(true); } if (virado && (e.key === '1' || e.key === '2')) enviar({ lembrou: e.key === '2' }); }
       if ((e.key === 'h' || e.key === 'H') && permiteDica && respondendo) setDicas(d => Math.min(it.dicas.length, d + 1));
       if ((e.key === 'n' || e.key === 'N') && it.tipo !== 'cartao' && !offline) setTutor(true);
+      if ((e.key === 'p' || e.key === 'P') && respondendo && it.tipo !== 'cartao') pular();
     };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k);
-  }, [it, c, mostrarFeedback, respondendo, tentarDeNovo, avancar, verificar, enviar, virado, permiteDica, tutor]);
+  }, [it, c, mostrarFeedback, respondendo, avancar, verificar, enviar, virado, permiteDica, tutor, pular, concluindo]);
 
-  const progresso = (idx + (c?.final ? 1 : 0)) / Math.max(1, itens.length);
-  const vida = chefao ? 1 - acertos / Math.max(1, itens.length) : 0;
+  const progresso = progressoFila(fila);
+  const vida = chefao ? 1 - fila.acertos / Math.max(1, itens.length) : 0;
+  const restantes = new Set(fila.pendentes.map(p => p.slot)).size;
+  const ultimaDaFila = !!c && (c.correto !== false || chefao) && fila.pendentes.length === 1;
   const corItem = it ? cor(it.materia) : 'var(--color-accent)';
 
+  // o que o aluno respondeu, em texto, para o feedback
+  const marcada = (c as (Correcao & { marcada?: unknown }) | undefined)?.marcada as Record<string, unknown> | undefined;
+  const suaResposta = !it || !marcada ? null
+    : 'indice' in marcada ? it.alternativas?.[marcada.indice as number] ?? null
+      : 'valor' in marcada ? String(marcada.valor)
+        : 'ordem' in marcada ? (marcada.ordem as string[]).join(' → ')
+          : null;
+  const errou = c?.correto === false;
+
   const rodape = !it ? null : mostrarFeedback ? (
-    <motion.div role="status" aria-live="polite" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.25 }} className="folha" data-tipo={c!.correto ? 'ok' : tentarDeNovo ? 'dica' : 'erro'}>
+    <motion.div role="status" aria-live="polite" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.2 }} className="folha" data-tipo={c!.correto ? 'ok' : 'erro'}
+      style={{ borderTop: `4px solid ${c!.correto ? 'var(--ok-forte)' : c!.correto === false ? 'var(--erro)' : 'var(--line)'}` }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <span style={{ display: 'grid', placeItems: 'center', width: 32, height: 32, borderRadius: '50%', background: c!.correto ? 'var(--ok-forte)' : tentarDeNovo ? 'var(--xp)' : 'var(--erro)', color: '#fff', flex: 'none' }}><Icon name={c!.correto ? 'check' : tentarDeNovo ? 'lightbulb' : 'x'} size={18} /></span>
-        <strong style={{ fontSize: 18, flex: 1 }}>{c!.correto ? (combo >= 3 ? `Correto! Combo ×${combo}` : 'Correto!') : tentarDeNovo ? 'Quase! Tente de novo' : 'Não foi desta vez'}</strong>
+        <span style={{ display: 'grid', placeItems: 'center', width: 36, height: 36, borderRadius: '50%', background: c!.correto ? 'var(--ok-forte)' : c!.correto === false ? 'var(--erro)' : 'var(--color-muted)', color: '#fff', flex: 'none' }}><Icon name={c!.correto ? 'check' : c!.correto === false ? 'x' : 'skip-forward'} size={20} /></span>
+        <strong style={{ fontSize: 20, flex: 1, color: c!.correto ? 'var(--ok-forte)' : c!.correto === false ? 'var(--erro)' : undefined }}>
+          {c!.correto ? (combo >= 3 && !repeticao ? `Correto! Combo ×${combo}` : 'Correto!') : c!.correto === false ? 'Resposta errada' : 'Dispensada'}
+        </strong>
         {c!.xp > 0 && <span className="pilula" style={{ background: 'color-mix(in srgb, var(--xp) 20%, transparent)', color: 'var(--xp-texto)' }}>+{c!.xp} XP</span>}
       </div>
-      {tentarDeNovo && c!.erroComum && <p style={{ margin: 0, fontSize: 14 }}>Parece que você {c!.erroComum}.</p>}
-      {tentarDeNovo && it.dicas[c!.tentativa - 1] && <p style={{ margin: 0, fontSize: 15 }}><strong>Dica {c!.tentativa}:</strong> {it.dicas[c!.tentativa - 1]}</p>}
-      {!tentarDeNovo && !c!.correto && c!.certa && <p style={{ margin: 0, fontSize: 15 }}>Resposta: <strong>{c!.certa}</strong></p>}
-      {!tentarDeNovo && it.audio && <p style={{ margin: 0, fontSize: 14 }} lang="en"><strong lang="pt-BR">Transcrição:</strong> “{it.audio}” <button className="btn btn-ghost" style={{ minHeight: 32, paddingInline: 6 }} onClick={() => ouvirIngles(it.audio!)}><Icon name="volume" size={14} />Ouvir de novo</button></p>}
+      {errou && suaResposta && it.tipo !== 'escolha' && <p style={{ margin: 0, fontSize: 15 }}>Você respondeu: <strong style={{ color: 'var(--erro)', textDecoration: 'line-through' }}>{suaResposta}</strong></p>}
+      {errou && it.tipo === 'escolha' && suaResposta && <p style={{ margin: 0, fontSize: 15, display: 'flex', gap: 6, alignItems: 'baseline' }}>Você marcou: <span style={{ color: 'var(--erro)', fontWeight: 700 }}><Markdown>{suaResposta}</Markdown></span></p>}
+      {errou && c!.certa && <p style={{ margin: 0, fontSize: 15, display: 'flex', gap: 6, alignItems: 'baseline', flexWrap: 'wrap' }}>Resposta correta: <span style={{ color: 'var(--ok-forte)', fontWeight: 800 }}><Markdown>{c!.certa}</Markdown></span></p>}
+      {errou && c!.erroComum && <p style={{ margin: 0, fontSize: 14 }}>Parece que você {c!.erroComum}.</p>}
+      {it.audio && <p style={{ margin: 0, fontSize: 14 }} lang="en"><strong lang="pt-BR">Transcrição:</strong> “{it.audio}” <button className="btn btn-ghost" style={{ minHeight: 32, paddingInline: 6 }} onClick={() => ouvirIngles(it.audio!)}><Icon name="volume" size={14} />Ouvir de novo</button></p>}
       {it.tipo === 'falar' && fala && <p style={{ margin: 0, fontSize: 14 }}><strong>Você disse:</strong> <span lang="en">“{fala}”</span></p>}
-      {!tentarDeNovo && c!.explicacao && <Markdown className="md-feedback" ingles={false}>{c!.explicacao}</Markdown>}
+      {c!.explicacao && it.tipo !== 'cartao' && <div><strong style={{ fontSize: 14 }}>Por quê:</strong><Markdown className="md-feedback" ingles={false}>{c!.explicacao}</Markdown></div>}
       {c!.feedbackIA && <FeedbackDissertativa f={c!.feedbackIA} />}
+      {errou && !chefao && <p className="text-muted" style={{ margin: 0, fontSize: 13, display: 'flex', gap: 6, alignItems: 'center' }}><Icon name="rotate-ccw" size={14} />Essa questão volta no fim da fila{it.gerado ? ', com números novos' : ''}.</p>}
       <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', fontSize: 13 }}>
         {!chefao && !offline && <button className="btn btn-ghost" onClick={() => setTutor(true)} style={{ paddingInline: 4 }}><Icon name="lightbulb" size={14} />Não entendi</button>}
         {!offline && <button className="btn btn-ghost" onClick={reportar} style={{ paddingInline: 4 }}><Icon name="flag" size={14} />Reportar erro</button>}
       </div>
-      {tentarDeNovo
-        ? <button className="btn-principal" style={{ ['--cor' as string]: 'var(--xp)' }} onClick={() => setTentandoDeNovo(c!.tentativa)} autoFocus>TENTAR DE NOVO</button>
-        : <button className="btn-principal" style={{ ['--cor' as string]: c!.correto ? 'var(--ok-forte)' : corItem }} onClick={() => avancar()} disabled={concluindo} autoFocus>{concluindo ? 'Fechando…' : idx + 1 < itens.length ? 'CONTINUAR' : 'VER RESULTADO'}</button>}
+      <button className="btn-principal" style={{ ['--cor' as string]: c!.correto ? 'var(--ok-forte)' : corItem }} onClick={avancar} disabled={concluindo} autoFocus>
+        {concluindo ? 'Fechando…' : ultimaDaFila ? 'VER RESULTADO' : 'PRÓXIMA'}
+      </button>
     </motion.div>
   ) : it.tipo === 'codigo' ? (
     <div style={{ display: 'flex', gap: 8 }}>
@@ -219,7 +260,12 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
         <div className="bar" style={{ flex: 1, height: 10 }} role="progressbar" aria-valuenow={Math.round(progresso * 100)} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso da sessão">
           <motion.div animate={{ width: `${progresso * 100}%` }} transition={{ duration: 0.4 }} style={{ background: corItem }} />
         </div>
-        <span className="tnum text-muted" style={{ fontSize: 13, fontWeight: 700 }}>{Math.min(idx + 1, itens.length)}/{itens.length}</span>
+        <span className="tnum" style={{ display: 'flex', gap: 10, fontSize: 13, fontWeight: 700 }} aria-label={`${restantes} restantes, ${fila.acertos} acertos, ${fila.erros} erros, ${fila.puladas} puladas`}>
+          <span className="text-muted" title="Restantes">{restantes} rest.</span>
+          <span title="Acertos" style={{ color: 'var(--ok-forte)', display: 'inline-flex', alignItems: 'center', gap: 2 }}><Icon name="check" size={14} />{fila.acertos}</span>
+          <span title="Erros" style={{ color: 'var(--erro)', display: 'inline-flex', alignItems: 'center', gap: 2 }}><Icon name="x" size={14} />{fila.erros}</span>
+          <span title="Puladas" className="text-muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}><Icon name="skip-forward" size={14} />{fila.puladas}</span>
+        </span>
         <AnimatePresence>{combo >= 3 && <motion.span key={combo} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: [1.15, 1], opacity: 1 }} exit={{ opacity: 0 }} className="pilula" style={{ background: 'color-mix(in srgb, var(--xp) 22%, transparent)', color: 'var(--xp-texto)' }}>combo ×{combo}</motion.span>}</AnimatePresence>
       </>}>
       {titulo && <p className="text-muted" style={{ margin: 0, fontSize: 13, fontWeight: 600 }}>{titulo}</p>}
@@ -229,14 +275,15 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
           <div style={{ flex: 1 }}><strong style={{ fontSize: 14 }}>Chefão · {sessao.modulo?.titulo}</strong>
             <div className="bar" style={{ height: 10, marginTop: 6 }} aria-label={`Vida do chefão: ${Math.round(vida * 100)}%`}><motion.div animate={{ width: `${vida * 100}%` }} transition={{ duration: 0.5 }} style={{ background: 'var(--erro)' }} /></div>
           </div>
-          <span className="tnum" style={{ fontWeight: 800 }}>{acertos}/{itens.length}</span>
+          <span className="tnum" style={{ fontWeight: 800 }}>{fila.acertos}/{itens.length}</span>
         </div>
       )}
       {it && (
         <AnimatePresence mode="wait">
-          <motion.section key={it.slot} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.2 }} style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 14, ['--cor' as string]: corItem }}>
+          <motion.section key={chave} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.2 }} style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 14, ['--cor' as string]: corItem }}>
             <AnimatePresence>{xpFlut && <motion.span key={xpFlut.k} initial={{ y: 0, opacity: 1 }} animate={{ y: -36, opacity: 0 }} transition={{ duration: 0.6 }} style={{ position: 'absolute', right: 0, top: -4, fontWeight: 800, color: 'var(--xp-texto)', zIndex: 2 }}>+{xpFlut.n} XP</motion.span>}</AnimatePresence>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              {repeticao && <span className="pilula" style={{ background: 'color-mix(in srgb, var(--erro) 14%, transparent)', color: 'var(--erro)' }}><Icon name="rotate-ccw" size={13} />De novo</span>}
               {it.revisao && <span className="pilula" style={{ background: 'var(--ice-100)', color: 'var(--ice)' }}><Icon name="rotate-ccw" size={13} />Revisão</span>}
               {it.gerado && <span className="pilula" style={{ background: 'var(--color-bg)' }} title="Números sorteados: cada tentativa traz números novos"><Icon name="shuffle" size={13} />Gerado</span>}
               <span className="pilula" style={{ background: 'var(--color-bg)' }}>{'●'.repeat(Math.min(5, it.dificuldade))}<span className="sr-only">dificuldade {it.dificuldade}</span></span>
@@ -247,13 +294,13 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
             ) : (
               <Markdown className="enunciado" ouvir={inglesItem && !it.audio}>{it.enunciado}</Markdown>
             )}
-            {it.audio && <Ouvir key={it.slot} texto={it.audio} />}
-            {it.tipo === 'falar' && it.frase && <Falar key={it.slot} frase={it.frase} valor={fala} setValor={setFala} travado={mostrarFeedback} onPular={() => enviar({ pular: true })} />}
+            {it.audio && <Ouvir key={chave} texto={it.audio} />}
+            {it.tipo === 'falar' && it.frase && <Falar key={chave} frase={it.frase} valor={fala} setValor={setFala} travado={mostrarFeedback} onPular={() => enviar({ pular: true })} />}
 
             {it.tipo === 'escolha' && (
               <div role="radiogroup" aria-label="Alternativas" className={it.alternativas!.every(a => a.length < 28) ? 'opcoes-2col' : ''} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {it.alternativas!.map((a, i) => {
-                  const final = c?.final, certaTexto = final ? c?.certa : null;
+                  const final = !!c, certaTexto = final ? c?.certa : null;
                   const estado = final && certaTexto === a ? 'certa' : final && sel === i && !c?.correto ? 'errada' : sel === i ? 'sel' : undefined;
                   return (
                     <button key={i} role="radio" aria-checked={sel === i} className="opcao" data-estado={estado} aria-disabled={mostrarFeedback} onClick={() => !mostrarFeedback && setSel(i)} lang={inglesItem ? 'en' : undefined}>
@@ -279,7 +326,7 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
                   <Icon name="camera" size={16} />{imagem ? 'Foto anexada ✓' : 'Foto do caderno'}
                   <input type="file" accept="image/*" capture="environment" hidden onChange={async e => { const f = e.target.files?.[0]; if (f) setImagem(await reduzirImagem(f)); }} />
                 </label>
-                {semIA && <div className="cartao" style={{ background: 'var(--warn-100)', borderColor: 'transparent' }}><span style={{ fontSize: 14 }}>{erro}</span><button className="btn btn-secondary" onClick={() => enviar({ pular: true })}>Pular este exercício</button></div>}
+                {semIA && <div className="cartao" style={{ background: 'var(--warn-100)', borderColor: 'transparent' }}><span style={{ fontSize: 14 }}>{erro}</span><button className="btn btn-secondary" onClick={() => enviar({ pular: true })}>Dispensar este exercício</button></div>}
               </div>
             )}
             {it.tipo === 'codigo' && (
@@ -307,6 +354,7 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
               <div style={{ display: 'flex', gap: 16, fontSize: 14 }}>
                 {permiteDica && dicasVistas < it.dicas.length && <button className="btn btn-ghost" style={{ paddingInline: 0 }} onClick={() => setDicas(d => d + 1)}><Icon name="lightbulb" size={16} />Dica <span className="tecla so-desktop">H</span></button>}
                 {!chefao && !offline && <button className="btn btn-ghost" style={{ paddingInline: 0 }} onClick={() => setTutor(true)}><Icon name="circle-help" size={16} />Não entendi <span className="tecla so-desktop">N</span></button>}
+                {fila.pendentes.length > 1 && <button className="btn btn-ghost" style={{ paddingInline: 0, marginLeft: 'auto' }} onClick={pular} title="Vai para o fim da fila, sem contar como erro"><Icon name="skip-forward" size={16} />Pular <span className="tecla so-desktop">P</span></button>}
               </div>
             )}
             {erro && !semIA && <p role="alert" style={{ margin: 0, padding: '8px 12px', borderRadius: 10, background: 'var(--warn-100)', color: 'var(--warn)', fontSize: 14 }}>{erro}</p>}
@@ -454,7 +502,7 @@ function Falar({ frase, valor, setValor, travado, onPular }: { frase: string; va
       ) : (
         <>
           <p className="text-muted" style={{ margin: 0, fontSize: 14 }}>Seu navegador não reconhece voz (funciona no Chrome e no Edge). Ouça o modelo, repita em voz alta e pule.</p>
-          <button className="btn btn-secondary" onClick={onPular} disabled={travado}>Pular este exercício</button>
+          <button className="btn btn-secondary" onClick={onPular} disabled={travado}>Dispensar este exercício</button>
         </>
       )}
       {erro && <p role="alert" style={{ margin: 0, fontSize: 14, color: 'var(--warn)' }}>{erro}</p>}

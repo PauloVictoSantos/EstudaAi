@@ -1,7 +1,7 @@
 'use client';
 // Modo offline da trilha (seção 6.8): pacote de lições no IndexedDB, correção local (o mesmo código do servidor)
 // e fila de sessões para sincronizar quando a internet voltar.
-import { avaliar, exercicioPublico, palavraPublica, type ExercicioPublico, type RespostaAluno } from '@/lib/trilha/publico';
+import { avaliar, exercicioPublico, palavraPublica, seedDaRodada, type ExercicioPublico, type RespostaAluno } from '@/lib/trilha/publico';
 import { bonusCombo, LIMIAR_LICAO, XP, xpExercicio } from '@/lib/gamificacao/regras';
 import type { ExercicioDoc, PalavraDoc } from '@/lib/trilha/db';
 
@@ -13,7 +13,7 @@ export interface PacoteOffline { versao: number; dia: string; licoes: LicaoOffli
 type ItemRun = { k: 'ex'; exercicioId: string; seedBase: number } | { k: 'palavra'; palavraId: string; nova: boolean };
 export interface ExecucaoLocal {
   clienteId: string; tipo: 'licao' | 'vocabulario'; ref: string | null; iniciadaEm: number; itens: ItemRun[];
-  respostas: { slot: number; resposta: unknown; dicas: number; em: number }[]; concluida: boolean; titulo: string;
+  respostas: { slot: number; resposta: unknown; dicas: number; em: number; rodada?: number }[]; concluida: boolean; titulo: string;
   /** a lição atingiu os 70% e foi apagada dos downloads (não baixar de novo até sincronizar) */
   licaoConcluida?: boolean;
 }
@@ -112,7 +112,10 @@ export function sincronizar() {
 export interface CorrecaoLocal { correto: boolean | null; final: boolean; tentativa: number; xp: number; combo: number; bonusCombo: number; explicacao: string | null; certa: string | null; erroComum: string | null }
 export interface MotorSessao {
   offline: boolean;
-  responder: (slot: number, resposta: unknown, dicas: number) => Promise<CorrecaoLocal>;
+  /** rodada 2+: a questão voltou na fila depois de um erro */
+  responder: (slot: number, resposta: unknown, dicas: number, rodada?: number) => Promise<CorrecaoLocal>;
+  /** Exercício a mostrar numa repetição (gerado volta com números novos). */
+  itemDaRodada?: (slot: number, rodada: number) => ExercicioPublico | null;
   concluir: () => Promise<Record<string, unknown> & { xp: number; acertos: number; total: number; precisao: number; minutos: number; tipo: string }>;
 }
 const uuid = () => (crypto.randomUUID?.() ?? 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = (Math.random() * 16) | 0; return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16); }));
@@ -141,8 +144,28 @@ export function sessaoLocal(p: PacoteOffline, alvo: { licaoId: string } | { voca
   let combo = 0;
   const motor: MotorSessao = {
     offline: true,
-    async responder(slot, resposta, dicasVistas) {
+    itemDaRodada(slot, rodada) {
+      const item = run.itens[slot];
+      if (item.k !== 'ex') return itensPub.find(i => i.slot === slot) ?? null;
+      return exercicioPublico(docs.get(item.exercicioId)!, slot, seedDaRodada(item.seedBase, rodada));
+    },
+    async responder(slot, resposta, dicasVistas, rodada = 1) {
       const item = run.itens[slot], st = estado.get(slot) ?? { tentativas: 0, final: false, correto: null, dicas: 0, xp: 0 };
+      if (rodada > 1) {
+        // repetição: só corrige (a nota da lição conta a 1ª rodada); acerto vale o XP de "com dica"
+        let correto: boolean | null, certa: string | null = null, erroComum: string | null = null, explicacao: string | null = null;
+        if (item.k === 'palavra') { const w = pals.get(item.palavraId)!; correto = !!(resposta as { lembrou?: boolean }).lembrou; certa = w.meaningPt; explicacao = `${w.meaningPt}. ${w.examplePt}`; }
+        else {
+          const av = avaliar(docs.get(item.exercicioId)!, seedDaRodada(item.seedBase, rodada), resposta as RespostaAluno);
+          if (!av || av.precisaIA) throw new Error('Resposta inválida para este tipo de exercício.');
+          ({ correto, certa, erroComum, explicacao } = av);
+        }
+        const xp = correto && item.k === 'ex' ? xpExercicio(1) : 0;
+        st.xp += xp; estado.set(slot, st);
+        run.respostas.push({ slot, resposta, dicas: 0, em: Date.now(), rodada });
+        await salvarExecucao(run);
+        return { correto, final: true, tentativa: st.tentativas + 1, xp, combo, bonusCombo: 0, explicacao, certa, erroComum: correto ? null : erroComum };
+      }
       if (st.final) throw new Error('Você já respondeu esta questão.');
       const tentativa = st.tentativas + 1;
       let correto: boolean | null, certa: string | null = null, erroComum: string | null = null, explicacao: string | null = null, final: boolean;
@@ -154,7 +177,7 @@ export function sessaoLocal(p: PacoteOffline, alvo: { licaoId: string } | { voca
         if (!av) throw new Error('Resposta inválida para este tipo de exercício.');
         if (av.precisaIA) throw new Error('Este exercício precisa de internet.');
         ({ correto, certa, erroComum, explicacao } = av);
-        final = correto !== false || tentativa >= 3;
+        final = true; // errou: mostra a resposta e a questão volta no fim da fila
       }
       const dicas = Math.max(dicasVistas, tentativa - 1);
       if (correto && tentativa === 1 && dicas === 0) combo++; else if (correto !== null) combo = 0;

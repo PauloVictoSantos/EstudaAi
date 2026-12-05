@@ -6,7 +6,7 @@ import { hashSeed } from '@/lib/geradores';
 import { rng } from '@/lib/geradores/util';
 import * as R from '@/lib/gamificacao/regras';
 import { avaliarConquistas, concederCristais, concederXP, incrementar, marcarDia, progredirMissao, type Ctx, type Novidades } from '@/lib/gamificacao/motor';
-import { avaliar, exercicioPublico, palavraPublica, type RespostaAluno } from './publico';
+import { avaliar, exercicioPublico, palavraPublica, seedDaRodada, type RespostaAluno } from './publico';
 import { agendar, novoItem, PALAVRAS_POR_DIA, TETO_DIA_RUIM, TETO_RETORNO, TETO_REVISAO, type Resultado } from './srs';
 import { MATERIA_IDS, MATERIAS, type Materia } from './materias';
 import type { ExecucaoDoc, ExercicioDoc, ItemExecucao, ItemRevisaoDoc, LicaoDoc, ModuloDoc, PalavraDoc } from './db';
@@ -189,16 +189,25 @@ export async function iniciarExecucao(x: Ctx, tipo: ExecucaoDoc['tipo'], ref: st
 
   if (!itens.length && tipo !== 'licao') throw new ErroTrilha('VAZIO', tipo === 'revisao' ? 'Nada para revisar hoje. 🎉' : 'Nada para fazer aqui agora.', 409);
   await c.execucoes.insertOne({ _id, userId: user._id, tipo, refId: ref, itens, dia: x.dia, iniciadaEm: x.agora, terminadaEm: null, combo: 0, maiorCombo: 0, diaRuim: !!o.diaRuim });
-  return { execucaoId: String(_id), tipo, licao: licao && licaoPublica(licao), modulo: modulo && { id: modulo._id, titulo: modulo.titulo, materia: modulo.materia }, itens: await publicarItens(x, itens) };
+  const pub = await publicarItens(x, itens);
+  return { execucaoId: String(_id), tipo, licao: licao && licaoPublica(licao), modulo: modulo && { id: modulo._id, titulo: modulo.titulo, materia: modulo.materia }, itens: pub.itens, correcaoLocal: pub.correcaoLocal };
 }
 
+/**
+ * Itens para a tela + o que o aparelho precisa para corrigir na hora (o mesmo `avaliar` do servidor e do modo offline):
+ * os exercícios com gabarito e a semente de cada slot. O servidor continua corrigindo de novo ao salvar (XP, revisão).
+ */
 async function publicarItens(x: Ctx, itens: ItemExecucao[]) {
   const exIds = itens.flatMap(i => (i.k === 'ex' ? [i.exercicioId] : [])), palIds = itens.flatMap(i => (i.k === 'palavra' ? [i.palavraId] : []));
   const [exs, pals] = await Promise.all([x.c.exercicios.find({ _id: { $in: exIds } }).toArray(), x.c.palavras.find({ _id: { $in: palIds } }).toArray()]);
-  return itens.flatMap((it, slot) => {
+  const publicos = itens.flatMap((it, slot) => {
     if (it.k === 'ex') { const e = exs.find(d => d._id === it.exercicioId); return e ? [exercicioPublico(e, slot, it.seedBase)] : []; }
     const p = pals.find(d => d._id === it.palavraId); return p ? [palavraPublica(p, slot, it.nova)] : [];
   });
+  return {
+    itens: publicos,
+    correcaoLocal: { sementes: itens.map(i => (i.k === 'ex' ? i.seedBase : 0)), exercicios: exs },
+  };
 }
 
 async function exercicioDaHabilidade(x: Ctx, habilidade: string, seed: number) {
@@ -229,15 +238,19 @@ async function carregar(x: Ctx, execucaoId: string) {
 const umaTentativa = (t: ExecucaoDoc['tipo']) => t === 'revisao' || t === 'chefao';
 
 export async function responder(x: Ctx, execucaoId: string, slot: number, resposta: RespostaAluno, dicasVistas: number, nov: Novidades,
-  corrigirIA?: (ex: ExercicioDoc, r: { texto?: string; imagem?: { data: Buffer; mime: string } }, tentativa: number) => Promise<{ correto: boolean; feedback: unknown }>): Promise<Correcao> {
+  corrigirIA?: (ex: ExercicioDoc, r: { texto?: string; imagem?: { data: Buffer; mime: string } }, tentativa: number) => Promise<{ correto: boolean; feedback: unknown }>,
+  rodada = 1): Promise<Correcao> {
   const { c, user } = x;
   const exec = await carregar(x, execucaoId);
   if (exec.terminadaEm) throw new ErroTrilha('TERMINADA', 'Esta sessão já terminou.', 409);
   const item = exec.itens[slot];
   if (!item) throw new ErroTrilha('INVALID_INPUT', 'Item inexistente.');
   const anteriores = await c.submissoes.find({ execucaoId: exec._id, slot }).sort({ tentativa: 1 }).toArray();
-  if (anteriores.some(s => s.final)) throw new ErroTrilha('JA_RESPONDIDA', 'Você já respondeu esta questão.', 409);
   const tentativa = anteriores.length + 1;
+  // Rodada 2+: a questão voltou no fim da fila depois de um erro. Só registra (e dá um pouco de XP se acertar):
+  // a nota da lição, o domínio e a agenda de revisão já foram decididos na 1ª rodada.
+  if (rodada > 1) return responderRepeticao(x, exec, slot, item, resposta, rodada, tentativa, anteriores, nov, corrigirIA);
+  if (anteriores.some(s => s.final)) throw new ErroTrilha('JA_RESPONDIDA', 'Você já respondeu esta questão.', 409);
 
   // ---- cartão de vocabulário ----
   if (item.k === 'palavra') {
@@ -271,7 +284,8 @@ export async function responder(x: Ctx, execucaoId: string, slot: number, respos
   if (av.tipoReal === 'codigo' && correto && anteriores.some(s => s.correto === false)) { await incrementar(x, 'codigoCorrigido'); await avaliarConquistas(x, 'codigo', nov); }
 
   const dicas = Math.max(dicasVistas, tentativa - 1);
-  const final = correto !== false || umaTentativa(exec.tipo) || tentativa >= 3;
+  // Toda resposta é final: errou, o aluno vê a resposta certa e a questão volta no fim da fila (rodada 2+).
+  const final = true;
   // combo: acertos seguidos de primeira
   let combo = exec.combo;
   if (correto && tentativa === 1 && dicas === 0) combo++; else if (correto !== null) combo = 0;
@@ -309,6 +323,38 @@ export async function responder(x: Ctx, execucaoId: string, slot: number, respos
 
   const explicacao = final || correto ? (g?.explicacao ?? ex.explicacao) : null;
   return { correto, final, tentativa, xp, combo, bonusCombo: bonus, explicacao, certa: final ? certa : null, erroComum, feedbackIA };
+}
+
+/** Questão repetida (voltou na fila). Não mexe em nota, domínio, revisão nem combo; acerto vale o XP de "com dica". */
+async function responderRepeticao(x: Ctx, exec: ExecucaoDoc, slot: number, item: ItemExecucao, resposta: RespostaAluno, rodada: number, tentativa: number,
+  anteriores: { repeticao?: number; final: boolean }[], nov: Novidades,
+  corrigirIA?: (ex: ExercicioDoc, r: { texto?: string; imagem?: { data: Buffer; mime: string } }, tentativa: number) => Promise<{ correto: boolean; feedback: unknown }>): Promise<Correcao> {
+  const { c, user } = x;
+  if (!anteriores.some(s => s.final)) throw new ErroTrilha('INVALID_INPUT', 'Responda a questão antes de repeti-la.');
+  if (anteriores.some(s => s.repeticao === rodada)) throw new ErroTrilha('JA_RESPONDIDA', 'Você já respondeu esta repetição.', 409);
+  const base = { _id: new ObjectId(), userId: user._id, execucaoId: exec._id, slot, contexto: exec.tipo, tentativa, dicas: 0, final: true, repeticao: rodada, criadaEm: x.agora, dia: x.dia };
+  if (item.k === 'palavra') {
+    if (!('lembrou' in resposta)) throw new ErroTrilha('INVALID_INPUT', 'Resposta inválida.');
+    const p = await c.palavras.findOne({ _id: item.palavraId });
+    await c.submissoes.insertOne({ ...base, exercicioId: null, palavraId: item.palavraId, resposta, params: null, correto: resposta.lembrou, xp: 0 });
+    return { correto: resposta.lembrou, final: true, tentativa, xp: 0, combo: exec.combo, bonusCombo: 0, explicacao: p ? `${p.meaningPt}. ${p.examplePt}` : null, certa: p?.meaningPt ?? null, erroComum: null };
+  }
+  const ex = await c.exercicios.findOne({ _id: item.exercicioId });
+  if (!ex) throw new ErroTrilha('NOT_FOUND', 'Exercício não encontrado.', 404);
+  const seed = seedDaRodada(item.seedBase, rodada);
+  const av = avaliar(ex, seed, resposta);
+  if (!av) throw new ErroTrilha('INVALID_INPUT', 'Resposta inválida para este tipo de exercício.');
+  let correto = av.correto, feedbackIA: unknown;
+  if (av.precisaIA && 'texto' in resposta) {
+    if (!corrigirIA) throw new ErroTrilha('SEM_IA', 'Correção por IA indisponível.');
+    const img = resposta.imagem ? { data: Buffer.from(resposta.imagem.base64, 'base64'), mime: resposta.imagem.mime } : undefined;
+    const r = await corrigirIA(ex, { texto: resposta.texto || undefined, imagem: img }, tentativa);
+    correto = r.correto; feedbackIA = r.feedback;
+  }
+  let xp = 0;
+  if (correto && exec.tipo !== 'chefao') xp = await concederXP(x, { quantia: R.xpExercicio(1), motivo: 'exercicio', fonteTipo: 'submissao', fonteId: `${exec._id}:${slot}:r${rodada}`, materia: ex.materia }, nov);
+  await c.submissoes.insertOne({ ...base, exercicioId: ex._id, resposta: 'imagem' in resposta ? { texto: resposta.texto, imagem: true } : resposta, params: ex.tipo === 'gerado' ? { seed } : null, correto: correto ?? false, xp, feedbackIA });
+  return { correto, final: true, tentativa, xp, combo: exec.combo, bonusCombo: 0, explicacao: av.explicacao, certa: av.certa, erroComum: av.erroComum, feedbackIA };
 }
 
 /** Atualiza (ou cria) o item da fila de revisão e as coroas da habilidade. */
@@ -361,7 +407,8 @@ export async function concluir(x: Ctx, execucaoId: string, nov: Novidades) {
   const { c, user } = x;
   const exec = await carregar(x, execucaoId);
   const subs = await c.submissoes.find({ execucaoId: exec._id }).toArray();
-  const finais = exec.itens.map((_, slot) => subs.filter(s => s.slot === slot).sort((a, b) => b.tentativa - a.tentativa)[0]).filter(Boolean);
+  // a nota conta a 1ª rodada; as repetições (questão que voltou na fila) só valem XP
+  const finais = exec.itens.map((_, slot) => subs.filter(s => s.slot === slot && !s.repeticao).sort((a, b) => b.tentativa - a.tentativa)[0]).filter(Boolean);
   const avaliadas = finais.filter(s => !(s.resposta && typeof s.resposta === 'object' && 'pular' in s.resposta));
   const acertos = avaliadas.filter(s => s.correto && s.tentativa <= 2).length;
   const primeira = avaliadas.filter(s => s.correto && s.tentativa === 1 && s.dicas === 0).length;

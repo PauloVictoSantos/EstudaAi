@@ -60,10 +60,10 @@ export const ExecucaoOffline = z.object({
   ref: z.string().max(60).nullable(),
   iniciadaEm: z.number(),
   itens: z.array(Item).min(1).max(60),
-  respostas: z.array(z.object({ slot: z.number().int().min(0).max(59), resposta: z.unknown(), dicas: z.number().int().min(0).max(5).default(0), em: z.number() })).max(200),
+  respostas: z.array(z.object({ slot: z.number().int().min(0).max(59), resposta: z.unknown(), dicas: z.number().int().min(0).max(5).default(0), em: z.number(), rodada: z.number().int().min(1).max(50).default(1) })).max(400),
   concluida: z.boolean(),
 });
-export type ExecucaoOffline = z.infer<typeof ExecucaoOffline>;
+export type ExecucaoOffline = z.input<typeof ExecucaoOffline>;
 
 /** Datas do aparelho: nunca no futuro nem mais velhas que 30 dias. */
 const data = (ms: number) => new Date(Math.min(Date.now(), Math.max(Date.now() - 30 * 864e5, ms)));
@@ -85,7 +85,7 @@ export async function importarExecucao(user: UserDoc, run: ExecucaoOffline, nov:
   let aceitas = 0, ultima = run.iniciadaEm;
   for (const r of [...run.respostas].sort((a, b) => a.em - b.em)) {
     try {
-      await responder(await criarCtx(user, data(r.em)), String(_id), r.slot, r.resposta as never, r.dicas, nov);
+      await responder(await criarCtx(user, data(r.em)), String(_id), r.slot, r.resposta as never, r.dicas ?? 0, nov, undefined, r.rodada ?? 1);
       aceitas++; ultima = Math.max(ultima, r.em);
     } catch (e) { if (!(e instanceof ErroTrilha)) throw e; } // resposta repetida ou inválida: ignora
   }
