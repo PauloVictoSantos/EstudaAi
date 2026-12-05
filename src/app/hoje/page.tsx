@@ -7,8 +7,9 @@ import { AppShell, api, Chama } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
 import { item, Stagger } from '@/components/motion';
 import { celebrar, type Novidades } from '@/components/trilha/Celebracoes';
+import { MATERIA_IDS, MATERIAS, type Materia } from '@/lib/trilha/materias';
 
-interface Cartao { id: string; tipo: string; materia: 'mat' | 'por' | 'prog' | 'ing' | null; titulo: string; subtitulo: string; minutos: number; xp: number; href: string; feito: boolean; itens?: number }
+interface Cartao { id: string; tipo: string; materia: Materia | null; titulo: string; subtitulo: string; minutos: number; xp: number; href: string; feito: boolean; itens?: number }
 interface Missao { id: string; titulo: string; alvo: number; xp: number; cristais: number; progresso: number; feita: boolean; semanal: boolean }
 interface Hoje {
   saudacao: string; nome: string | null; dia: string; diaRuim: boolean; ausente: number; folgaConteudo: Record<string, number>;
@@ -16,9 +17,9 @@ interface Hoje {
   jogo: { seq: number; corChama: string; protetores: number; cristais: number; nivel: { nivel: number; pct: number; titulo: string }; meta: { xp: number; alvo: number; cumprida: boolean };
     semana: { dia: string; conta: boolean; tipo: string; meta: boolean; futuro: boolean; hoje: boolean }[]; liga: { atual: string | null; dias: number; proxima: { nome: string; faltam: number } | null }; missoes: Missao[]; novidades: Novidades };
 }
-const COR: Record<string, string> = { mat: 'var(--mat)', por: 'var(--por)', prog: 'var(--prog)', ing: 'var(--ing)' };
+const COR = Object.fromEntries(MATERIA_IDS.map(m => [m, `var(--${m})`])) as Record<string, string>;
 const ICONE: Record<string, string> = { revisao: 'rotate-ccw', licao: 'book-open', ingles: 'message-circle', vocabulario: 'languages', chefao: 'swords' };
-const NOMES: Record<string, string> = { mat: 'Matemática', por: 'Português', prog: 'Programação', ing: 'Inglês' };
+const NOMES = Object.fromEntries(MATERIA_IDS.map(m => [m, MATERIAS[m].nome])) as Record<string, string>;
 
 export default function HojePage() {
   const [h, setH] = useState<Hoje | null>(null), [erro, setErro] = useState('');

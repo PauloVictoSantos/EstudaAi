@@ -2,13 +2,18 @@
 // offline no navegador: a correção sem internet é exatamente a mesma do servidor.
 import { gerar } from '@/lib/geradores';
 import { rng } from '@/lib/geradores/util';
-import { corrigirFala, corrigirLacuna, corrigirNumerica, corrigirOrdenar } from './correcao';
-import type { Materia } from './materias';
+import { corrigirFala, corrigirLacuna, corrigirNumerica, corrigirOrdenar, corrigirPares } from './correcao';
+import { idiomaDe, type Materia } from './materias';
 import type { ExercicioDoc, PalavraDoc } from './db';
+import type { ImagemBloco } from './explicacao';
 
 export interface ExercicioPublico {
-  slot: number; id: string; tipo: 'escolha' | 'numerica' | 'lacuna' | 'ordenar' | 'dissertativa' | 'codigo' | 'cartao' | 'falar';
+  slot: number; id: string; tipo: 'escolha' | 'numerica' | 'lacuna' | 'ordenar' | 'dissertativa' | 'codigo' | 'cartao' | 'falar' | 'pares';
   audio?: string; frase?: string;
+  /** áudio gravado (senão a voz do navegador lê `audio`), imagem do enunciado e imagens das alternativas */
+  audioUrl?: string; imagem?: ImagemBloco; imagens?: ImagemBloco[];
+  /** associar pares: esquerda na ordem do arquivo, direita embaralhada */
+  pares?: { esquerda: string[]; direita: string[] };
   materia: Materia; habilidade: string; dificuldade: number; enunciado: string; alternativas?: string[]; blocos?: string[];
   dicas: string[]; linguagem?: string; codigoInicial?: string; testesVisiveis?: string; testesOcultos?: string; gerado: boolean; revisao: boolean;
   palavra?: { word: string; pos: string; exampleEn: string; meaningPt: string; examplePt: string; nova: boolean };
@@ -16,7 +21,7 @@ export interface ExercicioPublico {
 
 export type RespostaAluno =
   | { indice: number } | { valor: string } | { texto: string; imagem?: { base64: string; mime: string } } | { ordem: string[] }
-  | { codigo: string; resultado: { testes: { ok: boolean }[]; erro?: unknown; tempoEsgotado?: boolean } } | { lembrou: boolean } | { pular: true };
+  | { pares: string[] } | { codigo: string; resultado: { testes: { ok: boolean }[]; erro?: unknown; tempoEsgotado?: boolean } } | { lembrou: boolean } | { pular: true };
 
 /** Semente de uma repetição: a 1ª rodada usa a semente original; ao voltar na fila, um exercício gerado traz números novos. */
 export const seedDaRodada = (seedBase: number, rodada = 1) => (rodada <= 1 ? seedBase : (seedBase + rodada * 7919) % 2147483647);
@@ -40,7 +45,8 @@ export function exercicioPublico(ex: ExercicioDoc, slot: number, seed: number): 
   return {
     ...base, tipo: ex.tipo as ExercicioPublico['tipo'], enunciado: ex.publico.enunciado ?? '', alternativas: ex.publico.alternativas,
     blocos: ex.tipo === 'ordenar' ? embaralharBlocos(ex.gabarito.blocos!, seed) : undefined, dicas: ex.publico.dicas,
-    audio: ex.publico.audio, frase: ex.publico.frase,
+    audio: ex.publico.audio, frase: ex.publico.frase, audioUrl: ex.publico.audio_url, imagem: ex.publico.imagem, imagens: ex.publico.imagens,
+    pares: ex.tipo === 'pares' ? { esquerda: ex.gabarito.pares!.map(p => p[0]), direita: embaralharBlocos(ex.gabarito.pares!.map(p => p[1]), seed) } : undefined,
     linguagem: ex.publico.linguagem, codigoInicial: ex.publico.codigo_inicial, testesVisiveis: ex.publico.testes_visiveis,
     // App pessoal: os testes ocultos rodam no navegador (seção 10.4). Num app multiusuário, rode-os no servidor.
     testesOcultos: ex.publico.testes_ocultos,
@@ -71,11 +77,14 @@ export function avaliar(ex: ExercicioDoc, seed: number, resposta: RespostaAluno)
     r.correto = corrigirNumerica(resposta.valor, gab, g?.tolerancia ?? ex.gabarito.tolerancia ?? 0.001);
     r.certa = typeof gab === 'number' ? gab.toLocaleString('pt-BR', { maximumFractionDigits: 4 }) : gab;
   } else if (tipoReal === 'lacuna' && 'valor' in resposta) {
-    r.correto = corrigirLacuna(resposta.valor, ex.gabarito.respostas!, ex.materia === 'ing' ? 'en' : 'pt');
+    r.correto = corrigirLacuna(resposta.valor, ex.gabarito.respostas!, idiomaDe(ex.materia));
     r.certa = ex.gabarito.respostas![0];
   } else if (tipoReal === 'ordenar' && 'ordem' in resposta) {
     r.correto = corrigirOrdenar(resposta.ordem, ex.gabarito.blocos!);
     r.certa = ex.gabarito.blocos!.join(' → ');
+  } else if (tipoReal === 'pares' && 'pares' in resposta) {
+    r.correto = corrigirPares(resposta.pares, ex.gabarito.pares!);
+    r.certa = ex.gabarito.pares!.map(([a, b]) => `${a} = ${b}`).join(' · ');
   } else if (tipoReal === 'falar' && 'valor' in resposta) {
     r.correto = corrigirFala(resposta.valor, ex.publico.frase ?? '').ok;
     r.certa = ex.publico.frase ?? null;

@@ -27,15 +27,16 @@ export async function sincronizar(mods: ModuloCarregado[], licoes: LicaoCarregad
     await c.licoes.updateOne({ _id: l.fm.id }, { $set: {
       moduloId: mod.id, materia: mod.materia, ano: mod.ano, posicao: Number(l.fm.id.split('-')[3]), titulo: l.fm.titulo, objetivos: l.fm.objetivos, porQueImporta: l.porQueImporta,
       explicacao: l.explicacao, exemplo: l.exemplo, resumo: l.resumo, minutos: l.fm.minutos, habilidades: l.fm.habilidades, bncc: l.fm.bncc ?? [], cefr: l.fm.cefr ?? null,
-      fonte: l.fm.fonte ?? null, licenca: l.fm.licenca ?? null, icone: l.fm.icone ?? null, status: 'publicado', hash: l.hash, atualizadoEm: agora,
+      fonte: l.fm.fonte ?? null, licenca: l.fm.licenca ?? null, icone: l.fm.icone ?? null, blocos: l.blocos, status: 'publicado', hash: l.hash, atualizadoEm: agora,
     } }, { upsert: true });
     const ids = l.exercicios.map(e => e.id);
     for (const [i, e] of l.exercicios.entries()) {
       const doc: Omit<ExercicioDoc, '_id' | 'flagged'> = {
         licaoId: l.fm.id, moduloId: mod.id, materia: mod.materia, habilidade: e.gerador ? e.habilidade || GERADORES[e.gerador].habilidade : e.habilidade, tipo: e.tipo,
         dificuldade: e.dificuldade, revisao: !!e.revisao, posicao: i + 1,
-        publico: { enunciado: e.enunciado, audio: e.audio, frase: e.frase, alternativas: e.alternativas, gerador: e.gerador, params: e.params, linguagem: e.linguagem, codigo_inicial: e.codigo_inicial, testes_visiveis: e.testes_visiveis, testes_ocultos: e.testes_ocultos, dicas: e.dicas ?? [] },
-        gabarito: { correta: e.correta, erros: e.erro_de_cada_alternativa, resposta: e.resposta, tolerancia: e.tolerancia, respostas: e.respostas, blocos: e.blocos, referencia: e.resposta_referencia, solucao: e.solucao_referencia },
+        publico: { enunciado: e.enunciado, audio: e.audio, frase: e.frase, alternativas: e.alternativas, gerador: e.gerador, params: e.params, linguagem: e.linguagem, codigo_inicial: e.codigo_inicial, testes_visiveis: e.testes_visiveis, testes_ocultos: e.testes_ocultos, dicas: e.dicas ?? [],
+          imagem: e.imagem as ExercicioDoc['publico']['imagem'], imagens: e.imagens as ExercicioDoc['publico']['imagens'], audio_url: e.audio_url },
+        gabarito: { correta: e.correta, erros: e.erro_de_cada_alternativa, resposta: typeof e.resposta === 'boolean' ? undefined : e.resposta, tolerancia: e.tolerancia, respostas: e.respostas, blocos: e.blocos, referencia: e.resposta_referencia, solucao: e.solucao_referencia, pares: e.pares },
         explicacao: e.explicacao ?? null, status: 'publicado',
       };
       await c.exercicios.updateOne({ _id: e.id }, { $set: doc, $setOnInsert: { flagged: false } }, { upsert: true });

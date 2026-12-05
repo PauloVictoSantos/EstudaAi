@@ -22,15 +22,22 @@ export function corrigirNumerica(resposta: string, gabarito: number | string, to
 }
 
 /** Português: acentos contam, maiúsculas não. Inglês: ignora maiúsculas e normaliza apóstrofos. */
-export function normalizarLacuna(s: string, idioma: 'pt' | 'en') {
-  let t = s.normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase(idioma === 'pt' ? 'pt-BR' : 'en');
-  if (idioma === 'en') t = t.replace(/[’‘`´]/g, "'");
+export type IdiomaCorrecao = 'pt' | 'en' | 'es' | 'fr';
+const LOCALE: Record<IdiomaCorrecao, string> = { pt: 'pt-BR', en: 'en', es: 'es', fr: 'fr' };
+export function normalizarLacuna(s: string, idioma: IdiomaCorrecao) {
+  let t = s.normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase(LOCALE[idioma]);
+  if (idioma !== 'pt') t = t.replace(/[’‘`´]/g, "'");
+  if (idioma === 'es') t = t.replace(/^[¡¿]+/, '');
   return t.replace(/[.!?]+$/, '');
 }
-export function corrigirLacuna(resposta: string, aceitas: string[], idioma: 'pt' | 'en') {
+export function corrigirLacuna(resposta: string, aceitas: string[], idioma: IdiomaCorrecao) {
   const r = normalizarLacuna(resposta, idioma);
   return aceitas.some(a => normalizarLacuna(a, idioma) === r);
 }
+
+/** Associar pares: para cada item da esquerda (na ordem do gabarito), o item da direita escolhido. */
+export const corrigirPares = (escolhidos: string[], pares: [string, string][]) =>
+  escolhidos.length === pares.length && pares.every(([, dir], i) => escolhidos[i] === dir);
 
 export const corrigirOrdenar = (resposta: string[], certa: string[]) =>
   resposta.length === certa.length && resposta.every((x, i) => x === certa[i]);

@@ -15,9 +15,10 @@ import {
   type ConfigOffline, type ExecucaoLocal, type LicaoOffline, type MateriaId, type MotorSessao, type PacoteOffline,
 } from '@/lib/offline-trilha';
 import { preaquecer } from '@/lib/execucao/cliente';
+import { MATERIA_IDS, MATERIAS } from '@/lib/trilha/materias';
 
-const NOME: Record<MateriaId, string> = { mat: 'Matemática', por: 'Português', prog: 'Programação', ing: 'Inglês' };
-const ORDEM: MateriaId[] = ['ing', 'prog', 'mat', 'por'];
+const NOME = Object.fromEntries(MATERIA_IDS.map(m => [m, MATERIAS[m].nome])) as Record<MateriaId, string>;
+const ORDEM: MateriaId[] = [...MATERIA_IDS];
 
 export default function OfflinePage() {
   const [online, setOnline] = useState(true);

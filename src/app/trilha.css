@@ -2,6 +2,7 @@
 :root {
   /* cores por matéria: contraste ≥ 4,5:1 com texto branco no modo claro */
   --mat: #2563eb; --por: #e11d48; --prog: #7c3aed; --ing: #0f766e;
+  --esp: #b45309; --fra: #4338ca; --bio: #4d7c0f; --fis: #0369a1; --qui: #be185d; --ling: #0f766e;
   --ok-forte: #15803d; --erro: #dc2626; --xp: #f59e0b; --xp-texto: #b45309; --fogo: #f97316; --fogo-texto: #c2410c; --cristal: #c026d3;
   --texto-sobre-materia: #ffffff;
   --radius-card: 16px; --radius-btn: 12px;
@@ -10,6 +11,7 @@
 }
 [data-theme=dark] {
   --mat: #60a5fa; --por: #fb7185; --prog: #a78bfa; --ing: #2dd4bf;
+  --esp: #fbbf24; --fra: #818cf8; --bio: #a3e635; --fis: #38bdf8; --qui: #f472b6; --ling: #2dd4bf;
   --ok-forte: #4ade80; --erro: #f87171; --xp-texto: #fbbf24; --fogo-texto: #fb923c; --cristal: #e879f9;
   --texto-sobre-materia: #0b1020;
 }

@@ -6,15 +6,16 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AppShell, api } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
+import { isMateria, MATERIA_IDS, MATERIAS, type Materia } from '@/lib/trilha/materias';
 import { Tabs, Toast } from '@/components/motion';
 import { LessonNode, type EstadoNoLicao } from '@/components/trilha/LessonNode';
 import { Coroas } from '@/components/trilha/Resumo';
 
-type M = 'mat' | 'por' | 'prog' | 'ing';
+type M = Materia;
 interface Licao { id: string | null; posicao: number; titulo: string; icone: string; etapas: number; status: 'bloqueada' | 'disponivel' | 'concluida' | 'dominada' | 'em_producao'; atual: boolean; rachada: boolean; coroas: number; minutos: number; precisao: number | null }
 interface Modulo { id: string; ano: number; posicao: number; titulo: string; descricao: string | null; projeto: string | null; cenario: string | null; liberado: boolean; licoes: Licao[]; concluidas: number; total: number; publicadas: number; chefao: { status: 'bloqueado' | 'disponivel' | 'vencido' | 'amanha'; estrelas: number }; habilidades: { id: string; nome: string; coroas: number }[] }
-const NOME: Record<M, string> = { mat: 'Matemática', por: 'Português', prog: 'Programação', ing: 'Inglês' };
-const ICONE: Record<M, string> = { mat: 'sigma', por: 'type', prog: 'code', ing: 'languages' };
+const NOME = Object.fromEntries(MATERIA_IDS.map(m => [m, MATERIAS[m].nome])) as Record<M, string>;
+const ICONE = Object.fromEntries(MATERIA_IDS.map(m => [m, MATERIAS[m].icone])) as Record<M, string>;
 const DESC: Record<Licao['status'], string> = { bloqueada: 'bloqueada', disponivel: 'disponível', concluida: 'concluída', dominada: 'dominada', em_producao: 'em produção' };
 
 const MSG_BLOQUEADA = 'Conclua a lição anterior para desbloquear';
@@ -106,7 +107,7 @@ function Detalhe({ md, m }: { md: Modulo; m: M }) {
 
 function TrilhaConteudo() {
   const busca = useSearchParams(), router = useRouter();
-  const m = (['mat', 'por', 'prog', 'ing'].includes(busca.get('m') ?? '') ? busca.get('m') : 'mat') as M;
+  const m = (isMateria(busca.get('m')) ? busca.get('m') : 'mat') as M;
   const [dados, setDados] = useState<Record<M, Modulo[]> | null>(null), [livre, setLivre] = useState(false), [maratona, setMaratona] = useState(false);
   const [sel, setSel] = useState<string | null>(null);
   const [aviso, setAviso] = useState(''), tAviso = useRef<number>(undefined);
@@ -143,11 +144,11 @@ function TrilhaConteudo() {
         {!dados ? <p className="text-muted">Carregando…</p> : (
           <>
             <div className="so-celular" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <Tabs label="Matéria" value={m} onChange={v => router.replace(`/trilha?m=${v}`)} tabs={(['mat', 'por', 'prog', 'ing'] as M[]).map(x => ({ v: x, label: NOME[x].slice(0, 4) === 'Prog' ? 'Prog' : NOME[x].slice(0, 3), icon: <Icon name={ICONE[x]} size={15} style={{ color: `var(--${x})` }} /> }))} />
+              <Tabs label="Matéria" value={m} onChange={v => router.replace(`/trilha?m=${v}`)} tabs={MATERIA_IDS.map(x => ({ v: x, label: MATERIAS[x].curto, icon: <Icon name={ICONE[x]} size={15} style={{ color: `var(--${x})` }} /> }))} />
               <Caminho mods={dados[m]} m={m} avisar={avisar} />
             </div>
             <div className="so-desktop" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr)) 340px', gap: 16, alignItems: 'start' }}>
-              {(['mat', 'por', 'prog', 'ing'] as M[]).map(x => (
+              {MATERIA_IDS.map(x => (
                 <div key={x} style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 'calc(100dvh - 140px)', overflowY: 'auto', paddingRight: 4 }}>
                   <h5 style={{ margin: 0, display: 'flex', gap: 6, alignItems: 'center', color: `var(--${x})` }}><Icon name={ICONE[x]} />{NOME[x]}</h5>
                   {dados[x].map((md, i) => (<div key={md.id} style={{ display: 'contents' }}>

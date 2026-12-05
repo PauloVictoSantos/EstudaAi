@@ -17,17 +17,12 @@ import { aplicar, atual, criarFila, progresso as progressoFila, terminou, type F
 import { criarMotorOnline, type CorrecaoLocalDados } from '@/lib/trilha/motorOnline';
 import { escutarIngles, ouvirIngles, temReconhecimento, temVoz } from '@/lib/fala';
 import type { ResultadoExecucao } from '@/lib/execucao/harness';
+import type { ExercicioPublico } from '@/lib/trilha/publico';
 
 const EditorCodigo = dynamic(() => import('./EditorCodigo').then(m => m.EditorCodigo), { ssr: false, loading: () => <div className="cartao" style={{ minHeight: 220, display: 'grid', placeItems: 'center' }}><span className="text-muted">Carregando editor…</span></div> });
 
-export interface ItemPublico {
-  slot: number; id: string; tipo: 'escolha' | 'numerica' | 'lacuna' | 'ordenar' | 'dissertativa' | 'codigo' | 'cartao' | 'falar';
-  /** listening: texto lido em voz alta · falar: frase que o aluno deve dizer */
-  audio?: string; frase?: string;
-  materia: 'mat' | 'por' | 'prog' | 'ing'; habilidade: string; dificuldade: number; enunciado: string; alternativas?: string[]; blocos?: string[];
-  dicas: string[]; linguagem?: string; codigoInicial?: string; testesVisiveis?: string; testesOcultos?: string; gerado: boolean; revisao: boolean;
-  palavra?: { word: string; pos: string; exampleEn: string; meaningPt: string; examplePt: string; nova: boolean };
-}
+/** Exercício como chega na tela (mesmo formato do servidor e do modo offline). */
+export type ItemPublico = ExercicioPublico;
 export interface Sessao { execucaoId: string; tipo: 'licao' | 'revisao' | 'chefao' | 'treino' | 'vocabulario'; itens: ItemPublico[]; licao?: { id: string; titulo: string } | null; modulo?: { id: string; titulo: string } | null; correcaoLocal?: CorrecaoLocalDados }
 interface Correcao { correto: boolean | null; final: boolean; tentativa: number; xp: number; combo: number; bonusCombo: number; explicacao: string | null; certa: string | null; erroComum: string | null; feedbackIA?: Record<string, unknown>; novidades?: Novidades; pendente?: boolean }
 export type Resultado = Record<string, unknown> & { xp: number; acertos: number; total: number; precisao: number; minutos: number; tipo: string; novidades?: Novidades };

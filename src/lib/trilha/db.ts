@@ -3,6 +3,7 @@ import type { Db, ObjectId } from 'mongodb';
 import { db } from '@/lib/db';
 import type { Materia } from './materias';
 import type { Status, TipoExercicio } from './conteudo';
+import type { BlocoExplicacao, ImagemBloco } from './explicacao';
 import type { TipoDia } from '@/lib/gamificacao/regras';
 
 // ---------- conteúdo ----------
@@ -18,14 +19,17 @@ export interface LicaoDoc {
   bncc: string[]; cefr: string | null; fonte: string | null; licenca: string | null; status: Status; hash: string; atualizadoEm: Date;
   /** Ícone do nó na trilha (nome de src/components/Icon.tsx). Sem ele, vale a heurística do título (coroas.ts). */
   icone?: string | null;
+  /** explicação estruturada (explicacao.ts); lições sincronizadas antes não têm */
+  blocos?: BlocoExplicacao[];
 }
 export interface ExercicioDoc {
   _id: string; licaoId: string | null; moduloId: string; materia: Materia; habilidade: string; tipo: TipoExercicio;
   dificuldade: number; revisao: boolean; posicao: number;
   /** o que pode ir para o navegador */
-  publico: { enunciado?: string; audio?: string; frase?: string; alternativas?: string[]; blocos?: string[]; gerador?: string; params?: Record<string, unknown>; linguagem?: string; codigo_inicial?: string; testes_visiveis?: string; testes_ocultos?: string; dicas: string[] };
+  publico: { enunciado?: string; audio?: string; frase?: string; alternativas?: string[]; blocos?: string[]; gerador?: string; params?: Record<string, unknown>; linguagem?: string; codigo_inicial?: string; testes_visiveis?: string; testes_ocultos?: string; dicas: string[];
+    imagem?: ImagemBloco; imagens?: ImagemBloco[]; audio_url?: string };
   /** gabarito: nunca vai para o navegador antes da resposta */
-  gabarito: { correta?: number; erros?: (string | null)[]; resposta?: number | string; tolerancia?: number; respostas?: string[]; blocos?: string[]; referencia?: string; solucao?: string };
+  gabarito: { correta?: number; erros?: (string | null)[]; resposta?: number | string; tolerancia?: number; respostas?: string[]; blocos?: string[]; referencia?: string; solucao?: string; pares?: [string, string][] };
   explicacao: string | null; status: Status; flagged: boolean;
 }
 export interface PalavraDoc { _id: string; word: string; pos: string; meaningPt: string; exampleEn: string; examplePt: string; rank: number; cefr: string; fonte: string; licenca: string }

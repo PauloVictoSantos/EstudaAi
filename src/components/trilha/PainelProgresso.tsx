@@ -5,16 +5,17 @@ import Link from 'next/link';
 import { motion } from 'motion/react';
 import { api } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
+import { MATERIA_IDS, MATERIAS, type Materia } from '@/lib/trilha/materias';
 import { item, Stagger } from '@/components/motion';
 
 interface Dados {
   semanas: { semana: string; xp: number }[]; calor: { dia: string; xp: number; futuro: boolean }[];
-  materias: { materia: 'mat' | 'por' | 'prog' | 'ing'; pct: number; feitas: number; total: number }[];
+  materias: { materia: Materia; pct: number; feitas: number; total: number }[];
   fracos: { habilidade: string; nome: string; materia: string; precisao: number; tentativas: number; lapsos: number }[];
   totais: { horas: number; acerto: number | null; respostas: number; recorde: number; coroas: number; palavras: number };
   jogo: { xpTotal: number; seq: number; nivel: { nivel: number } };
 }
-const NOME = { mat: 'Matemática', por: 'Português', prog: 'Programação', ing: 'Inglês' } as const;
+const NOME = Object.fromEntries(MATERIA_IDS.map(m => [m, MATERIAS[m].nome])) as Record<Materia, string>;
 
 function Anel({ pct, cor, rotulo }: { pct: number; cor: string; rotulo: string }) {
   const r = 26, c = 2 * Math.PI * r;

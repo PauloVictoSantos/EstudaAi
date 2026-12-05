@@ -1,6 +1,6 @@
 # Árvore da trilha: matéria > ano > módulo > lições (seção 4.3 e 12 do documento v2).
 # IDs: mat-1-01 = matéria, ano, módulo. Lições: mat-1-01-03. Exercícios: mat-1-01-03-e4.
-# "licoes" lista os 16 títulos do módulo, em ordem. Módulos sem títulos são planejados por
+# "licoes" lista os títulos do módulo (até 16), em ordem. Módulos sem títulos são planejados por
 #   npm run content:gerar -- --modulo=<id> --planejar
 # "habilidades" liga cada exercício a uma habilidade (coroas, revisão e pontos fracos).
 
@@ -1287,3 +1287,557 @@ ingles:
         cenario: Conversa livre
         habilidades:
           ing.c1.revisao: Revisão C1
+
+# ---------- Trilhas novas (Linguagens: Espanhol e Francês; Ciências: Biologia, Física e Química) ----------
+# 5 módulos cada (MODULES_PER_TRACK), 12 lições por módulo. Mais anos podem ser acrescentados depois.
+espanhol:
+  - ano: 1
+    modulos:
+      - id: esp-1-01
+        titulo: Saludos y presentaciones
+        descricao: Cumprimentos, apresentar-se, verbo ser, alfabeto e primeiros falsos amigos.
+        cefr: A1
+        cenario: Conhecer alguém
+        habilidades:
+          esp.a1.saludos: Cumprimentos e despedidas
+          esp.a1.ser: Verbo ser e pronomes
+          esp.a1.pronuncia: Alfabeto e pronúncia
+          esp.a1.falsos-amigos: Falsos amigos
+        licoes:
+          - Hola y adiós
+          - Presentarse
+          - El verbo ser
+          - Pronombres personales
+          - El alfabeto y la pronunciación
+          - Números del 0 al 20
+          - Tú y usted
+          - Países y nacionalidades
+          - Falsos amigos I
+          - Preguntas básicas
+          - Escuchar - conocer a alguien
+          - Revisión del módulo
+      - id: esp-1-02
+        titulo: La familia y la descripción
+        descricao: Artigos, gênero e número, família, adjetivos, tener e possessivos.
+        cefr: A1
+        cenario: Mostrar fotos da família
+        habilidades:
+          esp.a1.articulos: Artigos, gênero e número
+          esp.a1.familia: Família e descrição
+          esp.a1.tener: Verbo tener e possessivos
+        licoes:
+          - Artículos
+          - Género y número
+          - La familia
+          - Adjetivos para describir
+          - El verbo tener
+          - Posesivos
+          - Los colores
+          - Ser y estar
+          - Falsos amigos II
+          - Hay
+          - Leer - mi familia
+          - Revisión del módulo
+      - id: esp-1-03
+        titulo: La rutina y el tiempo
+        descricao: Presente regular, horas, dias, rotina e verbos reflexivos.
+        cefr: A1
+        cenario: Contar o dia a dia
+        habilidades:
+          esp.a1.presente: Presente do indicativo
+          esp.a1.hora: Horas, dias e meses
+          esp.a1.rutina: Rotina e verbos reflexivos
+        licoes:
+          - Presente de los verbos en -ar
+          - Verbos en -er e -ir
+          - Los días de la semana
+          - La hora
+          - Verbos reflexivos
+          - La rutina diaria
+          - Expresiones de frecuencia
+          - Meses y estaciones
+          - Números hasta 100
+          - Ir y hacer
+          - Escuchar - un día normal
+          - Revisión del módulo
+      - id: esp-1-04
+        titulo: Comida y compras
+        descricao: Alimentos, restaurante, gustar, quantidades, preços e demonstrativos.
+        cefr: A1
+        cenario: Pedir no restaurante
+        habilidades:
+          esp.a1.comida: Alimentos e restaurante
+          esp.a1.gustar: Gustar e preferências
+          esp.a1.compras: Compras, preços e quantidades
+        licoes:
+          - Los alimentos
+          - En el restaurante
+          - El verbo gustar
+          - Querer y poder
+          - Cantidades y envases
+          - Precios y números grandes
+          - En el mercado
+          - Demostrativos
+          - Falsos amigos III
+          - Pedir con cortesía
+          - Leer - un menú
+          - Revisión del módulo
+      - id: esp-1-05
+        titulo: La ciudad y los viajes
+        descricao: Lugares, direções, transporte, estar + gerúndio, ir a + infinitivo e clima.
+        cefr: A1
+        cenario: Pedir informações na rua
+        habilidades:
+          esp.a1.ciudad: Cidade e direções
+          esp.a1.futuro: Estar + gerúndio e ir a + infinitivo
+          esp.a1.viajes: Viagens, transporte e clima
+        licoes:
+          - Lugares de la ciudad
+          - Preposiciones de lugar
+          - Pedir direcciones
+          - El transporte
+          - Estar + gerundio
+          - Ir a + infinitivo
+          - El clima
+          - En el hotel
+          - El imperativo
+          - Falsos amigos IV
+          - Escuchar - un viaje
+          - Revisión del módulo
+frances:
+  - ano: 1
+    modulos:
+      - id: fra-1-01
+        titulo: Salutations et présentations
+        descricao: Cumprimentos, apresentar-se, verbo être, liaison e sons nasais.
+        cefr: A1
+        cenario: Fazer amizade
+        habilidades:
+          fra.a1.salutations: Cumprimentos e despedidas
+          fra.a1.etre: Verbo être e pronomes
+          fra.a1.prononciation: Pronúncia (liaison, nasais, acentos)
+        licoes:
+          - Bonjour et au revoir
+          - Se présenter
+          - Le verbe être
+          - Les pronoms sujets
+          - L'alphabet et les accents
+          - Les nombres de 0 à 20
+          - Tu et vous
+          - Pays et nationalités
+          - La liaison
+          - Les sons nasaux
+          - Écouter - faire connaissance
+          - Révision du module
+      - id: fra-1-02
+        titulo: La famille et la description
+        descricao: Artigos, gênero, família, avoir, possessivos e descrição.
+        cefr: A1
+        cenario: Apresentar a família
+        habilidades:
+          fra.a1.articles: Artigos, gênero e plural
+          fra.a1.famille: Família e descrição
+          fra.a1.avoir: Verbo avoir e possessivos
+        licoes:
+          - Les articles
+          - Masculin et féminin
+          - La famille
+          - Le verbe avoir
+          - Les adjectifs possessifs
+          - Décrire une personne
+          - Les couleurs
+          - Le pluriel
+          - Il y a
+          - Le e muet
+          - Lire - ma famille
+          - Révision du module
+      - id: fra-1-03
+        titulo: Le quotidien
+        descricao: Verbos em -er, horas, rotina, verbos pronominais e negação.
+        cefr: A1
+        cenario: Contar a rotina
+        habilidades:
+          fra.a1.present: Presente (verbos em -er, aller, faire)
+          fra.a1.heure: Horas, dias e meses
+          fra.a1.negation: Negação e perguntas
+        licoes:
+          - Les verbes en -er
+          - Les jours de la semaine
+          - L'heure
+          - Les verbes pronominaux
+          - La routine
+          - La négation
+          - Les mois et les saisons
+          - Les nombres jusqu'à 100
+          - Aller et faire
+          - Poser des questions
+          - Écouter - une journée
+          - Révision du module
+      - id: fra-1-04
+        titulo: Manger et acheter
+        descricao: Alimentos, café, gostos, partitivo, preços e demonstrativos.
+        cefr: A1
+        cenario: Pedir num café
+        habilidades:
+          fra.a1.aliments: Alimentos e café
+          fra.a1.partitif: Artigo partitivo e quantidades
+          fra.a1.achats: Compras, preços e gostos
+        licoes:
+          - Les aliments
+          - Au café
+          - Aimer, adorer, détester
+          - L'article partitif
+          - Vouloir et pouvoir
+          - Les prix
+          - Au marché
+          - Les démonstratifs
+          - Commander poliment
+          - Les sons u et ou
+          - Lire - un menu
+          - Révision du module
+      - id: fra-1-05
+        titulo: En ville et en voyage
+        descricao: Lugares, direções, transporte, futur proche, clima e passé composé.
+        cefr: A1
+        cenario: Perguntar o caminho
+        habilidades:
+          fra.a1.ville: Cidade e direções
+          fra.a1.futur: Futur proche e imperativo
+          fra.a1.voyage: Viagens, transporte e clima
+        licoes:
+          - Les lieux de la ville
+          - Les prépositions de lieu
+          - Demander son chemin
+          - Les transports
+          - Le futur proche
+          - La météo
+          - À l'hôtel
+          - L'impératif
+          - Le passé composé
+          - Les sons é et è
+          - Écouter - un voyage
+          - Révision du module
+biologia:
+  - ano: 1
+    modulos:
+      - id: bio-1-01
+        titulo: A célula
+        descricao: Níveis de organização, estrutura celular, organelas e divisão celular.
+        bncc: [EF06CI05, EF06CI06]
+        habilidades:
+          bio.cel.organizacao: Níveis de organização da vida
+          bio.cel.estrutura: Estrutura da célula
+          bio.cel.organelas: Organelas e suas funções
+        licoes:
+          - O que é a vida
+          - Níveis de organização
+          - O microscópio e a descoberta da célula
+          - Membrana, citoplasma e núcleo
+          - Células procariontes e eucariontes
+          - Célula animal e célula vegetal
+          - Mitocôndrias e ribossomos
+          - Cloroplastos e vacúolos
+          - Divisão celular
+          - Tecidos
+          - Unicelulares e pluricelulares
+          - Revisão do módulo
+      - id: bio-1-02
+        titulo: Classificação dos seres vivos
+        descricao: Nome científico, reinos, vírus, bactérias, fungos, plantas e animais.
+        bncc: [EF07CI07]
+        habilidades:
+          bio.class.sistematica: Classificação e nome científico
+          bio.class.microrganismos: Vírus, bactérias, protozoários e fungos
+          bio.class.plantas-animais: Plantas e animais
+        licoes:
+          - Por que classificar
+          - O nome científico
+          - Os reinos dos seres vivos
+          - Vírus
+          - Bactérias
+          - Protozoários e algas
+          - Fungos
+          - Grupos de plantas
+          - Animais invertebrados
+          - Animais vertebrados
+          - Chave de identificação
+          - Revisão do módulo
+      - id: bio-1-03
+        titulo: O corpo humano
+        descricao: Sistemas digestório, respiratório, circulatório, excretor, nervoso e locomotor.
+        bncc: [EF06CI07, EF06CI09]
+        habilidades:
+          bio.corpo.nutricao: Digestão e nutrientes
+          bio.corpo.circulacao: Respiração, circulação e excreção
+          bio.corpo.controle: Sistemas nervoso, locomotor e endócrino
+        licoes:
+          - Sistema digestório
+          - Nutrientes
+          - Sistema respiratório
+          - Sistema circulatório
+          - O sangue
+          - Sistema excretor
+          - Sistema nervoso
+          - Os sentidos
+          - Sistema locomotor
+          - Sistema endócrino
+          - Os sistemas trabalham juntos
+          - Revisão do módulo
+      - id: bio-1-04
+        titulo: Ecologia
+        descricao: Ecossistemas, cadeias e teias alimentares, ciclos, relações e biomas.
+        bncc: [EF07CI07, EF07CI08]
+        habilidades:
+          bio.eco.cadeias: Cadeias e teias alimentares
+          bio.eco.ciclos: Ciclos da matéria e fluxo de energia
+          bio.eco.relacoes: Relações ecológicas e biomas
+        licoes:
+          - O ecossistema
+          - Cadeias alimentares
+          - Teias alimentares
+          - Fluxo de energia
+          - Ciclo da água
+          - Ciclo do carbono
+          - Relações harmônicas
+          - Relações desarmônicas
+          - Biomas brasileiros
+          - Impactos humanos
+          - Conservação
+          - Revisão do módulo
+      - id: bio-1-05
+        titulo: Genética e evolução
+        descricao: DNA, genes, hereditariedade, Mendel, mutações e seleção natural.
+        bncc: [EF09CI08, EF09CI09, EF09CI11]
+        habilidades:
+          bio.gen.dna: DNA, genes e cromossomos
+          bio.gen.heranca: Hereditariedade e Mendel
+          bio.gen.evolucao: Evolução e seleção natural
+        licoes:
+          - DNA e genes
+          - Cromossomos
+          - Hereditariedade
+          - A primeira lei de Mendel
+          - Dominante e recessivo
+          - Heredogramas
+          - Mutações
+          - Seleção natural
+          - Adaptação
+          - Evidências da evolução
+          - Biotecnologia
+          - Revisão do módulo
+fisica:
+  - ano: 1
+    modulos:
+      - id: fis-1-01
+        titulo: Grandezas e medidas
+        descricao: SI, notação científica, conversões, vetores, densidade e ordem de grandeza.
+        bncc: [EM13CNT101]
+        habilidades:
+          fis.med.unidades: Grandezas e unidades do SI
+          fis.med.notacao: Notação científica e ordem de grandeza
+          fis.med.conversao: Conversão de unidades
+        licoes:
+          - O que a física estuda
+          - Grandezas e unidades
+          - Notação científica
+          - Conversão de unidades
+          - Algarismos significativos
+          - Grandezas escalares e vetoriais
+          - Medindo comprimento e tempo
+          - Massa e peso
+          - Densidade
+          - Gráficos de medidas
+          - Ordem de grandeza
+          - Revisão do módulo
+      - id: fis-1-02
+        titulo: Movimento
+        descricao: Referencial, deslocamento, velocidade, aceleração, MU, MUV e queda livre.
+        bncc: [EM13CNT204]
+        habilidades:
+          fis.cin.velocidade: Referencial e velocidade média
+          fis.cin.mu: Movimento uniforme e gráficos
+          fis.cin.muv: Aceleração, MUV e queda livre
+        licoes:
+          - Referencial
+          - Trajetória
+          - Distância e deslocamento
+          - Velocidade média
+          - km/h e m/s
+          - Movimento uniforme
+          - Gráfico posição por tempo
+          - Aceleração
+          - Movimento uniformemente variado
+          - Queda livre
+          - Gráfico velocidade por tempo
+          - Revisão do módulo
+      - id: fis-1-03
+        titulo: Forças e leis de Newton
+        descricao: Força resultante, as três leis de Newton, peso, normal, atrito e tração.
+        bncc: [EM13CNT204]
+        habilidades:
+          fis.din.forcas: Forças e força resultante
+          fis.din.newton: Leis de Newton
+          fis.din.aplicacoes: Peso, normal, atrito e tração
+        licoes:
+          - O que é força
+          - Força resultante
+          - Primeira lei de Newton
+          - Segunda lei de Newton
+          - Terceira lei de Newton
+          - Força peso
+          - Força normal
+          - Atrito
+          - Tração
+          - Plano inclinado
+          - Problemas com forças
+          - Revisão do módulo
+      - id: fis-1-04
+        titulo: Energia
+        descricao: Trabalho, energia cinética e potencial, conservação, potência e calor.
+        bncc: [EM13CNT101, EM13CNT102]
+        habilidades:
+          fis.ene.trabalho: Trabalho e potência
+          fis.ene.mecanica: Energia mecânica e conservação
+          fis.ene.termica: Calor e temperatura
+        licoes:
+          - Trabalho
+          - Energia cinética
+          - Energia potencial gravitacional
+          - Energia potencial elástica
+          - Conservação da energia
+          - Potência
+          - Rendimento
+          - Fontes de energia
+          - Calor e temperatura
+          - Escalas termométricas
+          - Dilatação térmica
+          - Revisão do módulo
+      - id: fis-1-05
+        titulo: Ondas, luz e eletricidade
+        descricao: Ondas, som, luz, reflexão, refração, carga, corrente e lei de Ohm.
+        bncc: [EM13CNT103, EM13CNT107]
+        habilidades:
+          fis.ond.ondas: Ondas e som
+          fis.ond.optica: Luz, reflexão e refração
+          fis.ele.circuitos: Carga, corrente e circuitos
+        licoes:
+          - O que é uma onda
+          - Frequência e período
+          - O som
+          - A luz e sua propagação
+          - Reflexão
+          - Refração
+          - Espelhos planos
+          - Carga elétrica
+          - Corrente elétrica
+          - Lei de Ohm
+          - Circuitos simples
+          - Revisão do módulo
+quimica:
+  - ano: 1
+    modulos:
+      - id: qui-1-01
+        titulo: Matéria e suas propriedades
+        descricao: Propriedades, estados físicos, mudanças de estado, misturas e separação.
+        bncc: [EF06CI01, EF06CI02, EF06CI03]
+        habilidades:
+          qui.mat.propriedades: Propriedades da matéria
+          qui.mat.estados: Estados físicos e mudanças de estado
+          qui.mat.misturas: Misturas e separação
+        licoes:
+          - O que é matéria
+          - Propriedades gerais
+          - Propriedades específicas
+          - Estados físicos
+          - Mudanças de estado
+          - Pontos de fusão e ebulição
+          - Densidade
+          - Substâncias puras e misturas
+          - Misturas homogêneas e heterogêneas
+          - Separação de misturas I
+          - Separação de misturas II
+          - Revisão do módulo
+      - id: qui-1-02
+        titulo: O átomo
+        descricao: Modelos atômicos, partículas, número atômico e de massa, íons e isótopos.
+        bncc: [EF09CI03]
+        habilidades:
+          qui.atom.modelos: Modelos atômicos
+          qui.atom.particulas: Partículas, Z e A
+          qui.atom.eletrons: Íons e distribuição eletrônica
+        licoes:
+          - Modelo de Dalton
+          - Modelo de Thomson
+          - Modelo de Rutherford
+          - Modelo de Bohr
+          - Partículas subatômicas
+          - Número atômico e número de massa
+          - Íons
+          - Isótopos, isóbaros e isótonos
+          - Distribuição eletrônica
+          - Elemento químico
+          - Símbolos químicos
+          - Revisão do módulo
+      - id: qui-1-03
+        titulo: A tabela periódica
+        descricao: Grupos, períodos, famílias e propriedades periódicas.
+        bncc: [EM13CNT307]
+        habilidades:
+          qui.tab.organizacao: Grupos e períodos
+          qui.tab.classificacao: Metais, ametais e gases nobres
+          qui.tab.propriedades: Propriedades periódicas
+        licoes:
+          - A história da tabela
+          - Grupos e períodos
+          - Metais, ametais e gases nobres
+          - As famílias principais
+          - Raio atômico
+          - Eletronegatividade
+          - Energia de ionização
+          - Localizar pela distribuição eletrônica
+          - O hidrogênio
+          - Elementos do dia a dia
+          - Lendo a tabela
+          - Revisão do módulo
+      - id: qui-1-04
+        titulo: Ligações químicas
+        descricao: Octeto, ligações iônica, covalente e metálica, polaridade e forças intermoleculares.
+        bncc: [EM13CNT307]
+        habilidades:
+          qui.lig.ionica: Ligação iônica
+          qui.lig.covalente: Ligação covalente e metálica
+          qui.lig.polaridade: Polaridade e forças intermoleculares
+        licoes:
+          - A regra do octeto
+          - Ligação iônica
+          - Fórmulas iônicas
+          - Ligação covalente
+          - Fórmula estrutural
+          - Ligação metálica
+          - Propriedades dos compostos
+          - Polaridade
+          - Geometria molecular
+          - Forças intermoleculares
+          - Solubilidade
+          - Revisão do módulo
+      - id: qui-1-05
+        titulo: Reações e funções inorgânicas
+        descricao: Fenômenos químicos, equações, balanceamento, leis ponderais, ácidos, bases, sais e pH.
+        bncc: [EF09CI02, EM13CNT101]
+        habilidades:
+          qui.rea.equacoes: Equações e balanceamento
+          qui.rea.leis: Leis ponderais
+          qui.rea.funcoes: Ácidos, bases, sais e óxidos
+        licoes:
+          - Fenômenos físicos e químicos
+          - Evidências de reação
+          - A equação química
+          - Balanceamento
+          - Lei de Lavoisier
+          - Lei de Proust
+          - Ácidos
+          - Bases
+          - Sais
+          - Óxidos
+          - pH
+          - Revisão do módulo

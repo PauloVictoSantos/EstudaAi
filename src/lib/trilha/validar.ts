@@ -61,14 +61,14 @@ export function validarLicao(l: LicaoCarregada, modulos: Map<string, ModuloCarre
   const { fm } = l;
   if (!modulos.has(moduloDoId(fm.id))) add(fm.id, `módulo ${moduloDoId(fm.id)} não existe no curriculo.yaml`);
   if (!l.explicacao) add(fm.id, 'falta a seção "## Explicação"');
-  if (!l.exemplo) add(fm.id, 'falta a seção "## Exemplo resolvido"', 'aviso');
-  if (l.resumo.length !== 3) add(fm.id, `o resumo deve ter 3 itens (tem ${l.resumo.length})`, 'aviso');
+  if (!l.exemplo) add(fm.id, 'falta a seção "## Exemplos resolvidos"', 'aviso');
+  if (l.resumo.length < 3) add(fm.id, `o resumo deve ter pelo menos 3 itens (tem ${l.resumo.length})`, 'aviso');
   if (l.palavras > 600) add(fm.id, `explicação com ${l.palavras} palavras (máx. 600)`);
   if (l.porQueImporta.length > 300) add(fm.id, '"Por que isso importa" passa de 300 caracteres', 'aviso');
   for (const h of fm.habilidades) if (!habilidades.has(h)) add(fm.id, `habilidade "${h}" não está no curriculo.yaml`);
   const k = checarKatex([l.porQueImporta, l.explicacao, l.exemplo, ...l.resumo].join('\n'));
   if (k) add(fm.id, k);
-  if (l.exercicios.length && l.exercicios.length !== 7) add(fm.id, `${l.exercicios.length} exercícios (o padrão é 7)`, 'aviso');
+  if (l.exercicios.length && l.exercicios.length < 18) add(fm.id, `${l.exercicios.length} exercícios (o padrão é 3 etapas × 6 = 18; ver npm run validate-content)`, 'aviso');
 
   const ids = new Set<string>();
   for (const e of l.exercicios) {

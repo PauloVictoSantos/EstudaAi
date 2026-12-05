@@ -6,12 +6,13 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { api, atualizarStatus, FocoShell } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
+import type { Materia } from '@/lib/trilha/materias';
 import { Markdown } from '@/components/trilha/Markdown';
 import { Player, type Resultado, type Sessao } from '@/components/trilha/Player';
 import { Resumo } from '@/components/trilha/Resumo';
 import { Tutor } from '@/components/trilha/Tutor';
 
-interface Licao { id: string; moduloId: string; materia: 'mat' | 'por' | 'prog' | 'ing'; ano: number; posicao: number; titulo: string; objetivos: string[]; porQueImporta: string; explicacao: string; exemplo: string; resumo: string[]; minutos: number; fonte: string | null; licenca: string | null }
+interface Licao { id: string; moduloId: string; materia: Materia; ano: number; posicao: number; titulo: string; objetivos: string[]; porQueImporta: string; explicacao: string; exemplo: string; resumo: string[]; minutos: number; fonte: string | null; licenca: string | null }
 const SECOES = [['porque', 'Por que isso importa'], ['explicacao', 'Explicação'], ['exemplo', 'Exemplo resolvido'], ['resumo', 'Resumo']] as const;
 
 export default function LicaoPage({ params }: { params: Promise<{ id: string }> }) {

@@ -6,9 +6,10 @@ import { bonusCombo, LIMIAR_LICAO, xpExercicio } from '@/lib/gamificacao/regras'
 import { etapasDaSessao, resumoDaLicao } from '@/lib/gamificacao/economia';
 import { STEPS_PER_LESSON } from '@/lib/trilha/coroas';
 import type { ExercicioDoc, PalavraDoc } from '@/lib/trilha/db';
+import { MATERIA_IDS, type Materia } from '@/lib/trilha/materias';
 
 export interface LicaoOffline {
-  licao: { id: string; moduloId: string; materia: 'mat' | 'por' | 'prog' | 'ing'; ano: number; posicao: number; titulo: string; objetivos: string[]; porQueImporta: string; explicacao: string; exemplo: string; resumo: string[]; minutos: number; fonte: string | null; licenca: string | null };
+  licao: { id: string; moduloId: string; materia: Materia; ano: number; posicao: number; titulo: string; objetivos: string[]; porQueImporta: string; explicacao: string; exemplo: string; resumo: string[]; minutos: number; fonte: string | null; licenca: string | null };
   exercicios: ExercicioDoc[];
 }
 export interface PacoteOffline { versao: number; dia: string; licoes: LicaoOffline[]; palavras: { novas: PalavraDoc[]; revisar: PalavraDoc[] }; baixadoEm?: number }
@@ -41,9 +42,9 @@ const apagarExecucao = (id: string) => tx<void>('execucoes', 'readwrite', s => s
 
 // ---------- baixar e sincronizar ----------
 // ---------- downloads (como na Netflix: limite, apagar ao concluir, baixar a próxima) ----------
-export type MateriaId = 'mat' | 'por' | 'prog' | 'ing';
+export type MateriaId = Materia;
 export interface ConfigOffline { limite: 4 | 8 | 12 | 20; materias: MateriaId[]; automatico: boolean }
-const CONFIG_PADRAO: ConfigOffline = { limite: 8, materias: ['ing', 'prog', 'mat', 'por'], automatico: true };
+const CONFIG_PADRAO: ConfigOffline = { limite: 8, materias: [...MATERIA_IDS], automatico: true };
 export function lerConfig(): ConfigOffline {
   try { return { ...CONFIG_PADRAO, ...JSON.parse(localStorage.getItem('estudaai.offline') ?? '{}') }; } catch { return CONFIG_PADRAO; }
 }

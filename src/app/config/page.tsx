@@ -4,15 +4,16 @@ import { useEffect, useState } from 'react';
 import { AppShell, api, atualizarStatus } from '@/components/AppShell';
 import Link from 'next/link';
 import { Icon } from '@/components/Icon';
+import { MATERIA_IDS, MATERIAS, type Materia } from '@/lib/trilha/materias';
 import { Segmented } from '@/components/motion';
 import { PainelUsoIA } from '@/components/UsoIA';
 import dynamic from 'next/dynamic';
 // só no navegador: usa permissão de notificação e o service worker (e quebrava a pré-renderização do /config)
 const Notificacoes = dynamic(() => import('@/components/Notificacoes').then(m => m.Notificacoes), { ssr: false, loading: () => <span className="text-muted" style={{ fontSize: 13 }}>Verificando notificações…</span> });
 
-type M = 'mat' | 'por' | 'prog' | 'ing';
+type M = Materia;
 interface Prefs { fuso: string; virada: number; metaDiaria: number; orcamentoMin: number; folga: number | null; nivelIngles: string; ordem: M[]; favorita: M; lembrete: string; som: boolean; fonte: number; livre: boolean; inglesIntenso: boolean; maratona: boolean }
-const NOME: Record<M, string> = { mat: 'Matemática', por: 'Português', prog: 'Programação', ing: 'Inglês' };
+const NOME = Object.fromEntries(MATERIA_IDS.map(m => [m, MATERIAS[m].nome])) as Record<M, string>;
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 
 function Linha({ titulo, desc, children }: { titulo: string; desc?: string; children: React.ReactNode }) {

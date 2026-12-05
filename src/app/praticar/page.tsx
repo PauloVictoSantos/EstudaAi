@@ -6,21 +6,22 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { api, AppShell, FocoShell } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
+import { isMateria, MATERIA_IDS, MATERIAS, type Materia } from '@/lib/trilha/materias';
 import { Segmented, Tabs } from '@/components/motion';
 import { Player, type Resultado, type Sessao } from '@/components/trilha/Player';
 import { Coroas, Resumo } from '@/components/trilha/Resumo';
 
-type M = 'mat' | 'por' | 'prog' | 'ing';
+type M = Materia;
 interface Hab { id: string; nome: string; exercicios: number; infinitos: boolean; coroas: number; precisao: number | null }
 interface Mod { id: string; ano: number; posicao: number; titulo: string; exercicios: number; licoes: { id: string; posicao: number; titulo: string; exercicios: number }[]; habilidades: Hab[] }
 interface Catalogo { materias: { materia: M; total: number; modulos: Mod[] }[] }
-const NOME: Record<M, string> = { mat: 'Matemática', por: 'Português', prog: 'Programação', ing: 'Inglês' };
-const ICONE: Record<M, string> = { mat: 'sigma', por: 'type', prog: 'code', ing: 'languages' };
+const NOME = Object.fromEntries(MATERIA_IDS.map(m => [m, MATERIAS[m].nome])) as Record<M, string>;
+const ICONE = Object.fromEntries(MATERIA_IDS.map(m => [m, MATERIAS[m].icone])) as Record<M, string>;
 
 function Conteudo() {
   const busca = useSearchParams(), router = useRouter();
   const refInicial = busca.get('ref');
-  const m = (['mat', 'por', 'prog', 'ing'].includes(busca.get('m') ?? '') ? busca.get('m') : refInicial?.match(/^(?:\w+:)?(mat|por|prog|ing)/)?.[1] ?? 'mat') as M;
+  const m = (isMateria(busca.get('m')) ? busca.get('m') : refInicial?.match(new RegExp(`^(?:\\w+:)?(${MATERIA_IDS.join('|')})(?![a-z])`))?.[1] ?? 'mat') as M;
   const [cat, setCat] = useState<Catalogo | null>(null), [qtd, setQtd] = useState('10');
   const [escolha, setEscolha] = useState<{ ref: string; rotulo: string } | null>(refInicial ? { ref: refInicial, rotulo: busca.get('rotulo') ?? 'Seleção' } : null);
   const [sessao, setSessao] = useState<Sessao | null>(null), [res, setRes] = useState<Resultado | null>(null);
@@ -72,7 +73,7 @@ function Conteudo() {
           <Segmented label="Quantidade" value={qtd} onChange={setQtd} options={[{ v: '5', label: '5' }, { v: '10', label: '10' }, { v: '20', label: '20' }]} />
         </div>
 
-        <Tabs label="Matéria" value={m} onChange={v => router.replace(`/praticar?m=${v}`)} tabs={(['mat', 'por', 'prog', 'ing'] as M[]).map(x => ({ v: x, label: NOME[x], icon: <Icon name={ICONE[x]} size={15} style={{ color: `var(--${x})` }} /> }))} />
+        <Tabs label="Matéria" value={m} onChange={v => router.replace(`/praticar?m=${v}`)} tabs={MATERIA_IDS.map(x => ({ v: x, label: MATERIAS[x].curto, icon: <Icon name={ICONE[x]} size={15} style={{ color: `var(--${x})` }} /> }))} />
 
         {!cat ? <p className="text-muted">Carregando…</p> : !dados?.total ? (
           <div className="cartao"><strong>Ainda não há exercícios de {NOME[m]}.</strong><span className="text-muted">Rode <code>npm run content:sync</code>, ou gere mais lições com <code>npm run content:gerar</code>.</span></div>
