@@ -238,3 +238,57 @@ describe('detecção do idioma para o botão de ouvir', () => {
     expect(pareceIdioma('Good morning', 'en')).toBe(true);
   });
 });
+
+describe('correção de cada tipo de questão (do arquivo ao avaliar)', () => {
+  // monta o doc do banco a partir do formato do arquivo, como o content:sync faz
+  const doBanco = (bruto: Record<string, unknown>): ExercicioDoc => {
+    const e = normalizarExercicio(ExercicioArquivo.parse({ dificuldade: 1, habilidade: 'x.y', explicacao: 'e', dicas: ['a', 'b'], ...bruto }));
+    return {
+      _id: e.id, licaoId: 'esp-1-01-01', moduloId: 'esp-1-01', materia: e.id.split('-')[0] as ExercicioDoc['materia'], habilidade: e.habilidade, tipo: e.tipo, dificuldade: 1, revisao: false, posicao: 1,
+      publico: { enunciado: e.enunciado, audio: e.audio, alternativas: e.alternativas, dicas: e.dicas ?? [], imagem: e.imagem as ExercicioDoc['publico']['imagem'], imagens: e.imagens as ExercicioDoc['publico']['imagens'], audio_url: e.audio_url },
+      gabarito: { correta: e.correta, resposta: typeof e.resposta === 'boolean' ? undefined : e.resposta, tolerancia: e.tolerancia, respostas: e.respostas, blocos: e.blocos, pares: e.pares },
+      explicacao: e.explicacao ?? null, status: 'publicado', flagged: false,
+    };
+  };
+  const ok = (ex: ExercicioDoc, r: Parameters<typeof avaliar>[2]) => avaliar(ex, 7, r)!.correto;
+
+  it('múltipla escolha de texto', () => {
+    const ex = doBanco({ id: 'esp-1-01-01-e1', tipo: 'escolha', enunciado: 'Hola = ?', alternativas: ['oi', 'tchau'], correta: 0 });
+    expect([ok(ex, { indice: 0 }), ok(ex, { indice: 1 })]).toEqual([true, false]);
+  });
+  it('múltipla escolha com imagem', () => {
+    const ex = doBanco({ id: 'esp-1-01-01-e2', tipo: 'escolha', enunciado: '¿Cuál es la manzana?', alternativas: ['a', 'b'], correta: 1, imagens: [{ emoji: '🍌', alt: 'banana' }, { emoji: '🍎', alt: 'maçã' }] });
+    expect(exercicioPublico(ex, 0, 1).imagens).toHaveLength(2);
+    expect([ok(ex, { indice: 1 }), ok(ex, { indice: 0 })]).toEqual([true, false]);
+  });
+  it('ouvir e escolher', () => {
+    const ex = doBanco({ id: 'fra-1-01-01-e1', tipo: 'escolha', audio: 'Bonjour', enunciado: 'Ouça', alternativas: ['bom dia', 'boa noite'], correta: 0 });
+    expect(exercicioPublico(ex, 0, 1).audio).toBe('Bonjour');
+    expect(ok(ex, { indice: 0 })).toBe(true);
+  });
+  it('ouvir e digitar (ditado)', () => {
+    const ex = doBanco({ id: 'fra-1-01-01-e2', tipo: 'ditado', audio: 'Je suis là.', enunciado: 'Ouça e escreva', resposta: 'Je suis là.' });
+    expect(ex.tipo).toBe('lacuna');
+    expect([ok(ex, { valor: 'je suis là' }), ok(ex, { valor: 'je suis la' })]).toEqual([true, false]); // acento conta
+  });
+  it('completar lacuna', () => {
+    const ex = doBanco({ id: 'ing-1-01-01-e1', tipo: 'lacuna', enunciado: "I'm ___, thanks.", respostas: ['fine', 'good'] });
+    expect([ok(ex, { valor: 'Good' }), ok(ex, { valor: 'bad' })]).toEqual([true, false]);
+  });
+  it('ordenar', () => {
+    const ex = doBanco({ id: 'ing-1-01-01-e2', tipo: 'ordenar', enunciado: 'Ordene', blocos: ['I', 'am', 'here'] });
+    expect([ok(ex, { ordem: ['I', 'am', 'here'] }), ok(ex, { ordem: ['am', 'I', 'here'] })]).toEqual([true, false]);
+  });
+  it('associar pares', () => {
+    const ex = doBanco({ id: 'ing-1-01-01-e3', tipo: 'pares', enunciado: 'Associe', pares: [['dog', 'cão'], ['cat', 'gato']] });
+    expect([ok(ex, { pares: ['cão', 'gato'] }), ok(ex, { pares: ['gato', 'cão'] })]).toEqual([true, false]);
+  });
+  it('verdadeiro ou falso', () => {
+    const ex = doBanco({ id: 'bio-1-01-01-e1', tipo: 'vf', enunciado: 'A célula é a unidade da vida.', resposta: true });
+    expect([ok(ex, { indice: 0 }), ok(ex, { indice: 1 })]).toEqual([true, false]);
+  });
+  it('numérica com tolerância', () => {
+    const ex = doBanco({ id: 'fis-1-01-01-e1', tipo: 'numerica', enunciado: 'g = ? m/s²', resposta: 9.8, tolerancia: 0.05 });
+    expect([ok(ex, { valor: '9,8' }), ok(ex, { valor: '9.83' }), ok(ex, { valor: '10' })]).toEqual([true, true, false]);
+  });
+});

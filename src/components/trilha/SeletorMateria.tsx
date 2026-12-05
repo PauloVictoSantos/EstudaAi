@@ -76,6 +76,11 @@ function GrupoArea({ a, atual, resumos, escolher }: { a: Area; atual: Materia; r
   );
 }
 
+/** As 7 áreas (Linguagens com as 3 línguas), com o progresso de cada trilha. */
+export function ListaMaterias({ atual, resumos, escolher }: { atual: Materia; resumos: Resumos; escolher: (m: Materia) => void }) {
+  return <>{AREAS.map(a => <GrupoArea key={a.id} a={a} atual={atual} resumos={resumos} escolher={escolher} />)}</>;
+}
+
 const FOCAVEIS = 'button:not([disabled]), [href], input, [tabindex]:not([tabindex="-1"])';
 
 export function SeletorMateria({ atual, resumos, onEscolher, onAbrir }: { atual: Materia; resumos: Resumos; onEscolher: (m: Materia) => void; onAbrir?: () => void }) {
@@ -158,7 +163,7 @@ export function SeletorMateria({ atual, resumos, onEscolher, onAbrir }: { atual:
               <button type="button" className="btn btn-ghost btn-icon" onClick={fechar} aria-label="Fechar"><Icon name="x" /></button>
             </header>
             <div className="sm-lista">
-              {AREAS.map(a => <GrupoArea key={a.id} a={a} atual={atual} resumos={resumos} escolher={escolher} />)}
+              <ListaMaterias atual={atual} resumos={resumos} escolher={escolher} />
             </div>
           </div>
         </div>,
