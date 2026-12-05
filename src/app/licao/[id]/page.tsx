@@ -3,6 +3,7 @@
 // Desktop: coluna de ~68 caracteres, índice à esquerda e o tutor num painel lateral.
 import { use, useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { api, atualizarStatus, FocoShell } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
 import { Markdown } from '@/components/trilha/Markdown';
@@ -18,14 +19,18 @@ export default function LicaoPage({ params }: { params: Promise<{ id: string }> 
   const [s, setS] = useState<(Sessao & { licao: Licao }) | null>(null), [erro, setErro] = useState('');
   const [fase, setFase] = useState<'leitura' | 'exercicios' | 'fim'>('leitura');
   const [res, setRes] = useState<Resultado | null>(null), [tutor, setTutor] = useState(false), [fimTexto, setFimTexto] = useState(false), [lido, setLido] = useState(0);
-  const sentinela = useRef<HTMLDivElement>(null);
+  const sentinela = useRef<HTMLDivElement>(null), router = useRouter();
   // próxima da mesma matéria, para emendar uma lição na outra
   const [prox, setProx] = useState<{ licao: { id: string; titulo: string; posicao: number } | null; chefao: { moduloId: string; titulo: string } | null } | null>(null);
 
   const iniciar = useCallback(() => {
     setS(null); setRes(null); setFase('leitura'); setErro(''); setProx(null);
-    api<Sessao & { licao: Licao }>('/api/trilha/execucao', { method: 'POST', json: { tipo: 'licao', ref: id } }).then(setS).catch(e => setErro(e.message));
-  }, [id]);
+    api<Sessao & { licao: Licao }>('/api/trilha/execucao', { method: 'POST', json: { tipo: 'licao', ref: id } }).then(setS).catch((e: Error & { code?: string }) => {
+      // aberta pela URL sem ter concluído a anterior: volta para a trilha, que mostra o aviso
+      if (e.code === 'BLOQUEADA') { router.replace(`/trilha?m=${id.split('-')[0]}&bloqueada=1`); return; }
+      setErro(e.message);
+    });
+  }, [id, router]);
   useEffect(() => { iniciar(); }, [iniciar]);
   useEffect(() => {
     if (fase !== 'leitura' || !sentinela.current) return;

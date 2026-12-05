@@ -27,7 +27,7 @@ export async function sincronizar(mods: ModuloCarregado[], licoes: LicaoCarregad
     await c.licoes.updateOne({ _id: l.fm.id }, { $set: {
       moduloId: mod.id, materia: mod.materia, ano: mod.ano, posicao: Number(l.fm.id.split('-')[3]), titulo: l.fm.titulo, objetivos: l.fm.objetivos, porQueImporta: l.porQueImporta,
       explicacao: l.explicacao, exemplo: l.exemplo, resumo: l.resumo, minutos: l.fm.minutos, habilidades: l.fm.habilidades, bncc: l.fm.bncc ?? [], cefr: l.fm.cefr ?? null,
-      fonte: l.fm.fonte ?? null, licenca: l.fm.licenca ?? null, status: 'publicado', hash: l.hash, atualizadoEm: agora,
+      fonte: l.fm.fonte ?? null, licenca: l.fm.licenca ?? null, icone: l.fm.icone ?? null, status: 'publicado', hash: l.hash, atualizadoEm: agora,
     } }, { upsert: true });
     const ids = l.exercicios.map(e => e.id);
     for (const [i, e] of l.exercicios.entries()) {

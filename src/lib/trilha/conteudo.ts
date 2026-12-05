@@ -87,6 +87,7 @@ export const FrontmatterLicao = z.object({
   status: z.enum(STATUS),
   fonte: z.string().optional(),
   licenca: z.string().optional(),
+  icone: z.string().regex(/^[a-z0-9-]+$/).optional(),
   revisado_em: z.union([z.string(), z.date()]).nullable().optional(),
 });
 

@@ -1,26 +1,33 @@
 'use client';
 // Trilha (seção 6.5.2): Matéria > Ano > Módulo > Lição. Celular: caminho em zigue-zague, uma matéria por vez.
 // Desktop: as 4 matérias em colunas e o detalhe do módulo à direita.
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AppShell, api } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
-import { Tabs } from '@/components/motion';
+import { Tabs, Toast } from '@/components/motion';
+import { LessonNode, type EstadoNoLicao } from '@/components/trilha/LessonNode';
 import { Coroas } from '@/components/trilha/Resumo';
 
 type M = 'mat' | 'por' | 'prog' | 'ing';
-interface Licao { id: string | null; posicao: number; titulo: string; status: 'bloqueada' | 'disponivel' | 'concluida' | 'dominada' | 'em_producao'; atual: boolean; rachada: boolean; coroas: number; minutos: number; precisao: number | null }
+interface Licao { id: string | null; posicao: number; titulo: string; icone: string; etapas: number; status: 'bloqueada' | 'disponivel' | 'concluida' | 'dominada' | 'em_producao'; atual: boolean; rachada: boolean; coroas: number; minutos: number; precisao: number | null }
 interface Modulo { id: string; ano: number; posicao: number; titulo: string; descricao: string | null; projeto: string | null; cenario: string | null; liberado: boolean; licoes: Licao[]; concluidas: number; total: number; publicadas: number; chefao: { status: 'bloqueado' | 'disponivel' | 'vencido' | 'amanha'; estrelas: number }; habilidades: { id: string; nome: string; coroas: number }[] }
 const NOME: Record<M, string> = { mat: 'Matemática', por: 'Português', prog: 'Programação', ing: 'Inglês' };
 const ICONE: Record<M, string> = { mat: 'sigma', por: 'type', prog: 'code', ing: 'languages' };
 const DESC: Record<Licao['status'], string> = { bloqueada: 'bloqueada', disponivel: 'disponível', concluida: 'concluída', dominada: 'dominada', em_producao: 'em produção' };
 
-function No({ l, m, compacto = false }: { l: Licao; m: M; compacto?: boolean }) {
-  const icone = l.status === 'dominada' ? 'crown' : l.status === 'concluida' ? 'check' : l.status === 'bloqueada' ? 'lock' : l.status === 'em_producao' ? 'hourglass' : null;
-  const conteudo = <>{icone ? <Icon name={icone} size={compacto ? 20 : 26} fill={l.status === 'dominada' ? 'currentColor' : 'none'} /> : `L${l.posicao}`}{l.rachada && <span title="Revisão vencida" style={{ position: 'absolute', right: -4, top: -4, width: 22, height: 22, borderRadius: '50%', background: 'var(--warn)', color: '#fff', display: 'grid', placeItems: 'center' }}><Icon name="rotate-ccw" size={12} /></span>}</>;
-  const props = { className: 'no-trilha', 'data-status': l.status, 'data-atual': l.atual, style: { ['--cor' as string]: `var(--${m})`, ...(compacto ? { width: 48, height: 48 } : {}) }, 'aria-label': `Lição ${l.posicao}: ${l.titulo} (${DESC[l.status]}${l.rachada ? ', revisão vencida' : ''})`, title: l.titulo };
-  return l.id && l.status !== 'bloqueada' ? <Link href={`/licao/${l.id}`} {...props}>{conteudo}</Link> : <span {...props} role="img">{conteudo}</span>;
+const MSG_BLOQUEADA = 'Conclua a lição anterior para desbloquear';
+type Avisar = (msg: string) => void;
+const estadoDoNo = (l: Licao): EstadoNoLicao => l.status === 'em_producao' ? 'soon' : l.status === 'bloqueada' ? 'locked' : l.atual ? 'current' : l.coroas > 0 ? 'completed' : 'available';
+
+function No({ l, m, compacto = false, avisar }: { l: Licao; m: M; compacto?: boolean; avisar: Avisar }) {
+  const estado = estadoDoNo(l);
+  return (
+    <LessonNode icon={l.icone} completedSteps={l.etapas} crowns={l.coroas} state={estado} href={l.id ? `/licao/${l.id}` : undefined} cor={`var(--${m})`}
+      label={`Lição ${l.posicao}: ${l.titulo} (${DESC[l.status]})`} title={l.titulo} compacto={compacto} memoria={l.id ?? undefined} rachada={l.rachada}
+      onPress={estado === 'locked' ? () => avisar(MSG_BLOQUEADA) : estado === 'soon' ? () => avisar('Esta lição ainda está sendo preparada') : undefined} />
+  );
 }
 
 function Chefao({ md, m }: { md: Modulo; m: M }) {
@@ -36,7 +43,7 @@ function Chefao({ md, m }: { md: Modulo; m: M }) {
     : <span className="btn-principal" style={{ ['--cor' as string]: 'var(--line)', color: 'var(--color-muted)', width: 'auto', paddingInline: 18, cursor: 'default' }}>{corpo}</span>;
 }
 
-function Caminho({ mods, m, aoEscolher }: { mods: Modulo[]; m: M; aoEscolher?: (id: string) => void }) {
+function Caminho({ mods, m, aoEscolher, avisar }: { mods: Modulo[]; m: M; aoEscolher?: (id: string) => void; avisar: Avisar }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       {mods.map((md, i) => (<div key={md.id} style={{ display: 'contents' }}>
@@ -52,7 +59,7 @@ function Caminho({ mods, m, aoEscolher }: { mods: Modulo[]; m: M; aoEscolher?: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: '18px 0', alignItems: 'center' }}>
               {md.licoes.map((l, i) => (
                 <div key={l.posicao} style={{ display: 'flex', alignItems: 'center', gap: 12, transform: `translateX(${Math.round(Math.sin(i * 0.9) * 60)}px)` }}>
-                  <No l={l} m={m} />
+                  <No l={l} m={m} avisar={avisar} />
                   <span style={{ display: 'flex', flexDirection: 'column', width: 140, fontSize: 13 }}>
                     <span style={{ fontWeight: l.atual ? 800 : 600 }}>{l.titulo}{l.atual && <span style={{ color: `var(--${m})` }}> ◀ você</span>}</span>
                     {(l.status === 'concluida' || l.status === 'dominada') && <Coroas n={l.coroas} size={12} />}
@@ -103,6 +110,14 @@ function TrilhaConteudo() {
   const m = (['mat', 'por', 'prog', 'ing'].includes(busca.get('m') ?? '') ? busca.get('m') : 'mat') as M;
   const [dados, setDados] = useState<Record<M, Modulo[]> | null>(null), [livre, setLivre] = useState(false), [maratona, setMaratona] = useState(false);
   const [sel, setSel] = useState<string | null>(null);
+  const [aviso, setAviso] = useState(''), tAviso = useRef<number>(undefined);
+  const avisar = useCallback((msg: string) => { setAviso(msg); clearTimeout(tAviso.current); tAviso.current = window.setTimeout(() => setAviso(''), 2800); }, []);
+  // /licao/<id> bloqueada pela URL volta para cá com ?bloqueada=1
+  useEffect(() => {
+    if (busca.get('bloqueada') !== '1') return;
+    avisar(MSG_BLOQUEADA);
+    router.replace(`/trilha?m=${m}`, { scroll: false });
+  }, [busca, avisar, router, m]);
   useEffect(() => { api<{ materias: Record<M, Modulo[]>; livre: boolean; maratona: boolean }>('/api/trilha').then(d => { setDados(d.materias); setLivre(d.livre); setMaratona(d.maratona); }); }, []);
   const modSel = useMemo(() => {
     if (!dados) return null;
@@ -130,7 +145,7 @@ function TrilhaConteudo() {
           <>
             <div className="so-celular" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <Tabs label="Matéria" value={m} onChange={v => router.replace(`/trilha?m=${v}`)} tabs={(['mat', 'por', 'prog', 'ing'] as M[]).map(x => ({ v: x, label: NOME[x].slice(0, 4) === 'Prog' ? 'Prog' : NOME[x].slice(0, 3), icon: <Icon name={ICONE[x]} size={15} style={{ color: `var(--${x})` }} /> }))} />
-              <Caminho mods={dados[m]} m={m} />
+              <Caminho mods={dados[m]} m={m} avisar={avisar} />
             </div>
             <div className="so-desktop" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr)) 340px', gap: 16, alignItems: 'start' }}>
               {(['mat', 'por', 'prog', 'ing'] as M[]).map(x => (
@@ -138,15 +153,15 @@ function TrilhaConteudo() {
                   <h5 style={{ margin: 0, display: 'flex', gap: 6, alignItems: 'center', color: `var(--${x})` }}><Icon name={ICONE[x]} />{NOME[x]}</h5>
                   {dados[x].map((md, i) => (<div key={md.id} style={{ display: 'contents' }}>
                     {(i === 0 || dados[x][i - 1].ano !== md.ano) && <strong className="text-muted" style={{ fontSize: 12, letterSpacing: '.06em', textTransform: 'uppercase', marginTop: i ? 12 : 0 }}>Ano {md.ano}</strong>}
-                    <button onClick={() => setSel(md.id)} className="cartao" aria-pressed={modSel?.md.id === md.id}
+                    <div role="button" tabIndex={0} onClick={() => setSel(md.id)} onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setSel(md.id); } }} className="cartao" aria-pressed={modSel?.md.id === md.id}
                       style={{ all: 'unset', boxSizing: 'border-box', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 8, padding: 12, borderRadius: 14, background: 'var(--color-surface)', border: `${modSel?.md.id === md.id ? 2 : 1}px solid ${modSel?.md.id === md.id ? `var(--${x})` : 'var(--line)'}`, opacity: md.liberado ? 1 : 0.55 }}>
                       <span style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 700 }} className="text-muted"><span>Ano {md.ano} · M{md.posicao}</span><span className="tnum">{md.concluidas}/{md.total}</span></span>
                       <strong style={{ fontSize: 14 }}>{md.titulo}</strong>
                       {(md.liberado || md.publicadas > 0)
-                        ? <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>{md.licoes.map(l => <No key={l.posicao} l={l} m={x} compacto />)}</div>
+                        ? <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>{md.licoes.map(l => <span key={l.posicao} onClick={e => e.stopPropagation()} style={{ display: 'contents' }}><No l={l} m={x} compacto avisar={avisar} /></span>)}</div>
                         : <span className="text-muted" style={{ fontSize: 12 }}>{md.total} lições · ainda não geradas</span>}
                       {md.chefao.estrelas > 0 && <span style={{ fontSize: 12, color: 'var(--xp-texto)' }}>Chefão {'★'.repeat(md.chefao.estrelas)}</span>}
-                    </button>
+                    </div>
                   </div>))}
                 </div>
               ))}
@@ -155,6 +170,7 @@ function TrilhaConteudo() {
           </>
         )}
       </main>
+      <Toast message={aviso} />
     </AppShell>
   );
 }

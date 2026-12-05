@@ -4,6 +4,7 @@ import {
   Footprints, Gem, GraduationCap, GripVertical, Headphones, Hourglass, House, Image, Info, Keyboard, Landmark, Languages, LayoutDashboard, Lightbulb,
   ListChecks, Lock, LogOut, Map, Medal, Menu, MessageCircle, Mic, MicOff, Moon, NotebookPen, PartyPopper, Pause, PenLine, Pencil, Play, Plus, RefreshCw,
   RotateCcw, RotateCw, Route, Save, School, Send, Settings, Shield, Shuffle, Sigma, SkipForward, Snowflake, Sparkles, Square, Star, Store, Sun, Swords,
+  ChartPie, Percent, Triangle, Ruler, Equal, ChartColumn, Radical, Divide, Calculator, Variable, GitBranch, Repeat, List, Braces, Database, Box, Binary, Clock, Users, Utensils, Plane, ShoppingCart, Ear, BookText, SpellCheck, Quote, Feather, Text, Puzzle,
   Target, Terminal, ThumbsDown, ThumbsUp, Timer, Trophy, Type, Upload, User, Volume2, WandSparkles, Wifi, WifiOff, Wrench, X, Zap, type LucideIcon,
 } from 'lucide-react';
 
@@ -19,6 +20,7 @@ const ICONS: Record<string, LucideIcon> = {
   'refresh-cw': RefreshCw, 'rotate-ccw': RotateCcw, 'rotate-cw': RotateCw, route: Route, save: Save, school: School, send: Send, settings: Settings, shield: Shield,
   shuffle: Shuffle, sigma: Sigma, 'skip-forward': SkipForward, snowflake: Snowflake, sparkles: Sparkles, square: Square, star: Star, store: Store, sun: Sun,
   swords: Swords, target: Target, terminal: Terminal, 'thumbs-down': ThumbsDown, 'thumbs-up': ThumbsUp, timer: Timer, trophy: Trophy, type: Type, upload: Upload,
+  'chart-pie': ChartPie, 'percent': Percent, 'triangle': Triangle, 'ruler': Ruler, 'equal': Equal, 'chart-column': ChartColumn, 'radical': Radical, 'divide': Divide, 'calculator': Calculator, 'variable': Variable, 'git-branch': GitBranch, 'repeat': Repeat, 'list': List, 'braces': Braces, 'database': Database, 'box': Box, 'binary': Binary, 'clock': Clock, 'users': Users, 'utensils': Utensils, 'plane': Plane, 'shopping-cart': ShoppingCart, 'ear': Ear, 'book-text': BookText, 'spell-check': SpellCheck, 'quote': Quote, 'feather': Feather, 'text': Text, 'puzzle': Puzzle,
   user: User, volume: Volume2, 'wand-sparkles': WandSparkles, wifi: Wifi, 'wifi-off': WifiOff, wrench: Wrench, x: X, zap: Zap,
 };
 

@@ -69,19 +69,25 @@ describe('fluxo da trilha', () => {
     const s = await iniciarExecucao(x, 'licao', 'mat-1-01-01');
     expect(s.itens).toHaveLength(7);
     expect(JSON.stringify(s.itens)).not.toMatch(/"correta"|"gabarito"|"respostas"/); // gabarito nunca vai ao navegador
+    const etapas = async () => (await estadoTrilha(x, 'mat'))[0].licoes[0].etapas;
+    expect(await etapas()).toBe(1); // abriu a lição
     let xpEx = 0;
-    for (const it of s.itens) xpEx += (await responder(x, s.execucaoId, it.slot, await resposta(x, s.execucaoId, it.slot, true), 0, novidades())).xp;
+    const vistas: number[] = [];
+    for (const it of s.itens) { xpEx += (await responder(x, s.execucaoId, it.slot, await resposta(x, s.execucaoId, it.slot, true), 0, novidades())).xp; vistas.push(await etapas()); }
+    expect(vistas).toEqual([1, 1, 2, 2, 3, 3, 4]); // cada terço dos exercícios = +1 segmento do anel
     expect(xpEx).toBe(7 * 5 + (1 + 2 + 3 + 4 + 5)); // 5 por acerto + combo a partir do 3º
     const nov = novidades();
     const r = await concluir(x, s.execucaoId, nov);
-    expect(r).toMatchObject({ concluida: true, acertos: 7, total: 7, coroas: { 'mat.nat.valor-posicional': 1 } });
+    expect(r).toMatchObject({ concluida: true, acertos: 7, total: 7, coroas: { 'mat.nat.valor-posicional': 1 }, coroasLicao: { antes: 0, depois: 1, subiu: true } });
     const jogo = await estadoJogo(x);
     expect(jogo.xpTotal).toBe(xpEx + 20 + 10 + nov.missoes.reduce((t, m) => t + m.xp, 0) + (await tcols().then(c => c.xp.find({ userId: user._id, motivo: 'missao' }).toArray())).filter(e => !nov.missoes.some(m => e.fonteId.startsWith(m.id))).reduce((t, e) => t + e.quantia, 0));
     expect(jogo.seq).toBe(1);
     expect(jogo.cristais).toBeGreaterThanOrEqual(10); // conquista "Primeiro passo"
     const mods = await estadoTrilha(x, 'mat');
-    expect(mods[0].licoes[0].status).toBe('concluida');
-    expect(mods[0].licoes[1]).toMatchObject({ status: 'disponivel', atual: true });
+    expect(mods[0].licoes[0]).toMatchObject({ status: 'concluida', coroas: 1, etapas: 0 }); // a coroa zera o anel
+    expect(mods[0].licoes[1]).toMatchObject({ status: 'disponivel', atual: true, coroas: 0 });
+    expect(mods[0].licoes[2].status).toBe('bloqueada');
+    expect(typeof mods[0].licoes[0].icone).toBe('string');
   });
 
   it('concluir de novo não dá XP duas vezes', async () => {
@@ -194,5 +200,20 @@ describe('fluxo da trilha', () => {
   it('chefão só libera com o módulo inteiro concluído', async () => {
     const x = await criarCtx(user, dia(7));
     await expect(iniciarExecucao(x, 'chefao', 'mat-1-01')).rejects.toThrow(/16 lições/);
+  });
+
+  it('refazer a lição aprovado dá mais uma coroa (até 5); reprovado não dá', async () => {
+    const x = await criarCtx(user, dia(7));
+    const passar = async (certo: boolean) => {
+      const s = await iniciarExecucao(x, 'licao', 'mat-1-01-01');
+      for (const it of s.itens) await responder(x, s.execucaoId, it.slot, await resposta(x, s.execucaoId, it.slot, certo), 0, novidades());
+      return concluir(x, s.execucaoId, novidades()) as Promise<Record<string, unknown>>;
+    };
+    const coroas = async () => (await estadoTrilha(x, 'mat'))[0].licoes[0];
+    expect((await passar(false)).coroasLicao).toBeUndefined();
+    expect(await coroas()).toMatchObject({ coroas: 1, etapas: 4 }); // reprovou: anel cheio até a 4ª etapa, sem coroa
+    for (const n of [2, 3, 4, 5]) expect((await passar(true)).coroasLicao).toMatchObject({ depois: n, subiu: true });
+    expect(await passar(true)).toMatchObject({ coroasLicao: { antes: 5, depois: 5, subiu: false } });
+    expect(await coroas()).toMatchObject({ status: 'dominada', coroas: 5, etapas: 0 });
   });
 });

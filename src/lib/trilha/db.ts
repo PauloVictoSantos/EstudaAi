@@ -16,6 +16,8 @@ export interface LicaoDoc {
   _id: string; moduloId: string; materia: Materia; ano: number; posicao: number; titulo: string; objetivos: string[];
   porQueImporta: string; explicacao: string; exemplo: string; resumo: string[]; minutos: number; habilidades: string[];
   bncc: string[]; cefr: string | null; fonte: string | null; licenca: string | null; status: Status; hash: string; atualizadoEm: Date;
+  /** Ícone do nó na trilha (nome de src/components/Icon.tsx). Sem ele, vale a heurística do título (coroas.ts). */
+  icone?: string | null;
 }
 export interface ExercicioDoc {
   _id: string; licaoId: string | null; moduloId: string; materia: Materia; habilidade: string; tipo: TipoExercicio;
@@ -29,7 +31,9 @@ export interface ExercicioDoc {
 export interface PalavraDoc { _id: string; word: string; pos: string; meaningPt: string; exampleEn: string; examplePt: string; rank: number; cefr: string; fonte: string; licenca: string }
 
 // ---------- progresso ----------
-export interface ProgressoLicaoDoc { userId: ObjectId; licaoId: string; moduloId: string; materia: Materia; status: 'em_andamento' | 'concluida'; precisao: number | null; melhor: number | null; iniciadaEm: Date; concluidaEm: Date | null; diaConclusao: string | null }
+export interface ProgressoLicaoDoc { userId: ObjectId; licaoId: string; moduloId: string; materia: Materia; status: 'em_andamento' | 'concluida'; precisao: number | null; melhor: number | null; iniciadaEm: Date; concluidaEm: Date | null; diaConclusao: string | null;
+  /** Coroas da lição (0–5) e etapas (0–4) rumo à próxima; docs antigos não têm: ver coroasDe/etapasDe em coroas.ts. */
+  coroas?: number; etapas?: number }
 export type ItemExecucao =
   | { k: 'ex'; exercicioId: string; seedBase: number }
   | { k: 'palavra'; palavraId: string; nova: boolean };
