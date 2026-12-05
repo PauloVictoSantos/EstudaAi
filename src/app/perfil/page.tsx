@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'motion/react';
 import { AppShell, api, atualizarStatus, Chama } from '@/components/AppShell';
+import { MAX_PROTETORES } from '@/lib/gamificacao/economyConfig';
 import { Icon } from '@/components/Icon';
 import { spring, Tabs } from '@/components/motion';
 import { Avatar, prepararFoto } from '@/components/Social';
@@ -103,7 +104,7 @@ function Conteudo() {
                     <div key={i.id} className="cartao" style={{ gap: 8 }}>
                       <span style={{ display: 'grid', placeItems: 'center', width: 48, height: 48, borderRadius: i.tipo === 'moldura' ? '50%' : 14, background: i.tipo === 'protetor' ? 'var(--ice-100)' : i.cor, color: 'var(--ice)', border: i.tipo === 'moldura' ? '4px solid var(--color-surface)' : 0, outline: i.tipo === 'moldura' ? `3px solid ${i.cor?.startsWith('conic') ? '#f59e0b' : i.cor}` : 0 }}>{i.tipo === 'protetor' && <Icon name="shield" size={24} />}</span>
                       <strong>{i.nome}</strong><span className="text-muted" style={{ fontSize: 13 }}>{i.descricao}</span>
-                      {i.tipo === 'protetor' ? <button className="btn btn-primary" onClick={() => loja(i, 'comprar')} disabled={p.jogo.cristais < i.preco || p.jogo.protetores >= 2}>{p.jogo.protetores >= 2 ? 'Máximo: 2' : `Comprar · ${i.preco}`}<Icon name="gem" size={14} /></button>
+                      {i.tipo === 'protetor' ? <button className="btn btn-primary" onClick={() => loja(i, 'comprar')} disabled={p.jogo.cristais < i.preco || p.jogo.protetores >= MAX_PROTETORES}>{p.jogo.protetores >= MAX_PROTETORES ? `Máximo: ${MAX_PROTETORES}` : `Comprar · ${i.preco}`}<Icon name="gem" size={14} /></button>
                         : i.tenho ? <button className="btn btn-secondary" onClick={() => loja(i, i.equipado ? 'desequipar' : 'equipar')}>{i.equipado ? 'Remover' : 'Usar'}</button>
                           : i.nivel ? <span className="text-muted" style={{ fontSize: 13 }}><Icon name="lock" size={13} /> Nível {i.nivel}</span>
                             : <button className="btn btn-primary" onClick={() => loja(i, 'comprar')} disabled={p.jogo.cristais < i.preco}>Comprar · {i.preco}<Icon name="gem" size={14} /></button>}

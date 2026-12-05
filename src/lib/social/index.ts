@@ -7,6 +7,7 @@ import { criarCtx } from '@/lib/gamificacao/motor';
 import { tcols } from '@/lib/trilha/db';
 import { CONQUISTAS, LOJA } from '@/lib/gamificacao/catalogo';
 import * as R from '@/lib/gamificacao/regras';
+import { ajusteDe } from '@/lib/gamificacao/economia';
 
 export interface SeguindoDoc { _id: ObjectId; seguidorId: ObjectId; seguidoId: ObjectId; em: Date }
 /** Foto de perfil (_id = id do usuário), já reduzida no aparelho para 256×256. */
@@ -66,7 +67,7 @@ export async function resumoPublico(user: UserDoc) {
   const daSemana = docs.filter(d => d.dia >= seg && d.dia <= R.somaDias(seg, 6));
   const diasMeta = daSemana.filter(d => d.metaCumprida).length;
   const codigo = await codigoDe(user);
-  const nivel = R.nivelDe(st?.xpTotal ?? 0);
+  const nivel = R.nivelDe(st?.xpTotal ?? 0, st ? ajusteDe(st) : 0);
   return {
     codigo, nome: nomePublico(user), foto: fotoUrl(codigo, user),
     nivel: nivel.nivel, titulo: nivel.titulo, xpTotal: st?.xpTotal ?? 0, xpSemana: daSemana.reduce((s, d) => s + (d.xp ?? 0), 0),

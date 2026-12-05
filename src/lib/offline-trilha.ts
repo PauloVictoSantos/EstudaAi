@@ -2,7 +2,9 @@
 // Modo offline da trilha (seção 6.8): pacote de lições no IndexedDB, correção local (o mesmo código do servidor)
 // e fila de sessões para sincronizar quando a internet voltar.
 import { avaliar, exercicioPublico, palavraPublica, seedDaRodada, type ExercicioPublico, type RespostaAluno } from '@/lib/trilha/publico';
-import { bonusCombo, LIMIAR_LICAO, XP, xpExercicio } from '@/lib/gamificacao/regras';
+import { bonusCombo, LIMIAR_LICAO, xpExercicio } from '@/lib/gamificacao/regras';
+import { etapasDaSessao, resumoDaLicao } from '@/lib/gamificacao/economia';
+import { STEPS_PER_LESSON } from '@/lib/trilha/coroas';
 import type { ExercicioDoc, PalavraDoc } from '@/lib/trilha/db';
 
 export interface LicaoOffline {
@@ -116,7 +118,10 @@ export interface MotorSessao {
   responder: (slot: number, resposta: unknown, dicas: number, rodada?: number) => Promise<CorrecaoLocal>;
   /** Exercício a mostrar numa repetição (gerado volta com números novos). */
   itemDaRodada?: (slot: number, rodada: number) => ExercicioPublico | null;
-  concluir: () => Promise<Record<string, unknown> & { xp: number; acertos: number; total: number; precisao: number; minutos: number; tipo: string }>;
+  /** pulados: questões que o aluno pulou (entram no fator de repetição do XP da lição). */
+  /** Prévia imediata do fim de lição (online): o mesmo cálculo do servidor, antes de ele responder. */
+  previa?: (extra?: { pulados?: number[] }) => (Record<string, unknown> & { xp: number; acertos: number; total: number; precisao: number; minutos: number; tipo: string }) | null;
+  concluir: (extra?: { pulados?: number[] }) => Promise<Record<string, unknown> & { xp: number; acertos: number; total: number; precisao: number; minutos: number; tipo: string }>;
 }
 const uuid = () => (crypto.randomUUID?.() ?? 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = (Math.random() * 16) | 0; return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16); }));
 const semente = () => (crypto.getRandomValues(new Uint32Array(1))[0] >>> 1);
@@ -140,7 +145,8 @@ export function sessaoLocal(p: PacoteOffline, alvo: { licaoId: string } | { voca
     itensPub = lista.map(({ w, nova }, slot) => palavraPublica(w, slot, nova));
   }
 
-  const estado = new Map<number, { tentativas: number; final: boolean; correto: boolean | null; dicas: number; xp: number }>();
+  const estado = new Map<number, { tentativas: number; final: boolean; correto: boolean | null; dicas: number; xp: number; erros: number }>();
+  const licao = run.tipo === 'licao'; // lição: XP por etapa no fim (economia.ts), não por questão
   let combo = 0;
   const motor: MotorSessao = {
     offline: true,
@@ -150,7 +156,7 @@ export function sessaoLocal(p: PacoteOffline, alvo: { licaoId: string } | { voca
       return exercicioPublico(docs.get(item.exercicioId)!, slot, seedDaRodada(item.seedBase, rodada));
     },
     async responder(slot, resposta, dicasVistas, rodada = 1) {
-      const item = run.itens[slot], st = estado.get(slot) ?? { tentativas: 0, final: false, correto: null, dicas: 0, xp: 0 };
+      const item = run.itens[slot], st = estado.get(slot) ?? { tentativas: 0, final: false, correto: null, dicas: 0, xp: 0, erros: 0 };
       if (rodada > 1) {
         // repetição: só corrige (a nota da lição conta a 1ª rodada); acerto vale o XP de "com dica"
         let correto: boolean | null, certa: string | null = null, erroComum: string | null = null, explicacao: string | null = null;
@@ -160,8 +166,8 @@ export function sessaoLocal(p: PacoteOffline, alvo: { licaoId: string } | { voca
           if (!av || av.precisaIA) throw new Error('Resposta inválida para este tipo de exercício.');
           ({ correto, certa, erroComum, explicacao } = av);
         }
-        const xp = correto && item.k === 'ex' ? xpExercicio(1) : 0;
-        st.xp += xp; estado.set(slot, st);
+        const xp = correto && item.k === 'ex' && !licao ? xpExercicio(1) : 0;
+        st.xp += xp; if (correto === false) st.erros++; estado.set(slot, st);
         run.respostas.push({ slot, resposta, dicas: 0, em: Date.now(), rodada });
         await salvarExecucao(run);
         return { correto, final: true, tentativa: st.tentativas + 1, xp, combo, bonusCombo: 0, explicacao, certa, erroComum: correto ? null : erroComum };
@@ -182,13 +188,13 @@ export function sessaoLocal(p: PacoteOffline, alvo: { licaoId: string } | { voca
       const dicas = Math.max(dicasVistas, tentativa - 1);
       if (correto && tentativa === 1 && dicas === 0) combo++; else if (correto !== null) combo = 0;
       const bonus = correto && item.k === 'ex' ? bonusCombo(combo) : 0;
-      const xp = correto && item.k === 'ex' ? xpExercicio(dicas) + bonus : 0;
-      estado.set(slot, { tentativas: tentativa, final, correto, dicas, xp });
+      const xp = correto && item.k === 'ex' && !licao ? xpExercicio(dicas) + bonus : 0;
+      estado.set(slot, { tentativas: tentativa, final, correto, dicas, xp, erros: correto === false ? 1 : 0 });
       run.respostas.push({ slot, resposta, dicas: dicasVistas, em: Date.now() });
       await salvarExecucao(run);
       return { correto, final, tentativa, xp, combo, bonusCombo: bonus, explicacao: final || correto ? explicacao : null, certa: final ? certa : null, erroComum };
     },
-    async concluir() {
+    async concluir(extra) {
       const finais = [...estado.values()].filter(s => s.final && s.correto !== null);
       const acertos = finais.filter(s => s.correto && s.tentativas <= 2).length, total = finais.length;
       const precisao = total ? acertos / total : 0;
@@ -199,8 +205,14 @@ export function sessaoLocal(p: PacoteOffline, alvo: { licaoId: string } | { voca
       // como na Netflix: o que foi concluído sai dos downloads (e a próxima lição entra, se houver internet)
       const removida = run.licaoConcluida && run.ref ? await aposConcluir(run.ref) : false;
       sincronizar().catch(() => {});
-      const xp = [...estado.values()].reduce((s, e) => s + e.xp, 0) + (run.tipo === 'licao' && concluida ? XP.licao : 0);
-      return { tipo: run.tipo, acertos, total, precisao, minutos: Math.max(1, Math.round((Date.now() - run.iniciadaEm) / 6e4)), xp, concluida, limiar: LIMIAR_LICAO, offline: true, removidaDosDownloads: removida };
+      // lição: estimativa pela fórmula (sem saber quantas vezes já foi feita nem o nível); o servidor confirma ao sincronizar
+      const pul = new Set(extra?.pulados ?? []);
+      const economia = licao ? resumoDaLicao(etapasDaSessao(run.itens.map((_, slot) => {
+        const e = estado.get(slot);
+        return { erros: e?.erros ?? 0, ajudas: e?.dicas ?? 0, voltou: pul.has(slot) || e?.correto !== true || (e?.tentativas ?? 0) > 1 };
+      }), STEPS_PER_LESSON), 0, 1) : null;
+      const xp = [...estado.values()].reduce((s, e) => s + e.xp, 0) + (economia?.xp ?? 0);
+      return { tipo: run.tipo, economia, estimado: !!economia, acertos, total, precisao, minutos: Math.max(1, Math.round((Date.now() - run.iniciadaEm) / 6e4)), xp, concluida, limiar: LIMIAR_LICAO, offline: true, removidaDosDownloads: removida };
     },
   };
   return { sessao: { execucaoId: run.clienteId, tipo: run.tipo, itens: itensPub, licao: 'licaoId' in alvo ? { id: alvo.licaoId, titulo: run.titulo } : null }, motor };

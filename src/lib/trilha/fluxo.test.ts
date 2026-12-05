@@ -64,7 +64,7 @@ describe('fluxo da trilha', () => {
     await expect(iniciarExecucao(x, 'licao', 'mat-1-01-02')).rejects.toThrow(/Conclua a lição anterior/);
   });
 
-  it('acertando tudo de primeira: XP, combo, lição perfeita, coroa e sequência', async () => {
+  it('acertando tudo de primeira: XP por etapa com bônus de perfeição, cristais, nível, coroa e sequência', async () => {
     const x = await criarCtx(user, dia(0));
     const s = await iniciarExecucao(x, 'licao', 'mat-1-01-01');
     expect(s.itens).toHaveLength(7);
@@ -75,12 +75,18 @@ describe('fluxo da trilha', () => {
     const vistas: number[] = [];
     for (const it of s.itens) { xpEx += (await responder(x, s.execucaoId, it.slot, await resposta(x, s.execucaoId, it.slot, true), 0, novidades())).xp; vistas.push(await etapas()); }
     expect(vistas).toEqual([1, 1, 1, 2, 2, 2, 2]); // metade dos exercícios respondida = 2º segmento do anel
-    expect(xpEx).toBe(7 * 5 + (1 + 2 + 3 + 4 + 5)); // 5 por acerto + combo a partir do 3º
+    expect(xpEx).toBe(0); // na lição o XP vem por etapa, no fim (economia.ts)
     const nov = novidades();
     const r = await concluir(x, s.execucaoId, nov);
     expect(r).toMatchObject({ concluida: true, acertos: 7, total: 7, coroas: { 'mat.nat.valor-posicional': 1 }, coroasLicao: { antes: 0, depois: 1, subiu: true } });
+    // 3 etapas perfeitas × 20 × 1.2 = 72 XP; 3 cristais por etapa no nível 1
+    expect(r).toMatchObject({ economia: { xp: 72, base: 60, bonusPerfeicao: 12, descErros: 0, descAjuda: 0, diamantes: 9, vezesAntes: 0, xpGanho: 72 } });
+    const nivel = (r as Record<string, unknown>).nivel as { antes: { nivel: number }; depois: { nivel: number } };
+    expect(nivel.antes.nivel).toBe(1);
+    expect(nivel.depois.nivel).toBeGreaterThan(1); // nível 1 → 2 custa 23 XP
+    expect(await tcols().then(c => c.cristais.countDocuments({ userId: user._id, motivo: 'nivel' }))).toBeGreaterThan(0); // bônus de subida
     const jogo = await estadoJogo(x);
-    expect(jogo.xpTotal).toBe(xpEx + 20 + 10 + nov.missoes.reduce((t, m) => t + m.xp, 0) + (await tcols().then(c => c.xp.find({ userId: user._id, motivo: 'missao' }).toArray())).filter(e => !nov.missoes.some(m => e.fonteId.startsWith(m.id))).reduce((t, e) => t + e.quantia, 0));
+    expect(jogo.xpTotal).toBe(72 + nov.missoes.reduce((t, m) => t + m.xp, 0) + (await tcols().then(c => c.xp.find({ userId: user._id, motivo: 'missao' }).toArray())).filter(e => !nov.missoes.some(m => e.fonteId.startsWith(m.id))).reduce((t, e) => t + e.quantia, 0));
     expect(jogo.seq).toBe(1);
     expect(jogo.cristais).toBeGreaterThanOrEqual(10); // conquista "Primeiro passo"
     const mods = await estadoTrilha(x, 'mat');
@@ -116,11 +122,13 @@ describe('fluxo da trilha', () => {
     const certa = await resposta(x, s.execucaoId, 0, true);
     const r2 = await responder(x, s.execucaoId, 0, certa, 0, novidades(), undefined, 2);
     expect(r2).toMatchObject({ correto: true, final: true });
-    expect(r2.xp).toBeGreaterThan(0);
+    expect(r2.xp).toBe(0); // lição: XP só no fim, por etapa (a questão que voltou entra no fator de repetição)
     await expect(responder(x, s.execucaoId, 0, certa, 0, novidades(), undefined, 2)).rejects.toThrow(/repetição/);
     for (const it of s.itens.slice(1)) await responder(x, s.execucaoId, it.slot, await resposta(x, s.execucaoId, it.slot, true), 0, novidades());
     const fim = await concluir(x, s.execucaoId, novidades());
     expect(fim).toMatchObject({ concluida: true, acertos: 6, total: 7 });
+    // 1 erro na 1ª etapa e a questão voltou à fila: etapa 1 = round(20 × 0.85 × (2 + 0.5)/3) = 14; as outras, 24
+    expect(fim).toMatchObject({ economia: { xp: 14 + 24 + 24, etapas: [{ erros: 1, voltaram: 1, xp: 14 }, { xp: 24 }, { xp: 24 }] } });
     const c = await tcols();
     expect(await c.revisao.findOne({ userId: user._id, tipo: 'exercicio', itemId: 'mat-1-01-02-e1' })).toMatchObject({ vence: '2026-11-25', sequencia: 0 });
   });
@@ -184,7 +192,7 @@ describe('fluxo da trilha', () => {
     const r = await importarExecucao(user, run, novidades());
     expect(r).toMatchObject({ status: 'importada', aceitas: itens.length, resultado: { concluida: true } });
     const c = await tcols();
-    expect(await c.xp.findOne({ userId: user._id, motivo: 'licao', fonteId: 'por-1-01-01' })).toMatchObject({ dia: '2026-12-02' });
+    expect(await c.xp.countDocuments({ userId: user._id, motivo: 'licao_etapa', dia: '2026-12-02' })).toBe(3); // 3 etapas, no dia do estudo
     const xpAntes = (await c.stats.findOne({ _id: user._id }))!.xpTotal;
     // limite, alternância entre matérias e exclusão do que o aparelho já tem/concluiu
     const quatro = await montarPacote(x, { limite: 4, materias: ['mat', 'prog'] });
@@ -212,9 +220,22 @@ describe('fluxo da trilha', () => {
     const coroas = async () => (await estadoTrilha(x, 'mat'))[0].licoes[0];
     expect((await passar(false)).coroasLicao).toBeUndefined();
     expect(await coroas()).toMatchObject({ status: 'concluida', coroas: 1, etapas: 3 }); // reprovar de novo não desfaz a conclusão
-    for (const n of [2, 3, 4, 5]) expect((await passar(true)).coroasLicao).toMatchObject({ depois: n, subiu: true });
+    const xps: number[] = [];
+    for (const n of [2, 3, 4, 5]) { const r = await passar(true); expect(r.coroasLicao).toMatchObject({ depois: n, subiu: true }); xps.push((r.economia as { xp: number }).xp); }
+    expect(xps).toEqual([36, 18, 9, 6]); // anti-farm: 72 × 0.5^r (r = 1, 2, 3) e piso 0.10 (round(24 × 0.1) × 3)
     expect(await passar(true)).toMatchObject({ coroasLicao: { antes: 5, depois: 5, subiu: false } });
     expect(await coroas()).toMatchObject({ status: 'dominada', coroas: 5, etapas: 3 });
+  });
+
+  it('concluir sem responder as questões não conclui nem rende XP', async () => {
+    const x = await criarCtx(user, dia(7));
+    const c = await tcols();
+    const antes = (await c.stats.findOne({ _id: user._id }))!.xpTotal;
+    const s = await iniciarExecucao(x, 'licao', 'mat-1-01-01');
+    const r = await concluir(x, s.execucaoId, novidades()) as Record<string, unknown>;
+    expect(r.concluida).toBe(false);
+    expect(r.economia).toBeUndefined();
+    expect((await c.stats.findOne({ _id: user._id }))!.xpTotal).toBe(antes);
   });
 
   it('migração: progresso salvo na escala de 5 etapas vira 0–3 e lições concluídas continuam concluídas', async () => {

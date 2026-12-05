@@ -5,7 +5,9 @@ import { ObjectId } from 'mongodb';
 import { hashSeed } from '@/lib/geradores';
 import { rng } from '@/lib/geradores/util';
 import * as R from '@/lib/gamificacao/regras';
-import { avaliarConquistas, concederCristais, concederXP, incrementar, marcarDia, progredirMissao, type Ctx, type Novidades } from '@/lib/gamificacao/motor';
+import { avaliarConquistas, concederCristais, concederXP, garantirStats, incrementar, marcarDia, progredirMissao, type Ctx, type Novidades } from '@/lib/gamificacao/motor';
+import { ajusteDe, etapasDaSessao, nivelDoProgresso, resumoDaLicao, type QuestaoSessao } from '@/lib/gamificacao/economia';
+import { CRISTAIS_CHEFAO_PERFEITO } from '@/lib/gamificacao/economyConfig';
 import { avaliar, exercicioPublico, palavraPublica, seedDaRodada, type RespostaAluno } from './publico';
 import { aplicarConclusao, coroasDe, estadosDoModulo, etapaDaExecucao, etapasDe, ETAPAS_ESCALA_ANTIGA, iconeDaLicao, STEPS_PER_LESSON } from './coroas';
 import { agendar, novoItem, PALAVRAS_POR_DIA, TETO_DIA_RUIM, TETO_RETORNO, TETO_REVISAO, type Resultado } from './srs';
@@ -124,6 +126,7 @@ export async function iniciarExecucao(x: Ctx, tipo: ExecucaoDoc['tipo'], ref: st
   const seed = (exId: string, extra = 0) => hashSeed(String(user._id), exId, String(_id), extra);
   let itens: ItemExecucao[] = [];
   let licao: LicaoDoc | null = null, modulo: ModuloDoc | null = null;
+  let economia: { vezesAntes: number; xpTotal: number; ajuste: number } | null = null;
 
   if (tipo === 'licao') {
     licao = await c.licoes.findOne({ _id: ref!, status: 'publicado' });
@@ -133,6 +136,9 @@ export async function iniciarExecucao(x: Ctx, tipo: ExecucaoDoc['tipo'], ref: st
     itens = exs.map(e => ({ k: 'ex', exercicioId: e._id, seedBase: seed(e._id) }));
     await c.progresso.updateOne({ userId: user._id, licaoId: licao._id }, { $setOnInsert: { moduloId: licao.moduloId, materia: licao.materia, status: 'em_andamento', precisao: null, melhor: null, iniciadaEm: x.agora, concluidaEm: null, diaConclusao: null } }, { upsert: true });
     await subirEtapa(x, licao._id, 1); // etapa 1: abriu a lição (teoria)
+    // para o navegador mostrar o XP/diamantes do fim da lição na hora (economia.ts), antes do servidor confirmar
+    const [prog, st] = await Promise.all([c.progresso.findOne({ userId: user._id, licaoId: licao._id }), garantirStats(x)]);
+    economia = { vezesAntes: coroasDe(prog), xpTotal: st.xpTotal, ajuste: ajusteDe(st) };
   } else if (tipo === 'revisao') {
     const st = await c.stats.findOne({ _id: user._id });
     const retorno = st?.ultimoDiaAtivo ? R.diffDias(x.dia, st.ultimoDiaAtivo) >= 3 : false;
@@ -190,7 +196,7 @@ export async function iniciarExecucao(x: Ctx, tipo: ExecucaoDoc['tipo'], ref: st
   if (!itens.length && tipo !== 'licao') throw new ErroTrilha('VAZIO', tipo === 'revisao' ? 'Nada para revisar hoje. 🎉' : 'Nada para fazer aqui agora.', 409);
   await c.execucoes.insertOne({ _id, userId: user._id, tipo, refId: ref, itens, dia: x.dia, iniciadaEm: x.agora, terminadaEm: null, combo: 0, maiorCombo: 0, diaRuim: !!o.diaRuim });
   const pub = await publicarItens(x, itens);
-  return { execucaoId: String(_id), tipo, licao: licao && licaoPublica(licao), modulo: modulo && { id: modulo._id, titulo: modulo.titulo, materia: modulo.materia }, itens: pub.itens, correcaoLocal: pub.correcaoLocal };
+  return { execucaoId: String(_id), tipo, licao: licao && licaoPublica(licao), modulo: modulo && { id: modulo._id, titulo: modulo.titulo, materia: modulo.materia }, itens: pub.itens, correcaoLocal: pub.correcaoLocal, economia };
 }
 
 /**
@@ -291,7 +297,8 @@ export async function responder(x: Ctx, execucaoId: string, slot: number, respos
   if (correto && tentativa === 1 && dicas === 0) combo++; else if (correto !== null) combo = 0;
   const bonus = correto ? R.bonusCombo(combo) : 0;
   let xp = 0;
-  if (correto && exec.tipo !== 'chefao') {
+  // lição: o XP vem por etapa, no fim (economia.ts); chefão: pelas estrelas
+  if (correto && exec.tipo !== 'chefao' && exec.tipo !== 'licao') {
     xp = await concederXP(x, { quantia: R.xpExercicio(dicas) + bonus, motivo: 'exercicio', fonteTipo: 'submissao', fonteId: `${exec._id}:${slot}`, materia: ex.materia }, nov);
   }
   await c.submissoes.insertOne({ _id: new ObjectId(), userId: user._id, execucaoId: exec._id, slot, exercicioId: ex._id, contexto: exec.tipo, tentativa, dicas, resposta: 'imagem' in resposta ? { texto: resposta.texto, imagem: true } : resposta, params: g ? { seed: item.seedBase } : null, correto: correto ?? false, final, xp, feedbackIA, criadaEm: x.agora, dia: x.dia });
@@ -353,7 +360,7 @@ async function responderRepeticao(x: Ctx, exec: ExecucaoDoc, slot: number, item:
     correto = r.correto; feedbackIA = r.feedback;
   }
   let xp = 0;
-  if (correto && exec.tipo !== 'chefao') xp = await concederXP(x, { quantia: R.xpExercicio(1), motivo: 'exercicio', fonteTipo: 'submissao', fonteId: `${exec._id}:${slot}:r${rodada}`, materia: ex.materia }, nov);
+  if (correto && exec.tipo !== 'chefao' && exec.tipo !== 'licao') xp = await concederXP(x, { quantia: R.xpExercicio(1), motivo: 'exercicio', fonteTipo: 'submissao', fonteId: `${exec._id}:${slot}:r${rodada}`, materia: ex.materia }, nov);
   await c.submissoes.insertOne({ ...base, exercicioId: ex._id, resposta: 'imagem' in resposta ? { texto: resposta.texto, imagem: true } : resposta, params: ex.tipo === 'gerado' ? { seed } : null, correto: correto ?? false, xp, feedbackIA });
   return { correto, final: true, tentativa, xp, combo: exec.combo, bonusCombo: 0, explicacao: av.explicacao, certa: av.certa, erroComum: av.erroComum, feedbackIA };
 }
@@ -421,7 +428,33 @@ async function subirEtapa(x: Ctx, licaoId: string, etapa: number) {
 }
 
 // ---------- conclusão ----------
-export async function concluir(x: Ctx, execucaoId: string, nov: Novidades) {
+/** Questões da sessão para a economia: erros (todas as rodadas), ajudas (dicas na 1ª resposta) e se voltou à fila. */
+export function questoesDaSessao(n: number, subs: { slot: number; correto: boolean; dicas: number; tentativa: number; repeticao?: number; resposta: unknown }[], pulados: number[] = []): QuestaoSessao[] {
+  const pul = new Set(pulados);
+  const pulo = (r: unknown) => !!r && typeof r === 'object' && 'pular' in r;
+  return Array.from({ length: n }, (_, slot) => {
+    const doSlot = subs.filter(s => s.slot === slot);
+    const primeira = doSlot.filter(s => !s.repeticao).sort((a, b) => a.tentativa - b.tentativa)[0];
+    return { erros: doSlot.filter(s => s.correto === false && !pulo(s.resposta)).length, ajudas: primeira?.dicas ?? 0, voltou: pul.has(slot) || !primeira || !primeira.correto };
+  });
+}
+
+/** XP e diamantes das etapas da lição (uma vez por execução) e o nível antes/depois para a barra do fim. */
+async function premiarEtapas(x: Ctx, exec: ExecucaoDoc, questoes: QuestaoSessao[], vezesAntes: number, materia: Materia, nov: Novidades) {
+  const nivelAntes = nivelDoProgresso(await garantirStats(x));
+  const resumo = resumoDaLicao(etapasDaSessao(questoes, STEPS_PER_LESSON), vezesAntes, nivelAntes.nivel);
+  let xpGanho = 0;
+  for (const [k, e] of resumo.etapas.entries()) {
+    const fonteId = `${exec._id}:${k + 1}`;
+    xpGanho += await concederXP(x, { quantia: e.xp, motivo: 'licao_etapa', fonteTipo: 'execucao', fonteId, materia }, nov);
+    await concederCristais(x, e.diamantes, 'licao_etapa', fonteId, nov);
+  }
+  const depois = nivelDoProgresso((await x.c.stats.findOne({ _id: x.user._id }))!);
+  // o limite diário (3× a meta) pode reduzir o XP efetivo: a tela avisa
+  return { resumo: { ...resumo, xpGanho, limiteDiario: xpGanho < resumo.xp }, nivel: { antes: nivelAntes, depois } };
+}
+
+export async function concluir(x: Ctx, execucaoId: string, nov: Novidades, o: { pulados?: number[] } = {}) {
   const { c, user } = x;
   const exec = await carregar(x, execucaoId);
   const subs = await c.submissoes.find({ execucaoId: exec._id }).toArray();
@@ -440,20 +473,26 @@ export async function concluir(x: Ctx, execucaoId: string, nov: Novidades) {
 
   if (exec.tipo === 'licao' && primeiraVez) {
     const licao = (await c.licoes.findOne({ _id: exec.refId! }))!;
-    const concluida = precisao >= R.LIMIAR_LICAO || total === 0;
+    // sessão completa = toda questão teve resposta (ou foi dispensada); sem isso não conclui nem rende XP
+    const completa = finais.length === exec.itens.length;
+    const concluida = completa && (precisao >= R.LIMIAR_LICAO || total === 0);
     resultado = { ...resultado, concluida, limiar: R.LIMIAR_LICAO };
+    // XP e diamantes por etapa (aprovado ou não); r = quantas vezes a lição já tinha sido concluída (anti-farm)
+    const antes = await c.progresso.findOne({ userId: user._id, licaoId: licao._id });
+    if (completa) {
+      const econ = await premiarEtapas(x, exec, questoesDaSessao(exec.itens.length, subs, o.pulados), coroasDe(antes), licao.materia, nov);
+      resultado.economia = econ.resumo; resultado.nivel = econ.nivel;
+    }
     if (concluida) {
       // última etapa: a passagem aprovada completa o anel (e sobe o nível interno da lição, até 5)
-      const antes = await c.progresso.findOne({ userId: user._id, licaoId: licao._id });
       const cr = aplicarConclusao(antes, true);
       await c.progresso.updateOne({ userId: user._id, licaoId: licao._id },
         { $set: { status: 'concluida', precisao, concluidaEm: x.agora, coroas: cr.coroas, etapas: cr.etapas, etapasEscala: STEPS_PER_LESSON }, $max: { melhor: precisao },
           $setOnInsert: { moduloId: licao.moduloId, materia: licao.materia, iniciadaEm: x.agora, diaConclusao: null } }, { upsert: true });
       resultado.coroasLicao = { antes: coroasDe(antes), depois: cr.coroas, subiu: cr.subiu };
       if (!antes?.diaConclusao) await c.progresso.updateOne({ userId: user._id, licaoId: licao._id }, { $set: { diaConclusao: x.dia } });
-      await concederXP(x, { quantia: R.XP.licao, motivo: 'licao', fonteTipo: 'licao', fonteId: licao._id, materia: licao.materia }, nov);
       const perfeita = total > 0 && primeira === total;
-      if (perfeita) { await concederXP(x, { quantia: R.XP.licaoPerfeita, motivo: 'licao_perfeita', fonteTipo: 'licao', fonteId: licao._id, materia: licao.materia }, nov); await incrementar(x, 'licoesPerfeitas'); }
+      if (perfeita) await incrementar(x, 'licoesPerfeitas');
       if (subs.every(s => s.dicas === 0)) await progredirMissao(x, 'licao_sem_dica', 1, 'inc', nov);
       await marcarDia(x, { licao: licao.materia, minutos, diaRuim: exec.diaRuim }, nov);
       await incrementar(x, 'licoes');
@@ -484,7 +523,7 @@ export async function concluir(x: Ctx, execucaoId: string, nov: Novidades) {
       for (let k = 1; k <= estrelas; k++) await concederXP(x, { quantia: R.XP.chefaoEstrela, motivo: 'chefao_estrela', fonteTipo: 'modulo', fonteId: `${mod._id}:${k}`, materia: mod.materia }, nov);
       await incrementar(x, 'chefoes');
       await progredirMissao(x, 'semana_chefao', 1, 'inc', nov);
-      if (estrelas === 3) { await incrementar(x, 'chefaoPerfeito'); await concederCristais(x, 30, 'chefao_3', mod._id, nov); }
+      if (estrelas === 3) { await incrementar(x, 'chefaoPerfeito'); await concederCristais(x, CRISTAIS_CHEFAO_PERFEITO, 'chefao_3', mod._id, nov); }
       // Ano 1 concluído numa matéria?
       const mods = await estadoTrilha(x, mod.materia);
       if (mods.filter(m => m.ano === 1).every(m => m.chefao.estrelas > 0)) await incrementar(x, 'ano1Concluido', 1, 'set');

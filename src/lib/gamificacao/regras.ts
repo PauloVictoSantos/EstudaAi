@@ -1,49 +1,36 @@
 // Regras de jogo puras (seção 5). Sem banco: tudo aqui é testado em regras.test.ts.
 
-/** Tabela de XP (seção 5.2). */
-export const XP = {
-  primeira: 5, umaDica: 3, maisDicas: 1,
-  licao: 20, licaoPerfeita: 10,
-  revisaoZerada: 15, cartoes10: 5,
-  conversa: 20, audio: 10, textoIngles: 25,
-  redacao: 40, redacaoSuperou: 20,
-  chefao: 50, chefaoEstrela: 25,
-  projeto: 100, desafioSemanal: 100,
-  // atividades do modo ENEM (mantidas da versão anterior)
-  questaoEnem: 5, revisaoEnem: 10,
-} as const;
+import * as E from './economyConfig';
+import { nivelPorXp } from './economia';
 
-export const METAS = { leve: 50, normal: 150, serio: 250 } as const;
+/** XP fixo das atividades fora das lições (as lições usam XP por etapa: ver economia.ts). */
+export const XP = E.XP_ATIVIDADES;
+
+export const METAS = E.METAS_DIARIAS;
 export type MetaNome = keyof typeof METAS;
 
-/** XP de um exercício certo conforme as dicas já vistas (tentativas erradas mostram dicas automaticamente). */
+/** XP de um exercício certo na revisão/treino conforme as dicas já vistas. */
 export function xpExercicio(dicas: number) {
   return dicas <= 0 ? XP.primeira : dicas === 1 ? XP.umaDica : XP.maisDicas;
 }
 
 /** Bônus de combo: +1 no 3º acerto seguido, +2 no 4º… até +5. */
-export const bonusCombo = (seguidos: number) => (seguidos >= 3 ? Math.min(5, seguidos - 2) : 0);
+export const bonusCombo = (seguidos: number) => (seguidos >= E.COMBO_INICIO ? Math.min(E.COMBO_MAX, seguidos - (E.COMBO_INICIO - 1)) : 0);
 
 /** Depois de 3× a meta no mesmo dia, o XP cai pela metade (contra maratonas). */
-export const fatorDiario = (xpHoje: number, meta: number) => (xpHoje >= 3 * meta ? 0.5 : 1);
+export const fatorDiario = (xpHoje: number, meta: number) => (xpHoje >= E.LIMITE_DIARIO_MULT * meta ? E.LIMITE_DIARIO_FATOR : 1);
 
-// ---------- níveis (seção 5.3) ----------
-/** XP total para alcançar o nível n = 80·n·(n−1). */
-export const xpDoNivel = (n: number) => 80 * n * (n - 1);
-export function nivelDe(xp: number) {
-  // n(n−1) ≤ xp/80 → n = ⌊(1 + √(1 + xp/20)) / 2⌋
-  let n = Math.max(1, Math.floor((1 + Math.sqrt(1 + Math.max(0, xp) / 20)) / 2));
-  while (xpDoNivel(n + 1) <= xp) n++;
-  while (n > 1 && xpDoNivel(n) > xp) n--;
-  const de = xpDoNivel(n), ate = xpDoNivel(n + 1);
-  return { nivel: n, de, ate, falta: ate - xp, pct: (xp - de) / (ate - de), titulo: tituloDo(n) };
+// ---------- níveis: curva em economia.ts (xpToNext) ----------
+/** Nível pela curva nova. `ajuste` vem da migração (economia.ts: migrarProgresso), para o nível nunca descer. */
+export function nivelDe(xp: number, ajuste = 0) {
+  const n = nivelPorXp(xp, ajuste);
+  return { ...n, titulo: tituloDo(n.nivel) };
 }
 export const TITULOS: [number, string, string | null][] = [
   [1, 'Iniciante', null], [5, 'Aprendiz', 'moldura_bronze'], [10, 'Estudante', 'moldura_prata'],
   [20, 'Dedicado', 'moldura_ouro'], [30, 'Veterano', 'tema_veterano'], [40, 'Mestre', 'moldura_animada'], [50, 'Lenda dos 5 Anos', null],
 ];
 export const tituloDo = (n: number) => [...TITULOS].reverse().find(([min]) => n >= min)![1];
-export const CRISTAIS_POR_NIVEL = 20;
 
 // ---------- dia de estudo e sequência (seção 5.4) ----------
 /** Dia de estudo 'AAAA-MM-DD' no fuso do aluno, com a virada às `virada` horas (padrão 03:00). */
@@ -102,8 +89,8 @@ export function usarProtetores(faltas: string[], protetores: number) {
 }
 
 export const MARCOS_SEQUENCIA = [7, 14, 30, 60, 100, 200, 365, 500, 1000];
-export const cristaisDoMarco = (m: number) => (m >= 365 ? 100 : m >= 100 ? 50 : m >= 30 ? 30 : 10);
-export const PRECO_PROTETOR = 50, MAX_PROTETORES = 2;
+export const cristaisDoMarco = (m: number) => E.CRISTAIS_MARCOS.find(([min]) => m >= min)![1];
+export const PRECO_PROTETOR = E.PRECO_PROTETOR, MAX_PROTETORES = E.MAX_PROTETORES;
 /** Cor da chama: 1–6 laranja, 7–29 vermelha, 30–99 azul, 100+ roxa. */
 export const corChama = (s: number) => (s >= 100 ? '#9333ea' : s >= 30 ? '#2563eb' : s >= 7 ? '#dc2626' : '#f97316');
 

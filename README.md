@@ -108,3 +108,50 @@ Toda chamada ao Gemini passa por `src/lib/ia/index.ts`, que confere três travas
 | `AI_FUSO` | America/Manaus | fuso da virada do dia (meia-noite) |
 
 Na redação, o corretor local roda enquanto o aluno digita (grátis); o Gemini só roda no botão "Correção inteligente".
+
+## Economia (XP, níveis e cristais)
+
+Constantes em `src/lib/gamificacao/economyConfig.ts`; fórmulas puras em `economia.ts` (testes em `economia.test.ts`).
+"Diamantes" são os cristais do app.
+
+- **XP por etapa** (3 por lição): `round(20 × m_perf × m_retry × m_rep)`, com `m_perf = max(0,20; 0,85^erros × 0,75^ajudas)` (perfeita = 1,20),
+  `m_retry` = média por questão da etapa (1, ou 0,5 se voltou à fila por erro ou pulo) e `m_rep = max(0,10; 0,5^r)` (r = vezes que a lição já foi concluída).
+  As questões da lição são divididas em 3 fatias, em ordem; cada fatia é uma etapa. Na lição não há mais XP por questão.
+- **Níveis:** `xpToNext(L) = round((100 + 15 × L^1,3) × LEVEL_CURVE_SCALE)`.
+- **Cristais por etapa:** `floor((3 + 2 × min(L,100)/100) × f_dif(L) × min(1, m_perf) × m_retry × m_rep)`; etapa perfeita dá pelo menos 1.
+  Ao subir para o nível L: `max(5, round(100 × 0,97^L)) × f_dif(L)`.
+- **Migração:** na primeira vez que o progresso é lido, XP e cristais ficam iguais e o nível nunca desce. Se a curva nova
+  der um nível menor, o aluno fica no nível que tinha, começando do 0% dele (`xpAjusteNivel`). Níveis ganhos só pela troca
+  de curva liberam os itens de nível, mas não pagam o bônus de cristais de subida.
+
+### Calibração de `LEVEL_CURVE_SCALE = 0,2`
+
+- Com a escala 1,0, o nível 100 exige 266.554 XP: mais de 3.700 lições perfeitas (72 XP cada).
+- **Conteúdo hoje:** 29 lições publicadas, ou seja, 87 etapas.
+  - Uma passagem perfeita em todas: 29 × 3 × 24 = 2.088 XP.
+  - Com as repetições que ainda rendem algo (r = 1, 2, 3: 0,5 + 0,25 + 0,125): +1.827 XP.
+  - Total: cerca de 3.900 XP. Depois disso, cada repetição rende 6 XP por lição (piso de 10%).
+  - Isso não sustenta nível 100 com nenhuma escala razoável.
+- **Currículo planejado:** 200 módulos × 16 = 3.200 lições, ou seja, 9.600 etapas.
+  - Passagem perfeita em todas: 230.400 XP.
+  - Com desempenho típico (~60 XP por lição): cerca de 190.000 XP.
+- **Meta:** nível 100 com cerca de 9 meses de uso diário.
+  - Uso diário de ~200 XP: 3 lições (~180 XP) + revisão.
+  - 270 dias × 200 XP = 54.000 XP.
+  - 54.000 / 266.554 ≈ 0,20.
+- **Resultado com 0,2:** o nível 100 custa 53.313 XP.
+  - ~8,9 meses com 200 XP/dia.
+  - ~11,8 meses na meta "normal" (150 XP/dia).
+  - ~7 meses na meta "sério" (250 XP/dia).
+  - Exige ~890 lições, que o currículo planejado comporta.
+
+| Nível | xpToNext | XP acumulado (para sair do nível) |
+|---|---|---|
+| 1 | 23 | 23 |
+| 5 | 44 | 165 |
+| 10 | 80 | 491 |
+| 25 | 217 | 2.741 |
+| 50 | 505 | 11.791 |
+| 100 | 1.214 | 54.527 |
+| 150 | 2.043 | 135.961 |
+| 200 | 2.961 | 261.192 |

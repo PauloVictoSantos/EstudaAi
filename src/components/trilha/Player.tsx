@@ -63,6 +63,7 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
   const [combo, setCombo] = useState(0), [xpFlut, setXpFlut] = useState<{ n: number; k: number } | null>(null);
   const [tutor, setTutor] = useState(false), [aviso, setAviso] = useState('');
   const [concluindo, setConcluindo] = useState(false);
+  const pulados = useRef(new Set<number>()); // vão para o servidor no fim: contam no fator de repetição do XP
 
   // Motor online: corrige no aparelho e salva em segundo plano; quando o servidor confirma, chegam XP e conquistas.
   const m = useMemo<MotorSessao>(() => motor ?? criarMotorOnline(sessao, {
@@ -132,10 +133,18 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
 
   const concluir = useCallback(async () => {
     setConcluindo(true);
+    const extra = { pulados: [...pulados.current] };
+    // lição online: mostra o resultado na hora (prévia com a fórmula da economia) e salva em segundo plano
+    const previa = m.previa?.(extra) as Resultado | null | undefined;
+    if (previa) { som('fim'); onFim(previa); }
     try {
-      const r = (await m.concluir()) as Resultado;
-      som('fim'); celebrar(r.novidades); onFim(r);
-    } catch (e) { setErro((e as Error).message); setConcluindo(false); }
+      const r = (await m.concluir(extra)) as Resultado;
+      if (!previa) som('fim');
+      celebrar(r.novidades); onFim(r);
+    } catch (e) {
+      if (previa) onFim({ ...previa, erroSalvar: (e as Error).message });
+      else { setErro((e as Error).message); setConcluindo(false); }
+    }
   }, [m, onFim]);
 
   /** Sai do feedback: acertou sai da fila; errou volta no fim (no chefão, não volta); dispensada sai. */
@@ -147,7 +156,11 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
   const avancar = useCallback(() => avancarCom(), [avancarCom]);
 
   /** Pular: vai para o fim da fila, sem contar como erro nem acerto. */
-  const pular = useCallback(() => { if (respondendo && fila.pendentes.length > 1) setFila(f => aplicar(f, 'pulo')); }, [respondendo, fila.pendentes.length]);
+  const pular = useCallback(() => {
+    if (!respondendo || fila.pendentes.length <= 1) return;
+    if (entrada) pulados.current.add(entrada.slot);
+    setFila(f => aplicar(f, 'pulo'));
+  }, [respondendo, fila.pendentes.length, entrada]);
 
   const rodarCodigo = async (comOcultos: boolean) => {
     if (!it || rodando) return;

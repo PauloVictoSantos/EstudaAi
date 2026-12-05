@@ -1,6 +1,7 @@
 // Plano do dia (seção 11.3). Função pura: o servidor junta os dados e chama montarPlano.
 import { MATERIAS, RODIZIO_INGLES, type Materia } from './materias';
 import { diaDaSemana, XP } from '@/lib/gamificacao/regras';
+import { xpLicaoPerfeita } from '@/lib/gamificacao/economia';
 import { SEGUNDOS_POR_ITEM, TETO_DIA_RUIM, TETO_REVISAO } from './srs';
 
 export interface ProximaLicao { id: string; titulo: string; minutos: number }
@@ -30,10 +31,10 @@ export function montarPlano(p: PlanoInput) {
   }
   const licao = (m: Materia): Cartao | null => {
     const feitas = p.licoesHoje[m] ?? 0, prox = p.proximas[m];
-    if (feitas > 0 && p.maratona && prox) return { id: `licao-${m}`, tipo: 'licao', materia: m, titulo: `${MATERIAS[m].nome} · L${Number(prox.id.split('-')[3])}`, subtitulo: `${prox.titulo} · ${feitas} ${feitas === 1 ? 'feita' : 'feitas'} hoje`, minutos: prox.minutos, xp: XP.licao, href: `/licao/${prox.id}`, feito: false };
-    if (feitas > 0) return { id: `licao-${m}`, tipo: 'licao', materia: m, titulo: MATERIAS[m].nome, subtitulo: 'lição de hoje concluída', minutos: 0, xp: XP.licao, href: `/trilha?m=${m}`, feito: true };
+    if (feitas > 0 && p.maratona && prox) return { id: `licao-${m}`, tipo: 'licao', materia: m, titulo: `${MATERIAS[m].nome} · L${Number(prox.id.split('-')[3])}`, subtitulo: `${prox.titulo} · ${feitas} ${feitas === 1 ? 'feita' : 'feitas'} hoje`, minutos: prox.minutos, xp: xpLicaoPerfeita(), href: `/licao/${prox.id}`, feito: false };
+    if (feitas > 0) return { id: `licao-${m}`, tipo: 'licao', materia: m, titulo: MATERIAS[m].nome, subtitulo: 'lição de hoje concluída', minutos: 0, xp: xpLicaoPerfeita(), href: `/trilha?m=${m}`, feito: true };
     if (!prox) return null;
-    return { id: `licao-${m}`, tipo: 'licao', materia: m, titulo: `${MATERIAS[m].nome} · L${Number(prox.id.split('-')[3])}`, subtitulo: prox.titulo, minutos: prox.minutos, xp: XP.licao, href: `/licao/${prox.id}`, feito: false };
+    return { id: `licao-${m}`, tipo: 'licao', materia: m, titulo: `${MATERIAS[m].nome} · L${Number(prox.id.split('-')[3])}`, subtitulo: prox.titulo, minutos: prox.minutos, xp: xpLicaoPerfeita(), href: `/licao/${prox.id}`, feito: false };
   };
 
   if (p.diaRuim) {

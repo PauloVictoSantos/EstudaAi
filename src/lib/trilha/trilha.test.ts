@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { xpAcumulado } from '@/lib/gamificacao/economia';
 import katex from 'katex';
 import { GERADORES, gerar, hashSeed } from '@/lib/geradores';
 import { agendar, novoItem } from './srs';
@@ -93,14 +94,13 @@ describe('revisão espaçada', () => {
 });
 
 describe('gamificação', () => {
-  it('níveis: 80·n·(n−1)', () => {
-    expect([2, 5, 10, 20, 50].map(R.xpDoNivel)).toEqual([160, 1600, 7200, 30400, 196000]);
+  it('níveis: curva de economia.ts (xpToNext)', () => {
     expect(R.nivelDe(0).nivel).toBe(1);
-    expect(R.nivelDe(159).nivel).toBe(1);
-    expect(R.nivelDe(160).nivel).toBe(2);
-    expect(R.nivelDe(7200).nivel).toBe(10);
-    expect(R.nivelDe(7199).nivel).toBe(9);
-    expect(R.nivelDe(30400).titulo).toBe('Dedicado');
+    expect(R.nivelDe(xpAcumulado(2) - 1).nivel).toBe(1);
+    expect(R.nivelDe(xpAcumulado(2)).nivel).toBe(2);
+    expect(R.nivelDe(xpAcumulado(10)).nivel).toBe(10);
+    expect(R.nivelDe(xpAcumulado(10) - 1).nivel).toBe(9);
+    expect(R.nivelDe(xpAcumulado(20)).titulo).toBe('Dedicado');
   });
   it('xp do exercício e combo', () => {
     expect([0, 1, 2, 3].map(R.xpExercicio)).toEqual([5, 3, 1, 1]);

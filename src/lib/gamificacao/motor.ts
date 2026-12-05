@@ -8,6 +8,8 @@ import { lerPrefs, type Prefs } from '@/lib/trilha/prefs';
 import type { Materia } from '@/lib/trilha/materias';
 import { hashSeed, rng } from '@/lib/geradores/util';
 import * as R from './regras';
+import * as E from './economyConfig';
+import { ajusteDe, bonusSubida, migrarProgresso, nivelDoProgresso, VERSAO_ECONOMIA } from './economia';
 import { CONQUISTAS, DESAFIOS_SEMANAIS, LOJA, MISSOES_DIARIAS, missao, type Contador, type Gatilho } from './catalogo';
 
 export interface Ctx { user: UserDoc; prefs: Prefs; dia: string; agora: Date; c: TCols }
@@ -28,11 +30,12 @@ export const novidades = (): Novidades => ({ xp: 0, cristais: 0, subiuNivel: nul
 export async function garantirStats(x: Ctx): Promise<StatsDoc> {
   const { c, user } = x;
   const ja = await c.stats.findOne({ _id: user._id });
-  if (ja) return ja;
+  if (ja) return ja.economia === VERSAO_ECONOMIA ? ja : migrarEconomia(x, ja);
   const legado = user.game?.xp ?? 0;
   const base: StatsDoc = {
     _id: user._id, xpTotal: 0, nivel: 1, seq: 0, seqMelhor: 0, seqAntesQuebra: null, ultimaRecuperacao: null,
     cristais: 0, protetores: 0, ultimoDiaAtivo: null, marcos: [], migradoLegado: true, atualizadoEm: x.agora, contadores: {},
+    economia: VERSAO_ECONOMIA, xpAjusteNivel: 0,
   };
   try { await c.stats.insertOne(base); } catch (e) { if (!duplicado(e)) throw e; return (await c.stats.findOne({ _id: user._id }))!; }
   // Migra o XP e os dias do sistema anterior (modo ENEM) para o livro-razão.
@@ -45,6 +48,21 @@ export async function garantirStats(x: Ctx): Promise<StatsDoc> {
     await c.atividade.updateOne({ userId: user._id, dia }, { $setOnInsert: { ...atividadeVazia(), conta: tipo === 'study', tipo: tipo === 'study' ? 'normal' : 'protegido' } }, { upsert: true });
   }
   return (await c.stats.findOne({ _id: user._id }))!;
+}
+
+/**
+ * Passa o progresso para a economia nova, uma vez por aluno: XP e diamantes não mudam e o nível nunca desce
+ * (economia.ts: migrarProgresso). Níveis ganhos só pela troca de curva liberam os itens de nível, mas não pagam
+ * o bônus de diamantes de subida (ele é para quem sobe estudando).
+ */
+async function migrarEconomia(x: Ctx, st: StatsDoc): Promise<StatsDoc> {
+  const m = migrarProgresso(st);
+  const r = await x.c.stats.findOneAndUpdate({ _id: st._id, economia: { $ne: VERSAO_ECONOMIA } },
+    { $set: { economia: VERSAO_ECONOMIA, xpAjusteNivel: m.xpAjusteNivel, nivel: m.nivel }, $max: { 'contadores.nivel': m.nivel } }, { returnDocument: 'after' });
+  if (!r) return (await x.c.stats.findOne({ _id: st._id }))!; // outra requisição migrou junto
+  for (let n = st.nivel + 1; n <= m.nivel; n++) await x.c.cristais.updateOne({ userId: st._id, motivo: 'nivel', fonteId: `nivel-${n}` }, { $setOnInsert: { quantia: 0, criadoEm: x.agora } }, { upsert: true }).catch(e => { if (!duplicado(e)) throw e; });
+  for (const it of LOJA.filter(i => i.nivel && i.nivel <= m.nivel)) await x.c.itens.updateOne({ userId: st._id, itemId: it.id }, { $setOnInsert: { em: x.agora, equipado: false } }, { upsert: true });
+  return r;
 }
 
 const atividadeVazia = (): Omit<AtividadeDoc, 'userId' | 'dia'> => ({
@@ -89,16 +107,16 @@ export async function concederXP(x: Ctx, e: EventoXP, nov: Novidades): Promise<n
   await horarios(x, at, hora, nov);
   if (!at.metaCumprida && at.xp >= prefs.metaDiaria) {
     await c.atividade.updateOne({ userId: user._id, dia }, { $set: { metaCumprida: true, conta: true } });
-    await concederCristais(x, 5, 'meta', dia, nov);
+    await concederCristais(x, E.CRISTAIS_META_DIARIA, 'meta', dia, nov);
     await progredirMissao(x, 'semana_meta_5', 1, 'inc', nov);
     if (!at.conta) await atualizarSequencia(x, nov);
   }
 
   const st = (await c.stats.findOneAndUpdate({ _id: user._id }, { $inc: { xpTotal: quantia }, $set: { ultimoDiaAtivo: dia, atualizadoEm: x.agora } }, { returnDocument: 'after' }))!;
-  const nv = R.nivelDe(st.xpTotal).nivel;
+  const nv = nivelDoProgresso(st).nivel;
   if (nv > st.nivel) {
     await c.stats.updateOne({ _id: user._id }, { $set: { nivel: nv, 'contadores.nivel': nv } });
-    for (let n = st.nivel + 1; n <= nv; n++) await concederCristais(x, R.CRISTAIS_POR_NIVEL, 'nivel', `nivel-${n}`, nov);
+    for (let n = st.nivel + 1; n <= nv; n++) await concederCristais(x, bonusSubida(n), 'nivel', `nivel-${n}`, nov);
     for (const it of LOJA.filter(i => i.nivel && i.nivel <= nv)) await c.itens.updateOne({ userId: user._id, itemId: it.id }, { $setOnInsert: { em: x.agora, equipado: false } }, { upsert: true });
     nov.subiuNivel = nv;
     await avaliarConquistas(x, 'nivel', nov);
@@ -237,7 +255,7 @@ export async function estadoJogo(x: Ctx) {
   const hojeDoc = await c.atividade.findOne({ userId: user._id, dia });
   if (hojeDoc && !hojeDoc.metaCumprida && hojeDoc.xp >= prefs.metaDiaria) {
     await c.atividade.updateOne({ userId: user._id, dia }, { $set: { metaCumprida: true, conta: true } });
-    await concederCristais(x, 5, 'meta', dia, nov);
+    await concederCristais(x, E.CRISTAIS_META_DIARIA, 'meta', dia, nov);
     await progredirMissao(x, 'semana_meta_5', 1, 'inc', nov);
   }
   await atualizarSequencia(x, nov);
@@ -247,7 +265,7 @@ export async function estadoJogo(x: Ctx) {
   const hoje = semanaDocs.find(d => d.dia === dia);
   const diasMeta = semanaDocs.filter(d => d.metaCumprida).length;
   const missoes = (await garantirMissoes(x)).map(m => ({ ...missao(m.missaoId)!, progresso: m.progresso, alvo: m.alvo, feita: !!m.concluidaEm, semanal: m.periodo !== dia }));
-  const nivel = R.nivelDe(st.xpTotal);
+  const nivel = R.nivelDe(st.xpTotal, ajusteDe(st));
   return {
     dia, xpTotal: st.xpTotal, nivel, cristais: st.cristais, protetores: st.protetores, seq: st.seq, seqMelhor: st.seqMelhor,
     corChama: R.corChama(st.seq), meta: { xp: hoje?.xp ?? 0, alvo: prefs.metaDiaria, cumprida: !!hoje?.metaCumprida },

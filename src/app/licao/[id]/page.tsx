@@ -19,12 +19,12 @@ export default function LicaoPage({ params }: { params: Promise<{ id: string }> 
   const [s, setS] = useState<(Sessao & { licao: Licao }) | null>(null), [erro, setErro] = useState('');
   const [fase, setFase] = useState<'leitura' | 'exercicios' | 'fim'>('leitura');
   const [res, setRes] = useState<Resultado | null>(null), [tutor, setTutor] = useState(false), [fimTexto, setFimTexto] = useState(false), [lido, setLido] = useState(0);
-  const sentinela = useRef<HTMLDivElement>(null), router = useRouter();
+  const sentinela = useRef<HTMLDivElement>(null), router = useRouter(), jaTerminou = useRef(false);
   // próxima da mesma matéria, para emendar uma lição na outra
   const [prox, setProx] = useState<{ licao: { id: string; titulo: string; posicao: number } | null; chefao: { moduloId: string; titulo: string } | null } | null>(null);
 
   const iniciar = useCallback(() => {
-    setS(null); setRes(null); setFase('leitura'); setErro(''); setProx(null);
+    setS(null); setRes(null); setFase('leitura'); setErro(''); setProx(null); jaTerminou.current = false;
     api<Sessao & { licao: Licao }>('/api/trilha/execucao', { method: 'POST', json: { tipo: 'licao', ref: id } }).then(setS).catch((e: Error & { code?: string }) => {
       // aberta pela URL sem ter concluído a anterior: volta para a trilha, que mostra o aviso
       if (e.code === 'BLOQUEADA') { router.replace(`/trilha?m=${id.split('-')[0]}&bloqueada=1`); return; }
@@ -56,7 +56,15 @@ export default function LicaoPage({ params }: { params: Promise<{ id: string }> 
   if (!s) return <FocoShell sair="/trilha"><p className="text-muted">Abrindo a lição…</p></FocoShell>;
   const l = s.licao, cor = `var(--${l.materia})`, ingles = l.materia === 'ing';
 
-  if (fase === 'exercicios') return <Player sessao={s} sair={`/trilha?m=${l.materia}`} titulo={`L${l.posicao} · ${l.titulo}`} onFim={r => { setRes(r); setFase('fim'); scrollTo(0, 0); if (r.concluida !== false) import('@/lib/offline-trilha').then(m => m.aposConcluir(l.id)).catch(() => {}); }} />;
+  if (fase === 'exercicios') return <Player sessao={s} sair={`/trilha?m=${l.materia}`} titulo={`L${l.posicao} · ${l.titulo}`} onFim={r => {
+    // chega duas vezes numa lição online: a prévia (na hora) e o resultado salvo pelo servidor
+    const previa = !!r.previa;
+    setRes(r);
+    setFase('fim');
+    if (previa || !jaTerminou.current) scrollTo(0, 0);
+    jaTerminou.current = true;
+    if (!previa) { atualizarStatus(); if (r.concluida !== false) import('@/lib/offline-trilha').then(m => m.aposConcluir(l.id)).catch(() => {}); }
+  }} />;
   if (fase === 'fim' && res) return (
     <FocoShell sair="/hoje">
       <Resumo r={res} cor={cor} titulo={res.concluida === false ? 'Quase lá!' : 'Lição concluída!'} acoes={<>

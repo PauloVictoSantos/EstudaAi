@@ -5,11 +5,16 @@
 import { avaliar, exercicioPublico, seedDaRodada, type ExercicioPublico, type RespostaAluno } from './publico';
 import type { ExercicioDoc } from './db';
 import type { CorrecaoLocal, MotorSessao } from '@/lib/offline-trilha';
+import { etapasDaSessao, nivelPorXp, resumoDaLicao } from '@/lib/gamificacao/economia';
+import { LIMIAR_LICAO } from '@/lib/gamificacao/regras';
+import { STEPS_PER_LESSON } from './coroas';
 
 export interface CorrecaoLocalDados { sementes: number[]; exercicios: ExercicioDoc[] }
 type Correcao = CorrecaoLocal & { feedbackIA?: Record<string, unknown>; novidades?: unknown; pendente?: boolean };
 
-export interface SessaoOnline { execucaoId: string; tipo: string; itens: ExercicioPublico[]; correcaoLocal?: CorrecaoLocalDados }
+/** Contexto da economia que o servidor manda ao abrir uma lição: para a prévia do fim de lição sair na hora. */
+export interface EconomiaSessao { vezesAntes: number; xpTotal: number; ajuste: number }
+export interface SessaoOnline { execucaoId: string; tipo: string; itens: ExercicioPublico[]; correcaoLocal?: CorrecaoLocalDados; economia?: EconomiaSessao | null }
 
 async function post<T>(url: string, body: unknown): Promise<T> {
   const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
@@ -24,6 +29,15 @@ export function criarMotorOnline(s: SessaoOnline, ev: { aoConfirmar: (slot: numb
   const docs = new Map((s.correcaoLocal?.exercicios ?? []).map(e => [e._id, e]));
   const sementes = s.correcaoLocal?.sementes ?? [];
   let combo = 0;
+  const inicio = Date.now();
+  // por questão: erros (todas as rodadas), dicas na 1ª resposta e se acertou de primeira (para a prévia da economia)
+  const placar = new Map<number, { erros: number; ajudas: number; primeira: boolean | null; avaliada: boolean }>();
+  const anotar = (slot: number, rodada: number, dicas: number, correto: boolean | null, pulo: boolean) => {
+    const p = placar.get(slot) ?? { erros: 0, ajudas: 0, primeira: null, avaliada: false };
+    if (correto === false && !pulo) p.erros++;
+    if (rodada === 1 && p.primeira === null) { p.primeira = correto === true; p.ajudas = dicas; p.avaliada = !pulo && correto !== null; }
+    placar.set(slot, p);
+  };
   // salva em ordem: o servidor conta tentativas e combo na sequência das respostas
   let cadeia: Promise<unknown> = Promise.resolve();
   const salvar = (slot: number, resposta: unknown, dicas: number, rodada: number) => {
@@ -60,7 +74,13 @@ export function criarMotorOnline(s: SessaoOnline, ev: { aoConfirmar: (slot: numb
           ? { correto: av.correto, final: true, tentativa: 1, xp: 0, combo, bonusCombo: 0, explicacao: av.explicacao, certa: av.certa, erroComum: av.correto ? null : av.erroComum }
           : null;
 
-      if (!local) return salvar(slot, resposta, dicas, rodada) as Promise<Correcao>; // IA ou sem gabarito: espera o servidor
+      const pulo = !!resposta && typeof resposta === 'object' && 'pular' in resposta;
+      if (!local) { // IA ou sem gabarito: espera o servidor
+        const r = await (salvar(slot, resposta, dicas, rodada) as Promise<Correcao>);
+        anotar(slot, rodada, dicas, r.correto, pulo);
+        return r;
+      }
+      anotar(slot, rodada, dicas, local.correto, pulo);
 
       // combo como no servidor: acertos seguidos de primeira, sem dica (repetição não conta)
       if (rodada === 1) { if (local.correto && dicas === 0) combo++; else if (local.correto !== null) combo = 0; }
@@ -70,9 +90,27 @@ export function criarMotorOnline(s: SessaoOnline, ev: { aoConfirmar: (slot: numb
         .catch(e => ev.aoFalhar(`Sua resposta não foi salva (${(e as Error).message}). Verifique a internet; o resto da sessão continua.`));
       return local;
     },
-    async concluir() {
+    /** Fim de lição na hora, com a mesma fórmula do servidor (economia.ts); o resultado do servidor substitui depois. */
+    previa(extra) {
+      if (s.tipo !== 'licao' || !s.economia) return null;
+      const pul = new Set(extra?.pulados ?? []);
+      const questoes = s.itens.map(i => {
+        const p = placar.get(i.slot);
+        return { erros: p?.erros ?? 0, ajudas: p?.ajudas ?? 0, voltou: pul.has(i.slot) || p?.primeira !== true };
+      });
+      const antes = nivelPorXp(s.economia.xpTotal, s.economia.ajuste);
+      const economia = resumoDaLicao(etapasDaSessao(questoes, STEPS_PER_LESSON), s.economia.vezesAntes, antes.nivel);
+      const avaliadas = [...placar.values()].filter(p => p.avaliada), acertos = avaliadas.filter(p => p.primeira).length, total = avaliadas.length;
+      const precisao = total ? acertos / total : 0;
+      return {
+        tipo: 'licao', previa: true, acertos, total, precisao, minutos: Math.max(1, Math.round((Date.now() - inicio) / 6e4)), xp: economia.xp,
+        concluida: precisao >= LIMIAR_LICAO || total === 0, limiar: LIMIAR_LICAO, economia,
+        nivel: { antes, depois: nivelPorXp(s.economia.xpTotal + economia.xp, s.economia.ajuste) },
+      };
+    },
+    async concluir(extra) {
       await cadeia; // espera as respostas que ainda estão sendo salvas
-      return post('/api/trilha/concluir', { execucaoId: s.execucaoId });
+      return post('/api/trilha/concluir', { execucaoId: s.execucaoId, pulados: extra?.pulados ?? [] });
     },
   };
 }

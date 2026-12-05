@@ -69,6 +69,8 @@ export interface AtividadeDoc {
 export interface StatsDoc {
   _id: ObjectId; xpTotal: number; nivel: number; seq: number; seqMelhor: number; seqAntesQuebra: number | null; ultimaRecuperacao: string | null;
   cristais: number; protetores: number; ultimoDiaAtivo: string | null; marcos: number[]; migradoLegado?: boolean; diaRuimEm?: string | null; atualizadoEm: Date;
+  /** Versão da economia (2 = curva de níveis nova) e XP extra só para a curva, para o nível não descer (economia.ts). */
+  economia?: number; xpAjusteNivel?: number;
   contadores: Record<string, number>;
 }
 export interface ConquistaUsuarioDoc { userId: ObjectId; conquistaId: string; em: Date }
