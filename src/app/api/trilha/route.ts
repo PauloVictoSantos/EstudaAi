@@ -8,5 +8,5 @@ export const GET = rota(async (x, req) => {
   const lista = isMateria(m) ? [m] : MATERIA_IDS;
   const out: Record<string, Awaited<ReturnType<typeof estadoTrilha>>> = {};
   for (const mat of lista) out[mat] = await estadoTrilha(x, mat);
-  return { materias: out, livre: x.prefs.livre };
+  return { materias: out, livre: x.prefs.livre, maratona: x.prefs.maratona };
 });

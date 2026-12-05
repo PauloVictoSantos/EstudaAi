@@ -101,9 +101,9 @@ function Detalhe({ md, m }: { md: Modulo; m: M }) {
 function TrilhaConteudo() {
   const busca = useSearchParams(), router = useRouter();
   const m = (['mat', 'por', 'prog', 'ing'].includes(busca.get('m') ?? '') ? busca.get('m') : 'mat') as M;
-  const [dados, setDados] = useState<Record<M, Modulo[]> | null>(null), [livre, setLivre] = useState(false);
+  const [dados, setDados] = useState<Record<M, Modulo[]> | null>(null), [livre, setLivre] = useState(false), [maratona, setMaratona] = useState(false);
   const [sel, setSel] = useState<string | null>(null);
-  useEffect(() => { api<{ materias: Record<M, Modulo[]>; livre: boolean }>('/api/trilha').then(d => { setDados(d.materias); setLivre(d.livre); }); }, []);
+  useEffect(() => { api<{ materias: Record<M, Modulo[]>; livre: boolean; maratona: boolean }>('/api/trilha').then(d => { setDados(d.materias); setLivre(d.livre); setMaratona(d.maratona); }); }, []);
   const modSel = useMemo(() => {
     if (!dados) return null;
     for (const mm of Object.keys(dados) as M[]) { const md = dados[mm].find(x => x.id === sel); if (md) return { md, m: mm }; }
@@ -117,6 +117,10 @@ function TrilhaConteudo() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 12 }}>
           <h1 style={{ margin: 0, fontSize: 28, flex: 1 }}>Trilha</h1>
           <Link href={`/praticar?m=${m}`} className="btn btn-secondary"><Icon name="target" size={16} />Só exercícios</Link>
+          <button className="btn btn-secondary" aria-pressed={maratona} onClick={async () => { await api('/api/config', { method: 'PUT', json: { prefs: { maratona: !maratona } } }); setMaratona(!maratona); }}
+            title="Maratona: várias lições da mesma matéria no mesmo dia; ao terminar uma, a próxima já aparece" style={{ borderColor: maratona ? 'var(--xp)' : undefined }}>
+            <Icon name="flame" size={16} fill={maratona ? 'var(--xp)' : 'none'} style={{ color: maratona ? 'var(--xp)' : undefined }} />{maratona ? 'Maratona ligada' : 'Modo maratona'}
+          </button>
           <button className="btn btn-secondary" aria-pressed={livre} onClick={async () => { await api('/api/config', { method: 'PUT', json: { prefs: { livre: !livre } } }); const d = await api<{ materias: Record<M, Modulo[]>; livre: boolean }>('/api/trilha'); setDados(d.materias); setLivre(d.livre); }}
             title="Livre: abre qualquer lição, sem precisar concluir a anterior" style={{ borderColor: livre ? 'var(--warn)' : undefined, color: livre ? 'var(--warn)' : undefined }}>
             <Icon name={livre ? 'lock' : 'zap'} size={16} />{livre ? 'Voltar à ordem da trilha' : 'Liberar todas as lições'}

@@ -25,7 +25,7 @@ export const GET = rota(async x => {
   const plano = montarPlano({
     dia, folga: prefs.folga, orcamentoMin: prefs.orcamentoMin, diaRuim, favorita: prefs.favorita, ordem: prefs.ordem,
     revisaoPendente: pend, palavrasNovas: palavras, proximas, chefoes, licoesSemana,
-    licoesHoje: hoje?.licoesPorMateria ?? {},
+    licoesHoje: hoje?.licoesPorMateria ?? {}, maratona: prefs.maratona,
     feitos: { revisao: !!hoje?.revisaoZerada, ingles: !!hoje?.inglesFeito, vocabulario: !!hoje?.vocabularioFeito },
   });
   const nov = jogo.novidades.xp ? jogo.novidades : novidades();

@@ -11,6 +11,8 @@ export interface PlanoInput {
   licoesHoje: Partial<Record<Materia, number>>; licoesSemana: Partial<Record<Materia, number>>;
   chefoes: { moduloId: string; titulo: string; materia: Materia }[];
   feitos: { revisao: boolean; ingles: boolean; vocabulario: boolean };
+  /** Modo maratona: depois de uma lição, a próxima da mesma matéria continua no plano. */
+  maratona?: boolean;
 }
 export interface Cartao {
   id: string; tipo: 'revisao' | 'licao' | 'ingles' | 'vocabulario' | 'chefao'; materia: Materia | null;
@@ -28,6 +30,7 @@ export function montarPlano(p: PlanoInput) {
   }
   const licao = (m: Materia): Cartao | null => {
     const feitas = p.licoesHoje[m] ?? 0, prox = p.proximas[m];
+    if (feitas > 0 && p.maratona && prox) return { id: `licao-${m}`, tipo: 'licao', materia: m, titulo: `${MATERIAS[m].nome} · L${Number(prox.id.split('-')[3])}`, subtitulo: `${prox.titulo} · ${feitas} ${feitas === 1 ? 'feita' : 'feitas'} hoje`, minutos: prox.minutos, xp: XP.licao, href: `/licao/${prox.id}`, feito: false };
     if (feitas > 0) return { id: `licao-${m}`, tipo: 'licao', materia: m, titulo: MATERIAS[m].nome, subtitulo: 'lição de hoje concluída', minutos: 0, xp: XP.licao, href: `/trilha?m=${m}`, feito: true };
     if (!prox) return null;
     return { id: `licao-${m}`, tipo: 'licao', materia: m, titulo: `${MATERIAS[m].nome} · L${Number(prox.id.split('-')[3])}`, subtitulo: prox.titulo, minutos: prox.minutos, xp: XP.licao, href: `/licao/${prox.id}`, feito: false };
@@ -43,7 +46,7 @@ export function montarPlano(p: PlanoInput) {
   for (const ch of p.chefoes) cartoes.push({ id: `chefao-${ch.moduloId}`, tipo: 'chefao', materia: ch.materia, titulo: `Chefão · ${ch.titulo}`, subtitulo: '15 questões · até 3 estrelas', minutos: 12, xp: XP.chefao, href: `/chefao/${ch.moduloId}`, feito: false });
 
   for (const m of p.ordem) {
-    if ((p.licoesSemana[m] ?? 0) >= 4 && !(p.licoesHoje[m] ?? 0)) continue; // 4 lições por semana por matéria
+    if (!p.maratona && (p.licoesSemana[m] ?? 0) >= 4 && !(p.licoesHoje[m] ?? 0)) continue; // 4 lições por semana por matéria
     const c = licao(m);
     if (c) cartoes.push(c);
     if (m === 'ing') {
@@ -57,7 +60,8 @@ export function montarPlano(p: PlanoInput) {
   // Orçamento de tempo: corta lições do fim, começando pela matéria mais adiantada na semana.
   const total = () => cartoes.filter(c => !c.feito).reduce((s, c) => s + c.minutos, 0);
   while (total() > p.orcamentoMin) {
-    const cortaveis = cartoes.filter(c => !c.feito && c.tipo === 'licao');
+    // na maratona as lições ficam: quem escolheu estudar mais não perde lição por causa do tempo do dia
+    const cortaveis = p.maratona ? [] : cartoes.filter(c => !c.feito && c.tipo === 'licao');
     if (!cortaveis.length) {
       const extra = [...cartoes].reverse().find(c => !c.feito && (c.tipo === 'ingles' || c.tipo === 'vocabulario'));
       if (!extra) break;

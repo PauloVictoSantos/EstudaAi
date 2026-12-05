@@ -19,9 +19,11 @@ export default function LicaoPage({ params }: { params: Promise<{ id: string }> 
   const [fase, setFase] = useState<'leitura' | 'exercicios' | 'fim'>('leitura');
   const [res, setRes] = useState<Resultado | null>(null), [tutor, setTutor] = useState(false), [fimTexto, setFimTexto] = useState(false), [lido, setLido] = useState(0);
   const sentinela = useRef<HTMLDivElement>(null);
+  // próxima da mesma matéria, para emendar uma lição na outra
+  const [prox, setProx] = useState<{ licao: { id: string; titulo: string; posicao: number } | null; chefao: { moduloId: string; titulo: string } | null } | null>(null);
 
   const iniciar = useCallback(() => {
-    setS(null); setRes(null); setFase('leitura'); setErro('');
+    setS(null); setRes(null); setFase('leitura'); setErro(''); setProx(null);
     api<Sessao & { licao: Licao }>('/api/trilha/execucao', { method: 'POST', json: { tipo: 'licao', ref: id } }).then(setS).catch(e => setErro(e.message));
   }, [id]);
   useEffect(() => { iniciar(); }, [iniciar]);
@@ -40,6 +42,11 @@ export default function LicaoPage({ params }: { params: Promise<{ id: string }> 
     scrollTo(0, 0); setFase('exercicios');
   };
 
+  useEffect(() => {
+    if (fase !== 'fim' || !res || res.concluida === false || !s) return;
+    api<NonNullable<typeof prox>>(`/api/trilha/proxima?m=${s.licao.materia}`).then(setProx).catch(() => {});
+  }, [fase, res, s]);
+
   if (erro) return <FocoShell sair="/trilha"><div className="cartao" role="alert"><strong>Não deu para abrir esta lição</strong><span>{erro}</span><Link className="btn btn-secondary" href="/trilha">Ver a trilha</Link></div></FocoShell>;
   if (!s) return <FocoShell sair="/trilha"><p className="text-muted">Abrindo a lição…</p></FocoShell>;
   const l = s.licao, cor = `var(--${l.materia})`, ingles = l.materia === 'ing';
@@ -48,7 +55,10 @@ export default function LicaoPage({ params }: { params: Promise<{ id: string }> 
   if (fase === 'fim' && res) return (
     <FocoShell sair="/hoje">
       <Resumo r={res} cor={cor} titulo={res.concluida === false ? 'Quase lá!' : 'Lição concluída!'} acoes={<>
-        <Link href="/hoje" className="btn-principal" style={{ ['--cor' as string]: cor }}>CONTINUAR O PLANO</Link>
+        {prox?.licao && prox.licao.id !== l.id
+          ? <Link href={`/licao/${prox.licao.id}`} className="btn-principal" style={{ ['--cor' as string]: cor }}>PRÓXIMA LIÇÃO · L{prox.licao.posicao} {prox.licao.titulo}</Link>
+          : prox?.chefao && <Link href={`/chefao/${prox.chefao.moduloId}`} className="btn-principal" style={{ ['--cor' as string]: cor }}>ENFRENTAR O CHEFÃO</Link>}
+        <Link href="/hoje" className={prox?.licao || prox?.chefao ? 'btn btn-secondary' : 'btn-principal'} style={{ ['--cor' as string]: cor, ...(prox?.licao || prox?.chefao ? { minHeight: 48, justifyContent: 'center' } : {}) }}>{prox?.licao || prox?.chefao ? 'Voltar ao plano de hoje' : 'CONTINUAR O PLANO'}</Link>
         {res.concluida === false ? <button className="btn btn-secondary" onClick={iniciar} style={{ minHeight: 48, justifyContent: 'center' }}><Icon name="rotate-ccw" size={16} />Refazer a lição</button>
           : <Link href={`/trilha?m=${l.materia}`} className="btn btn-secondary" style={{ minHeight: 48, justifyContent: 'center' }}>Ver a trilha</Link>}
       </>} />

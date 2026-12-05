@@ -142,6 +142,16 @@ describe('plano do dia', () => {
     },
     licoesHoje: {}, licoesSemana: {}, chefoes: [], feitos: { revisao: false, ingles: false, vocabulario: false },
   };
+  it('maratona: mantém a próxima lição da matéria depois de uma feita hoje e ignora o teto semanal', () => {
+    const normal = montarPlano({ ...base, licoesHoje: { mat: 1 }, licoesSemana: { mat: 4, por: 4 } });
+    expect(normal.cartoes.find(c => c.id === 'licao-mat')?.feito).toBe(true);
+    expect(normal.cartoes.some(c => c.id === 'licao-por')).toBe(false);
+    const mar = montarPlano({ ...base, maratona: true, orcamentoMin: 10, licoesHoje: { mat: 1 }, licoesSemana: { mat: 4, por: 4 } });
+    const mat = mar.cartoes.find(c => c.id === 'licao-mat')!;
+    expect(mat.feito).toBe(false);
+    expect(mat.href).toBe('/licao/mat-1-01-02');
+    expect(mar.cartoes.some(c => c.id === 'licao-por')).toBe(true);
+  });
   it('monta revisão, lições, inglês e respeita o orçamento', () => {
     const p = montarPlano({ ...base });
     expect(p.cartoes[0].tipo).toBe('revisao');

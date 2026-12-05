@@ -7,7 +7,7 @@ import { Icon } from '@/components/Icon';
 import { Segmented } from '@/components/motion';
 
 type M = 'mat' | 'por' | 'prog' | 'ing';
-interface Prefs { fuso: string; virada: number; metaDiaria: number; orcamentoMin: number; folga: number | null; nivelIngles: string; ordem: M[]; favorita: M; lembrete: string; som: boolean; fonte: number; livre: boolean; inglesIntenso: boolean }
+interface Prefs { fuso: string; virada: number; metaDiaria: number; orcamentoMin: number; folga: number | null; nivelIngles: string; ordem: M[]; favorita: M; lembrete: string; som: boolean; fonte: number; livre: boolean; inglesIntenso: boolean; maratona: boolean }
 const NOME: Record<M, string> = { mat: 'Matemática', por: 'Português', prog: 'Programação', ing: 'Inglês' };
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 
@@ -82,6 +82,7 @@ export default function ConfigPage() {
               <Linha titulo="Inglês intenso" desc="Palavras novas todos os dias (não só de segunda a quinta)."><Chave v={p.inglesIntenso} on={v => salvar({ inglesIntenso: v })} label="Inglês intenso" /></Linha>
               <Linha titulo="Tamanho da fonte"><Segmented label="Tamanho da fonte" value={String(p.fonte)} onChange={v => salvar({ fonte: Number(v) })} options={[{ v: '100', label: '100%' }, { v: '115', label: '115%' }, { v: '130', label: '130%' }]} /></Linha>
               <Linha titulo="Sons"><Chave v={p.som} on={v => salvar({ som: v })} label="Sons" /></Linha>
+              <Linha titulo="Modo maratona" desc="Faça quantas lições quiser da mesma matéria no mesmo dia: o plano de hoje já mostra a próxima e não corta lições pelo tempo."><Chave v={p.maratona} on={v => salvar({ maratona: v })} label="Modo maratona" /></Linha>
               <Linha titulo="Modo livre da trilha" desc="Desliga o bloqueio entre lições e módulos, para pular o que você já domina."><Chave v={p.livre} on={v => salvar({ livre: v })} label="Modo livre" /></Linha>
             </section>
           </div>
