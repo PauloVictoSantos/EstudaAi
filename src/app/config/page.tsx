@@ -5,7 +5,9 @@ import { AppShell, api, atualizarStatus } from '@/components/AppShell';
 import Link from 'next/link';
 import { Icon } from '@/components/Icon';
 import { Segmented } from '@/components/motion';
-import { Notificacoes } from '@/components/Notificacoes';
+import dynamic from 'next/dynamic';
+// só no navegador: usa permissão de notificação e o service worker (e quebrava a pré-renderização do /config)
+const Notificacoes = dynamic(() => import('@/components/Notificacoes').then(m => m.Notificacoes), { ssr: false, loading: () => <span className="text-muted" style={{ fontSize: 13 }}>Verificando notificações…</span> });
 
 type M = 'mat' | 'por' | 'prog' | 'ing';
 interface Prefs { fuso: string; virada: number; metaDiaria: number; orcamentoMin: number; folga: number | null; nivelIngles: string; ordem: M[]; favorita: M; lembrete: string; som: boolean; fonte: number; livre: boolean; inglesIntenso: boolean; maratona: boolean }
