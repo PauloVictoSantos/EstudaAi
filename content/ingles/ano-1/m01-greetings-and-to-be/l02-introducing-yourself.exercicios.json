@@ -1,149 +1,20 @@
 [
-  {
-    "id": "ing-1-01-02-e1",
-    "tipo": "escolha",
-    "dificuldade": 1,
-    "habilidade": "ing.a1.cumprimentos",
-    "audio": "Where are you from?",
-    "enunciado": "🎧 Ouça a pergunta. O que a pessoa quer saber?",
-    "alternativas": [
-      "De onde você é",
-      "Qual é o seu nome",
-      "O que você faz",
-      "Como você está"
-    ],
-    "correta": 0,
-    "erro_de_cada_alternativa": [
-      null,
-      "seria What's your name?",
-      "seria What do you do?",
-      "seria How are you?"
-    ],
-    "dicas": [
-      "Where = onde.",
-      "From indica origem."
-    ],
-    "explicacao": "\"Where are you from?\" = De onde você é?"
-  },
-  {
-    "id": "ing-1-01-02-e2",
-    "tipo": "escolha",
-    "dificuldade": 1,
-    "habilidade": "ing.a1.to-be",
-    "enunciado": "Complete: *I ___ from Brazil.*",
-    "alternativas": [
-      "am",
-      "is",
-      "are"
-    ],
-    "correta": 0,
-    "erro_de_cada_alternativa": [
-      null,
-      "is é para he/she/it",
-      "are é para you/we/they"
-    ],
-    "dicas": [
-      "Com I, o verbo to be é sempre o mesmo.",
-      "I'm = I am."
-    ],
-    "explicacao": "Com I, usamos am: I am (I'm) from Brazil."
-  },
-  {
-    "id": "ing-1-01-02-e3",
-    "tipo": "escolha",
-    "dificuldade": 2,
-    "habilidade": "ing.a1.to-be",
-    "enunciado": "Qual frase está correta?",
-    "alternativas": [
-      "I'm an engineer.",
-      "I'm engineer.",
-      "I'm a engineer.",
-      "I engineer."
-    ],
-    "correta": 0,
-    "erro_de_cada_alternativa": [
-      null,
-      "falta o artigo: em inglês a profissão precisa de a/an",
-      "engineer começa com som de vogal: use an",
-      "falta o verbo to be (am)"
-    ],
-    "dicas": [
-      "Profissão em inglês sempre leva artigo.",
-      "Antes de som de vogal, o artigo é an."
-    ],
-    "explicacao": "I'm an engineer: verbo to be (am) + artigo an (antes de som de vogal) + profissão."
-  },
-  {
-    "id": "ing-1-01-02-e4",
-    "tipo": "lacuna",
-    "dificuldade": 2,
-    "habilidade": "ing.a1.cumprimentos",
-    "enunciado": "Complete a resposta: — Nice to meet you! — Nice to meet you, ___!",
-    "respostas": [
-      "too"
-    ],
-    "dicas": [
-      "Uma palavra que significa \"também\".",
-      "Tem três letras e dois o."
-    ],
-    "explicacao": "Nice to meet you, too! = O prazer é meu! (too = também)"
-  },
-  {
-    "id": "ing-1-01-02-e5",
-    "tipo": "ordenar",
-    "dificuldade": 3,
-    "habilidade": "ing.a1.to-be",
-    "enunciado": "Ordene as palavras para formar a frase.",
-    "blocos": [
-      "My",
-      "sister",
-      "is",
-      "a",
-      "doctor"
-    ],
-    "dicas": [
-      "Em inglês: sujeito + verbo + complemento.",
-      "O sujeito é \"My sister\"."
-    ],
-    "explicacao": "My sister (sujeito) is (verbo to be) a doctor (complemento)."
-  },
-  {
-    "id": "ing-1-01-02-e6",
-    "tipo": "falar",
-    "dificuldade": 3,
-    "habilidade": "ing.a1.to-be",
-    "enunciado": "🎤 Apresente-se lendo a frase em voz alta.",
-    "frase": "Hi! I'm Ana. I'm from Brazil. Nice to meet you!",
-    "dicas": [
-      "Ouça o modelo e repita no mesmo ritmo.",
-      "I'm se pronuncia \"aim\"."
-    ],
-    "explicacao": "Nome (I'm…), origem (I'm from…) e cortesia (Nice to meet you!)."
-  },
-  {
-    "id": "ing-1-01-02-e7",
-    "tipo": "escolha",
-    "dificuldade": 2,
-    "habilidade": "ing.a1.cumprimentos",
-    "revisao": true,
-    "enunciado": "Revisão: você está saindo do trabalho às 22h. Como se despedir?",
-    "alternativas": [
-      "Good night!",
-      "Good evening!",
-      "Good morning!",
-      "Hello!"
-    ],
-    "correta": 0,
-    "erro_de_cada_alternativa": [
-      null,
-      "good evening é para chegar",
-      "é noite",
-      "hello é cumprimento de chegada"
-    ],
-    "dicas": [
-      "Você está saindo, não chegando.",
-      "À noite, há uma expressão para chegar e outra para sair."
-    ],
-    "explicacao": "Ao se despedir à noite, diga Good night!"
-  }
+  {"id":"ing-1-01-02-e1","etapa":1,"tipo":"escolha","dificuldade":1,"habilidade":"ing.a1.cumprimentos","audio":"Where are you from?","enunciado":"🎧 Ouça a pergunta. O que a pessoa quer saber?","alternativas":["De onde você é","Qual é o seu nome","O que você faz","Como você está"],"correta":0,"erro_de_cada_alternativa":[null,"seria What's your name?","seria What do you do?","seria How are you?"],"dicas":["Where = onde.","From indica origem."],"explicacao":"\"Where are you from?\" = De onde você é?"},
+  {"id":"ing-1-01-02-e2","etapa":1,"tipo":"escolha","dificuldade":1,"habilidade":"ing.a1.to-be","enunciado":"Complete: *I ___ from Brazil.*","alternativas":["am","is","are"],"correta":0,"erro_de_cada_alternativa":[null,"is é para he/she/it","are é para you/we/they"],"dicas":["Com I, o verbo to be é sempre o mesmo.","I'm = I am."],"explicacao":"Com I, usamos am: I am (I'm) from Brazil."},
+  {"id":"ing-1-01-02-e8","etapa":1,"tipo":"pares","dificuldade":1,"habilidade":"ing.a1.cumprimentos","enunciado":"Associe cada pergunta ao que ela pede.","pares":[["What's your name?","o nome"],["Where are you from?","a origem"],["What do you do?","a profissão"]],"dicas":["What = o quê; where = onde.","Do = fazer."],"explicacao":"What's your name? pede o nome; Where are you from? a origem; What do you do? a profissão."},
+  {"id":"ing-1-01-02-e9","etapa":1,"tipo":"escolha","dificuldade":1,"habilidade":"ing.a1.to-be","imagem":{"emoji":"🩺","alt":"um estetoscópio, objeto usado por médicos"},"enunciado":"Olhe a imagem. Qual profissão ela representa?","alternativas":["doctor","teacher","engineer"],"correta":0,"erro_de_cada_alternativa":[null,"teacher é professor","engineer é engenheiro"],"dicas":["O estetoscópio é usado para ouvir o coração.","É a profissão de quem trabalha num hospital atendendo pacientes."],"explicacao":"O estetoscópio representa doctor (médico)."},
+  {"id":"ing-1-01-02-e10","etapa":1,"tipo":"vf","dificuldade":1,"habilidade":"ing.a1.cumprimentos","enunciado":"**Nice to meet you!** significa \"Prazer em conhecer você!\".","resposta":true,"dicas":["Meet = conhecer (alguém).","É dito no fim de uma apresentação."],"explicacao":"Verdadeiro: Nice to meet you! = Prazer em conhecer você!"},
+  {"id":"ing-1-01-02-e11","etapa":1,"tipo":"ditado","dificuldade":1,"habilidade":"ing.a1.to-be","audio":"My name is Ana","enunciado":"🎧 Ouça e escreva a frase.","resposta":"My name is Ana","dicas":["Começa com My name.","O nome é Ana."],"explicacao":"Você ouviu: My name is Ana (Meu nome é Ana)."},
+  {"id":"ing-1-01-02-e3","etapa":2,"tipo":"escolha","dificuldade":2,"habilidade":"ing.a1.to-be","enunciado":"Qual frase está correta?","alternativas":["I'm an engineer.","I'm engineer.","I'm a engineer.","I engineer."],"correta":0,"erro_de_cada_alternativa":[null,"falta o artigo: em inglês a profissão precisa de a/an","engineer começa com som de vogal: use an","falta o verbo to be (am)"],"dicas":["Profissão em inglês sempre leva artigo.","Antes de som de vogal, o artigo é an."],"explicacao":"I'm an engineer: verbo to be (am) + artigo an (antes de som de vogal) + profissão."},
+  {"id":"ing-1-01-02-e4","etapa":2,"tipo":"lacuna","dificuldade":2,"habilidade":"ing.a1.cumprimentos","enunciado":"Complete a resposta: — Nice to meet you! — Nice to meet you, ___!","respostas":["too"],"dicas":["Uma palavra que significa \"também\".","Tem três letras e dois o."],"explicacao":"Nice to meet you, too! = O prazer é meu! (too = também)"},
+  {"id":"ing-1-01-02-e7","etapa":2,"tipo":"escolha","dificuldade":2,"habilidade":"ing.a1.cumprimentos","revisao":true,"enunciado":"Revisão: você está saindo do trabalho às 22h. Como se despedir?","alternativas":["Good night!","Good evening!","Good morning!","Hello!"],"correta":0,"erro_de_cada_alternativa":[null,"good evening é para chegar","é noite","hello é cumprimento de chegada"],"dicas":["Você está saindo, não chegando.","À noite, há uma expressão para chegar e outra para sair."],"explicacao":"Ao se despedir à noite, diga Good night!"},
+  {"id":"ing-1-01-02-e12","etapa":2,"tipo":"lacuna","dificuldade":2,"habilidade":"ing.a1.to-be","enunciado":"Complete com a ou an: I'm ___ student.","respostas":["a"],"dicas":["Student começa com som de consoante (s).","Antes de consoante, o artigo é o curto."],"explicacao":"I'm a student: student começa com som de consoante, então usamos a."},
+  {"id":"ing-1-01-02-e13","etapa":2,"tipo":"escolha","dificuldade":2,"habilidade":"ing.a1.cumprimentos","audio":"What do you do?","enunciado":"🎧 Ouça a pergunta e escolha a melhor resposta.","alternativas":["I'm a nurse.","I'm from Peru.","I'm fine, thanks.","My name is Leo."],"correta":0,"erro_de_cada_alternativa":[null,"isso responde Where are you from?","isso responde How are you?","isso responde What's your name?"],"dicas":["A pergunta é sobre trabalho.","Procure uma profissão."],"explicacao":"What do you do? pergunta a profissão: I'm a nurse (sou enfermeira/o)."},
+  {"id":"ing-1-01-02-e14","etapa":2,"tipo":"vf","dificuldade":2,"habilidade":"ing.a1.to-be","enunciado":"A frase *I'm from brazil.* está escrita corretamente.","resposta":false,"dicas":["Olhe a primeira letra do país.","Em inglês, nomes de países sempre começam com maiúscula."],"explicacao":"Falso: o certo é I'm from Brazil, com B maiúsculo."},
+  {"id":"ing-1-01-02-e5","etapa":3,"tipo":"ordenar","dificuldade":3,"habilidade":"ing.a1.to-be","enunciado":"Ordene as palavras para formar a frase.","blocos":["My","sister","is","a","doctor"],"dicas":["Em inglês: sujeito + verbo + complemento.","O sujeito é \"My sister\"."],"explicacao":"My sister (sujeito) is (verbo to be) a doctor (complemento)."},
+  {"id":"ing-1-01-02-e6","etapa":3,"tipo":"falar","dificuldade":3,"habilidade":"ing.a1.to-be","enunciado":"🎤 Apresente-se lendo a frase em voz alta.","frase":"Hi! I'm Ana. I'm from Brazil. Nice to meet you!","dicas":["Ouça o modelo e repita no mesmo ritmo.","I'm se pronuncia \"aim\"."],"explicacao":"Nome (I'm…), origem (I'm from…) e cortesia (Nice to meet you!)."},
+  {"id":"ing-1-01-02-e15","etapa":3,"tipo":"escolha","dificuldade":3,"habilidade":"ing.a1.to-be","enunciado":"Qual opção usa o artigo corretamente?","alternativas":["an hour","a hour","an university","a apple"],"correta":0,"erro_de_cada_alternativa":[null,"o h de hour é mudo: soa como vogal","university soa \"iu\": som de consoante, então a","apple começa com som de vogal: an"],"dicas":["O que importa é o som, não a letra.","Em hour, o h não é pronunciado."],"explicacao":"An hour: o h é mudo, então a palavra começa com som de vogal e leva an."},
+  {"id":"ing-1-01-02-e16","etapa":3,"tipo":"ordenar","dificuldade":3,"habilidade":"ing.a1.cumprimentos","enunciado":"Ordene a apresentação.","blocos":["Hi!","I'm Leo.","I'm from Recife.","I'm a student.","Nice to meet you!"],"dicas":["Comece cumprimentando.","Termine com a frase de cortesia."],"explicacao":"Cumprimento → nome → origem → profissão → cortesia."},
+  {"id":"ing-1-01-02-e17","etapa":3,"tipo":"lacuna","dificuldade":3,"habilidade":"ing.a1.cumprimentos","enunciado":"Complete a pergunta: ___ are you from?","respostas":["where"],"dicas":["A palavra significa \"onde\".","Começa com wh."],"explicacao":"Where are you from? = De onde você é?"},
+  {"id":"ing-1-01-02-e18","etapa":3,"tipo":"ditado","dificuldade":3,"habilidade":"ing.a1.to-be","audio":"I'm an engineer from Chile.","enunciado":"🎧 Ouça e escreva a frase completa.","resposta":"I'm an engineer from Chile.","respostas":["I am an engineer from Chile."],"dicas":["Atenção ao artigo antes de engineer.","Chile começa com maiúscula."],"explicacao":"I'm an engineer from Chile: an antes de som de vogal e Chile com maiúscula."}
 ]

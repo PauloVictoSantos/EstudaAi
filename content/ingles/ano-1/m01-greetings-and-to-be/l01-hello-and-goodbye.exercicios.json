@@ -1,154 +1,20 @@
 [
-  {
-    "id": "ing-1-01-01-e1",
-    "tipo": "escolha",
-    "dificuldade": 1,
-    "habilidade": "ing.a1.cumprimentos",
-    "enunciado": "São 9h da manhã. Qual cumprimento usar?",
-    "alternativas": [
-      "Good morning",
-      "Good afternoon",
-      "Good evening",
-      "Good night"
-    ],
-    "correta": 0,
-    "erro_de_cada_alternativa": [
-      null,
-      "afternoon é depois do meio-dia",
-      "evening é à noite",
-      "good night é despedida"
-    ],
-    "dicas": [
-      "Morning = manhã.",
-      "Até o meio-dia, usamos o cumprimento da manhã."
-    ],
-    "explicacao": "Até o meio-dia, o cumprimento é Good morning."
-  },
-  {
-    "id": "ing-1-01-01-e2",
-    "tipo": "escolha",
-    "dificuldade": 1,
-    "habilidade": "ing.a1.cumprimentos",
-    "audio": "See you tomorrow!",
-    "enunciado": "🎧 Ouça e escolha o significado.",
-    "alternativas": [
-      "Até amanhã!",
-      "Bom dia!",
-      "Como vai?",
-      "Até mais tarde!"
-    ],
-    "correta": 0,
-    "erro_de_cada_alternativa": [
-      null,
-      "bom dia é good morning",
-      "como vai é how are you",
-      "até mais tarde é see you later"
-    ],
-    "dicas": [
-      "Tomorrow = amanhã.",
-      "\"See you\" é usado em despedidas."
-    ],
-    "explicacao": "\"See you tomorrow!\" = Até amanhã!"
-  },
-  {
-    "id": "ing-1-01-01-e3",
-    "tipo": "escolha",
-    "dificuldade": 2,
-    "habilidade": "ing.a1.cumprimentos",
-    "enunciado": "Você chega a uma festa às 21h. Qual é o cumprimento correto?",
-    "alternativas": [
-      "Good night!",
-      "Good evening!",
-      "Good afternoon!",
-      "Goodbye!"
-    ],
-    "correta": 1,
-    "erro_de_cada_alternativa": [
-      "good night é só para se despedir",
-      null,
-      "afternoon é durante a tarde",
-      "goodbye é despedida"
-    ],
-    "dicas": [
-      "Você está chegando, não saindo.",
-      "Existe um cumprimento de noite para chegar e outro para sair."
-    ],
-    "explicacao": "Ao chegar à noite, diga Good evening. Good night é para ir embora ou dormir."
-  },
-  {
-    "id": "ing-1-01-01-e4",
-    "tipo": "lacuna",
-    "dificuldade": 2,
-    "habilidade": "ing.a1.cumprimentos",
-    "enunciado": "Complete: — How are you? — I'm ___, thanks. And you?",
-    "respostas": [
-      "fine",
-      "good",
-      "well",
-      "ok",
-      "okay"
-    ],
-    "dicas": [
-      "Uma palavra que significa \"bem\".",
-      "Começa com f e rima com nine."
-    ],
-    "explicacao": "I'm fine, thanks. And you? (Também se aceita good ou well.)"
-  },
-  {
-    "id": "ing-1-01-01-e5",
-    "tipo": "ordenar",
-    "dificuldade": 3,
-    "habilidade": "ing.a1.cumprimentos",
-    "enunciado": "Ordene as falas do diálogo.",
-    "blocos": [
-      "A: Good afternoon!",
-      "B: Good afternoon! How are you?",
-      "A: I'm fine, thanks. And you?",
-      "B: I'm good. See you later!",
-      "A: Bye!"
-    ],
-    "dicas": [
-      "O diálogo começa com um cumprimento e termina com uma despedida.",
-      "Depois de How are you? vem a resposta."
-    ],
-    "explicacao": "Cumprimento → pergunta → resposta + devolve a pergunta → resposta + despedida → despedida."
-  },
-  {
-    "id": "ing-1-01-01-e6",
-    "tipo": "escolha",
-    "dificuldade": 4,
-    "habilidade": "ing.a1.cumprimentos",
-    "enunciado": "Em qual situação **What's up?** é **inadequado**?",
-    "alternativas": [
-      "Encontrando um amigo no shopping",
-      "Começando uma entrevista de emprego",
-      "Mandando mensagem para um colega de turma",
-      "Chegando ao futebol com amigos"
-    ],
-    "correta": 1,
-    "erro_de_cada_alternativa": [
-      "entre amigos é natural",
-      null,
-      "entre colegas é aceitável",
-      "entre amigos é natural"
-    ],
-    "dicas": [
-      "What's up? é bem informal.",
-      "Em qual situação você precisaria ser formal?"
-    ],
-    "explicacao": "What's up? é muito informal. Numa entrevista, prefira Good morning/afternoon. How are you?"
-  },
-  {
-    "id": "ing-1-01-01-e7",
-    "tipo": "falar",
-    "dificuldade": 2,
-    "habilidade": "ing.a1.cumprimentos",
-    "enunciado": "🎤 Fale em voz alta: você chega a um jantar às 19h.",
-    "frase": "Good evening! How are you?",
-    "dicas": [
-      "Ouça o modelo antes de falar.",
-      "Good EVEning: a força fica no \"eve\"."
-    ],
-    "explicacao": "À noite, ao chegar: Good evening! E a pergunta educada: How are you?"
-  }
+  {"id":"ing-1-01-01-e1","etapa":1,"tipo":"escolha","dificuldade":1,"habilidade":"ing.a1.cumprimentos","enunciado":"São 9h da manhã. Qual cumprimento usar?","alternativas":["Good morning","Good afternoon","Good evening","Good night"],"correta":0,"erro_de_cada_alternativa":[null,"afternoon é depois do meio-dia","evening é à noite","good night é despedida"],"dicas":["Morning = manhã.","Até o meio-dia, usamos o cumprimento da manhã."],"explicacao":"Até o meio-dia, o cumprimento é Good morning."},
+  {"id":"ing-1-01-01-e2","etapa":1,"tipo":"escolha","dificuldade":1,"habilidade":"ing.a1.cumprimentos","audio":"See you tomorrow!","enunciado":"🎧 Ouça e escolha o significado.","alternativas":["Até amanhã!","Bom dia!","Como vai?","Até mais tarde!"],"correta":0,"erro_de_cada_alternativa":[null,"bom dia é good morning","como vai é how are you","até mais tarde é see you later"],"dicas":["Tomorrow = amanhã.","\"See you\" é usado em despedidas."],"explicacao":"\"See you tomorrow!\" = Até amanhã!"},
+  {"id":"ing-1-01-01-e8","etapa":1,"tipo":"vf","dificuldade":1,"habilidade":"ing.a1.cumprimentos","enunciado":"**Hello** e **Hi** são cumprimentos (usados ao encontrar alguém).","resposta":true,"dicas":["Pense no que você diz quando chega.","Os dois significam oi/olá."],"explicacao":"Verdadeiro: Hello e Hi são cumprimentos; Hi é um pouco mais informal."},
+  {"id":"ing-1-01-01-e9","etapa":1,"tipo":"pares","dificuldade":1,"habilidade":"ing.a1.cumprimentos","enunciado":"Associe cada expressão ao seu significado.","pares":[["Good morning","Bom dia"],["Good afternoon","Boa tarde"],["See you later","Até mais tarde"],["Bye","Tchau"]],"dicas":["Morning = manhã; afternoon = tarde.","Later = mais tarde."],"explicacao":"Good morning = bom dia; Good afternoon = boa tarde; See you later = até mais tarde; Bye = tchau."},
+  {"id":"ing-1-01-01-e10","etapa":1,"tipo":"escolha","dificuldade":1,"habilidade":"ing.a1.cumprimentos","imagem":{"emoji":"🌙","alt":"lua no céu à noite"},"enunciado":"Olhe a imagem: é noite e você vai dormir. O que dizer à sua família?","alternativas":["Good night!","Good morning!","Good afternoon!"],"correta":0,"erro_de_cada_alternativa":[null,"morning é de manhã","afternoon é à tarde"],"dicas":["Você está se despedindo antes de dormir.","A palavra night aparece na resposta."],"explicacao":"Antes de dormir, a despedida é Good night!"},
+  {"id":"ing-1-01-01-e11","etapa":1,"tipo":"ditado","dificuldade":1,"habilidade":"ing.a1.cumprimentos","audio":"Hello","enunciado":"🎧 Ouça e escreva o cumprimento.","resposta":"hello","respostas":["hello!"],"dicas":["São cinco letras e começa com h.","É o \"olá\" em inglês."],"explicacao":"Você ouviu Hello (olá)."},
+  {"id":"ing-1-01-01-e3","etapa":2,"tipo":"escolha","dificuldade":2,"habilidade":"ing.a1.cumprimentos","enunciado":"Você chega a uma festa às 21h. Qual é o cumprimento correto?","alternativas":["Good night!","Good evening!","Good afternoon!","Goodbye!"],"correta":1,"erro_de_cada_alternativa":["good night é só para se despedir",null,"afternoon é durante a tarde","goodbye é despedida"],"dicas":["Você está chegando, não saindo.","Existe um cumprimento de noite para chegar e outro para sair."],"explicacao":"Ao chegar à noite, diga Good evening. Good night é para ir embora ou dormir."},
+  {"id":"ing-1-01-01-e4","etapa":2,"tipo":"lacuna","dificuldade":2,"habilidade":"ing.a1.cumprimentos","enunciado":"Complete: — How are you? — I'm ___, thanks. And you?","respostas":["fine","good","well","ok","okay"],"dicas":["Uma palavra que significa \"bem\".","Começa com f e rima com nine."],"explicacao":"I'm fine, thanks. And you? (Também se aceita good ou well.)"},
+  {"id":"ing-1-01-01-e7","etapa":2,"tipo":"falar","dificuldade":2,"habilidade":"ing.a1.cumprimentos","enunciado":"🎤 Fale em voz alta: você chega a um jantar às 19h.","frase":"Good evening! How are you?","dicas":["Ouça o modelo antes de falar.","Good EVEning: a força fica no \"eve\"."],"explicacao":"À noite, ao chegar: Good evening! E a pergunta educada: How are you?"},
+  {"id":"ing-1-01-01-e12","etapa":2,"tipo":"escolha","dificuldade":2,"habilidade":"ing.a1.cumprimentos","audio":"Have a nice day!","enunciado":"🎧 Ouça. Em que momento essa frase é dita?","alternativas":["Na despedida","Na chegada","Ao pedir desculpas"],"correta":0,"erro_de_cada_alternativa":[null,"na chegada dizemos hello ou good morning","não há pedido de desculpas"],"dicas":["Have a nice day = tenha um bom dia.","Desejamos um bom dia a quem está indo embora."],"explicacao":"Have a nice day! é dito na despedida."},
+  {"id":"ing-1-01-01-e13","etapa":2,"tipo":"vf","dificuldade":2,"habilidade":"ing.a1.cumprimentos","enunciado":"Às 15h, o cumprimento formal adequado é **Good evening**.","resposta":false,"dicas":["15h ainda é de tarde.","Evening é para a noite."],"explicacao":"Falso: às 15h é Good afternoon. Good evening fica para a noite."},
+  {"id":"ing-1-01-01-e14","etapa":2,"tipo":"ditado","dificuldade":2,"habilidade":"ing.a1.cumprimentos","audio":"See you later","enunciado":"🎧 Ouça e escreva a despedida.","resposta":"see you later","respostas":["see you later!","see ya later"],"dicas":["São três palavras.","Significa \"até mais tarde\"."],"explicacao":"Você ouviu See you later (até mais tarde)."},
+  {"id":"ing-1-01-01-e5","etapa":3,"tipo":"ordenar","dificuldade":3,"habilidade":"ing.a1.cumprimentos","enunciado":"Ordene as falas do diálogo.","blocos":["A: Good afternoon!","B: Good afternoon! How are you?","A: I'm fine, thanks. And you?","B: I'm good. See you later!","A: Bye!"],"dicas":["O diálogo começa com um cumprimento e termina com uma despedida.","Depois de How are you? vem a resposta."],"explicacao":"Cumprimento → pergunta → resposta + devolve a pergunta → resposta + despedida → despedida."},
+  {"id":"ing-1-01-01-e6","etapa":3,"tipo":"escolha","dificuldade":3,"habilidade":"ing.a1.cumprimentos","enunciado":"Em qual situação **What's up?** é **inadequado**?","alternativas":["Encontrando um amigo no shopping","Começando uma entrevista de emprego","Mandando mensagem para um colega de turma","Chegando ao futebol com amigos"],"correta":1,"erro_de_cada_alternativa":["entre amigos é natural",null,"entre colegas é aceitável","entre amigos é natural"],"dicas":["What's up? é bem informal.","Em qual situação você precisaria ser formal?"],"explicacao":"What's up? é muito informal. Numa entrevista, prefira Good morning/afternoon. How are you?"},
+  {"id":"ing-1-01-01-e15","etapa":3,"tipo":"escolha","dificuldade":3,"habilidade":"ing.a1.cumprimentos","enunciado":"Às 20h, você entra numa loja e o atendente diz *Good evening!*. Às 20h30, você sai. Qual par de frases você usou?","alternativas":["Good evening! / Good night!","Good night! / Good evening!","Good afternoon! / Bye!","Good morning! / See you!"],"correta":0,"erro_de_cada_alternativa":[null,"invertido: good night é para sair","20h já é noite","morning é de manhã"],"dicas":["Na chegada e na saída à noite as expressões são diferentes.","Evening para chegar, night para sair."],"explicacao":"À noite: chega com Good evening e sai com Good night."},
+  {"id":"ing-1-01-01-e16","etapa":3,"tipo":"lacuna","dificuldade":3,"habilidade":"ing.a1.cumprimentos","enunciado":"Complete com a despedida para quem você verá no dia seguinte: See you ___!","respostas":["tomorrow"],"dicas":["Significa \"amanhã\".","Começa com t e tem dois r."],"explicacao":"See you tomorrow! = Até amanhã!"},
+  {"id":"ing-1-01-01-e17","etapa":3,"tipo":"pares","dificuldade":3,"habilidade":"ing.a1.cumprimentos","enunciado":"Associe cada situação à frase mais adequada.","pares":[["Entrevista às 10h","Good morning. How are you?"],["Amigo no parque","Hey! What's up?"],["Ir dormir","Good night!"],["Sair do trabalho às 17h","See you tomorrow!"]],"dicas":["Pense no tom (formal ou informal) e na hora.","Good night é só para dormir ou sair à noite."],"explicacao":"Entrevista pede formalidade; amigo aceita What's up; dormir é Good night; sair às 17h pede uma despedida como See you tomorrow."},
+  {"id":"ing-1-01-01-e18","etapa":3,"tipo":"ditado","dificuldade":3,"habilidade":"ing.a1.cumprimentos","audio":"I'm fine, thanks. And you?","enunciado":"🎧 Ouça a resposta e escreva exatamente o que ouviu.","resposta":"I'm fine, thanks. And you?","respostas":["I am fine, thanks. And you?"],"dicas":["Começa com I'm fine.","Termina devolvendo a pergunta: And you?"],"explicacao":"A resposta educada a How are you? é I'm fine, thanks. And you?"}
 ]

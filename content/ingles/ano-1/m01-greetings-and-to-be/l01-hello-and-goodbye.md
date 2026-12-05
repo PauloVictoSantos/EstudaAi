@@ -10,7 +10,7 @@ minutos: 12
 status: publicado
 fonte: conteúdo próprio
 licenca: CC BY 4.0
-revisado_em: 2026-11-24
+revisado_em: 2026-12-05
 ---
 
 ## Por que isso importa
@@ -53,13 +53,60 @@ Atenção: **Good night** é para **se despedir** à noite ou antes de dormir, n
 - **See you tomorrow!** → Até amanhã!
 - **Have a nice day!** → Tenha um bom dia!
 
-## Exemplo resolvido
+## Exemplos resolvidos
+
+### Chegando a um jantar de trabalho
 
 São 19h e você chega a um jantar de trabalho. Como cumprimentar e responder?
 
 1. **Escolha o cumprimento pela hora:** é noite e você está **chegando**, então **Good evening**, e não "Good night".
 2. **Ajuste o tom:** é um evento de trabalho, então prefira o formal: *"Good evening! How are you?"*
 3. **Se perguntarem como você está:** *"I'm fine, thanks. And you?"*, porque devolver a pergunta é educado em inglês.
+
+### Saindo da aula com um amigo
+
+São 16h, a aula acabou e você vai embora. Seu amigo diz *"Bye!"*. O que responder?
+
+1. **Você está saindo**, então a resposta é uma despedida, não um cumprimento.
+2. **O tom é informal** (amigo): *"Bye! See you tomorrow!"* serve se vocês se veem amanhã.
+3. **Não use Good night** às 16h: ainda é tarde, e Good night é só para a noite.
+
+## Erros comuns
+
+- Dizer **Good night** ao chegar a um lugar à noite. Ao chegar, é **Good evening**.
+- Responder **How are you?** contando a vida toda: a resposta esperada é curta (*I'm fine, thanks*).
+- Usar **What's up?** numa entrevista ou com um chefe: é informal demais.
+
+## Dicas
+
+- Na dúvida sobre o tom, use **Hello** ou o cumprimento da hora do dia: funcionam em qualquer lugar.
+- Devolva a pergunta com **And you?**: mostra educação.
+
+## Vocabulário
+
+- morning | manhã | 🌅 | Good morning, everyone! | Bom dia, pessoal!
+- afternoon | tarde | ☀️ | Good afternoon, Mr. Silva. | Boa tarde, Sr. Silva.
+- evening | noite (ao chegar) | 🌆 | Good evening! Welcome! | Boa noite! Bem-vindo!
+- night | noite (ao sair/dormir) | 🌙 | Good night! Sleep well. | Boa noite! Durma bem.
+- tomorrow | amanhã | 📅 | See you tomorrow! | Até amanhã!
+- later | mais tarde | ⏰ | See you later! | Até mais tarde!
+
+## Frases de exemplo
+
+- How are you? | Como vai você?
+- I'm fine, thanks. And you? | Estou bem, obrigado. E você?
+- Have a nice day! | Tenha um bom dia!
+
+## Pronúncia
+
+O **h** de **hello** e **hi** é aspirado, como um sopro leve, parecido com o "rr" de "carro" dito bem suave. Em **good**, o **oo** é curto, como o "u" de "puxa". Ouça as frases de exemplo devagar e repita.
+
+## Glossário
+
+- **Cumprimento**: frase usada ao encontrar alguém (hello, good morning).
+- **Despedida**: frase usada ao ir embora (bye, see you).
+- **Formal**: tom usado com desconhecidos, chefes e em situações sérias.
+- **Informal**: tom usado com amigos e família.
 
 ## Resumo
 

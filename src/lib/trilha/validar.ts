@@ -76,9 +76,11 @@ export function validarLicao(l: LicaoCarregada, modulos: Map<string, ModuloCarre
     if (ids.has(e.id)) add(e.id, 'ID repetido'); ids.add(e.id);
     if (!habilidades.has(e.habilidade)) add(e.id, `habilidade "${e.habilidade}" não está no curriculo.yaml`);
     if (e.enunciado) {
-      const n = normal(e.enunciado);
+      // questão repetida = mesmo enunciado E mesmo conteúdo (áudio, frase, imagem, opções, blocos, pares):
+      // "🎧 Ouça e escreva." com áudios diferentes são questões diferentes
+      const n = normal([e.enunciado, e.audio, e.frase, e.imagem?.alt, ...(e.alternativas ?? []), ...(e.blocos ?? []), ...(e.pares ?? []).flat()].filter(Boolean).join(' '));
       const outro = enunciadosVistos.get(n);
-      if (outro && outro !== e.id) add(e.id, `enunciado duplicado de ${outro}`);
+      if (outro && outro !== e.id) add(e.id, `questão duplicada de ${outro}`);
       enunciadosVistos.set(n, e.id);
       const kk = checarKatex([e.enunciado, e.explicacao ?? '', ...(e.alternativas ?? []), ...(e.dicas ?? [])].join('\n'));
       if (kk) add(e.id, kk);

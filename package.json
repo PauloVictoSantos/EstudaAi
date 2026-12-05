@@ -16,7 +16,8 @@
     "content:validar": "tsx --env-file-if-exists=.env.local scripts/content.ts validar",
     "content:gerar": "tsx --env-file-if-exists=.env.local scripts/content.ts gerar",
     "content:publicar": "tsx scripts/content.ts publicar",
-    "content:importar": "tsx --env-file-if-exists=.env.local scripts/content.ts importar"
+    "content:importar": "tsx --env-file-if-exists=.env.local scripts/content.ts importar",
+    "validate-content": "tsx scripts/validate-content.ts"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.1",

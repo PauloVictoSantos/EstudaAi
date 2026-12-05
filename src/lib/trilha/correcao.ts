@@ -28,6 +28,8 @@ export function normalizarLacuna(s: string, idioma: IdiomaCorrecao) {
   let t = s.normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase(LOCALE[idioma]);
   if (idioma !== 'pt') t = t.replace(/[’‘`´]/g, "'");
   if (idioma === 'es') t = t.replace(/^[¡¿]+/, '');
+  // línguas (ditado de frases): a pontuação no meio da frase não conta; o apóstrofo conta (I'm ≠ Im)
+  if (idioma !== 'pt') t = t.replace(/[.,!?;:¡¿"«»]/g, ' ').replace(/\s+/g, ' ').trim();
   return t.replace(/[.!?]+$/, '');
 }
 export function corrigirLacuna(resposta: string, aceitas: string[], idioma: IdiomaCorrecao) {

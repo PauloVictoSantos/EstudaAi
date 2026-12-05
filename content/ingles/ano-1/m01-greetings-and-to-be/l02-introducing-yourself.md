@@ -10,7 +10,7 @@ minutos: 12
 status: publicado
 fonte: conteúdo próprio
 licenca: CC BY 4.0
-revisado_em: 2026-11-24
+revisado_em: 2026-12-05
 ---
 
 ## Por que isso importa
@@ -48,7 +48,9 @@ Para perguntar: **What do you do?** → O que você faz (de trabalho)?
 - **Nice to meet you!** → Prazer em conhecer você!
 - Resposta: **Nice to meet you, too!** → O prazer é meu!
 
-## Exemplo resolvido
+## Exemplos resolvidos
+
+### Apresentando-se a um colega
 
 Apresente-se para um colega novo dizendo nome, cidade e profissão.
 
@@ -57,6 +59,52 @@ Apresente-se para um colega novo dizendo nome, cidade e profissão.
 3. **Diga de onde é**, com maiúscula na cidade: *"I'm from Manaus."*
 4. **Diga a profissão com o artigo**, porque em inglês ele é obrigatório: *"I'm an accountant."* (accountant começa com som de vogal → an).
 5. **Feche com cortesia:** *"Nice to meet you!"*
+
+### Fazendo as perguntas
+
+Você quer saber o nome, a origem e a profissão de alguém. Monte as perguntas.
+
+1. **Nome:** a pergunta usa *what* (o quê/qual): *"What's your name?"*
+2. **Origem:** usa *where* (onde) + *from*: *"Where are you from?"*
+3. **Profissão:** *"What do you do?"*, e não "What is your work?", que soa estranho.
+4. Ao ouvir as respostas, termine com *"Nice to meet you!"*.
+
+## Erros comuns
+
+- Esquecer o artigo da profissão: ~~I'm teacher~~ → **I'm a teacher**.
+- Usar **a** antes de som de vogal: ~~a engineer~~ → **an engineer**.
+- Escrever país ou nacionalidade com minúscula: ~~brazil~~ → **Brazil**.
+
+## Dicas
+
+- Decore o "pacote" da apresentação: *Hi! I'm… I'm from… I'm a/an… Nice to meet you!*
+- O que decide entre **a** e **an** é o **som**, não a letra: *an hour* (o h é mudo), *a university* (soa "iu").
+
+## Vocabulário
+
+- teacher | professor(a) | 🧑‍🏫 | I'm a teacher. | Eu sou professor.
+- engineer | engenheiro(a) | 👷 | She's an engineer. | Ela é engenheira.
+- doctor | médico(a) | 🩺 | My sister is a doctor. | Minha irmã é médica.
+- student | estudante | 🎒 | I'm a student. | Eu sou estudante.
+- name | nome | 🏷️ | What's your name? | Qual é o seu nome?
+- country | país | 🌎 | Brazil is a big country. | O Brasil é um país grande.
+
+## Frases de exemplo
+
+- What's your name? | Qual é o seu nome?
+- Where are you from? | De onde você é?
+- What do you do? | O que você faz?
+- Nice to meet you, too! | O prazer é meu!
+
+## Pronúncia
+
+**I'm** soa como "áim". Em **What's your name?**, as palavras se juntam: "uóts iór nêim". **Engineer** tem a força no fim: en-gi-**NEER**.
+
+## Glossário
+
+- **Artigo indefinido**: *a* ou *an*, equivale a "um/uma".
+- **Nacionalidade**: palavra que indica o país de origem (*Brazilian*, *Mexican*).
+- **Profissão**: o trabalho de alguém (*teacher*, *doctor*).
 
 ## Resumo
 
