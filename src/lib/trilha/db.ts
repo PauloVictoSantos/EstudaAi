@@ -32,8 +32,9 @@ export interface PalavraDoc { _id: string; word: string; pos: string; meaningPt:
 
 // ---------- progresso ----------
 export interface ProgressoLicaoDoc { userId: ObjectId; licaoId: string; moduloId: string; materia: Materia; status: 'em_andamento' | 'concluida'; precisao: number | null; melhor: number | null; iniciadaEm: Date; concluidaEm: Date | null; diaConclusao: string | null;
-  /** Coroas da lição (0–5) e etapas (0–4) rumo à próxima; docs antigos não têm: ver coroasDe/etapasDe em coroas.ts. */
-  coroas?: number; etapas?: number }
+  /** Nível interno (0–5, não exibido) e etapas (0–3) da lição; docs antigos não têm ou estão na escala de 5:
+   *  ver coroasDe/etapasDe/migrarEtapas em coroas.ts. etapasEscala = 3 marca o valor já na escala nova. */
+  coroas?: number; etapas?: number; etapasEscala?: number }
 export type ItemExecucao =
   | { k: 'ex'; exercicioId: string; seedBase: number }
   | { k: 'palavra'; palavraId: string; nova: boolean };

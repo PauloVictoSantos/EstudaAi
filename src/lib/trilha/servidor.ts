@@ -7,7 +7,7 @@ import { rng } from '@/lib/geradores/util';
 import * as R from '@/lib/gamificacao/regras';
 import { avaliarConquistas, concederCristais, concederXP, incrementar, marcarDia, progredirMissao, type Ctx, type Novidades } from '@/lib/gamificacao/motor';
 import { avaliar, exercicioPublico, palavraPublica, seedDaRodada, type RespostaAluno } from './publico';
-import { aplicarConclusao, coroasDe, estadosDoModulo, etapaDaExecucao, etapasDe, iconeDaLicao } from './coroas';
+import { aplicarConclusao, coroasDe, estadosDoModulo, etapaDaExecucao, etapasDe, ETAPAS_ESCALA_ANTIGA, iconeDaLicao, STEPS_PER_LESSON } from './coroas';
 import { agendar, novoItem, PALAVRAS_POR_DIA, TETO_DIA_RUIM, TETO_RETORNO, TETO_REVISAO, type Resultado } from './srs';
 import { MATERIA_IDS, MATERIAS, type Materia } from './materias';
 import type { ExecucaoDoc, ExercicioDoc, ItemExecucao, ItemRevisaoDoc, LicaoDoc, ModuloDoc, PalavraDoc } from './db';
@@ -16,7 +16,7 @@ export class ErroTrilha extends Error { constructor(public codigo: string, msg: 
 
 // ---------- estado da trilha ----------
 export type StatusLicao = 'bloqueada' | 'disponivel' | 'concluida' | 'dominada' | 'em_producao';
-/** coroas/etapas são da lição (0–5 e 0–4, ver coroas.ts); as coroas das habilidades ficam em ModuloNaTrilha.habilidades. */
+/** etapas: 0 a STEPS_PER_LESSON (3 = concluída); coroas: nível interno 0–5, não exibido (ver coroas.ts); as coroas das habilidades ficam em ModuloNaTrilha.habilidades. */
 export interface LicaoNaTrilha { id: string | null; posicao: number; titulo: string; icone: string; status: StatusLicao; atual: boolean; rachada: boolean; coroas: number; etapas: number; minutos: number; precisao: number | null }
 export interface ModuloNaTrilha {
   id: string; ano: number; posicao: number; titulo: string; descricao: string | null; projeto: string | null; cenario: string | null;
@@ -131,7 +131,8 @@ export async function iniciarExecucao(x: Ctx, tipo: ExecucaoDoc['tipo'], ref: st
     if (!(await licaoAcessivel(x, licao))) throw new ErroTrilha('BLOQUEADA', 'Conclua a lição anterior (ou o chefão do módulo anterior) para liberar esta.', 403);
     const exs = await exerciciosDisponiveis(x, { licaoId: licao._id });
     itens = exs.map(e => ({ k: 'ex', exercicioId: e._id, seedBase: seed(e._id) }));
-    await c.progresso.updateOne({ userId: user._id, licaoId: licao._id }, { $setOnInsert: { moduloId: licao.moduloId, materia: licao.materia, status: 'em_andamento', precisao: null, melhor: null, iniciadaEm: x.agora, concluidaEm: null, diaConclusao: null }, $max: { etapas: 1 } }, { upsert: true }); // etapa 1: abriu a lição (teoria)
+    await c.progresso.updateOne({ userId: user._id, licaoId: licao._id }, { $setOnInsert: { moduloId: licao.moduloId, materia: licao.materia, status: 'em_andamento', precisao: null, melhor: null, iniciadaEm: x.agora, concluidaEm: null, diaConclusao: null } }, { upsert: true });
+    await subirEtapa(x, licao._id, 1); // etapa 1: abriu a lição (teoria)
   } else if (tipo === 'revisao') {
     const st = await c.stats.findOne({ _id: user._id });
     const retorno = st?.ultimoDiaAtivo ? R.diffDias(x.dia, st.ultimoDiaAtivo) >= 3 : false;
@@ -402,10 +403,21 @@ async function checarRevisaoZerada(x: Ctx, nov: Novidades) {
   await avaliarConquistas(x, 'revisao', nov);
 }
 
-/** Etapas 2–4 do anel da lição: cada terço dos exercícios respondido na 1ª rodada (só sobe; a conclusão zera). */
+/** Etapa 2 do anel: metade dos exercícios respondida na 1ª rodada (ver etapaDaExecucao). */
 async function avancarEtapa(x: Ctx, execucaoId: ObjectId, licaoId: string, total: number) {
   const respondidas = (await x.c.submissoes.distinct('slot', { execucaoId, repeticao: { $exists: false } })).length;
-  await x.c.progresso.updateOne({ userId: x.user._id, licaoId, coroas: { $not: { $gte: 5 } } }, { $max: { etapas: etapaDaExecucao(respondidas, total) } });
+  await subirEtapa(x, licaoId, etapaDaExecucao(respondidas, total));
+}
+
+/**
+ * Sobe as etapas de uma lição em andamento (nunca desce). Se o valor salvo ainda está na escala antiga (0–5),
+ * converte na mesma operação (proporcional, para baixo: igual a migrarEtapas) e marca a escala nova.
+ */
+async function subirEtapa(x: Ctx, licaoId: string, etapa: number) {
+  const salvo = { $ifNull: ['$etapas', 0] };
+  const convertido = { $cond: [{ $eq: ['$etapasEscala', STEPS_PER_LESSON] }, salvo, { $floor: { $divide: [{ $multiply: [salvo, STEPS_PER_LESSON] }, ETAPAS_ESCALA_ANTIGA] } }] };
+  await x.c.progresso.updateOne({ userId: x.user._id, licaoId, status: { $ne: 'concluida' } },
+    [{ $set: { etapas: { $min: [STEPS_PER_LESSON - 1, { $max: [etapa, convertido] }] }, etapasEscala: STEPS_PER_LESSON } }]);
 }
 
 // ---------- conclusão ----------
@@ -431,11 +443,11 @@ export async function concluir(x: Ctx, execucaoId: string, nov: Novidades) {
     const concluida = precisao >= R.LIMIAR_LICAO || total === 0;
     resultado = { ...resultado, concluida, limiar: R.LIMIAR_LICAO };
     if (concluida) {
-      // etapa 5: a passagem aprovada vira +1 coroa (até 5) e o anel recomeça do zero
+      // última etapa: a passagem aprovada completa o anel (e sobe o nível interno da lição, até 5)
       const antes = await c.progresso.findOne({ userId: user._id, licaoId: licao._id });
       const cr = aplicarConclusao(antes, true);
       await c.progresso.updateOne({ userId: user._id, licaoId: licao._id },
-        { $set: { status: 'concluida', precisao, concluidaEm: x.agora, coroas: cr.coroas, etapas: cr.etapas }, $max: { melhor: precisao },
+        { $set: { status: 'concluida', precisao, concluidaEm: x.agora, coroas: cr.coroas, etapas: cr.etapas, etapasEscala: STEPS_PER_LESSON }, $max: { melhor: precisao },
           $setOnInsert: { moduloId: licao.moduloId, materia: licao.materia, iniciadaEm: x.agora, diaConclusao: null } }, { upsert: true });
       resultado.coroasLicao = { antes: coroasDe(antes), depois: cr.coroas, subiu: cr.subiu };
       if (!antes?.diaConclusao) await c.progresso.updateOne({ userId: user._id, licaoId: licao._id }, { $set: { diaConclusao: x.dia } });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aplicarConclusao, coroasDe, estadosDoModulo, etapaDaExecucao, etapasDe, iconeDaLicao, MAX_COROAS, segmentosCheios } from './coroas';
+import { aplicarConclusao, coroasDe, estadosDoModulo, etapaDaExecucao, etapasDe, iconeDaLicao, MAX_COROAS, migrarEtapas, segmentosCheios, STEPS_PER_LESSON } from './coroas';
 
 const pub = (...coroas: number[]) => coroas.map(c => ({ publicada: true, coroas: c }));
 const st = (r: ReturnType<typeof estadosDoModulo>) => r.map(e => e.status);
@@ -44,8 +44,10 @@ describe('desbloqueio sequencial', () => {
   });
 });
 
-describe('coroas e etapas', () => {
-  it('migração: docs antigos concluídos valem 1 coroa; sem progresso, 0', () => {
+describe('etapas (3 por lição) e nível interno', () => {
+  it('a lição tem 3 etapas', () => expect(STEPS_PER_LESSON).toBe(3));
+
+  it('nível: docs antigos concluídos valem 1; sem progresso, 0', () => {
     expect(coroasDe(null)).toBe(0);
     expect(coroasDe({ status: 'em_andamento' })).toBe(0);
     expect(coroasDe({ status: 'concluida' })).toBe(1);
@@ -53,42 +55,58 @@ describe('coroas e etapas', () => {
     expect(coroasDe({ coroas: 9 })).toBe(MAX_COROAS);
   });
 
-  it('etapas da passagem: 1 ao abrir, 2–4 por terço respondido, nunca 5 sem concluir', () => {
-    expect(etapaDaExecucao(0, 9)).toBe(1);
-    expect(etapaDaExecucao(2, 9)).toBe(1);
-    expect(etapaDaExecucao(3, 9)).toBe(2);
-    expect(etapaDaExecucao(6, 9)).toBe(3);
-    expect(etapaDaExecucao(9, 9)).toBe(4);
+  it('etapas da passagem: 1 ao abrir, 2 com metade respondida, nunca 3 sem concluir', () => {
+    expect(etapaDaExecucao(0, 8)).toBe(1);
+    expect(etapaDaExecucao(3, 8)).toBe(1);
+    expect(etapaDaExecucao(4, 8)).toBe(2);
+    expect(etapaDaExecucao(8, 8)).toBe(2);
     expect(etapaDaExecucao(0, 0)).toBe(1);
-    expect(etapasDe({ etapas: 7 })).toBe(4);
   });
 
-  it('concluir aprovado: +1 coroa e o anel zera', () => {
-    expect(aplicarConclusao({ status: 'em_andamento', etapas: 4 }, true)).toEqual({ coroas: 1, etapas: 0, subiu: true });
-    expect(aplicarConclusao({ status: 'concluida', coroas: 2, etapas: 4 }, true)).toEqual({ coroas: 3, etapas: 0, subiu: true });
-    expect(aplicarConclusao(null, true)).toEqual({ coroas: 1, etapas: 0, subiu: true });
+  it('concluir as 3 etapas marca a lição como concluída', () => {
+    let p: { status?: 'em_andamento' | 'concluida'; coroas?: number; etapas?: number; etapasEscala?: number } = { status: 'em_andamento', etapas: etapaDaExecucao(0, 6), etapasEscala: 3 };
+    expect(etapasDe(p)).toBe(1);
+    p = { ...p, etapas: etapaDaExecucao(3, 6) };
+    expect(etapasDe(p)).toBe(2);
+    expect(estadosDoModulo([{ publicada: true, coroas: coroasDe(p) }], { liberado: true, livre: false })[0].status).toBe('disponivel');
+    const r = aplicarConclusao(p, true); // 3ª etapa
+    expect(r).toEqual({ coroas: 1, etapas: 3, subiu: true });
+    p = { status: 'concluida', coroas: r.coroas, etapas: r.etapas, etapasEscala: 3 };
+    expect(etapasDe(p)).toBe(3);
+    expect(segmentosCheios(coroasDe(p), etapasDe(p))).toBe(3); // anel completo
+    expect(estadosDoModulo([{ publicada: true, coroas: coroasDe(p) }], { liberado: true, livre: false })[0].status).toBe('concluida');
   });
 
-  it('migração + conclusão: doc antigo concluído vai para 2 coroas', () => {
-    expect(aplicarConclusao({ status: 'concluida' }, true).coroas).toBe(2);
+  it('reprovado: não conclui e mantém as etapas', () => {
+    expect(aplicarConclusao({ status: 'em_andamento', etapas: 2, etapasEscala: 3 }, false)).toEqual({ coroas: 0, etapas: 2, subiu: false });
   });
 
-  it('reprovado: não ganha coroa e mantém as etapas', () => {
-    expect(aplicarConclusao({ status: 'concluida', coroas: 2, etapas: 4 }, false)).toEqual({ coroas: 2, etapas: 4, subiu: false });
+  it('migração da escala antiga (0–5) para 0–3: proporcional, arredondando para baixo', () => {
+    expect([0, 1, 2, 3, 4, 5].map(e => migrarEtapas(e))).toEqual([0, 0, 1, 1, 2, 3]);
+    expect(migrarEtapas(2, 3)).toBe(2); // já na escala nova: não converte
+    expect(migrarEtapas(null)).toBe(0);
+    // em andamento na escala antiga: 4 de 5 → 2 de 3
+    expect(etapasDe({ status: 'em_andamento', etapas: 4 })).toBe(2);
+    expect(etapasDe({ status: 'em_andamento', etapas: 1 })).toBe(0);
   });
 
-  it('teto de 5 coroas: não sobe mais e o anel fica cheio', () => {
-    expect(aplicarConclusao({ coroas: 5 }, true)).toEqual({ coroas: 5, etapas: 0, subiu: false });
-    expect(etapasDe({ coroas: 5, etapas: 3 })).toBe(0);
-    expect(segmentosCheios(5, 0)).toBe(5);
-    expect(segmentosCheios(2, 3)).toBe(3);
-    expect(segmentosCheios(0, 9)).toBe(4);
+  it('migração não desfaz conclusão: quem já concluiu continua concluído e com o anel completo', () => {
+    expect(etapasDe({ status: 'concluida' })).toBe(3); // doc antigo sem coroas/etapas
+    expect(etapasDe({ status: 'concluida', coroas: 2, etapas: 0 })).toBe(3); // escala antiga zerava ao concluir
+    expect(estadosDoModulo([{ publicada: true, coroas: coroasDe({ status: 'concluida' }) }], { liberado: true, livre: false })[0].status).toBe('concluida');
   });
 
-  it('5 conclusões seguidas levam de 0 a 5 coroas', () => {
+  it('anel: em andamento no máximo 2 segmentos; concluída, os 3', () => {
+    expect(segmentosCheios(0, 0)).toBe(0);
+    expect(segmentosCheios(0, 2)).toBe(2);
+    expect(segmentosCheios(0, 9)).toBe(2);
+    expect(segmentosCheios(1, 0)).toBe(3);
+  });
+
+  it('refazer a lição sobe o nível interno até 5 e o anel continua completo', () => {
     let p: { coroas?: number; etapas?: number; status?: 'concluida' } | null = null;
     const vistas: number[] = [];
-    for (let i = 0; i < 6; i++) { const r = aplicarConclusao(p, true); p = { status: 'concluida', coroas: r.coroas, etapas: r.etapas }; vistas.push(r.coroas); }
+    for (let i = 0; i < 6; i++) { const r = aplicarConclusao(p, true); p = { status: 'concluida', coroas: r.coroas, etapas: r.etapas }; vistas.push(r.coroas); expect(r.etapas).toBe(3); }
     expect(vistas).toEqual([1, 2, 3, 4, 5, 5]);
   });
 });

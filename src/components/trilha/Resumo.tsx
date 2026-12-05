@@ -19,7 +19,6 @@ export function Resumo({ r, cor, titulo, acoes }: { r: Resultado; cor: string; t
   const estrelas = typeof r.estrelas === 'number' ? (r.estrelas as number) : null;
   const coroas = (r.coroas ?? {}) as Record<string, number>;
   const concluida = r.concluida !== false;
-  const lic = r.coroasLicao as { antes: number; depois: number; subiu: boolean } | undefined;
   return (
     <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'center', textAlign: 'center', paddingTop: 16 }}>
       {estrelas != null && estrelas > 0 && <Confete n={36} />}
@@ -45,13 +44,6 @@ export function Resumo({ r, cor, titulo, acoes }: { r: Resultado; cor: string; t
           </div>
         ))}
       </div>
-      {lic && (
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring, delay: 0.4 }} className="cartao"
-          style={{ width: '100%', maxWidth: 480, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: 12 }}>
-          <strong style={{ fontSize: 14 }}>{lic.subiu ? `Coroa ${lic.depois} de 5 nesta lição!` : 'Lição no nível máximo'}</strong>
-          <Coroas n={lic.depois} size={18} />
-        </motion.div>
-      )}
       {Object.keys(coroas).length > 0 && (
         <div className="cartao" style={{ width: '100%', maxWidth: 480, gap: 6 }}>
           <strong style={{ fontSize: 14, textAlign: 'left' }}>Coroas por habilidade</strong>

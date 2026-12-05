@@ -1,12 +1,22 @@
-// Coroas e etapas por lição (estilo Duolingo) e o desbloqueio sequencial da trilha.
-// Lógica pura: usada pelo servidor (estadoTrilha, responder, concluir) e pelos testes; não importa o banco.
+// Etapas e coroas por lição (estilo Duolingo) e o desbloqueio sequencial da trilha.
+// Lógica pura: usada pelo servidor (estadoTrilha, responder, concluir), pelo LessonNode e pelos testes; não importa o banco.
 
+/**
+ * Etapas por lição; o anel do nó tem um segmento por etapa.
+ * 1 = abriu a lição (teoria); 2 = respondeu metade dos exercícios; 3 = concluiu com nota mínima.
+ */
+export const STEPS_PER_LESSON = 3;
+/** Escala usada antes (5 etapas): o progresso salvo nela é convertido por migrarEtapas. */
+export const ETAPAS_ESCALA_ANTIGA = 5;
+/** Nível interno da lição (quantas vezes foi concluída, até 5). Não aparece na tela; libera a próxima com ≥1. */
 export const MAX_COROAS = 5;
-/** O anel do nó tem 5 segmentos: cada um vale 20% do caminho até a próxima coroa. */
-export const ETAPAS = 5;
 
 /** O que o progresso salvo precisa ter para calcular coroas/etapas (docs antigos não têm os campos novos). */
-export interface ProgressoCoroas { status?: 'em_andamento' | 'concluida'; coroas?: number | null; etapas?: number | null }
+export interface ProgressoCoroas {
+  status?: 'em_andamento' | 'concluida'; coroas?: number | null; etapas?: number | null;
+  /** Em que escala `etapas` foi salvo: STEPS_PER_LESSON; ausente = escala antiga (0–5). */
+  etapasEscala?: number | null;
+}
 
 /** Coroas da lição. Migração: quem concluiu antes das coroas existirem começa com 1. */
 export function coroasDe(p?: ProgressoCoroas | null): number {
@@ -15,34 +25,42 @@ export function coroasDe(p?: ProgressoCoroas | null): number {
   return Math.max(0, Math.min(MAX_COROAS, Math.floor(c)));
 }
 
-/** Etapas feitas rumo à próxima coroa (0–4). A 5ª etapa é a conclusão, que vira coroa e zera o anel. */
+/** Converte etapas da escala antiga (0–5) para a atual (0–3): proporcional, arredondando para baixo. */
+export function migrarEtapas(etapas: number | null | undefined, escala?: number | null): number {
+  const e = Math.max(0, Math.floor(etapas ?? 0));
+  const conv = escala === STEPS_PER_LESSON ? e : Math.floor((e * STEPS_PER_LESSON) / ETAPAS_ESCALA_ANTIGA);
+  return Math.min(STEPS_PER_LESSON, conv);
+}
+
+/** Etapas feitas (0–3). Lição concluída tem todas; em andamento, no máximo 2 (a última é a conclusão). */
 export function etapasDe(p?: ProgressoCoroas | null): number {
-  if (!p || coroasDe(p) >= MAX_COROAS) return 0;
-  return Math.max(0, Math.min(ETAPAS - 1, Math.floor(p.etapas ?? 0)));
+  if (!p) return 0;
+  if (coroasDe(p) >= 1) return STEPS_PER_LESSON;
+  return Math.min(STEPS_PER_LESSON - 1, migrarEtapas(p.etapas, p.etapasEscala));
 }
 
 /**
- * Etapa alcançada numa passagem pela lição:
- * 1 = leu a teoria e começou os exercícios; 2, 3, 4 = cada terço dos exercícios respondido (1ª rodada).
- * A etapa 5 só vem com a conclusão aprovada (ver aplicarConclusao).
+ * Etapa alcançada numa passagem pela lição (antes de concluir): 1 ao abrir; cada fração de
+ * 1/(STEPS_PER_LESSON − 1) dos exercícios respondida (1ª rodada) soma 1, sem passar de STEPS_PER_LESSON − 1.
+ * Com 3 etapas: metade dos exercícios respondida = etapa 2. A última etapa só vem com a conclusão aprovada.
  */
 export function etapaDaExecucao(respondidas: number, total: number): number {
   if (total <= 0) return 1;
   const fr = Math.max(0, Math.min(1, respondidas / total));
-  return Math.min(ETAPAS - 1, 1 + Math.floor(fr * 3));
+  return Math.min(STEPS_PER_LESSON - 1, 1 + Math.floor(fr * (STEPS_PER_LESSON - 1)));
 }
 
-/** Resultado de concluir uma passagem: aprovada (≥ limiar) ganha 1 coroa (até 5) e zera as etapas. */
+/** Concluir uma passagem: aprovada (≥ limiar) completa as etapas e soma 1 ao nível (até 5); reprovada não muda nada. */
 export function aplicarConclusao(p: ProgressoCoroas | null | undefined, aprovada: boolean): { coroas: number; etapas: number; subiu: boolean } {
   const antes = coroasDe(p);
   if (!aprovada) return { coroas: antes, etapas: etapasDe(p), subiu: false };
   const coroas = Math.min(MAX_COROAS, antes + 1);
-  return { coroas, etapas: 0, subiu: coroas > antes };
+  return { coroas, etapas: STEPS_PER_LESSON, subiu: coroas > antes };
 }
 
-/** Quantos segmentos do anel aparecem cheios: lição no máximo fica com o anel todo dourado. */
+/** Quantos segmentos do anel aparecem cheios: lição concluída fica com o anel completo. */
 export function segmentosCheios(coroas: number, etapas: number): number {
-  return coroas >= MAX_COROAS ? ETAPAS : Math.max(0, Math.min(ETAPAS - 1, etapas));
+  return coroas >= 1 ? STEPS_PER_LESSON : Math.max(0, Math.min(STEPS_PER_LESSON - 1, Math.floor(etapas)));
 }
 
 // ---------- desbloqueio ----------

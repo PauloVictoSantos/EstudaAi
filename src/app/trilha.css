@@ -109,22 +109,37 @@ body { min-height: 100dvh; }
 @keyframes pulso { 0%,100% { opacity: .25; transform: scale(.96) } 50% { opacity: 1; transform: scale(1.04) } }
 
 /* nó de lição com anel de etapas e coroas (components/trilha/LessonNode.tsx) */
-.no-licao { --anel-trilho: var(--line); position: relative; display: grid; place-items: center; flex: none; padding: 0; border: 0; background: none; cursor: pointer; text-decoration: none; color: inherit; -webkit-tap-highlight-color: transparent; }
+.no-licao {
+  /* concluída = âmbar (mesmo tom do XP); texto escuro sobre ele para contraste forte (~9:1) */
+  --concluida: var(--xp); --concluida-escura: #b45309; --sobre-concluida: #3b1d00;
+  --anel-trilho: color-mix(in srgb, var(--color-text) 16%, transparent);
+  position: relative; display: grid; place-items: center; flex: none; padding: 0; border: 0; background: none; cursor: pointer; text-decoration: none; color: inherit; -webkit-tap-highlight-color: transparent;
+}
 .no-licao:focus-visible { outline: 3px solid var(--xp); outline-offset: 2px; border-radius: 50%; }
-.no-licao > .anel-licao { position: absolute; inset: 0; }
-.no-licao-miolo { position: relative; display: grid; place-items: center; border-radius: 50%; color: var(--texto-sobre-materia); background: var(--cor); box-shadow: 0 5px 0 color-mix(in srgb, var(--cor) 60%, #000); transition: transform .1s, background-color .4s; }
+.no-licao > .anel-licao { position: absolute; inset: 0; overflow: visible; }
+.anel-trilho { stroke: var(--anel-trilho); }
+.anel-cheio { stroke: var(--concluida); }
+.no-licao-miolo { position: relative; display: grid; place-items: center; border-radius: 50%; color: var(--texto-sobre-materia); background: var(--cor); box-shadow: 0 5px 0 color-mix(in srgb, var(--cor) 60%, #000); transition: transform .1s, background-color .4s, box-shadow .4s; }
 .no-licao[data-compacto=true] .no-licao-miolo { box-shadow: 0 3px 0 color-mix(in srgb, var(--cor) 60%, #000); }
 .no-licao:active .no-licao-miolo { transform: translateY(3px); box-shadow: 0 2px 0 color-mix(in srgb, var(--cor) 60%, #000); }
+/* bloqueada / em produção: botão cinza, ícone esmaecido, anel apagado, não abre */
 .no-licao[data-estado=locked], .no-licao[data-estado=soon] { cursor: not-allowed; }
-.no-licao[data-estado=locked] .no-licao-miolo, .no-licao[data-estado=soon] .no-licao-miolo { color: var(--color-muted); box-shadow: 0 5px 0 var(--color-neutral-400); }
+.no-licao[data-estado=locked] .no-licao-miolo, .no-licao[data-estado=soon] .no-licao-miolo { background: var(--line); color: var(--color-muted); box-shadow: 0 5px 0 color-mix(in srgb, var(--line) 70%, #000); }
+.no-licao[data-estado=locked] .no-licao-miolo svg, .no-licao[data-estado=soon] .no-licao-miolo svg { opacity: .45; }
+.no-licao[data-estado=locked] .anel-licao, .no-licao[data-estado=soon] .anel-licao { opacity: .35; }
+.no-licao[data-estado=locked]:active .no-licao-miolo, .no-licao[data-estado=soon]:active .no-licao-miolo { transform: none; }
+/* atual: quica de leve */
 .no-licao[data-estado=current] .no-licao-miolo { animation: no-quica 2.2s ease-in-out infinite; }
-.no-licao-selo { position: absolute; right: 0; bottom: 0; display: inline-flex; align-items: center; gap: 2px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 99px; font: 800 12px/1 var(--font-heading); background: var(--xp); color: #fff; border: 2px solid var(--color-surface, #fff); justify-content: center; box-shadow: 0 2px 4px rgb(0 0 0 / .2); }
-.no-licao[data-compacto=true] .no-licao-selo { min-width: 16px; height: 16px; padding: 0 3px; right: -2px; bottom: -2px; }
+/* concluída: botão âmbar, ícone escuro, anel completo e brilho */
+.no-licao[data-estado=completed] .no-licao-miolo { color: var(--sobre-concluida); box-shadow: 0 5px 0 var(--concluida-escura), 0 0 18px 2px color-mix(in srgb, var(--concluida) 45%, transparent); }
+.no-licao[data-compacto=true][data-estado=completed] .no-licao-miolo { box-shadow: 0 3px 0 var(--concluida-escura), 0 0 10px 1px color-mix(in srgb, var(--concluida) 45%, transparent); }
+.no-licao[data-estado=completed] .anel-licao { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--concluida) 60%, transparent)); }
+.no-licao-selo { position: absolute; right: 0; bottom: 0; display: inline-flex; align-items: center; justify-content: center; gap: 2px; min-width: 24px; height: 24px; padding: 0 5px; border-radius: 99px; font: 800 12px/1 var(--font-heading); color: #fff; border: 2px solid var(--color-surface, #fff); box-shadow: 0 2px 4px rgb(0 0 0 / .25); }
+.no-licao[data-compacto=true] .no-licao-selo { min-width: 16px; height: 16px; padding: 0 2px; right: -2px; bottom: -2px; }
 .no-licao-cadeado { background: var(--color-neutral-400); }
-.no-licao-selo[data-subiu=true] { animation: coroa-sobe .9s cubic-bezier(.2,.9,.3,1.3); }
+.no-licao-check { background: var(--concluida-escura); }
 .no-licao-rachada { position: absolute; right: 0; top: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--warn); color: #fff; display: grid; place-items: center; }
 @keyframes no-quica { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-4px) } }
-@keyframes coroa-sobe { 0% { transform: scale(.4) rotate(-20deg) } 45% { transform: scale(1.5) rotate(8deg); box-shadow: 0 0 0 8px color-mix(in srgb, var(--xp) 35%, transparent) } 100% { transform: scale(1) rotate(0) } }
 @media (prefers-reduced-motion: reduce) { .no-licao * { animation: none !important; transition: none !important; } }
 @keyframes subir { from { opacity: 1; transform: translateY(0) } to { opacity: 0; transform: translateY(-36px) } }
 

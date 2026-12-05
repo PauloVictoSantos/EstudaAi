@@ -62,7 +62,6 @@ function Caminho({ mods, m, aoEscolher, avisar }: { mods: Modulo[]; m: M; aoEsco
                   <No l={l} m={m} avisar={avisar} />
                   <span style={{ display: 'flex', flexDirection: 'column', width: 140, fontSize: 13 }}>
                     <span style={{ fontWeight: l.atual ? 800 : 600 }}>{l.titulo}{l.atual && <span style={{ color: `var(--${m})` }}> ◀ você</span>}</span>
-                    {(l.status === 'concluida' || l.status === 'dominada') && <Coroas n={l.coroas} size={12} />}
                   </span>
                 </div>
               ))}
@@ -87,7 +86,7 @@ function Detalhe({ md, m }: { md: Modulo; m: M }) {
       <ol style={{ margin: 0, paddingLeft: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 340, overflow: 'auto' }}>
         {md.licoes.map(l => (
           <li key={l.posicao} style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}>
-            <Icon name={l.status === 'dominada' ? 'crown' : l.status === 'concluida' ? 'circle-check' : l.status === 'em_producao' ? 'hourglass' : l.status === 'bloqueada' ? 'lock' : 'circle'} size={16} style={{ color: l.status === 'concluida' || l.status === 'dominada' ? 'var(--ok-forte)' : 'var(--color-muted)' }} />
+            <Icon name={l.status === 'dominada' || l.status === 'concluida' ? 'circle-check' : l.status === 'em_producao' ? 'hourglass' : l.status === 'bloqueada' ? 'lock' : 'circle'} size={16} style={{ color: l.status === 'concluida' || l.status === 'dominada' ? 'var(--ok-forte)' : 'var(--color-muted)' }} />
             {l.id && l.status !== 'bloqueada' ? <Link href={`/licao/${l.id}`} style={{ flex: 1 }}>{l.posicao}. {l.titulo}</Link> : <span style={{ flex: 1 }} className={l.status === 'em_producao' ? 'text-muted' : ''}>{l.posicao}. {l.titulo}</span>}
             {l.precisao != null && <span className="text-muted tnum" style={{ fontSize: 12 }}>{Math.round(l.precisao * 100)}%</span>}
           </li>
