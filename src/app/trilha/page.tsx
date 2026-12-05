@@ -1,13 +1,15 @@
 'use client';
-// Trilha (seção 6.5.2): Matéria > Ano > Módulo > Lição. Celular: caminho em zigue-zague, uma matéria por vez.
-// Desktop: as 4 matérias em colunas e o detalhe do módulo à direita.
+// Trilha (seção 6.5.2): Matéria > Ano > Módulo > Lição. Um seletor (SeletorMateria) troca a matéria; a trilha
+// escolhida é carregada sob demanda. Celular: caminho em zigue-zague. Desktop: caminho + detalhe do módulo à direita.
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AppShell, api } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
 import { isMateria, MATERIA_IDS, MATERIAS, type Materia } from '@/lib/trilha/materias';
-import { Tabs, Toast } from '@/components/motion';
+import { Toast } from '@/components/motion';
+import { lembrarMateria, materiaLembrada, SeletorMateria } from '@/components/trilha/SeletorMateria';
+import type { ResumoTrilha } from '@/lib/trilha/resumoTrilhas';
 import { LessonNode, type EstadoNoLicao } from '@/components/trilha/LessonNode';
 import { Coroas } from '@/components/trilha/Resumo';
 
@@ -15,7 +17,6 @@ type M = Materia;
 interface Licao { id: string | null; posicao: number; titulo: string; icone: string; etapas: number; status: 'bloqueada' | 'disponivel' | 'concluida' | 'dominada' | 'em_producao'; atual: boolean; rachada: boolean; coroas: number; minutos: number; precisao: number | null }
 interface Modulo { id: string; ano: number; posicao: number; titulo: string; descricao: string | null; projeto: string | null; cenario: string | null; liberado: boolean; licoes: Licao[]; concluidas: number; total: number; publicadas: number; chefao: { status: 'bloqueado' | 'disponivel' | 'vencido' | 'amanha'; estrelas: number }; habilidades: { id: string; nome: string; coroas: number }[] }
 const NOME = Object.fromEntries(MATERIA_IDS.map(m => [m, MATERIAS[m].nome])) as Record<M, string>;
-const ICONE = Object.fromEntries(MATERIA_IDS.map(m => [m, MATERIAS[m].icone])) as Record<M, string>;
 const DESC: Record<Licao['status'], string> = { bloqueada: 'bloqueada', disponivel: 'disponível', concluida: 'concluída', dominada: 'dominada', em_producao: 'em produção' };
 
 const MSG_BLOQUEADA = 'Conclua a lição anterior para desbloquear';
@@ -54,7 +55,7 @@ function Caminho({ mods, m, aoEscolher, avisar }: { mods: Modulo[]; m: M; aoEsco
             <span style={{ flex: 1, minWidth: 0 }}><span style={{ fontSize: 12, fontWeight: 700, opacity: 0.85 }}>Ano {md.ano} · Módulo {md.posicao}</span><strong id={`t-${md.id}`} style={{ display: 'block' }}>{md.titulo}</strong></span>
             <span className="tnum" style={{ fontSize: 13, fontWeight: 700 }}>{md.concluidas}/{md.total}</span>
             {md.publicadas > 0 && <Link href={`/praticar?ref=mod:${md.id}&rotulo=${encodeURIComponent(md.titulo)}`} className="btn btn-ghost btn-icon" style={{ color: 'inherit' }} aria-label={`Só exercícios de ${md.titulo}`} title="Só exercícios"><Icon name="target" /></Link>}
-            {aoEscolher && <button className="btn btn-ghost btn-icon" style={{ color: 'inherit' }} onClick={() => aoEscolher(md.id)} aria-label={`Detalhes de ${md.titulo}`}><Icon name="info" /></button>}
+            {aoEscolher && <button className="btn btn-ghost btn-icon so-desktop" style={{ color: 'inherit' }} onClick={() => aoEscolher(md.id)} aria-label={`Detalhes de ${md.titulo}`}><Icon name="info" /></button>}
           </header>
           {md.liberado || md.concluidas ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: '18px 0', alignItems: 'center' }}>
@@ -107,67 +108,71 @@ function Detalhe({ md, m }: { md: Modulo; m: M }) {
 
 function TrilhaConteudo() {
   const busca = useSearchParams(), router = useRouter();
-  const m = (isMateria(busca.get('m')) ? busca.get('m') : 'mat') as M;
-  const [dados, setDados] = useState<Record<M, Modulo[]> | null>(null), [livre, setLivre] = useState(false), [maratona, setMaratona] = useState(false);
+  const daUrl = busca.get('m');
+  const m = (isMateria(daUrl) ? daUrl : 'mat') as M;
+  // cada trilha é carregada só quando aberta (cache por matéria)
+  const [dados, setDados] = useState<Partial<Record<M, Modulo[]>>>({}), [livre, setLivre] = useState(false), [maratona, setMaratona] = useState(false);
+  const [resumos, setResumos] = useState<Partial<Record<M, ResumoTrilha>> | null>(null);
+  const [erro, setErro] = useState('');
   const [sel, setSel] = useState<string | null>(null);
   const [aviso, setAviso] = useState(''), tAviso = useRef<number>(undefined);
   const avisar = useCallback((msg: string) => { setAviso(msg); clearTimeout(tAviso.current); tAviso.current = window.setTimeout(() => setAviso(''), 2800); }, []);
+
+  // sem ?m na URL: volta para a última matéria escolhida neste aparelho
+  useEffect(() => {
+    if (isMateria(daUrl)) { lembrarMateria(daUrl); return; }
+    const lembrada = materiaLembrada();
+    if (lembrada && lembrada !== 'mat') router.replace(`/trilha?m=${lembrada}`, { scroll: false });
+  }, [daUrl, router]);
   // /licao/<id> bloqueada pela URL volta para cá com ?bloqueada=1
   useEffect(() => {
     if (busca.get('bloqueada') !== '1') return;
     avisar(MSG_BLOQUEADA);
     router.replace(`/trilha?m=${m}`, { scroll: false });
   }, [busca, avisar, router, m]);
-  useEffect(() => { api<{ materias: Record<M, Modulo[]>; livre: boolean; maratona: boolean }>('/api/trilha').then(d => { setDados(d.materias); setLivre(d.livre); setMaratona(d.maratona); }); }, []);
+
+  const carregar = useCallback(async (mat: M) => {
+    setErro('');
+    try {
+      const d = await api<{ materias: Record<M, Modulo[]>; livre: boolean; maratona: boolean }>(`/api/trilha?m=${mat}`);
+      setDados(old => ({ ...old, [mat]: d.materias[mat] })); setLivre(d.livre); setMaratona(d.maratona);
+    } catch (e) { setErro((e as Error).message || 'Não consegui carregar a trilha.'); }
+  }, []);
+  useEffect(() => { if (!dados[m]) carregar(m); }, [m, dados, carregar]);
+  const atualizarResumos = useCallback(() => { api<{ trilhas: Record<M, ResumoTrilha> }>('/api/trilha/resumo').then(r => setResumos(r.trilhas)).catch(() => {}); }, []);
+  useEffect(() => { atualizarResumos(); }, [atualizarResumos]);
+
+  const escolher = useCallback((x: M) => { lembrarMateria(x); setSel(null); router.replace(`/trilha?m=${x}`, { scroll: false }); window.scrollTo({ top: 0 }); }, [router]);
+  const mods = dados[m];
   const modSel = useMemo(() => {
-    if (!dados) return null;
-    for (const mm of Object.keys(dados) as M[]) { const md = dados[mm].find(x => x.id === sel); if (md) return { md, m: mm }; }
-    const atual = dados[m]?.find(md => md.licoes.some(l => l.atual)) ?? dados[m]?.[0];
-    return atual ? { md: atual, m } : null;
-  }, [dados, sel, m]);
+    if (!mods) return null;
+    return mods.find(x => x.id === sel) ?? mods.find(md => md.licoes.some(l => l.atual)) ?? mods[0] ?? null;
+  }, [mods, sel]);
 
   return (
     <AppShell>
-      <main className="page" style={{ maxWidth: 1400, width: '100%' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 12 }}>
-          <h1 style={{ margin: 0, fontSize: 28, flex: 1 }}>Trilha</h1>
+      <main className="page" style={{ maxWidth: 1100, width: '100%' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
+          <span style={{ flex: '1 1 auto', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+            <h1 className="sr-only">Trilha</h1>
+            <SeletorMateria atual={m} resumos={resumos} onEscolher={escolher} onAbrir={atualizarResumos} />
+          </span>
           <Link href={`/praticar?m=${m}`} className="btn btn-secondary"><Icon name="target" size={16} />Só exercícios</Link>
           <button className="btn btn-secondary" aria-pressed={maratona} onClick={async () => { await api('/api/config', { method: 'PUT', json: { prefs: { maratona: !maratona } } }); setMaratona(!maratona); }}
             title="Maratona: várias lições da mesma matéria no mesmo dia; ao terminar uma, a próxima já aparece" style={{ borderColor: maratona ? 'var(--xp)' : undefined }}>
             <Icon name="flame" size={16} fill={maratona ? 'var(--xp)' : 'none'} style={{ color: maratona ? 'var(--xp)' : undefined }} />{maratona ? 'Maratona ligada' : 'Modo maratona'}
           </button>
-          <button className="btn btn-secondary" aria-pressed={livre} onClick={async () => { await api('/api/config', { method: 'PUT', json: { prefs: { livre: !livre } } }); const d = await api<{ materias: Record<M, Modulo[]>; livre: boolean }>('/api/trilha'); setDados(d.materias); setLivre(d.livre); }}
+          <button className="btn btn-secondary" aria-pressed={livre} onClick={async () => { await api('/api/config', { method: 'PUT', json: { prefs: { livre: !livre } } }); setDados({}); await carregar(m); atualizarResumos(); }}
             title="Livre: abre qualquer lição, sem precisar concluir a anterior" style={{ borderColor: livre ? 'var(--warn)' : undefined, color: livre ? 'var(--warn)' : undefined }}>
             <Icon name={livre ? 'lock' : 'zap'} size={16} />{livre ? 'Voltar à ordem da trilha' : 'Liberar todas as lições'}
           </button>
         </div>
-        {!dados ? <p className="text-muted">Carregando…</p> : (
-          <>
-            <div className="so-celular" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <Tabs label="Matéria" value={m} onChange={v => router.replace(`/trilha?m=${v}`)} tabs={MATERIA_IDS.map(x => ({ v: x, label: MATERIAS[x].curto, icon: <Icon name={ICONE[x]} size={15} style={{ color: `var(--${x})` }} /> }))} />
-              <Caminho mods={dados[m]} m={m} avisar={avisar} />
-            </div>
-            <div className="so-desktop" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr)) 340px', gap: 16, alignItems: 'start' }}>
-              {MATERIA_IDS.map(x => (
-                <div key={x} style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 'calc(100dvh - 140px)', overflowY: 'auto', paddingRight: 4 }}>
-                  <h5 style={{ margin: 0, display: 'flex', gap: 6, alignItems: 'center', color: `var(--${x})` }}><Icon name={ICONE[x]} />{NOME[x]}</h5>
-                  {dados[x].map((md, i) => (<div key={md.id} style={{ display: 'contents' }}>
-                    {(i === 0 || dados[x][i - 1].ano !== md.ano) && <strong className="text-muted" style={{ fontSize: 12, letterSpacing: '.06em', textTransform: 'uppercase', marginTop: i ? 12 : 0 }}>Ano {md.ano}</strong>}
-                    <div role="button" tabIndex={0} onClick={() => setSel(md.id)} onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setSel(md.id); } }} className="cartao" aria-pressed={modSel?.md.id === md.id}
-                      style={{ all: 'unset', boxSizing: 'border-box', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 8, padding: 12, borderRadius: 14, background: 'var(--color-surface)', border: `${modSel?.md.id === md.id ? 2 : 1}px solid ${modSel?.md.id === md.id ? `var(--${x})` : 'var(--line)'}`, opacity: md.liberado ? 1 : 0.55 }}>
-                      <span style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 700 }} className="text-muted"><span>Ano {md.ano} · M{md.posicao}</span><span className="tnum">{md.concluidas}/{md.total}</span></span>
-                      <strong style={{ fontSize: 14 }}>{md.titulo}</strong>
-                      {(md.liberado || md.publicadas > 0)
-                        ? <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>{md.licoes.map(l => <span key={l.posicao} onClick={e => e.stopPropagation()} style={{ display: 'contents' }}><No l={l} m={x} compacto avisar={avisar} /></span>)}</div>
-                        : <span className="text-muted" style={{ fontSize: 12 }}>{md.total} lições · ainda não geradas</span>}
-                      {md.chefao.estrelas > 0 && <span style={{ fontSize: 12, color: 'var(--xp-texto)' }}>Chefão {'★'.repeat(md.chefao.estrelas)}</span>}
-                    </div>
-                  </div>))}
-                </div>
-              ))}
-              {modSel && <Detalhe md={modSel.md} m={modSel.m} />}
-            </div>
-          </>
+        {erro ? <div className="cartao" role="alert"><strong>Não consegui carregar a trilha.</strong><span className="text-muted">{erro}</span><button className="btn btn-secondary" onClick={() => carregar(m)}>Tentar de novo</button></div>
+          : !mods ? <p className="text-muted" aria-live="polite">Carregando {NOME[m]}…</p> : (
+          <div className="trilha-grade">
+            <Caminho key={m} mods={mods} m={m} avisar={avisar} aoEscolher={setSel} />
+            <div className="so-desktop">{modSel && <Detalhe md={modSel} m={m} />}</div>
+          </div>
         )}
       </main>
       <Toast message={aviso} />

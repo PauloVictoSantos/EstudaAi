@@ -9,7 +9,8 @@ export const PrefsSchema = z.object({
   orcamentoMin: z.number().int().min(10).max(180).default(55),
   folga: z.number().int().min(0).max(6).nullable().default(0),
   nivelIngles: z.enum(['A1', 'A2', 'B1', 'B2', 'C1']).default('A1'),
-  ordem: z.array(z.enum(MATERIA_IDS as [Materia, ...Materia[]])).length(4).default(['ing', 'prog', 'mat', 'por']),
+  // matérias do plano do dia, em ordem (1 a 9; o padrão continua com as 4 de antes)
+  ordem: z.array(z.enum(MATERIA_IDS as [Materia, ...Materia[]])).min(1).max(MATERIA_IDS.length).refine(o => new Set(o).size === o.length, 'matéria repetida').default(['ing', 'prog', 'mat', 'por']),
   favorita: z.enum(MATERIA_IDS as [Materia, ...Materia[]]).default('mat'),
   lembrete: z.string().regex(/^\d{2}:\d{2}$/).default('07:30'),
   som: z.boolean().default(true),

@@ -38,6 +38,8 @@ export default function ConfigPage() {
     catch (e) { setSalvo((e as Error).message); }
   };
   const mover = (i: number, d: -1 | 1) => { if (!p) return; const o = [...p.ordem]; [o[i], o[i + d]] = [o[i + d], o[i]]; salvar({ ordem: o }); };
+  const tirar = (m: M) => { if (p && p.ordem.length > 1) salvar({ ordem: p.ordem.filter(x => x !== m) }); };
+  const por = (m: M) => { if (p && !p.ordem.includes(m)) salvar({ ordem: [...p.ordem, m] }); };
 
   return (
     <AppShell extra={<span role="status" className="text-muted" style={{ fontSize: 13 }}>{salvo}</span>}>
@@ -65,16 +67,22 @@ export default function ConfigPage() {
               </Linha>
             </section>
             <section>
-              <Linha titulo="Ordem das matérias" desc="Ordem das lições no plano do dia.">
+              <Linha titulo="Matérias do plano do dia" desc="Quais matérias entram no plano do dia e em que ordem. As outras continuam na trilha.">
                 <ol style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 6 }}>
                   {p.ordem.map((m, i) => (
                     <li key={m} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <span style={{ width: 10, height: 10, borderRadius: '50%', background: `var(--${m})` }} /><span style={{ flex: 1 }}>{i + 1}. {NOME[m]}</span>
                       <button className="btn btn-ghost btn-icon" disabled={i === 0} onClick={() => mover(i, -1)} aria-label={`Subir ${NOME[m]}`}><Icon name="arrow-up" size={16} /></button>
                       <button className="btn btn-ghost btn-icon" disabled={i === p.ordem.length - 1} onClick={() => mover(i, 1)} aria-label={`Descer ${NOME[m]}`}><Icon name="arrow-down" size={16} /></button>
+                      <button className="btn btn-ghost btn-icon" disabled={p.ordem.length === 1} onClick={() => tirar(m)} aria-label={`Tirar ${NOME[m]} do plano`}><Icon name="x" size={16} /></button>
                     </li>
                   ))}
                 </ol>
+                {p.ordem.length < MATERIA_IDS.length && (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }} aria-label="Adicionar ao plano">
+                    {MATERIA_IDS.filter(m => !p.ordem.includes(m)).map(m => <button key={m} className="chip" onClick={() => por(m)}><Icon name="plus" size={14} />{NOME[m]}</button>)}
+                  </div>
+                )}
               </Linha>
               <Linha titulo="Matéria favorita" desc="Usada no modo &quot;dia ruim&quot; (1 lição de 10 min).">
                 <select className="input" value={p.favorita} onChange={e => salvar({ favorita: e.target.value as M })}>{(Object.keys(NOME) as M[]).map(m => <option key={m} value={m}>{NOME[m]}</option>)}</select>

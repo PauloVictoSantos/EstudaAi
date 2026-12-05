@@ -137,6 +137,17 @@ export function blocosDaLicao(corpo: string, objetivos: string[] = []): BlocoExp
   return out;
 }
 
+/** Blocos de uma lição gravada antes da explicação estruturada (só com os campos antigos). */
+export function blocosDeCampos(l: { objetivos: string[]; porQueImporta: string; explicacao: string; exemplo: string; resumo: string[] }): BlocoExplicacao[] {
+  const corpo = [
+    l.porQueImporta && `## Por que isso importa\n\n${l.porQueImporta}`,
+    l.explicacao && `## Explicação\n\n${l.explicacao}`,
+    l.exemplo && `## Exemplo resolvido\n\n${l.exemplo}`,
+    l.resumo.length && `## Resumo\n\n${l.resumo.map(r => `- ${r}`).join('\n')}`,
+  ].filter(Boolean).join('\n\n');
+  return blocosDaLicao(corpo, l.objetivos);
+}
+
 /** Imagens referenciadas pelos blocos e pelo Markdown (para o validador conferir arquivos e alt). */
 export function imagensDosBlocos(blocos: BlocoExplicacao[]): { src: string; alt: string }[] {
   const out: { src: string; alt: string }[] = [];

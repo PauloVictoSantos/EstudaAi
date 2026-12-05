@@ -12,6 +12,7 @@ import { avaliar, exercicioPublico, palavraPublica, seedDaRodada, type RespostaA
 import { aplicarConclusao, coroasDe, estadosDoModulo, etapaDaExecucao, etapasDe, ETAPAS_ESCALA_ANTIGA, iconeDaLicao, STEPS_PER_LESSON } from './coroas';
 import { agendar, novoItem, PALAVRAS_POR_DIA, TETO_DIA_RUIM, TETO_RETORNO, TETO_REVISAO, type Resultado } from './srs';
 import { MATERIA_IDS, MATERIAS, type Materia } from './materias';
+import { blocosDeCampos } from './explicacao';
 import type { ExecucaoDoc, ExercicioDoc, ItemExecucao, ItemRevisaoDoc, LicaoDoc, ModuloDoc, PalavraDoc } from './db';
 
 export class ErroTrilha extends Error { constructor(public codigo: string, msg: string, public status = 400) { super(msg); } }
@@ -76,10 +77,11 @@ export async function estadoTrilha(x: Ctx, materia: Materia): Promise<ModuloNaTr
   return out;
 }
 
-export async function proximasLicoes(x: Ctx) {
+/** Próxima lição de cada matéria (só das matérias pedidas: o plano do dia usa as do aluno). */
+export async function proximasLicoes(x: Ctx, materias: readonly Materia[] = MATERIA_IDS) {
   const out: Partial<Record<Materia, { id: string; titulo: string; minutos: number } | null>> = {};
   const chefoes: { moduloId: string; titulo: string; materia: Materia }[] = [];
-  for (const m of MATERIA_IDS) {
+  for (const m of materias) {
     const mods = await estadoTrilha(x, m);
     const l = mods.flatMap(md => md.licoes).find(li => li.atual && li.id);
     out[m] = l ? { id: l.id!, titulo: l.titulo, minutos: l.minutos } : null;
@@ -226,6 +228,7 @@ async function exercicioDaHabilidade(x: Ctx, habilidade: string, seed: number) {
 export const licaoPublica = (l: LicaoDoc) => ({
   id: l._id, moduloId: l.moduloId, materia: l.materia, ano: l.ano, posicao: l.posicao, titulo: l.titulo, objetivos: l.objetivos, porQueImporta: l.porQueImporta,
   explicacao: l.explicacao, exemplo: l.exemplo, resumo: l.resumo, minutos: l.minutos, fonte: l.fonte, licenca: l.licenca, habilidades: l.habilidades,
+  blocos: l.blocos?.length ? l.blocos : blocosDeCampos(l),
 });
 
 // ---------- correção ----------

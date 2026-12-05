@@ -7,9 +7,10 @@ import { etapasDaSessao, resumoDaLicao } from '@/lib/gamificacao/economia';
 import { STEPS_PER_LESSON } from '@/lib/trilha/coroas';
 import type { ExercicioDoc, PalavraDoc } from '@/lib/trilha/db';
 import { MATERIA_IDS, type Materia } from '@/lib/trilha/materias';
+import type { BlocoExplicacao } from '@/lib/trilha/explicacao';
 
 export interface LicaoOffline {
-  licao: { id: string; moduloId: string; materia: Materia; ano: number; posicao: number; titulo: string; objetivos: string[]; porQueImporta: string; explicacao: string; exemplo: string; resumo: string[]; minutos: number; fonte: string | null; licenca: string | null };
+  licao: { id: string; moduloId: string; materia: Materia; ano: number; posicao: number; titulo: string; objetivos: string[]; porQueImporta: string; explicacao: string; exemplo: string; resumo: string[]; minutos: number; fonte: string | null; licenca: string | null; blocos?: BlocoExplicacao[] };
   exercicios: ExercicioDoc[];
 }
 export interface PacoteOffline { versao: number; dia: string; licoes: LicaoOffline[]; palavras: { novas: PalavraDoc[]; revisar: PalavraDoc[] }; baixadoEm?: number }

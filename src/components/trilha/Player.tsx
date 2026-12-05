@@ -15,7 +15,9 @@ import { executar, preaquecer } from '@/lib/execucao/cliente';
 import type { MotorSessao } from '@/lib/offline-trilha';
 import { aplicar, atual, criarFila, progresso as progressoFila, terminou, type Fila } from '@/lib/trilha/fila';
 import { criarMotorOnline, type CorrecaoLocalDados } from '@/lib/trilha/motorOnline';
-import { escutarIngles, ouvirIngles, temReconhecimento, temVoz } from '@/lib/fala';
+import { escutarIngles, ouvir, temReconhecimento, temVoz, temVozPara, VELOCIDADE_DEVAGAR, vozesProntas } from '@/lib/fala';
+import { idiomaDe, ttsLangDe } from '@/lib/trilha/materias';
+import type { ImagemBloco } from '@/lib/trilha/explicacao';
 import type { ResultadoExecucao } from '@/lib/execucao/harness';
 import type { ExercicioPublico } from '@/lib/trilha/publico';
 
@@ -49,7 +51,7 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
   const [fila, setFila] = useState<Fila>(() => criarFila(itens.map(i => i.slot)));
   const [correcoes, setCorrecoes] = useState<Record<string, Correcao>>({});
   const [dicas, setDicas] = useState(0);
-  const [sel, setSel] = useState<number | null>(null), [valor, setValor] = useState(''), [ordem, setOrdem] = useState<string[]>([]);
+  const [sel, setSel] = useState<number | null>(null), [valor, setValor] = useState(''), [ordem, setOrdem] = useState<string[]>([]), [paresSel, setParesSel] = useState<string[]>([]);
   const [texto, setTexto] = useState(''), [imagem, setImagem] = useState<{ base64: string; mime: 'image/jpeg' } | null>(null);
   const [codigo, setCodigo] = useState(''), [execucao, setExecucao] = useState<ResultadoExecucao | null>(null), [rodando, setRodando] = useState<string | null>(null);
   const [revisaoIA, setRevisaoIA] = useState<Record<string, unknown> | null>(null);
@@ -83,13 +85,17 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
   const respondendo = !mostrarFeedback;
   const permiteDica = !chefao && it?.tipo !== 'cartao';
   const dicasVistas = dicas;
-  const inglesItem = it?.materia === 'ing';
+  // trilhas de língua (inglês, espanhol, francês): idioma do texto, voz e atributo lang
+  const idiomaItem = it ? idiomaDe(it.materia) : 'pt';
+  const inglesItem = idiomaItem !== 'pt';
+  const vozItem = (it && ttsLangDe(it.materia)) || 'en-US';
+  const langItem = inglesItem ? idiomaItem : undefined;
   const repeticao = (entrada?.rodada ?? 1) > 1;
 
   // nova questão ou nova rodada da mesma questão: limpa o rascunho
   useEffect(() => {
     if (!it) return;
-    setSel(null); setValor(''); setOrdem([]); setTexto(''); setImagem(null); setExecucao(null); setRevisaoIA(null); setVirado(false); setFala(''); setDicas(0); setErro(''); setSemIA(false);
+    setSel(null); setValor(''); setOrdem([]); setParesSel([]); setTexto(''); setImagem(null); setExecucao(null); setRevisaoIA(null); setVirado(false); setFala(''); setDicas(0); setErro(''); setSemIA(false);
     setCodigo(it.codigoInicial ?? '');
     if (it.tipo === 'codigo') preaquecer((it.linguagem as 'python') ?? 'python');
   }, [chave]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -99,10 +105,11 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
     if (it.tipo === 'escolha') return sel == null ? null : { indice: sel };
     if (it.tipo === 'numerica' || it.tipo === 'lacuna') return valor.trim() ? { valor: valor.trim() } : null;
     if (it.tipo === 'ordenar') return ordem.length === it.blocos!.length ? { ordem } : null;
+    if (it.tipo === 'pares') return it.pares && paresSel.length === it.pares.esquerda.length && paresSel.every(Boolean) ? { pares: paresSel } : null;
     if (it.tipo === 'falar') return fala.trim() ? { valor: fala.trim() } : null;
     if (it.tipo === 'dissertativa') return texto.trim() || imagem ? { texto: texto.trim(), ...(imagem ? { imagem } : {}) } : null;
     return null;
-  }, [it, sel, valor, ordem, texto, imagem, fala]);
+  }, [it, sel, valor, ordem, paresSel, texto, imagem, fala]);
 
   const enviar = useCallback(async (resposta: unknown) => {
     if (!it || !entrada || enviando || c) return;
@@ -216,6 +223,7 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
     : 'indice' in marcada ? it.alternativas?.[marcada.indice as number] ?? null
       : 'valor' in marcada ? String(marcada.valor)
         : 'ordem' in marcada ? (marcada.ordem as string[]).join(' → ')
+          : 'pares' in marcada && it.pares ? it.pares.esquerda.map((e, i) => `${e} = ${(marcada.pares as string[])[i]}`).join(' · ')
           : null;
   const errou = c?.correto === false;
 
@@ -233,7 +241,7 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
       {errou && it.tipo === 'escolha' && suaResposta && <p style={{ margin: 0, fontSize: 15, display: 'flex', gap: 6, alignItems: 'baseline' }}>Você marcou: <span style={{ color: 'var(--erro)', fontWeight: 700 }}><Markdown>{suaResposta}</Markdown></span></p>}
       {errou && c!.certa && <p style={{ margin: 0, fontSize: 15, display: 'flex', gap: 6, alignItems: 'baseline', flexWrap: 'wrap' }}>Resposta correta: <span style={{ color: 'var(--ok-forte)', fontWeight: 800 }}><Markdown>{c!.certa}</Markdown></span></p>}
       {errou && c!.erroComum && <p style={{ margin: 0, fontSize: 14 }}>Parece que você {c!.erroComum}.</p>}
-      {it.audio && <p style={{ margin: 0, fontSize: 14 }} lang="en"><strong lang="pt-BR">Transcrição:</strong> “{it.audio}” <button className="btn btn-ghost" style={{ minHeight: 32, paddingInline: 6 }} onClick={() => ouvirIngles(it.audio!)}><Icon name="volume" size={14} />Ouvir de novo</button></p>}
+      {it.audio && <p style={{ margin: 0, fontSize: 14 }} lang={langItem}><strong lang="pt-BR">Transcrição:</strong> “{it.audio}” <button className="btn btn-ghost" style={{ minHeight: 32, paddingInline: 6 }} onClick={() => ouvir(it.audio!, vozItem)}><Icon name="volume" size={14} />Ouvir de novo</button></p>}
       {it.tipo === 'falar' && fala && <p style={{ margin: 0, fontSize: 14 }}><strong>Você disse:</strong> <span lang="en">“{fala}”</span></p>}
       {c!.explicacao && it.tipo !== 'cartao' && <div><strong style={{ fontSize: 14 }}>Por quê:</strong><Markdown className="md-feedback" ingles={false}>{c!.explicacao}</Markdown></div>}
       {c!.feedbackIA && <FeedbackDissertativa f={c!.feedbackIA} />}
@@ -300,10 +308,11 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
             {it.tipo === 'cartao' && it.palavra ? (
               <CartaoPalavra p={it.palavra} virado={virado} />
             ) : (
-              <Markdown className="enunciado" ouvir={inglesItem && !it.audio}>{it.enunciado}</Markdown>
+              <Markdown className="enunciado" ouvir={inglesItem && !it.audio ? idiomaItem : false}>{it.enunciado}</Markdown>
             )}
-            {it.audio && <Ouvir key={chave} texto={it.audio} />}
-            {it.tipo === 'falar' && it.frase && <Falar key={chave} frase={it.frase} valor={fala} setValor={setFala} travado={mostrarFeedback} onPular={() => enviar({ pular: true })} />}
+            {it.imagem && <ImagemQuestao img={it.imagem} grande />}
+            {(it.audio || it.audioUrl) && <Ouvir key={chave} texto={it.audio ?? ''} lang={vozItem} audioUrl={it.audioUrl} />}
+            {it.tipo === 'falar' && it.frase && <Falar key={chave} lang={vozItem} frase={it.frase} valor={fala} setValor={setFala} travado={mostrarFeedback} onPular={() => enviar({ pular: true })} />}
 
             {it.tipo === 'escolha' && (
               <div role="radiogroup" aria-label="Alternativas" className={it.alternativas!.every(a => a.length < 28) ? 'opcoes-2col' : ''} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -311,8 +320,9 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
                   const final = !!c, certaTexto = final ? c?.certa : null;
                   const estado = final && certaTexto === a ? 'certa' : final && sel === i && !c?.correto ? 'errada' : sel === i ? 'sel' : undefined;
                   return (
-                    <button key={i} role="radio" aria-checked={sel === i} className="opcao" data-estado={estado} aria-disabled={mostrarFeedback} onClick={() => !mostrarFeedback && setSel(i)} lang={inglesItem ? 'en' : undefined}>
+                    <button key={i} role="radio" aria-checked={sel === i} className="opcao" data-estado={estado} aria-disabled={mostrarFeedback} onClick={() => !mostrarFeedback && setSel(i)} lang={langItem}>
                       <span className="tecla so-desktop">{i + 1}</span>
+                      {it.imagens?.[i] && <ImagemQuestao img={it.imagens[i]} />}
                       <span style={{ flex: 1 }}><Markdown>{a}</Markdown></span>
                       {estado === 'certa' && <Icon name="circle-check" style={{ color: 'var(--ok-forte)' }} />}
                       {estado === 'errada' && <Icon name="x" style={{ color: 'var(--erro)' }} />}
@@ -323,10 +333,11 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
             )}
             {(it.tipo === 'numerica' || it.tipo === 'lacuna') && (
               <input className="input" autoFocus value={valor} onChange={e => setValor(e.target.value)} disabled={mostrarFeedback} inputMode={it.tipo === 'numerica' ? 'decimal' : 'text'} autoComplete="off" autoCapitalize="off" spellCheck={false}
-                placeholder={it.tipo === 'numerica' ? 'Sua resposta (aceita 3,5 · 3.5 · 7/2)' : 'Digite a resposta'} aria-label="Sua resposta" lang={inglesItem ? 'en' : undefined}
+                placeholder={it.tipo === 'numerica' ? 'Sua resposta (aceita 3,5 · 3.5 · 7/2)' : 'Digite a resposta'} aria-label="Sua resposta" lang={langItem}
                 style={{ fontSize: 20, minHeight: 56, fontWeight: 600, borderColor: c?.final ? (c.correto ? 'var(--ok-forte)' : 'var(--erro)') : undefined }} />
             )}
-            {it.tipo === 'ordenar' && <Ordenar blocos={it.blocos!} ordem={ordem} setOrdem={setOrdem} travado={mostrarFeedback} ingles={inglesItem} />}
+            {it.tipo === 'ordenar' && <Ordenar blocos={it.blocos!} ordem={ordem} setOrdem={setOrdem} travado={mostrarFeedback} lang={langItem} />}
+            {it.tipo === 'pares' && it.pares && <Pares key={chave} esquerda={it.pares.esquerda} direita={it.pares.direita} valor={paresSel} setValor={setParesSel} travado={mostrarFeedback} lang={langItem} />}
             {it.tipo === 'dissertativa' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <textarea className="input" rows={6} value={texto} onChange={e => setTexto(e.target.value)} disabled={mostrarFeedback} placeholder="Escreva sua resposta…" aria-label="Sua resposta" maxLength={5000} />
@@ -370,15 +381,15 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
           </motion.section>
         </AnimatePresence>
       )}
-      {it && <Tutor aberto={tutor} onFechar={() => setTutor(false)} licaoId={sessao.licao?.id ?? null} exercicioId={it.tipo === 'cartao' ? null : it.id} enunciado={it.enunciado} ingles={inglesItem} />}
+      {it && <Tutor aberto={tutor} onFechar={() => setTutor(false)} licaoId={sessao.licao?.id ?? null} exercicioId={it.tipo === 'cartao' ? null : it.id} enunciado={it.enunciado} ingles={it.materia === 'ing'} />}
     </FocoShell>
   );
 }
 
-function Ordenar({ blocos, ordem, setOrdem, travado, ingles }: { blocos: string[]; ordem: string[]; setOrdem: (o: string[]) => void; travado: boolean; ingles: boolean }) {
+function Ordenar({ blocos, ordem, setOrdem, travado, lang }: { blocos: string[]; ordem: string[]; setOrdem: (o: string[]) => void; travado: boolean; lang?: string }) {
   const restantes = useMemo(() => { const usados = [...ordem]; return blocos.filter(b => { const i = usados.indexOf(b); if (i >= 0) { usados.splice(i, 1); return false; } return true; }); }, [blocos, ordem]);
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }} lang={ingles ? 'en' : undefined}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }} lang={lang}>
       <div aria-label="Sua ordem" style={{ minHeight: 64, padding: 10, borderRadius: 14, border: '2px dashed var(--line)', display: 'flex', flexDirection: 'column', gap: 6 }}>
         {!ordem.length && <span className="text-muted" style={{ fontSize: 14 }}>Toque nos blocos abaixo, na ordem certa.</span>}
         {ordem.map((b, i) => (
@@ -463,34 +474,111 @@ function FeedbackDissertativa({ f }: { f: Record<string, unknown> }) {
   );
 }
 
-/** Listening: ouve a frase (velocidade normal ou devagar); a transcrição só aparece depois da resposta. */
-function Ouvir({ texto }: { texto: string }) {
-  const [tocando, setTocando] = useState(false), [vezes, setVezes] = useState(0);
-  const tocar = async (v: number) => { setTocando(true); setVezes(n => n + 1); await ouvirIngles(texto, v); setTocando(false); };
-  if (!temVoz()) return <p className="cartao" style={{ margin: 0 }}>Seu navegador não tem voz para ler o áudio. Transcrição: <span lang="en">“{texto}”</span></p>;
+/** Listening: ouve a frase (normal ou devagar, 0,7×); a transcrição só aparece depois da resposta.
+ *  Usa o áudio gravado (`audioUrl`) se houver; senão, a voz do navegador no idioma da trilha. Nunca toca sozinho. */
+function Ouvir({ texto, lang, audioUrl }: { texto: string; lang: string; audioUrl?: string }) {
+  const [tocando, setTocando] = useState(false), [vezes, setVezes] = useState(0), [semVoz, setSemVoz] = useState(false);
+  const arquivo = useRef<HTMLAudioElement | null>(null);
+  useEffect(() => () => arquivo.current?.pause(), []);
+  const tocar = async (v: number) => {
+    setTocando(true); setVezes(n => n + 1);
+    let ok = false;
+    if (audioUrl) {
+      ok = await new Promise<boolean>(res => {
+        arquivo.current?.pause();
+        const a = new Audio(audioUrl); arquivo.current = a; a.playbackRate = v;
+        a.onended = () => res(true); a.onerror = () => res(false); a.play().catch(() => res(false));
+      });
+    }
+    if (!ok) {
+      await vozesProntas();
+      if (temVozPara(lang) === false) setSemVoz(true);
+      else await ouvir(texto, lang, v);
+    }
+    setTocando(false);
+  };
+  if (!audioUrl && (!temVoz() || semVoz)) return <p className="cartao" role="status" style={{ margin: 0 }}>Este aparelho não tem voz para ler o áudio neste idioma. Transcrição: <span lang={lang.slice(0, 2)}>“{texto}”</span></p>;
   return (
-    <div className="cartao" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap', borderColor: 'var(--ing)' }}>
+    <div className="cartao" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap', borderColor: 'var(--cor)' }}>
       <button onClick={() => tocar(1)} disabled={tocando} aria-label="Ouvir o áudio" autoFocus
-        style={{ width: 64, height: 64, borderRadius: '50%', border: 0, cursor: 'pointer', display: 'grid', placeItems: 'center', background: 'var(--ing)', color: 'var(--texto-sobre-materia)', animation: tocando ? 'pulse 1s infinite' : 'none' }}>
+        style={{ width: 64, height: 64, borderRadius: '50%', border: 0, cursor: 'pointer', display: 'grid', placeItems: 'center', background: 'var(--cor)', color: 'var(--texto-sobre-materia)', animation: tocando ? 'pulse 1s infinite' : 'none' }}>
         <Icon name="volume" size={30} />
       </button>
       <div style={{ flex: 1, minWidth: 160, display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <strong>{tocando ? 'Tocando…' : vezes ? 'Ouvir de novo' : 'Toque para ouvir'}</strong>
-        <button className="btn btn-ghost" style={{ alignSelf: 'flex-start', paddingInline: 0, minHeight: 32 }} onClick={() => tocar(0.75)} disabled={tocando}><Icon name="timer" size={14} />Ouvir devagar (0,75×)</button>
+        <strong aria-live="polite">{tocando ? 'Tocando…' : vezes ? 'Ouvir de novo' : 'Toque para ouvir'}</strong>
+        <button className="btn btn-ghost" style={{ alignSelf: 'flex-start', paddingInline: 0, minHeight: 32 }} onClick={() => tocar(VELOCIDADE_DEVAGAR)} disabled={tocando}><Icon name="turtle" size={14} />Ouvir devagar (0,7×)</button>
       </div>
       {vezes > 0 && <span className="text-muted" style={{ fontSize: 12 }}>{vezes}× ouvido</span>}
     </div>
   );
 }
 
+/** Imagem do enunciado ou de uma alternativa: arquivo próprio em public/ (carregado sob demanda) ou emoji, sempre com alt. */
+function ImagemQuestao({ img, grande = false }: { img: ImagemBloco; grande?: boolean }) {
+  const t = grande ? 120 : 44;
+  if (img.src) return <img src={img.src} alt={img.alt} loading="lazy" decoding="async" width={t} height={t} style={{ width: t, height: t, objectFit: 'contain', alignSelf: grande ? 'center' : undefined, flex: 'none' }} />;
+  return <span role="img" aria-label={img.alt} style={{ fontSize: Math.round(t * 0.75), lineHeight: 1, alignSelf: grande ? 'center' : undefined, flex: 'none' }}>{img.emoji}</span>;
+}
+
+/** Associar pares: toque num item da esquerda e depois no par dele à direita. Tocar num item já ligado desfaz o par. */
+function Pares({ esquerda, direita, valor, setValor, travado, lang }: { esquerda: string[]; direita: string[]; valor: string[]; setValor: (v: string[]) => void; travado: boolean; lang?: string }) {
+  const [ativo, setAtivo] = useState<number | null>(null);
+  const atual = esquerda.map((_, i) => valor[i] ?? '');
+  const parDe = (d: string) => atual.indexOf(d);
+  const CORES = ['var(--mat)', 'var(--por)', 'var(--prog)', 'var(--esp)', 'var(--bio)', 'var(--qui)'];
+  const tocarEsq = (i: number) => {
+    if (travado) return;
+    if (atual[i]) { const v = [...atual]; v[i] = ''; setValor(v); setAtivo(i); return; }
+    setAtivo(ativo === i ? null : i);
+  };
+  const tocarDir = (d: string) => {
+    if (travado) return;
+    const j = parDe(d);
+    if (j >= 0) { const v = [...atual]; v[j] = ''; setValor(v); return; }
+    const i = ativo ?? atual.findIndex(x => !x);
+    if (i < 0) return;
+    const v = [...atual]; v[i] = d; setValor(v);
+    const prox = v.findIndex(x => !x);
+    setAtivo(prox >= 0 ? prox : null);
+  };
+  return (
+    <div className="pares" lang={lang}>
+      <span className="text-muted" style={{ gridColumn: '1 / -1', fontSize: 14 }}>Toque num item da esquerda e depois no par dele.</span>
+      <div role="group" aria-label="Itens" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {esquerda.map((e, i) => (
+          <button key={e} type="button" className="opcao" aria-pressed={ativo === i} aria-disabled={travado} onClick={() => tocarEsq(i)}
+            aria-label={atual[i] ? `${e}, ligado a ${atual[i]}. Toque para desfazer` : `${e}${ativo === i ? ', selecionado' : ''}`}
+            data-estado={ativo === i ? 'sel' : undefined} style={{ minHeight: 48, borderColor: atual[i] ? CORES[i % CORES.length] : undefined, borderWidth: atual[i] ? 2 : undefined }}>
+            <span style={{ flex: 1 }}><Markdown>{e}</Markdown></span>
+            {atual[i] && <span aria-hidden className="pares-marca" style={{ background: CORES[i % CORES.length] }}>{i + 1}</span>}
+          </button>
+        ))}
+      </div>
+      <div role="group" aria-label="Pares" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {direita.map(d => {
+          const j = parDe(d);
+          return (
+            <button key={d} type="button" className="opcao" aria-pressed={j >= 0} aria-disabled={travado} onClick={() => tocarDir(d)}
+              aria-label={j >= 0 ? `${d}, ligado a ${esquerda[j]}. Toque para desfazer` : d}
+              style={{ minHeight: 48, borderColor: j >= 0 ? CORES[j % CORES.length] : undefined, borderWidth: j >= 0 ? 2 : undefined, opacity: j >= 0 ? 0.85 : 1 }}>
+              {j >= 0 && <span aria-hidden className="pares-marca" style={{ background: CORES[j % CORES.length] }}>{j + 1}</span>}
+              <span style={{ flex: 1 }}><Markdown>{d}</Markdown></span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 /** Exercício de fala: ouve o modelo, fala no microfone e o sistema compara com a frase. */
-function Falar({ frase, valor, setValor, travado, onPular }: { frase: string; valor: string; setValor: (v: string) => void; travado: boolean; onPular: () => void }) {
+function Falar({ frase, lang, valor, setValor, travado, onPular }: { frase: string; lang: string; valor: string; setValor: (v: string) => void; travado: boolean; onPular: () => void }) {
   const [ouvindo, setOuvindo] = useState(false), [erro, setErro] = useState('');
   const parar = useRef<() => void>(() => {});
   const gravar = async () => {
     if (ouvindo) { parar.current(); return; }
     setErro(''); setValor(''); setOuvindo(true);
-    const r = escutarIngles(setValor);
+    const r = escutarIngles(setValor, lang);
     parar.current = r.parar;
     try { setValor(await r.promessa); } catch (e) { setErro((e as Error).message); }
     setOuvindo(false);
@@ -498,7 +586,7 @@ function Falar({ frase, valor, setValor, travado, onPular }: { frase: string; va
   return (
     <div className="cartao" style={{ alignItems: 'center', textAlign: 'center', gap: 12, borderColor: 'var(--ing)' }}>
       <strong lang="en" style={{ fontSize: 22, lineHeight: 1.3 }}>{frase}</strong>
-      <button className="btn btn-ghost" onClick={() => ouvirIngles(frase, 0.85)}><Icon name="volume" size={16} />Ouvir o modelo</button>
+      <button className="btn btn-ghost" onClick={() => ouvir(frase, lang, 0.85)}><Icon name="volume" size={16} />Ouvir o modelo</button>
       {temReconhecimento() ? (
         <>
           <button onClick={gravar} disabled={travado} aria-pressed={ouvindo} aria-label={ouvindo ? 'Parar' : 'Falar no microfone'}

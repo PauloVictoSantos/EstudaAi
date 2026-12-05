@@ -8,7 +8,6 @@ import { Icon } from '@/components/Icon';
 import { Segmented } from '@/components/motion';
 import { Player, type Resultado, type Sessao } from '@/components/trilha/Player';
 import { Resumo } from '@/components/trilha/Resumo';
-import { Markdown } from '@/components/trilha/Markdown';
 import { celebrar, type Novidades } from '@/components/trilha/Celebracoes';
 import {
   apagarDownloads, completarDownloads, lerConfig, lerPacote, listarExecucoes, removerLicao, salvarConfig, sessaoLocal, sincronizar,
@@ -16,6 +15,8 @@ import {
 } from '@/lib/offline-trilha';
 import { preaquecer } from '@/lib/execucao/cliente';
 import { MATERIA_IDS, MATERIAS } from '@/lib/trilha/materias';
+import { blocosDeCampos } from '@/lib/trilha/explicacao';
+import { Explicacao } from '@/components/trilha/Explicacao';
 
 const NOME = Object.fromEntries(MATERIA_IDS.map(m => [m, MATERIAS[m].nome])) as Record<MateriaId, string>;
 const ORDEM: MateriaId[] = [...MATERIA_IDS];
@@ -75,15 +76,12 @@ export default function OfflinePage() {
   );
   if (estudo) return <Player sessao={estudo.sessao} motor={estudo.motor} sair="/offline" titulo={`Offline · ${estudo.sessao.licao?.titulo ?? 'Vocabulário'}`} onFim={r => { setEstudo(null); setRes({ r, cor: estudo.cor }); recarregar(); }} />;
   if (lendo) {
-    const l = lendo.licao, cor = `var(--${l.materia})`, ingles = l.materia === 'ing';
+    const l = lendo.licao, cor = `var(--${l.materia})`;
     return (
       <FocoShell sair="/offline" rodape={<button className="btn-principal" style={{ ['--cor' as string]: cor }} onClick={() => comecar({ licaoId: l.id }, cor)}>{lendo.exercicios.length ? `IR PARA OS EXERCÍCIOS (${lendo.exercicios.length})` : 'VOLTAR'}</button>}>
         <span className="pilula" style={{ background: cor, color: 'var(--texto-sobre-materia)', alignSelf: 'flex-start' }}>{NOME[l.materia]} · Lição {l.posicao} · offline</span>
         <h1 style={{ margin: 0, fontSize: 28 }}>{l.titulo}</h1>
-        {l.porQueImporta && <Markdown ouvir={ingles}>{l.porQueImporta}</Markdown>}
-        <Markdown className="md-leitura" ouvir={ingles}>{l.explicacao}</Markdown>
-        {l.exemplo && <section className="cartao"><h2 style={{ margin: 0, fontSize: 20 }}>Exemplo resolvido</h2><Markdown ouvir={ingles}>{l.exemplo}</Markdown></section>}
-        {l.resumo.length > 0 && <section className="cartao" style={{ borderColor: cor }}><h2 style={{ margin: 0, fontSize: 20 }}>Resumo</h2><ul style={{ margin: 0, paddingLeft: 18 }}>{l.resumo.map(r => <li key={r}><Markdown ouvir={ingles}>{r}</Markdown></li>)}</ul></section>}
+        <Explicacao blocos={l.blocos?.length ? l.blocos : blocosDeCampos(l)} materia={l.materia} />
       </FocoShell>
     );
   }

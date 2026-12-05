@@ -14,7 +14,7 @@ export const GET = rota(async x => {
   const st = await c.stats.findOne({ _id: user._id });
   const diaRuim = st?.diaRuimEm === dia;
   const [{ proximas, chefoes }, hoje, pend, palavras, semanaProg] = await Promise.all([
-    proximasLicoes(x),
+    proximasLicoes(x, [...new Set([...x.prefs.ordem, x.prefs.favorita])]),
     c.atividade.findOne({ userId: user._id, dia }),
     revisaoPendente(x, diaRuim ? TETO_DIA_RUIM : TETO_REVISAO),
     palavrasNovasHoje(x),
