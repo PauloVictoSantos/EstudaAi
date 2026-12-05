@@ -1,3 +1,4 @@
+import { diaIA } from '@/lib/ia';
 import { rota } from '@/lib/api';
 import { corrigirAudio } from '@/lib/ia/trilha';
 import { avaliarConquistas, concederXP, incrementar, marcarDia, novidades } from '@/lib/gamificacao/motor';
@@ -18,7 +19,7 @@ export const POST = rota(async (x, req) => {
   const buf = Buffer.from(await arq.arrayBuffer());
   const r = await corrigirAudio({ userId: x.user._id, audio: buf, mime: mime === 'audio/x-wav' ? 'audio/wav' : mime, tarefa, nivel: x.prefs.nivelIngles });
   const nov = novidades();
-  const xp = await concederXP(x, { quantia: XP.audio, motivo: 'audio', fonteTipo: 'audio', fonteId: `${x.dia}:${await x.c.chamadasIA.countDocuments({ userId: x.user._id, recurso: 'audio', dia: x.agora.toISOString().slice(0, 10) })}`, materia: 'ing' }, nov);
+  const xp = await concederXP(x, { quantia: XP.audio, motivo: 'audio', fonteTipo: 'audio', fonteId: `${x.dia}:${await x.c.chamadasIA.countDocuments({ userId: x.user._id, recurso: 'audio', dia: diaIA(x.agora) })}`, materia: 'ing' }, nov);
   await incrementar(x, 'audios');
   await marcarDia(x, { ingles: true, minutos: 3 }, nov);
   await avaliarConquistas(x, 'conversa', nov);

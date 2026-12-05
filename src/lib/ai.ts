@@ -1,7 +1,8 @@
 import 'server-only';
 import { z } from 'zod';
 import type { Explanation, QuestionDoc } from './db';
-import { askJson, hasGemini, S, type Input } from './gemini';
+import { askJson, hasGemini, S, type Input, type Uso } from './gemini';
+type OnUso = (u: Uso) => void | Promise<void>;
 import { quotesToSpans, type Analysis, type Comps, type Theme } from './essay';
 
 // Gemini é opcional: sem GEMINI_API_KEY o app segue com o corretor local e a explicação básica.
@@ -10,7 +11,7 @@ export const hasAI = hasGemini;
 const ExplanationSchema = z.object({ wrong: z.string(), right: z.string(), why: z.string(), next: z.string() });
 
 /** Explica o erro olhando o enunciado e as imagens da questão (figuras, gráficos, alternativas-desenho). */
-export async function explainQuestion(q: QuestionDoc, chosen: string, images: { data: Buffer; mime: string; label: string }[]): Promise<Explanation> {
+export async function explainQuestion(q: QuestionDoc, chosen: string, images: { data: Buffer; mime: string; label: string }[], onUso?: OnUso): Promise<Explanation> {
   const opts = q.options.map(o => `${o.k}) ${o.img ? `[imagem${o.t ? `: ${o.t}` : ''}]` : o.t}`).join('\n');
   const input: Input[] = [
     `Questão ${q.number}${q.year ? ` do ENEM ${q.year}` : ''} (${q.subject}):\n${q.statement}\n\n${opts}\n\nGabarito oficial: ${q.answer}. O aluno marcou: ${chosen}.`,
@@ -19,7 +20,7 @@ export async function explainQuestion(q: QuestionDoc, chosen: string, images: { 
   ];
   return askJson(ExplanationSchema, S.obj({ wrong: S.str, right: S.str, why: S.str, next: S.str }),
     'Você é um professor de cursinho brasileiro, acolhedor e direto. Explica em português do Brasil, em frases curtas (no máximo 2 por campo), sem jargão desnecessário. Use as imagens da questão quando forem necessárias. Nunca invente dados que não estejam no enunciado ou nas imagens.',
-    input);
+    input, { onUso });
 }
 
 const KINDS = ['erro', 'meio', 'certo', 'ortografia', 'sinonimo', 'repeticao', 'coesao', 'sentido'] as const;
@@ -43,9 +44,9 @@ export async function analyzeEssayAI(text: string, modeLabel: string, theme: The
 
 const ThemeSchema = z.object({ axis: z.string(), title: z.string(), texts: z.array(z.string()), words: z.array(z.string()) });
 
-export async function generateTheme(used: string[]): Promise<Theme> {
+export async function generateTheme(used: string[], onUso?: OnUso): Promise<Theme> {
   return askJson(ThemeSchema, S.obj({ axis: S.str, title: S.str, texts: S.arr(S.str), words: S.arr(S.str) }),
     'Você cria propostas de redação inéditas no estilo do ENEM, sobre problemas sociais brasileiros.',
     [`Crie um tema inédito. Evite estes já usados:\n${used.map(t => `- ${t}`).join('\n')}\n\naxis: eixo temático curto (1–2 palavras). title: frase-tema no padrão ENEM. texts: 2 textos motivadores curtos (1 frase cada, sem inventar números exatos). words: 6 palavras-chave do tema.`],
-    { temperature: 0.9 });
+    { temperature: 0.9, onUso });
 }

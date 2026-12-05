@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireUser } from '@/lib/auth';
 import { cols, oid } from '@/lib/db';
 import { explainQuestion, hasAI } from '@/lib/ai';
+import { LimiteIA, liberarIA } from '@/lib/ia';
 
 /** Explicação do erro. Gerada pelo Gemini uma vez por alternativa errada e guardada na questão. */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -18,6 +19,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const cached = q.explanations?.[chosen];
   if (cached) return NextResponse.json({ explanation: cached, ai: true });
   if (!hasAI() || !q.options.some(o => o.k === chosen)) return NextResponse.json({ explanation: basic, ai: false });
+  let onUso;
+  try { ({ onUso } = await liberarIA(user._id, 'explicacao_questao')); }
+  catch (e) { if (!(e instanceof LimiteIA)) throw e; return NextResponse.json({ explanation: basic, ai: false, aviso: e.message }); }
   // Imagens da questão (figuras do enunciado e alternativas-desenho) vão junto para o Gemini
   const { images } = await cols();
   const ids = [...(q.content ?? []).flatMap(b => (b.type === 'figure' ? [b.img] : [])), ...q.options.flatMap(o => (o.img ? [o.img.img] : []))].slice(0, 8);
@@ -29,7 +33,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   });
   for (let i = 0; i < 2; i++) {
     try {
-      const explanation = await explainQuestion(q, chosen, pics);
+      const explanation = await explainQuestion(q, chosen, pics, onUso);
       await questions.updateOne({ _id: q._id }, { $set: { [`explanations.${chosen}`]: explanation } });
       return NextResponse.json({ explanation, ai: true });
     } catch (e) {

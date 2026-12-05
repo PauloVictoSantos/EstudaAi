@@ -94,3 +94,17 @@ Sem `RESEND_API_KEY`, em desenvolvimento o link aparece no terminal do `npm run 
 3. No app, cada pessoa ativa em Configurações → Lembrete → "Ativar notificações".
 
 Regras: lembrete no horário escolhido se ainda não estudou; às 21h, aviso de "fogo em risco" se tem sequência e não estudou; no máximo 1 de cada por dia; nada no dia de folga.
+
+## Limites de IA (Gemini)
+
+Toda chamada ao Gemini passa por `src/lib/ia/index.ts`, que confere três travas e registra o custo em `ai_chamadas`:
+
+| Variável | Padrão | O que limita |
+|---|---|---|
+| `AI_GLOBAL_DAILY_CALLS` | 800 | chamadas por dia no app inteiro (cota do Google) |
+| `AI_GLOBAL_DAILY_CAP_USD` | 3 | gasto por dia no app inteiro |
+| `AI_DAILY_CAP_USD` | 0.50 | gasto por aluno por dia |
+| `AI_LIMITES` | ver `src/lib/custos.ts` | usos por recurso por aluno, ex.: `{"correcao_redacao": 20}` |
+| `AI_FUSO` | America/Manaus | fuso da virada do dia (meia-noite) |
+
+Na redação, o corretor local roda enquanto o aluno digita (grátis); o Gemini só roda no botão "Correção inteligente".

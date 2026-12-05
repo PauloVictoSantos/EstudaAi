@@ -6,6 +6,7 @@ import { api } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
 import { spring } from '@/components/motion';
 import { Markdown } from './Markdown';
+import { atualizarUsoIA, ContadorIA } from '@/components/UsoIA';
 
 const MODOS = [
   { v: 'simples', label: 'Mais simples' }, { v: 'exemplo', label: 'Outro exemplo' },
@@ -31,6 +32,7 @@ export function Tutor({ aberto, onFechar, licaoId, exercicioId, enunciado, ingle
       setMsgs(m => [...m, { id: r.id, pergunta: pergunta || MODOS.find(x => x.v === modo)?.label || pergunta, resposta: r.resposta }]);
       setTexto('');
     } catch (e) { setErro((e as Error).message); }
+    atualizarUsoIA();
     setCarregando(false);
   };
   const avaliar = async (m: Msg, util: boolean) => {
@@ -52,6 +54,7 @@ export function Tutor({ aberto, onFechar, licaoId, exercicioId, enunciado, ingle
             <style>{`.tutor-painel{left:0;right:0;bottom:0;max-height:85dvh;border-radius:20px 20px 0 0}@media(min-width:1024px){.tutor-painel{left:auto;top:0;width:420px;max-height:none;border-radius:0}}`}</style>
             <header style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 16px', borderBottom: '1px solid var(--line)' }}>
               <Icon name="lightbulb" style={{ color: 'var(--xp)' }} /><h5 id="tutor-titulo" style={{ margin: 0, flex: 1 }}>Não entendi</h5>
+              <ContadorIA recurso="nao_entendi" />
               <button className="btn btn-ghost btn-icon" onClick={onFechar} aria-label="Fechar"><Icon name="x" /></button>
             </header>
             <div style={{ flex: 1, overflow: 'auto', padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>

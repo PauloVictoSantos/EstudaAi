@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import { requireUser } from '@/lib/auth';
 import { askJson, hasGemini, S } from '@/lib/gemini';
+import { LimiteIA, liberarIA, usoIA } from '@/lib/ia';
 import { analyzeLocal, quotesToSpans } from '@/lib/essay';
 
 // Dados recebidos do frontend
@@ -16,6 +17,8 @@ const Body = z.object({
     texts: z.array(z.string()),
     words: z.array(z.string()),
   }).optional(),
+  /** true = "Correção inteligente" (Gemini, conta no limite diário). Sem isso, só o corretor local (grátis). */
+  ia: z.boolean().optional(),
 });
 
 // Competências do ENEM
@@ -129,13 +132,25 @@ export async function POST(req: Request) {
       );
     }
 
-    const { text, mode, theme } = parsed.data;
+    const { text, mode, theme, ia } = parsed.data;
     const themeWords = theme?.words ?? [];
 
-    // Sem Gemini, utiliza o corretor local.
-    if (!hasGemini()) {
+    // Enquanto o aluno digita: só o corretor local (grátis, sem limite).
+    // A IA roda apenas quando ele pede a "Correção inteligente", que conta no limite diário.
+    if (!ia || !hasGemini()) {
       return NextResponse.json(
         analyzeLocal(text, mode, themeWords)
+      );
+    }
+
+    let onUso;
+    try {
+      ({ onUso } = await liberarIA(user._id, 'correcao_redacao'));
+    } catch (e) {
+      if (!(e instanceof LimiteIA)) throw e;
+      return NextResponse.json(
+        { ...analyzeLocal(text, mode, themeWords), aviso: e.message, uso: await usoIA(user._id) },
+        { status: 429 }
       );
     }
 
@@ -179,7 +194,7 @@ Retorne as cinco competências com notas de 0 a 200.
         ResultJsonSchema,
         SYSTEM,
         [prompt],
-        { temperature: 0.2 }
+        { temperature: 0.2, onUso }
       );
 
       const spans = quotesToSpans(text, result.spans);
@@ -188,13 +203,14 @@ Retorne as cinco competências com notas de 0 a 200.
         spans,
         competencias: result.competencias,
         source: 'ia',
+        uso: await usoIA(user._id),
       });
     } catch (error) {
       console.error('[ESSAY_ANALYZE_GEMINI_ERROR]', error);
 
-      // Se o Gemini falhar, o corretor local continua funcionando.
+      // Se o Gemini falhar, o corretor local continua funcionando (falha não conta no limite).
       return NextResponse.json(
-        analyzeLocal(text, mode, themeWords)
+        { ...analyzeLocal(text, mode, themeWords), aviso: 'A correção inteligente falhou agora; mostrando o corretor do app.' }
       );
     }
   } catch (error) {

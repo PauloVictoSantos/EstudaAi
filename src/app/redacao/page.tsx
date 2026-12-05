@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { AppShell, api } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
 import { Counter, ease, item, spring, Stagger, Toast } from '@/components/motion';
+import { atualizarUsoIA, ContadorIA, restante, useUsoIA, type UsoIA } from '@/components/UsoIA';
 import { countWords, KINDS, mapSpans, MODES, TEMPLATES, THEMES, type Analysis, type Comps, type Span, type Theme } from '@/lib/essay';
 
 interface Version { id: string; total: number; words: number; at: string; themeTitle: string; text: string; mode: string; theme?: Theme }
@@ -27,6 +28,9 @@ export default function RedacaoPage() {
   const [sheet, setSheet] = useState(false);
   const [essayId, setEssayId] = useState<string | null>(null);
   const [sugs, setSugs] = useState<string[]>([]), [busyAI, setBusyAI] = useState(false), [fill, setFill] = useState<string | null>(null);
+  // modoIA: a última correção veio da "Correção inteligente"; enquanto estiver ativa, digitar não troca pelo corretor local
+  const [modoIA, setModoIA] = useState(false), [textoIA, setTextoIA] = useState<string | null>(null), [corrigindoIA, setCorrigindoIA] = useState(false);
+  const uso = useUsoIA(), restaCorrecao = restante(uso, 'correcao_redacao'), restaAssistente = restante(uso, 'assistente_redacao');
   const deb = useRef<ReturnType<typeof setTimeout>>(undefined), textRef = useRef(text), spansRef = useRef(spans);
   textRef.current = text; spansRef.current = spans;
 
@@ -39,6 +43,25 @@ export default function RedacaoPage() {
       setSpans(cur === t ? r.spans : mapSpans(r.spans, t, cur)); setComps(r.competencias); setSource(r.source); setStatus(cur === t ? 'ok' : 'typing');
     } catch { setStatus('error'); }
   }, [mode, theme]);
+
+  // "Correção inteligente": Gemini, conta no limite diário. Se o limite acabou, a API devolve o corretor local + aviso.
+  const corrigirIA = async () => {
+    const t = textRef.current;
+    setCorrigindoIA(true); setStatus('analyzing'); clearTimeout(deb.current);
+    try {
+      const res = await fetch('/api/essays/analyze', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: t, mode, theme, ia: true }) });
+      const r = await res.json() as Analysis & { aviso?: string; uso?: UsoIA };
+      if (!res.ok && !r.spans) throw new Error(r.aviso || 'Não foi possível corrigir agora.');
+      const cur = textRef.current;
+      setSpans(cur === t ? r.spans : mapSpans(r.spans, t, cur)); setComps(r.competencias); setSource(r.source); setStatus('ok');
+      const foiIA = r.source === 'ia';
+      setModoIA(foiIA); setTextoIA(foiIA ? t : null);
+      if (r.aviso) { setToast(r.aviso); setTimeout(() => setToast(''), 4000); }
+      atualizarUsoIA(r.uso);
+    } catch (e) { setStatus('error'); setToast((e as Error).message); setTimeout(() => setToast(''), 4000); }
+    setCorrigindoIA(false);
+  };
+  const voltarAoLocal = () => { setModoIA(false); setTextoIA(null); runAnalysis(); };
 
   useEffect(() => {
     runAnalysis();
@@ -55,7 +78,8 @@ export default function RedacaoPage() {
 
   const onText = (next: string) => {
     setSpans(mapSpans(spansRef.current, textRef.current, next)); setText(next); setStatus('typing'); setHover(null);
-    clearTimeout(deb.current); deb.current = setTimeout(() => runAnalysis(next), 1500);
+    clearTimeout(deb.current);
+    if (!modoIA) deb.current = setTimeout(() => runAnalysis(next), 1500); // corretor local: grátis
   };
   const onHover = (e: React.MouseEvent) => {
     const el = document.elementsFromPoint(e.clientX, e.clientY).find(n => (n as HTMLElement).dataset?.i !== undefined && (n as HTMLElement).dataset.i !== '-1') as HTMLElement | undefined;
@@ -92,7 +116,7 @@ export default function RedacaoPage() {
     runAnalysis(v.text, v.mode, th);
   };
 
-  const newEssay = () => { setEssayId(null); setSugs([]); setFill(null); onText(''); };
+  const newEssay = () => { setEssayId(null); setSugs([]); setFill(null); setModoIA(false); setTextoIA(null); onText(''); };
   const useTemplate = () => {
     if (text.trim() && !confirm('Substituir o texto atual pelo modelo?')) return;
     setEssayId(null); setSugs([]); setFill(null); onText(TEMPLATES[mode]);
@@ -104,6 +128,7 @@ export default function RedacaoPage() {
       const r = await api<{ items: string[] }>('/api/essays/assist', { method: 'POST', json: { kind, label, text, theme: { axis: theme.axis, title: theme.title, texts: theme.texts } } });
       setSugs(r.items);
     } catch (e) { setToast((e as Error).message); setTimeout(() => setToast(''), 3000); }
+    atualizarUsoIA();
     setBusyAI(false);
   };
   const gaps = [...text.matchAll(/\[[^\]]+\]/g)].map(m => ({ start: m.index!, end: m.index! + m[0].length, label: m[0].slice(1, -1) }));
@@ -120,7 +145,7 @@ export default function RedacaoPage() {
   segs.push({ t: text.slice(p) + '​', i: -1 });
   const h = hover ? spans[hover.i] : null, c = comps ?? { c1: 0, c2: 0, c3: 0, c4: 0, c5: 0 };
   const total = Object.values(c).reduce((a, b) => a + b, 0), M = MODES[mode];
-  const st = ({ idle: ['Pronto', 'var(--line)', 'none'], typing: ['Escrevendo… a correção roda após 1,5 s de pausa', 'var(--warn)', 'pulse 1.2s infinite'], analyzing: ['Analisando…', 'var(--color-accent)', 'pulse .8s infinite'], ok: [source === 'ia' ? 'Correção atualizada (Gemini)' : 'Correção atualizada (corretor local)', 'var(--ok)', 'none'], error: ['Não foi possível analisar agora. Tente de novo.', 'var(--color-accent)', 'none'] } as const)[status];
+  const st = ({ idle: ['Pronto', 'var(--line)', 'none'], typing: [modoIA ? 'Texto mudou desde a correção inteligente: peça de novo para atualizar' : 'Escrevendo… o corretor do app revisa após 1,5 s de pausa', 'var(--warn)', modoIA ? 'none' : 'pulse 1.2s infinite'], analyzing: [corrigindoIA ? 'Correção inteligente em andamento…' : 'Analisando…', 'var(--color-accent)', 'pulse .8s infinite'], ok: [source === 'ia' ? 'Correção inteligente aplicada (Gemini)' : 'Corrigido pelo corretor do app', 'var(--ok)', 'none'], error: ['Não foi possível analisar agora. Tente de novo.', 'var(--color-accent)', 'none'] } as const)[status];
   const issues = spans.map((sp, i) => ({ sp, i })).sort((a, b) => ({ red: 0, yellow: 1, green: 2 })[a.sp.severity] - ({ red: 0, yellow: 1, green: 2 })[b.sp.severity]);
 
   return (
@@ -172,11 +197,12 @@ main.redacao-main{max-width:none;padding-inline:clamp(8px,2vw,32px)}
             <div className="card" style={{ gap: 12 }}>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <button className="btn btn-secondary" onClick={useTemplate}><Icon name="file-text" size={16} />Usar modelo</button>
-                <button className="btn btn-secondary" disabled={busyAI} onClick={() => { setFill(null); ask('argumentos'); }}><Icon name="wand-sparkles" size={16} />Argumentos</button>
-                <button className="btn btn-secondary" disabled={busyAI} onClick={() => { setFill(null); ask('proposta'); }}><Icon name="wand-sparkles" size={16} />Proposta</button>
-                <button className="btn btn-secondary" disabled={busyAI} onClick={() => { setFill(null); ask('repertorio'); }}><Icon name="wand-sparkles" size={16} />Repertório</button>
+                <button className="btn btn-secondary" disabled={busyAI || restaAssistente === 0} onClick={() => { setFill(null); ask('argumentos'); }}><Icon name="wand-sparkles" size={16} />Argumentos</button>
+                <button className="btn btn-secondary" disabled={busyAI || restaAssistente === 0} onClick={() => { setFill(null); ask('proposta'); }}><Icon name="wand-sparkles" size={16} />Proposta</button>
+                <button className="btn btn-secondary" disabled={busyAI || restaAssistente === 0} onClick={() => { setFill(null); ask('repertorio'); }}><Icon name="wand-sparkles" size={16} />Repertório</button>
                 <button className="btn btn-ghost" onClick={newEssay}>Nova redação</button>
               </div>
+              <ContadorIA recurso="assistente_redacao" rotulo="Sugestões" />
               {gaps.length > 0 && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   <span className="text-muted" style={{ fontSize: 12 }}>Lacunas do modelo: toque para preencher com sugestões</span>
@@ -239,6 +265,15 @@ main.redacao-main{max-width:none;padding-inline:clamp(8px,2vw,32px)}
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center', fontSize: 12 }}>
             <span className="text-muted" style={{ display: 'flex', gap: 8, alignItems: 'center' }} role="status" aria-live="polite"><span style={{ width: 8, height: 8, borderRadius: '50%', background: st[1], animation: st[2] }} />{st[0]}</span>
             <span className="text-muted tnum">{countWords(text)} palavras · mínimo sugerido {M.min}</span>
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            <button className="btn btn-primary" onClick={corrigirIA}
+              disabled={corrigindoIA || countWords(text) < 20 || restaCorrecao === 0 || uso?.disponivel === false || textoIA === text}
+              title={countWords(text) < 20 ? 'Escreva pelo menos 20 palavras' : textoIA === text ? 'Este texto já foi corrigido pela IA' : 'Correção detalhada pelo Gemini (conta no limite de hoje)'}>
+              <Icon name="sparkles" size={16} />{corrigindoIA ? 'Corrigindo…' : 'Correção inteligente'}
+            </button>
+            <ContadorIA recurso="correcao_redacao" />
+            {modoIA && <button className="btn btn-ghost" onClick={voltarAoLocal} style={{ fontSize: 12, minHeight: 32 }}>Voltar ao corretor do app</button>}
           </div>
           <div style={{ display: 'flex', gap: '10px 16px', flexWrap: 'wrap', fontSize: 12 }}>
             <span style={{ background: 'var(--hl-red)', padding: '1px 6px', borderRadius: 3 }}>erro</span><span style={{ background: 'var(--hl-yellow)', padding: '1px 6px', borderRadius: 3 }}>parcial</span><span style={{ background: 'var(--hl-green)', padding: '1px 6px', borderRadius: 3 }}>acerto</span>

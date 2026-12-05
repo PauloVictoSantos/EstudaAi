@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { corpo, rota } from '@/lib/api';
 import { acharCenario, sistemaConversa } from '@/lib/ia/trilha';
-import { iaStream } from '@/lib/ia';
+import { diaIA, iaStream } from '@/lib/ia';
 import { LIMITES } from '@/lib/custos';
 import { novidades, progredirMissao } from '@/lib/gamificacao/motor';
 import { ErroTrilha } from '@/lib/trilha/servidor';
@@ -29,7 +29,7 @@ export const POST = rota(async (x, req, p) => {
   if (cv.terminadaEm) throw new ErroTrilha('TERMINADA', 'Esta conversa já terminou.', 409);
   const cen = acharCenario(cv.cenario);
   if (!cen) throw new ErroTrilha('NOT_FOUND', 'Cenário não encontrado.', 404);
-  const falasHoje = await x.c.chamadasIA.countDocuments({ userId: x.user._id, recurso: 'conversa', dia: x.agora.toISOString().slice(0, 10) });
+  const falasHoje = await x.c.chamadasIA.countDocuments({ userId: x.user._id, recurso: 'conversa', dia: diaIA(x.agora) });
   if (falasHoje >= LIMITES.conversa_falas) throw new ErroTrilha('LIMITE_IA', 'Limite de conversa de hoje atingido (cerca de 30 min). Volte amanhã!', 429);
   const turnos = [...cv.turnos, { papel: 'user' as const, texto: b.texto, em: x.agora }];
   await x.c.conversas.updateOne({ _id: cv._id }, { $push: { turnos: turnos[turnos.length - 1] } });

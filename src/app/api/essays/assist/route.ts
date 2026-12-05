@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireUser } from '@/lib/auth';
 import { askJson, hasGemini, S } from '@/lib/gemini';
+import { LimiteIA, liberarIA, usoIA } from '@/lib/ia';
 
 const Body = z.object({
   kind: z.enum(['argumentos', 'proposta', 'repertorio']),
@@ -54,6 +55,14 @@ export async function POST(req: Request) {
 
   const { kind, label, text, theme } = parsed.data;
 
+  let onUso;
+  try {
+    ({ onUso } = await liberarIA(user._id, 'assistente_redacao'));
+  } catch (e) {
+    if (!(e instanceof LimiteIA)) throw e;
+    return NextResponse.json({ error: 'LIMITE_IA', message: e.message, uso: await usoIA(user._id) }, { status: 429 });
+  }
+
   const system = `
 Você é um professor especialista em redação do ENEM.
 
@@ -101,10 +110,10 @@ Retorne no máximo 3 sugestões.
       S.arr(S.str),
       system,
       [prompt],
-      { temperature: 0.3 },
+      { temperature: 0.3, onUso },
     );
 
-    return NextResponse.json({ items });
+    return NextResponse.json({ items, uso: await usoIA(user._id) });
   } catch (error) {
     console.error('[ESSAY ASSIST] Gemini error:', error);
 
