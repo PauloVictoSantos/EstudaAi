@@ -17,7 +17,7 @@ Ordem de produção: Linguagens (Inglês → Espanhol → Francês), Matemática
 | Matemática | mat-1-03 | Frações I | 19 | 342 | ✅ completo |
 | Matemática | mat-1-04 | Frações II | 19 | 342 | ✅ completo |
 | Matemática | mat-1-05 | Decimais | 19 | 342 | ✅ completo |
-| Português | por-1-01 | Ortografia | 8 | 144 | 🟡 incompleto |
+| Português | por-1-01 | Ortografia | 19 | 342 | ✅ completo |
 | Português | por-1-02 | Sílaba e tonicidade | 8 | 144 | 🟡 incompleto |
 | Português | por-1-03 | Acentuação gráfica | 8 | 144 | 🟡 incompleto |
 | Português | por-1-04 | Classes de palavras I | 8 | 144 | 🟡 incompleto |
