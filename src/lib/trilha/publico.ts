@@ -2,14 +2,16 @@
 // offline no navegador: a correção sem internet é exatamente a mesma do servidor.
 import { gerar } from '@/lib/geradores';
 import { rng } from '@/lib/geradores/util';
-import { corrigirFala, corrigirLacuna, corrigirNumerica, corrigirOrdenar, corrigirPares } from './correcao';
+import { compareSpeech } from '@/lib/speech/compare';
+import type { Rigor } from '@/lib/speech/config';
+import { corrigirLacuna, corrigirNumerica, corrigirOrdenar, corrigirPares } from './correcao';
 import { idiomaDe, type Materia } from './materias';
 import type { ExercicioDoc, PalavraDoc } from './db';
 import type { ImagemBloco } from './explicacao';
 
 export interface ExercicioPublico {
   slot: number; id: string; tipo: 'escolha' | 'numerica' | 'lacuna' | 'ordenar' | 'dissertativa' | 'codigo' | 'cartao' | 'falar' | 'pares';
-  audio?: string; frase?: string;
+  audio?: string; frase?: string; /** fala: outras respostas aceitas além da frase */ aceitas?: string[];
   /** áudio gravado (senão a voz do navegador lê `audio`), imagem do enunciado e imagens das alternativas */
   audioUrl?: string; imagem?: ImagemBloco; imagens?: ImagemBloco[];
   /** associar pares: esquerda na ordem do arquivo, direita embaralhada */
@@ -20,7 +22,7 @@ export interface ExercicioPublico {
 }
 
 export type RespostaAluno =
-  | { indice: number } | { valor: string } | { texto: string; imagem?: { base64: string; mime: string } } | { ordem: string[] }
+  | { indice: number } | { valor: string; alternativas?: string[]; rigor?: Rigor } | { texto: string; imagem?: { base64: string; mime: string } } | { ordem: string[] }
   | { pares: string[] } | { codigo: string; resultado: { testes: { ok: boolean }[]; erro?: unknown; tempoEsgotado?: boolean } } | { lembrou: boolean } | { pular: true };
 
 /** Semente de uma repetição: a 1ª rodada usa a semente original; ao voltar na fila, um exercício gerado traz números novos. */
@@ -64,7 +66,7 @@ export function exercicioPublico(ex: ExercicioDoc, slot: number, seed: number): 
   return {
     ...base, tipo: ex.tipo as ExercicioPublico['tipo'], enunciado: ex.publico.enunciado ?? '', alternativas: ordem ? ordem.map(i => alts![i]) : alts,
     blocos: ex.tipo === 'ordenar' ? embaralharBlocos(ex.gabarito.blocos!, seed) : undefined, dicas: ex.publico.dicas,
-    audio: ex.publico.audio, frase: ex.publico.frase, audioUrl: ex.publico.audio_url, imagem: ex.publico.imagem,
+    audio: ex.publico.audio, frase: ex.publico.frase, aceitas: ex.tipo === 'falar' ? ex.gabarito.respostas : undefined, audioUrl: ex.publico.audio_url, imagem: ex.publico.imagem,
     imagens: ordem && imgs?.length === alts!.length ? ordem.map(i => imgs[i]) : imgs,
     pares: ex.tipo === 'pares' ? { esquerda: ex.gabarito.pares!.map(p => p[0]), direita: embaralharBlocos(ex.gabarito.pares!.map(p => p[1]), seed) } : undefined,
     linguagem: ex.publico.linguagem, codigoInicial: ex.publico.codigo_inicial, testesVisiveis: ex.publico.testes_visiveis,
@@ -109,7 +111,10 @@ export function avaliar(ex: ExercicioDoc, seed: number, resposta: RespostaAluno)
     r.correto = corrigirPares(resposta.pares, ex.gabarito.pares!);
     r.certa = ex.gabarito.pares!.map(([a, b]) => `${a} = ${b}`).join(' · ');
   } else if (tipoReal === 'falar' && 'valor' in resposta) {
-    r.correto = corrigirFala(resposta.valor, ex.publico.frase ?? '').ok;
+    const idioma = idiomaDe(ex.materia);
+    const aceitas = [ex.publico.frase ?? '', ...(ex.gabarito.respostas ?? [])].filter(Boolean);
+    r.correto = aceitas.length > 0 && compareSpeech([resposta.valor, ...('alternativas' in resposta ? resposta.alternativas ?? [] : [])], aceitas,
+      { idioma: idioma === 'pt' ? 'en' : idioma, rigor: 'rigor' in resposta ? resposta.rigor : undefined, dificuldade: ex.dificuldade }).accepted;
     r.certa = ex.publico.frase ?? null;
   } else if (tipoReal === 'codigo' && 'codigo' in resposta) {
     const esperado = `${ex.publico.testes_visiveis}\n${ex.publico.testes_ocultos}`.split('\n').filter(l => l.trim() && !l.trim().startsWith('#')).length;

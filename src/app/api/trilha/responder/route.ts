@@ -7,7 +7,8 @@ import { corrigirDissertativa } from '@/lib/ia/trilha';
 const Resposta = z.union([
   z.object({ pular: z.literal(true) }),
   z.object({ indice: z.number().int().min(0).max(9) }),
-  z.object({ valor: z.string().max(200) }),
+  // fala: o texto escolhido + as outras alternativas do reconhecedor e o rigor do aluno (lacuna e numérica usam só `valor`)
+  z.object({ valor: z.string().max(300), alternativas: z.array(z.string().max(300)).max(5).optional(), rigor: z.enum(['tolerante', 'normal', 'rigido']).optional() }),
   z.object({ ordem: z.array(z.string().max(300)).max(20) }),
   z.object({ lembrou: z.boolean() }),
   z.object({ codigo: z.string().max(20000), resultado: z.object({ testes: z.array(z.object({ ok: z.boolean() }).passthrough()).max(50), erro: z.unknown(), tempoEsgotado: z.boolean().optional() }).passthrough() }),

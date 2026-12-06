@@ -15,9 +15,13 @@
 //   liga-desce    descida suave                40
 //   congelar      cristais subindo             15 ms
 //   descongelar   cristais descendo            15 ms
+//   mic-on        toque curto agudo            10 ms   (fala: começou a gravar)
+//   mic-off       toque curto grave            —       (fala: parou de gravar)
+//   quase         tom suave descendo           20 ms   (fala: tentativa que não passou, sem contar erro)
+//   nao-ouvi      toque abafado                —       (fala: não ouviu nada)
 
-export type Som = 'inicio' | 'ok' | 'erro' | 'fim' | 'moeda' | 'bau' | 'conquista' | 'liga' | 'liga-desce' | 'congelar' | 'descongelar';
-export type FeedbackEvent = 'inicio' | 'acerto' | 'erro' | 'conclusao' | 'moedas' | 'bau' | 'conquista' | 'liga-sobe' | 'liga-desce' | 'congelar' | 'descongelar';
+export type Som = 'inicio' | 'ok' | 'erro' | 'fim' | 'moeda' | 'bau' | 'conquista' | 'liga' | 'liga-desce' | 'congelar' | 'descongelar' | 'mic-on' | 'mic-off' | 'quase' | 'nao-ouvi';
+export type FeedbackEvent = 'inicio' | 'acerto' | 'erro' | 'conclusao' | 'moedas' | 'bau' | 'conquista' | 'liga-sobe' | 'liga-desce' | 'congelar' | 'descongelar' | 'mic-on' | 'mic-off' | 'quase' | 'nao-ouvi';
 
 interface Toque { notas: number[]; passo: number; onda: OscillatorType; dur: number; fim: number; vol: number }
 const SONS: Record<Som, Toque> = {
@@ -32,21 +36,26 @@ const SONS: Record<Som, Toque> = {
   'liga-desce': { notas: [523, 440, 392], passo: 0.12, onda: 'sine', dur: 0.14, fim: 0.3, vol: 0.08 },
   congelar: { notas: [1568, 2093, 2637], passo: 0.06, onda: 'sine', dur: 0.12, fim: 0.12, vol: 0.06 },
   descongelar: { notas: [2637, 1976, 1319], passo: 0.06, onda: 'sine', dur: 0.12, fim: 0.12, vol: 0.06 },
+  'mic-on': { notas: [880], passo: 0.05, onda: 'sine', dur: 0.08, fim: 0.08, vol: 0.07 },
+  'mic-off': { notas: [523], passo: 0.05, onda: 'sine', dur: 0.08, fim: 0.08, vol: 0.06 },
+  quase: { notas: [440, 392], passo: 0.1, onda: 'sine', dur: 0.12, fim: 0.16, vol: 0.07 },
+  'nao-ouvi': { notas: [196], passo: 0.05, onda: 'triangle', dur: 0.14, fim: 0.14, vol: 0.05 },
 };
 const VIBRACAO: Record<Som, number | number[]> = {
   inicio: 15, ok: 20, erro: [40, 60, 40], fim: [30, 60, 30, 60, 120], moeda: 10, bau: [25, 40, 60], conquista: [30, 50, 80],
-  liga: [30, 40, 30, 40, 90], 'liga-desce': 40, congelar: 15, descongelar: 15,
+  liga: [30, 40, 30, 40, 90], 'liga-desce': 40, congelar: 15, descongelar: 15, 'mic-on': 10, 'mic-off': 0, quase: 20, 'nao-ouvi': 0,
 };
 const DO_EVENTO: Record<FeedbackEvent, Som> = {
   inicio: 'inicio', acerto: 'ok', erro: 'erro', conclusao: 'fim', moedas: 'moeda', bau: 'bau', conquista: 'conquista',
   'liga-sobe': 'liga', 'liga-desce': 'liga-desce', congelar: 'congelar', descongelar: 'descongelar',
+  'mic-on': 'mic-on', 'mic-off': 'mic-off', quase: 'quase', 'nao-ouvi': 'nao-ouvi',
 };
 
 let audio: AudioContext | null = null;
 
 /** Toca o som (se ligado) e vibra. */
 export function som(tipo: Som) {
-  try { navigator.vibrate?.(VIBRACAO[tipo]); } catch { /* sem vibração */ }
+  try { if (VIBRACAO[tipo]) navigator.vibrate?.(VIBRACAO[tipo]); } catch { /* sem vibração */ }
   try {
     if (localStorage.getItem('estudaai.som') === '0') return;
     audio ??= new AudioContext();

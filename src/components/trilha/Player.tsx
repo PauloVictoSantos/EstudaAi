@@ -16,7 +16,9 @@ import { executar, preaquecer } from '@/lib/execucao/cliente';
 import type { MotorSessao } from '@/lib/offline-trilha';
 import { aplicar, atual, criarFila, progresso as progressoFila, terminou, type Fila } from '@/lib/trilha/fila';
 import { criarMotorOnline, type CorrecaoLocalDados } from '@/lib/trilha/motorOnline';
-import { escutarIngles, ouvir, temReconhecimento, temVoz, temVozPara, VELOCIDADE_DEVAGAR, vozesProntas } from '@/lib/fala';
+import { ouvir, temVoz, temVozPara, VELOCIDADE_DEVAGAR, vozesProntas } from '@/lib/fala';
+import { liberarMicrofone } from '@/lib/speech/microfone';
+import { Falar } from './Falar';
 import { idiomaDe, ttsLangDe } from '@/lib/trilha/materias';
 import type { ImagemBloco } from '@/lib/trilha/explicacao';
 import type { ResultadoExecucao } from '@/lib/execucao/harness';
@@ -62,6 +64,8 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
   const [tutor, setTutor] = useState(false), [aviso, setAviso] = useState('');
   const [concluindo, setConcluindo] = useState(false);
   const pulados = useRef(new Set<number>()); // vão para o servidor no fim: contam no fator de repetição do XP
+  const [naoPossoUsado, setNaoPossoUsado] = useState(false); // fala: "Não posso falar agora", uma vez por lição
+  useEffect(() => liberarMicrofone, []); // saiu da lição: solta o microfone pré-aquecido
 
   // Motor online: corrige no aparelho e salva em segundo plano; quando o servidor confirma, chegam XP e conquistas.
   const m = useMemo<MotorSessao>(() => motor ?? criarMotorOnline(sessao, {
@@ -110,7 +114,7 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
     if (it.tipo === 'numerica' || it.tipo === 'lacuna') return valor.trim() ? { valor: valor.trim() } : null;
     if (it.tipo === 'ordenar') return ordem.length === it.blocos!.length ? { ordem } : null;
     if (it.tipo === 'pares') return it.pares && paresSel.length === it.pares.esquerda.length && paresSel.every(Boolean) ? { pares: paresSel } : null;
-    if (it.tipo === 'falar') return fala.trim() ? { valor: fala.trim() } : null;
+    if (it.tipo === 'falar') return null; // o componente Falar envia sozinho (sem toque extra em Verificar)
     if (it.tipo === 'dissertativa') return texto.trim() || imagem ? { texto: texto.trim(), ...(imagem ? { imagem } : {}) } : null;
     return null;
   }, [it, sel, valor, ordem, paresSel, texto, imagem, fala]);
@@ -246,7 +250,7 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
       {errou && c!.certa && <p style={{ margin: 0, fontSize: 15, display: 'flex', gap: 6, alignItems: 'baseline', flexWrap: 'wrap' }}>Resposta correta: <span style={{ color: 'var(--ok-forte)', fontWeight: 800 }}><Markdown>{c!.certa}</Markdown></span></p>}
       {errou && c!.erroComum && <p style={{ margin: 0, fontSize: 14 }}>Parece que você {c!.erroComum}.</p>}
       {it.audio && <p style={{ margin: 0, fontSize: 14 }} lang={langItem}><strong lang="pt-BR">Transcrição:</strong> “{it.audio}” <button className="btn btn-ghost" style={{ minHeight: 32, paddingInline: 6 }} onClick={() => ouvir(it.audio!, vozItem)}><Icon name="volume" size={14} />Ouvir de novo</button></p>}
-      {it.tipo === 'falar' && fala && <p style={{ margin: 0, fontSize: 14 }}><strong>Você disse:</strong> <span lang="en">“{fala}”</span></p>}
+      {it.tipo === 'falar' && fala && <p style={{ margin: 0, fontSize: 14 }}><strong>Você disse:</strong> <span lang={langItem}>“{fala}”</span></p>}
       {c!.explicacao && it.tipo !== 'cartao' && <div><strong style={{ fontSize: 14 }}>Por quê:</strong><Markdown className="md-feedback" ingles={false}>{c!.explicacao}</Markdown></div>}
       {c!.feedbackIA && <FeedbackDissertativa f={c!.feedbackIA} />}
       {errou && !chefao && <p className="text-muted" style={{ margin: 0, fontSize: 13, display: 'flex', gap: 6, alignItems: 'center' }}><Icon name="rotate-ccw" size={14} />Essa questão volta no fim da fila{it.gerado ? ', com números novos' : ''}.</p>}
@@ -270,7 +274,7 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
         <button className="btn-principal" style={{ ['--cor' as string]: 'var(--ok-forte)' }} onClick={() => enviar({ lembrou: true })} disabled={enviando}><span className="tecla so-desktop" style={{ color: 'inherit', borderColor: 'currentColor' }}>2</span>LEMBREI</button>
       </div>
     ) : <button className="btn-principal" style={{ ['--cor' as string]: corItem }} onClick={() => setVirado(true)}>MOSTRAR SIGNIFICADO</button>
-  ) : (
+  ) : it.tipo === 'falar' ? null : (
     <button className="btn-principal" style={{ ['--cor' as string]: corItem }} onClick={verificar} disabled={!respostaAtual() || enviando}>{enviando ? 'Corrigindo…' : 'VERIFICAR'}</button>
   );
 
@@ -316,7 +320,8 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
             )}
             {it.imagem && <ImagemQuestao img={it.imagem} grande />}
             {(it.audio || it.audioUrl) && <Ouvir key={chave} texto={it.audio ?? ''} lang={vozItem} audioUrl={it.audioUrl} />}
-            {it.tipo === 'falar' && it.frase && <Falar key={chave} lang={vozItem} frase={it.frase} valor={fala} setValor={setFala} travado={mostrarFeedback} onPular={() => enviar({ pular: true })} />}
+            {it.tipo === 'falar' && it.frase && <Falar key={chave} lang={vozItem} frase={it.frase} aceitas={it.aceitas} dificuldade={it.dificuldade} travado={mostrarFeedback || enviando}
+              onEnviar={r => { setFala(r.valor); enviar(r); }} onSemNota={() => enviar({ pular: true })} naoPossoDisponivel={!naoPossoUsado} onUsarNaoPosso={() => setNaoPossoUsado(true)} />}
 
             {it.tipo === 'escolha' && (
               <div role="radiogroup" aria-label="Alternativas" className={it.alternativas!.every(a => a.length < 28) ? 'opcoes-2col' : ''} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -575,37 +580,3 @@ function Pares({ esquerda, direita, valor, setValor, travado, lang }: { esquerda
   );
 }
 
-/** Exercício de fala: ouve o modelo, fala no microfone e o sistema compara com a frase. */
-function Falar({ frase, lang, valor, setValor, travado, onPular }: { frase: string; lang: string; valor: string; setValor: (v: string) => void; travado: boolean; onPular: () => void }) {
-  const [ouvindo, setOuvindo] = useState(false), [erro, setErro] = useState('');
-  const parar = useRef<() => void>(() => {});
-  const gravar = async () => {
-    if (ouvindo) { parar.current(); return; }
-    setErro(''); setValor(''); setOuvindo(true);
-    const r = escutarIngles(setValor, lang);
-    parar.current = r.parar;
-    try { setValor(await r.promessa); } catch (e) { setErro((e as Error).message); }
-    setOuvindo(false);
-  };
-  return (
-    <div className="cartao" style={{ alignItems: 'center', textAlign: 'center', gap: 12, borderColor: 'var(--ing)' }}>
-      <strong lang="en" style={{ fontSize: 22, lineHeight: 1.3 }}>{frase}</strong>
-      <button className="btn btn-ghost" onClick={() => ouvir(frase, lang, 0.85)}><Icon name="volume" size={16} />Ouvir o modelo</button>
-      {temReconhecimento() ? (
-        <>
-          <button onClick={gravar} disabled={travado} aria-pressed={ouvindo} aria-label={ouvindo ? 'Parar' : 'Falar no microfone'}
-            style={{ width: 80, height: 80, borderRadius: '50%', border: 0, cursor: 'pointer', display: 'grid', placeItems: 'center', color: '#fff', background: ouvindo ? 'var(--erro)' : 'var(--ing)', animation: ouvindo ? 'pulse 1s infinite' : 'none' }}>
-            <Icon name={ouvindo ? 'square' : 'mic'} size={34} />
-          </button>
-          <span aria-live="polite" lang="en" style={{ minHeight: 24, fontSize: 16 }}>{valor ? `“${valor}”` : <span className="text-muted" lang="pt-BR">{ouvindo ? 'Ouvindo… fale a frase em inglês' : 'Toque no microfone e leia a frase em voz alta'}</span>}</span>
-        </>
-      ) : (
-        <>
-          <p className="text-muted" style={{ margin: 0, fontSize: 14 }}>Seu navegador não reconhece voz (funciona no Chrome e no Edge). Ouça o modelo, repita em voz alta e pule.</p>
-          <button className="btn btn-secondary" onClick={onPular} disabled={travado}>Dispensar este exercício</button>
-        </>
-      )}
-      {erro && <p role="alert" style={{ margin: 0, fontSize: 14, color: 'var(--warn)' }}>{erro}</p>}
-    </div>
-  );
-}
