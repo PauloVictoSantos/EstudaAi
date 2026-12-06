@@ -34,7 +34,7 @@ Ordem de produção: Linguagens (Inglês → Espanhol → Francês), Matemática
 | Inglês | ing-1-05 | Present simple (negative and questions) | 8 | 144 | ✅ completo |
 | Espanhol | esp-1-01 | Saludos y presentaciones | 8 | 144 | ✅ completo |
 | Espanhol | esp-1-02 | La familia y la descripción | 8 | 144 | ✅ completo |
-| Espanhol | esp-1-03 | La rutina y el tiempo | 0 | 0 | ⬜ vazio |
+| Espanhol | esp-1-03 | La rutina y el tiempo | 8 | 144 | ✅ completo |
 | Espanhol | esp-1-04 | Comida y compras | 0 | 0 | ⬜ vazio |
 | Espanhol | esp-1-05 | La ciudad y los viajes | 0 | 0 | ⬜ vazio |
 | Francês | fra-1-01 | Salutations et présentations | 0 | 0 | ⬜ vazio |
