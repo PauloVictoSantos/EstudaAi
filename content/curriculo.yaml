@@ -434,6 +434,17 @@ portugues:
           - Paroxítonas
           - Proparoxítonas
           - Tonicidade muda o sentido
+          - Classificação pelo número de sílabas
+          - Ditongos e tritongos na separação
+          - Hiatos na separação
+          - Dígrafos na separação
+          - Encontros consonantais na separação
+          - Dividir palavras no fim da linha
+          - Sílabas pretônicas e postônicas
+          - Monossílabos tônicos e átonos
+          - Pronúncias que geram dúvida
+          - A tônica nas palavras derivadas
+          - Revisão do módulo
       - id: por-1-03
         titulo: Acentuação gráfica
         descricao: Regras do Acordo Ortográfico de 1990.
