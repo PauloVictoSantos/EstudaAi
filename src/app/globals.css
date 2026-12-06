@@ -83,6 +83,14 @@ button { font: inherit; color: inherit; }
 @keyframes pulse { 0%,100% { opacity: .35 } 50% { opacity: 1 } }
 @keyframes flicker { 0%,100% { transform: scale(1) rotate(-2deg) } 50% { transform: scale(1.08) rotate(2deg) } }
 @keyframes shimmer { 0%,100% { opacity: .45 } 50% { opacity: .9 } }
+/* ofensiva: amarela pulsante = em risco hoje; laranja viva = garantida hoje */
+@keyframes chama-risco { 0%,100% { transform: scale(.94); opacity: .7 } 50% { transform: scale(1.08); opacity: 1 } }
+/* selo congelado: brilho diagonal a cada 4 s; erro = tremida curta */
+@keyframes selo-brilho { 0%, 80% { transform: translateX(-70px) } 100% { transform: translateX(70px) } }
+@keyframes tremer { 0%,100% { transform: translateX(0) } 20% { transform: translateX(-6px) } 40% { transform: translateX(6px) } 60% { transform: translateX(-4px) } 80% { transform: translateX(4px) } }
+.tremer { animation: tremer .35s ease-in-out; }
+/* opção "reduzir animações" das Configurações (além do prefers-reduced-motion do sistema) */
+[data-movimento="reduzido"] *, [data-movimento="reduzido"] *::before, [data-movimento="reduzido"] *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
 
 @media print {
   [data-noprint] { display: none !important; }

@@ -61,13 +61,15 @@ export const DESAFIOS_SEMANAIS: Missao[] = [
 export const missao = (id: string) => [...MISSOES_DIARIAS, ...DESAFIOS_SEMANAIS].find(m => m.id === id);
 
 // ---------- loja ----------
+import { PRECOS_LOJA as P } from './economyConfig';
+
 export interface ItemLoja { id: string; nome: string; tipo: 'protetor' | 'tema' | 'moldura'; preco: number; descricao: string; cor?: string; nivel?: number }
 export const LOJA: ItemLoja[] = [
-  { id: 'protetor', nome: 'Protetor de sequência', tipo: 'protetor', preco: 50, descricao: 'Usado sozinho se você faltar um dia. Guarde até 2.' },
-  { id: 'moldura_neon', nome: 'Moldura neon', tipo: 'moldura', preco: 100, descricao: 'Moldura de avatar.', cor: '#22d3ee' },
-  { id: 'moldura_floresta', nome: 'Moldura floresta', tipo: 'moldura', preco: 100, descricao: 'Moldura de avatar.', cor: '#16a34a' },
-  { id: 'tema_oceano', nome: 'Tema oceano', tipo: 'tema', preco: 150, descricao: 'Troca a cor de destaque do app.', cor: '#0369a1' },
-  { id: 'tema_por_do_sol', nome: 'Tema pôr do sol', tipo: 'tema', preco: 150, descricao: 'Troca a cor de destaque do app.', cor: '#c2410c' },
+  { id: 'protetor', nome: 'Protetor de sequência', tipo: 'protetor', preco: P.protetor, descricao: 'Usado sozinho se você faltar um dia. Guarde até 2.' },
+  { id: 'moldura_neon', nome: 'Moldura neon', tipo: 'moldura', preco: P.moldura_neon, descricao: 'Moldura de avatar.', cor: '#22d3ee' },
+  { id: 'moldura_floresta', nome: 'Moldura floresta', tipo: 'moldura', preco: P.moldura_floresta, descricao: 'Moldura de avatar.', cor: '#16a34a' },
+  { id: 'tema_oceano', nome: 'Tema oceano', tipo: 'tema', preco: P.tema_oceano, descricao: 'Troca a cor de destaque do app.', cor: '#0369a1' },
+  { id: 'tema_por_do_sol', nome: 'Tema pôr do sol', tipo: 'tema', preco: P.tema_por_do_sol, descricao: 'Troca a cor de destaque do app.', cor: '#c2410c' },
   // recompensas de nível (não estão à venda)
   { id: 'moldura_bronze', nome: 'Moldura bronze', tipo: 'moldura', preco: 0, descricao: 'Nível 5 · Aprendiz', cor: '#b45309', nivel: 5 },
   { id: 'moldura_prata', nome: 'Moldura prata', tipo: 'moldura', preco: 0, descricao: 'Nível 10 · Estudante', cor: '#94a3b8', nivel: 10 },

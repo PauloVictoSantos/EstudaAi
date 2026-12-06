@@ -4,7 +4,6 @@ import { eap, itemParams, type Ability } from './tri';
 import { isoDay, touchStreak, XP, type XpKind } from './game';
 import { concederXP, criarCtx, marcarDia, novidades } from './gamificacao/motor';
 import { nivelDe, XP as XP2 } from './gamificacao/regras';
-import { ajusteDe } from './gamificacao/economia';
 import { review, type Card } from './fsrs';
 
 export const emptyGame = (): GameState => ({ xp: 0, questions: 0, reviews: 0, essays: 0, s: { streak: 0, lastDay: null, freezes: 2, freezeMonth: null }, days: {} });
@@ -28,7 +27,7 @@ export async function awardXp(user: UserDoc, kind: XpKind, when = new Date(), fo
   const ganho = await concederXP(x, { quantia, motivo: { question: 'questao_enem', review: 'revisao_enem', essay: 'redacao' }[kind], fonteTipo: kind, fonteId }, nov);
   if (kind === 'essay') await marcarDia(x, { minutos: 30 }, nov);
   const st = await x.c.stats.findOne({ _id: user._id });
-  const L = nivelDe(st?.xpTotal ?? 0, st ? ajusteDe(st) : 0);
+  const L = nivelDe(st?.xpTotal ?? 0);
   return { gained: ganho, total: st?.xpTotal ?? 0, level: L.nivel, levelUp: nov.subiuNivel != null, novidades: nov };
 }
 

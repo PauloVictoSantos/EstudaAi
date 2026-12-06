@@ -40,6 +40,10 @@ export const salvarPacote = (p: PacoteOffline) => tx<void>('pacote', 'readwrite'
 export const listarExecucoes = () => tx<ExecucaoLocal[]>('execucoes', 'readonly', s => s.getAll());
 const salvarExecucao = (e: ExecucaoLocal) => tx<void>('execucoes', 'readwrite', s => s.put(e));
 const apagarExecucao = (id: string) => tx<void>('execucoes', 'readwrite', s => s.delete(id));
+/** Temporada nova: descarta sessões offline que começaram antes do reset (não reaplicam pontos antigos). */
+export async function descartarAntesDe(inicioMs: number) {
+  for (const e of await listarExecucoes()) if (e.iniciadaEm < inicioMs) await apagarExecucao(e.clienteId);
+}
 
 // ---------- baixar e sincronizar ----------
 // ---------- downloads (como na Netflix: limite, apagar ao concluir, baixar a próxima) ----------
@@ -209,7 +213,7 @@ export function sessaoLocal(p: PacoteOffline, alvo: { licaoId: string } | { voca
       sincronizar().catch(() => {});
       // lição: estimativa pela fórmula (sem saber quantas vezes já foi feita nem o nível); o servidor confirma ao sincronizar
       const pul = new Set(extra?.pulados ?? []);
-      const economia = licao ? resumoDaLicao(etapasDaSessao(run.itens.map((_, slot) => {
+      const economia = licao && concluida ? resumoDaLicao(etapasDaSessao(run.itens.map((_, slot) => {
         const e = estado.get(slot);
         return { erros: e?.erros ?? 0, ajudas: e?.dicas ?? 0, voltou: pul.has(slot) || e?.correto !== true || (e?.tentativas ?? 0) > 1 };
       }), STEPS_PER_LESSON), 0, 1) : null;

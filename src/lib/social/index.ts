@@ -7,7 +7,6 @@ import { criarCtx } from '@/lib/gamificacao/motor';
 import { tcols } from '@/lib/trilha/db';
 import { CONQUISTAS, LOJA } from '@/lib/gamificacao/catalogo';
 import * as R from '@/lib/gamificacao/regras';
-import { ajusteDe } from '@/lib/gamificacao/economia';
 
 export interface SeguindoDoc { _id: ObjectId; seguidorId: ObjectId; seguidoId: ObjectId; em: Date }
 /** Foto de perfil (_id = id do usuário), já reduzida no aparelho para 256×256. */
@@ -61,19 +60,19 @@ export async function resumoPublico(user: UserDoc) {
     c.atividade.find({ userId: user._id, dia: { $gte: R.somaDias(dia, -420) } }, { projection: { dia: 1, conta: 1, tipo: 1, metaCumprida: 1, xp: 1 } }).toArray(),
     c.itens.findOne({ userId: user._id, equipado: true, itemId: { $in: LOJA.filter(i => i.tipo === 'moldura').map(i => i.id) } }),
   ]);
-  const dias: Record<string, R.DiaResumo> = Object.fromEntries(docs.map(d => [d.dia, { conta: d.conta, tipo: d.tipo, metaCumprida: d.metaCumprida }]));
+  const daTemporada = docs.filter(d => !st?.temporadaDia || d.dia >= st.temporadaDia); // o reset zera a ofensiva
+  const dias: Record<string, R.DiaResumo> = Object.fromEntries(daTemporada.map(d => [d.dia, { conta: d.conta, tipo: d.tipo, metaCumprida: d.metaCumprida }]));
   for (const d of R.usarProtetores(R.diasFaltados(dias, dia, prefs.folga), st?.protetores ?? 0)) dias[d] = { conta: false, tipo: 'protegido' };
   const seq = st ? R.calcularSequencia(dias, dia, prefs.folga) : 0;
-  const daSemana = docs.filter(d => d.dia >= seg && d.dia <= R.somaDias(seg, 6));
-  const diasMeta = daSemana.filter(d => d.metaCumprida).length;
+  const daSemana = daTemporada.filter(d => d.dia >= seg && d.dia <= R.somaDias(seg, 6));
   const codigo = await codigoDe(user);
-  const nivel = R.nivelDe(st?.xpTotal ?? 0, st ? ajusteDe(st) : 0);
+  const nivel = R.nivelDe(st?.xpTotal ?? 0);
   return {
     codigo, nome: nomePublico(user), foto: fotoUrl(codigo, user),
     nivel: nivel.nivel, titulo: nivel.titulo, xpTotal: st?.xpTotal ?? 0, xpSemana: daSemana.reduce((s, d) => s + (d.xp ?? 0), 0),
     seq, seqMelhor: Math.max(st?.seqMelhor ?? 0, seq), corChama: R.corChama(seq),
     estudouHoje: !!dias[dia]?.conta,
-    liga: R.liga(diasMeta), diasMeta,
+    liga: R.nomeLiga(st?.divisao ?? 1), divisao: st?.divisao ?? 1,
     moldura: moldura ? LOJA.find(i => i.id === moldura.itemId)?.cor ?? null : null,
   };
 }

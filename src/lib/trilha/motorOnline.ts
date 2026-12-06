@@ -13,7 +13,7 @@ export interface CorrecaoLocalDados { sementes: number[]; exercicios: ExercicioD
 type Correcao = CorrecaoLocal & { feedbackIA?: Record<string, unknown>; novidades?: unknown; pendente?: boolean };
 
 /** Contexto da economia que o servidor manda ao abrir uma lição: para a prévia do fim de lição sair na hora. */
-export interface EconomiaSessao { vezesAntes: number; xpTotal: number; ajuste: number }
+export interface EconomiaSessao { vezesAntes: number; xpTotal: number; nivelInicio: number }
 export interface SessaoOnline { execucaoId: string; tipo: string; itens: ExercicioPublico[]; correcaoLocal?: CorrecaoLocalDados; economia?: EconomiaSessao | null }
 
 async function post<T>(url: string, body: unknown): Promise<T> {
@@ -98,14 +98,16 @@ export function criarMotorOnline(s: SessaoOnline, ev: { aoConfirmar: (slot: numb
         const p = placar.get(i.slot);
         return { erros: p?.erros ?? 0, ajudas: p?.ajudas ?? 0, voltou: pul.has(i.slot) || p?.primeira !== true };
       });
-      const antes = nivelPorXp(s.economia.xpTotal, s.economia.ajuste);
-      const economia = resumoDaLicao(etapasDaSessao(questoes, STEPS_PER_LESSON), s.economia.vezesAntes, antes.nivel);
+      const antes = nivelPorXp(s.economia.xpTotal);
       const avaliadas = [...placar.values()].filter(p => p.avaliada), acertos = avaliadas.filter(p => p.primeira).length, total = avaliadas.length;
       const precisao = total ? acertos / total : 0;
+      const concluida = precisao >= LIMIAR_LICAO || total === 0;
+      // XP e diamantes só para lição concluída (degrau do nível em que a lição começou)
+      const economia = concluida ? resumoDaLicao(etapasDaSessao(questoes, STEPS_PER_LESSON), s.economia.vezesAntes, s.economia.nivelInicio) : null;
       return {
-        tipo: 'licao', previa: true, acertos, total, precisao, minutos: Math.max(1, Math.round((Date.now() - inicio) / 6e4)), xp: economia.xp,
-        concluida: precisao >= LIMIAR_LICAO || total === 0, limiar: LIMIAR_LICAO, economia,
-        nivel: { antes, depois: nivelPorXp(s.economia.xpTotal + economia.xp, s.economia.ajuste) },
+        tipo: 'licao', previa: true, acertos, total, precisao, minutos: Math.max(1, Math.round((Date.now() - inicio) / 6e4)), xp: economia?.xp ?? 0,
+        concluida, limiar: LIMIAR_LICAO, economia,
+        nivel: { antes, depois: nivelPorXp(s.economia.xpTotal + (economia?.xp ?? 0)) },
       };
     },
     async concluir(extra) {

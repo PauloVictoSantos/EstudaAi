@@ -9,6 +9,7 @@ import type { InfoNivel, ResumoEconomia } from '@/lib/gamificacao/economia';
 import { STEPS_PER_LESSON } from '@/lib/trilha/coroas';
 import { Counter, spring } from '@/components/motion';
 import { Confete } from './Celebracoes';
+import { movimentoReduzido } from '@/components/Ofensiva';
 import type { Resultado } from './Player';
 
 export function Coroas({ n, size = 14 }: { n: number; size?: number }) {
@@ -21,35 +22,58 @@ export function Coroas({ n, size = 14 }: { n: number; size?: number }) {
 
 type Economia = ResumoEconomia & { xpGanho?: number; limiteDiario?: boolean };
 
-/** Detalhamento do XP da lição (etapas × base, descontos e bônus) e os cristais (diamantes) ganhos. */
-function CartaoEconomia({ e, estimado }: { e: Economia; estimado: boolean }) {
-  const linhas: [string, number, string?][] = [
-    [`XP base (${STEPS_PER_LESSON} etapas)`, e.base],
-    ['Desconto por erros', e.descErros],
-    ['Desconto por ajuda (dicas)', e.descAjuda],
-    ['Bônus de perfeição', e.bonusPerfeicao],
-    ['Questões que voltaram à fila', e.descRetry],
+/** Detalhamento do XP da lição (degrau do nível, descontos) e os diamantes (cristais) ganhos. */
+function CartaoEconomia({ e, estimado, modulo }: { e: Economia; estimado: boolean; modulo?: { titulo: string; diamantes: number } | null }) {
+  const linhas: [string, number][] = [
+    [`XP da lição (nível ${e.nivelInicio})`, e.base],
+    [`Desconto por erros (${e.erros})`, e.descErros],
+    [`Desconto por ajuda (${e.ajudas} ${e.ajudas === 1 ? 'dica' : 'dicas'})`, e.descAjuda],
     [e.vezesAntes > 0 ? `Lição refeita (${e.vezesAntes + 1}ª vez)` : 'Lição refeita', e.descRepeticao],
   ];
   const sinal = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring, delay: 0.2 }} className="cartao" style={{ width: '100%', maxWidth: 480, gap: 6, textAlign: 'left' }}>
       <strong style={{ fontSize: 14 }}>Como você ganhou XP{estimado ? ' (estimativa offline)' : ''}</strong>
-      {linhas.filter(([, v], i) => i === 0 || v !== 0).map(([k, v]) => (
+      {linhas.filter(([, v], i) => i === 0 || v !== 0).map(([k, v], i) => (
         <div key={k} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 14 }}>
           <span className="text-muted">{k}</span>
-          <span className="tnum" style={{ fontWeight: 700, color: v < 0 ? 'var(--erro)' : v > 0 && k !== linhas[0][0] ? 'var(--ok-forte)' : undefined }}>{k === linhas[0][0] ? v : sinal(v)}</span>
+          <span className="tnum" style={{ fontWeight: 700, color: i > 0 && v < 0 ? 'var(--erro)' : undefined }}>{i === 0 ? v : sinal(v)}</span>
         </div>
       ))}
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 13 }} className="text-muted">
+        <span>Por etapa</span><span className="tnum">{e.etapas.map(x => x.xp).join(' + ')}</span>
+      </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 15, borderTop: '1px solid var(--line)', paddingTop: 6 }}>
         <strong>Total de XP</strong><strong className="tnum" style={{ color: 'var(--xp-texto)' }}>+{e.limiteDiario && e.xpGanho != null ? e.xpGanho : e.xp}</strong>
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 15 }}>
-        <strong>Cristais</strong><strong className="tnum" style={{ display: 'flex', gap: 4, alignItems: 'center', color: 'var(--cristal)' }}><Icon name="gem" size={16} />+{e.diamantes}</strong>
+        <strong>Cristais{e.vezesAntes > 0 ? ' (lição refeita)' : ''}</strong><strong className="tnum" style={{ display: 'flex', gap: 4, alignItems: 'center', color: 'var(--cristal)' }}><Icon name="gem" size={16} />+{e.diamantes}</strong>
       </div>
+      {modulo && (
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 15 }}>
+          <strong>Módulo concluído!</strong><strong className="tnum" style={{ display: 'flex', gap: 4, alignItems: 'center', color: 'var(--cristal)' }}><Icon name="gem" size={16} />+{modulo.diamantes}</strong>
+        </div>
+      )}
       {e.limiteDiario && <span className="text-muted" style={{ fontSize: 12 }}>Você passou de 3× a meta de hoje: o XP vale metade até amanhã.</span>}
       {e.dica && <span style={{ fontSize: 13, display: 'flex', gap: 6, alignItems: 'center' }}><Icon name="lightbulb" size={14} style={{ color: 'var(--xp)' }} />{e.dica}</span>}
     </motion.div>
+  );
+}
+
+/** Fim de lição: cristais voando para a barra de status (só o número final com movimento reduzido). */
+function CristaisVoando({ n }: { n: number }) {
+  const [mostrar, setMostrar] = useState(false);
+  useEffect(() => { setMostrar(!movimentoReduzido()); }, []);
+  if (!mostrar || n <= 0) return null;
+  return (
+    <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'visible' }}>
+      {Array.from({ length: Math.min(8, Math.max(3, n)) }, (_, i) => (
+        <motion.span key={i} initial={{ x: 0, y: 40, opacity: 0, scale: 0.6 }} animate={{ x: [0, (i - 3.5) * 22, 120], y: [40, -30, -260], opacity: [0, 1, 0], scale: [0.6, 1.1, 0.5] }}
+          transition={{ duration: 1.2, delay: 0.5 + i * 0.07, ease: 'easeInOut' }} style={{ position: 'absolute', left: '50%', top: 40, color: 'var(--cristal)' }}>
+          <Icon name="gem" size={18} />
+        </motion.span>
+      ))}
+    </div>
   );
 }
 
@@ -58,7 +82,7 @@ function BarraNivel({ antes, depois }: { antes: InfoNivel; depois: InfoNivel }) 
   const subiu = depois.nivel > antes.nivel;
   const [fase, setFase] = useState<{ nivel: number; pct: number; festa: boolean }>({ nivel: antes.nivel, pct: antes.pct, festa: false });
   useEffect(() => {
-    const reduzido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduzido = movimentoReduzido();
     if (reduzido || !subiu) { const t = setTimeout(() => setFase({ nivel: depois.nivel, pct: depois.pct, festa: subiu }), reduzido ? 0 : 300); return () => clearTimeout(t); }
     const ts = [
       setTimeout(() => setFase({ nivel: antes.nivel, pct: 1, festa: false }), 300),
@@ -116,7 +140,8 @@ export function Resumo({ r, cor, titulo, acoes }: { r: Resultado; cor: string; t
           </div>
         ))}
       </div>
-      {economia && <CartaoEconomia e={economia} estimado={!!r.estimado} />}
+      {economia && <CristaisVoando n={economia.diamantes + ((r.modulo as { diamantes?: number } | undefined)?.diamantes ?? 0)} />}
+      {economia && <CartaoEconomia e={economia} estimado={!!r.estimado} modulo={r.modulo as { titulo: string; diamantes: number } | undefined} />}
       {nivel && <BarraNivel antes={nivel.antes} depois={nivel.depois} />}
       {typeof r.erroSalvar === 'string' && <p role="alert" style={{ margin: 0, color: 'var(--erro)', fontSize: 13 }}>Não consegui salvar o resultado agora ({r.erroSalvar}). As respostas já foram salvas; tente abrir a trilha de novo.</p>}
       {Object.keys(coroas).length > 0 && (

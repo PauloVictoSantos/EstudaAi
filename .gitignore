@@ -6,3 +6,5 @@ next-env.d.ts
 # Os PDFs nunca vão para o repositório nem para o banco: só o texto extraído.
 provas/**/*.pdf
 .mongo-data
+# cópias feitas pelo reset de temporada (dados de alunos: nunca no repositório)
+backups/

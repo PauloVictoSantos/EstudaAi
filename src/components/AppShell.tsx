@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Icon } from './Icon';
 import { spring } from './motion';
+import { ChamaOfensiva, type EstadoChama } from './Ofensiva';
 
 const ABAS = [
   { href: '/hoje', label: 'Hoje', icon: 'house' },
@@ -68,7 +69,10 @@ export function Brand({ compacto = false }: { compacto?: boolean }) {
 }
 
 // ---------- estado da barra (sequência, cristais, nível) ----------
-export interface Status { seq: number; cristais: number; protetores: number; corChama: string; nivel: number; titulo: string; pct: number; xpHoje: number; meta: number; tema: string | null; moldura: string | null; fonte: number; som: boolean; email: string }
+export interface Status {
+  seq: number; cristais: number; protetores: number; corChama: string; nivel: number; titulo: string; pct: number; xpHoje: number; meta: number; tema: string | null; moldura: string | null;
+  fonte: number; som: boolean; reduzirAnimacoes: boolean; email: string; chama: EstadoChama; marco: number; temporada: string; temporadaInicioEm: number | null;
+}
 let cache: Status | null = null;
 const ouvintes = new Set<(s: Status) => void>();
 /** Pede à barra de status para recarregar (depois de ganhar XP, comprar etc.). */
@@ -80,18 +84,37 @@ export async function atualizarStatus() {
     const d = document.documentElement;
     if (cache!.tema) d.style.setProperty('--color-accent', cache!.tema); else d.style.removeProperty('--color-accent');
     d.style.setProperty('--escala', String(cache!.fonte / 100));
+    if (cache!.reduzirAnimacoes) d.dataset.movimento = 'reduzido'; else delete d.dataset.movimento;
+    novaTemporada(cache!);
     try { localStorage.setItem('estudaai.som', cache!.som ? '1' : '0'); localStorage.setItem('estudaai.fonte', String(cache!.fonte)); cache!.tema ? localStorage.setItem('estudaai.tema', cache!.tema) : localStorage.removeItem('estudaai.tema'); } catch { /* modo privado */ }
     ouvintes.forEach(f => f(cache!));
   } catch { /* offline */ }
 }
+/**
+ * Temporada nova (reset da pontuação): o aparelho descarta o que guardou de antes do reset — sessões offline
+ * ainda não enviadas que começaram antes do início da temporada e os registros locais da ofensiva/congelamento.
+ * O servidor também recusa pontos com data anterior (motor.ts: antesDaTemporada).
+ */
+function novaTemporada(s: Status) {
+  try {
+    const salva = localStorage.getItem('estudaai.temporada');
+    if (salva === s.temporada) return;
+    localStorage.setItem('estudaai.temporada', s.temporada);
+    if (salva === null) return; // primeiro acesso neste aparelho
+    ['estudaai.congelamento.uso', 'estudaai.congelamento.dias'].forEach(k => localStorage.removeItem(k));
+    if (s.temporadaInicioEm) import('@/lib/offline-trilha').then(m => m.descartarAntesDe(s.temporadaInicioEm!)).catch(() => {});
+  } catch { /* modo privado */ }
+}
+
 export function useStatus() {
   const [s, setS] = useState<Status | null>(cache);
   useEffect(() => { ouvintes.add(setS); if (!cache) atualizarStatus(); return () => { ouvintes.delete(setS); }; }, []);
   return s;
 }
 
-export function Chama({ seq, cor, size = 20 }: { seq: number; cor: string; size?: number }) {
-  return <Icon name="flame" size={size} fill={seq ? cor : 'none'} style={{ color: seq ? cor : 'var(--color-muted)', animation: seq ? 'flicker 1.6s ease-in-out infinite' : 'none' }} />;
+/** Chama da ofensiva (Ofensiva.tsx): com `estado`, apagada / amarela pulsante (em risco) / laranja viva (garantida). */
+export function Chama({ seq, cor, size = 20, estado, marco }: { seq: number; cor?: string; size?: number; estado?: EstadoChama; marco?: number }) {
+  return <ChamaOfensiva seq={seq} cor={cor} size={size} estado={estado} marco={marco} />;
 }
 
 export function BarraStatus() {
@@ -99,7 +122,7 @@ export function BarraStatus() {
   if (!s) return <div style={{ flex: 1 }} />;
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontWeight: 800, fontSize: 15 }} className="tnum">
-      <Link href="/progresso" title={`Sequência de ${s.seq} dias`} style={{ display: 'flex', gap: 4, alignItems: 'center', color: 'inherit', textDecoration: 'none', minHeight: 44 }}><Chama seq={s.seq} cor={s.corChama} /><span>{s.seq}</span><span className="sr-only"> dias seguidos</span></Link>
+      <Link href="/progresso" title={`Ofensiva de ${s.seq} dias`} style={{ display: 'flex', gap: 4, alignItems: 'center', color: 'inherit', textDecoration: 'none', minHeight: 44 }}><Chama seq={s.seq} estado={s.chama} marco={s.marco} /><span>{s.seq}</span><span className="sr-only"> dias de ofensiva{s.chama === 'em_risco' ? ', em risco hoje' : s.chama === 'garantida' ? ', garantida hoje' : ''}</span></Link>
       <Link href="/perfil?aba=loja" title={`${s.cristais} cristais`} style={{ display: 'flex', gap: 4, alignItems: 'center', color: 'inherit', textDecoration: 'none', minHeight: 44 }}><Icon name="gem" size={18} style={{ color: 'var(--cristal)' }} /><span>{s.cristais}</span><span className="sr-only"> cristais</span></Link>
       <Link href="/perfil" title={`Nível ${s.nivel} · ${s.titulo}`} style={{ display: 'flex', gap: 6, alignItems: 'center', color: 'inherit', textDecoration: 'none', minHeight: 44 }}>
         <span>Nv {s.nivel}</span>

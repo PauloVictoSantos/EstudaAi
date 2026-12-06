@@ -1,24 +1,21 @@
-// Economia do app: TODAS as constantes de XP, níveis e diamantes (cristais) ficam aqui.
+// Economia do app: TODAS as constantes de XP, níveis, diamantes (cristais), loja, ofensiva, ligas e temporada ficam aqui.
 // As fórmulas estão em ./economia.ts (funções puras, testadas em economia.test.ts).
 // "Diamantes" = os cristais do app (ícone de gema na barra de status).
 
-// ---------- 1. XP por etapa da lição ----------
-/** XP de uma etapa perfeita antes do bônus (cada lição tem STEPS_PER_LESSON = 3 etapas). */
-export const XP_BASE = 20;
-/** Cada erro na etapa multiplica o ganho por este fator (−15% composto). */
+// ---------- 1. XP por lição (Estratégia de Pontuação e Gamificação, seção 2) ----------
+/**
+ * XP de uma lição perfeita conforme o nível em que ela COMEÇOU: [a partir do nível, XP].
+ * É também o teto: não há bônus de perfeição.
+ */
+export const XP_DEGRAUS: readonly (readonly [number, number])[] = [[15, 5], [10, 10], [5, 12], [1, 15]];
+/** Cada erro na lição multiplica o ganho por este fator (−15% composto). */
 export const FATOR_ERRO = 0.85;
-/** Cada ajuda (dica) na etapa multiplica o ganho por este fator (−25% composto, pesa mais que o erro). */
+/** Cada ajuda (dica) multiplica o ganho por este fator (−25% composto, pesa mais que o erro). */
 export const FATOR_AJUDA = 0.75;
-/** O desempenho nunca derruba o ganho abaixo desta fração do base. */
-export const PISO_DESEMPENHO = 0.2;
-/** Etapa sem erros e sem ajuda. */
-export const BONUS_PERFEICAO = 1.2;
-/** Questão que voltou à fila (errou ou pulou) rende esta fração. */
-export const FATOR_RETRY = 0.5;
-/** Anti-farm: cada conclusão anterior da mesma lição multiplica o ganho por este fator… */
+/** Ninguém sai de uma lição concluída com menos que isto. */
+export const XP_MINIMO_LICAO = 1;
+/** Anti-farm: cada conclusão anterior da mesma lição (na temporada) multiplica XP e diamantes por este fator. */
 export const FATOR_REPETICAO_LICAO = 0.5;
-/** …sem ficar abaixo deste piso. */
-export const PISO_REPETICAO_LICAO = 0.1;
 
 // ---------- 2. Curva de níveis ----------
 // xpToNext(L) = round((NIVEL_BASE + NIVEL_COEF × L^NIVEL_EXPOENTE) × LEVEL_CURVE_SCALE)
@@ -26,27 +23,46 @@ export const NIVEL_BASE = 100;
 export const NIVEL_COEF = 15;
 export const NIVEL_EXPOENTE = 1.3;
 /**
- * Calibrado para o nível 100 sair em ~9 meses de uso diário (~200 XP/dia: 3 lições + revisão),
- * ou ~12 meses na meta "normal" (150 XP/dia). Cálculo no README (seção Economia).
+ * Curva mantida exatamente como estava antes do ajuste de XP (decisão da seção 3). Qualquer mudança aqui
+ * precisa passar pela simulação de economia.test.ts ("simulação da curva").
  */
 export const LEVEL_CURVE_SCALE = 0.2;
 export const NIVEL_INICIAL = 1;
 
-// ---------- 3. Diamantes ----------
-/** Diamantes de uma etapa perfeita: D_BASE + D_EXTRA × min(L, cap)/cap (3 → 5 até o nível 100). */
-export const DIAMANTE_BASE = 3;
-export const DIAMANTE_EXTRA = 2;
-/** A partir daqui os diamantes caem (soft cap). */
-export const DIAMOND_SOFT_CAP_LEVEL = 100;
-/** Queda depois do cap: f_dif(L) = 1 / (1 + DIAMANTE_QUEDA × (L − cap)). */
-export const DIAMANTE_QUEDA = 0.05;
-/** Etapa perfeita rende pelo menos isto. */
-export const DIAMANTE_MIN_PERFEITA = 1;
-/** Bônus ao subir para o nível L: max(SUBIDA_MIN, round(SUBIDA_BASE × SUBIDA_DECAIMENTO^L)) × f_dif(L). */
-export const SUBIDA_BASE = 100;
-export const SUBIDA_DECAIMENTO = 0.97;
-export const SUBIDA_MIN = 5;
-export const SUBIDA_MIN_POS_CAP = 1;
+// ---------- 3. Diamantes (seção 4) ----------
+/** Lição concluída pela primeira vez na temporada. Erros e ajuda NÃO reduzem diamantes. */
+export const DIAMANTES_LICAO_NOVA = 5;
+/** Repetição: max(DIAMANTES_MINIMO_REPETICAO, round(DIAMANTES_LICAO_NOVA × FATOR_REPETICAO_LICAO^r)). */
+export const DIAMANTES_MINIMO_REPETICAO = 1;
+/** Módulo inteiro concluído: uma única vez por módulo e temporada (flag moduleBonusPaid). */
+export const DIAMANTES_MODULO = 100;
+/** Subir de nível não dá diamantes (só os itens de nível): a fonte principal são lições e módulos. */
+export const DIAMANTES_SUBIDA_NIVEL = 0;
+
+// ---------- 3b. Loja (preços em diamantes) ----------
+export const PRECOS_LOJA = {
+  protetor: 50,
+  moldura_neon: 300, moldura_floresta: 300,
+  tema_oceano: 500, tema_por_do_sol: 500,
+} as const;
+
+// ---------- 3c. Ofensiva (seção 5) ----------
+/** Marcos da ofensiva: chama maior e comemoração. */
+export const MARCOS_OFENSIVA = [3, 7, 30, 100, 365] as const;
+
+// ---------- 3d. Ligas (seção 6) ----------
+export const LIGAS = ['Bronze', 'Prata', 'Ouro', 'Safira', 'Rubi', 'Esmeralda', 'Ametista', 'Pérola', 'Obsidiana', 'Diamante'] as const;
+/** Tamanho máximo do grupo semanal (alunos de níveis parecidos, mesma divisão). */
+export const LIGA_TAMANHO_GRUPO = 30;
+/** Num grupo cheio: os 7 primeiros sobem e os 5 últimos descem (proporcional em grupos menores). */
+export const LIGA_SOBEM = 7;
+export const LIGA_DESCEM = 5;
+/** Faixas de nível usadas para formar grupos parecidos (as mesmas dos degraus de XP). */
+export const LIGA_FAIXAS = [1, 5, 10, 15] as const;
+
+// ---------- 3e. Temporada (seção 9) ----------
+/** Id da temporada atual. Trocar o valor NÃO zera nada sozinho: rode scripts/reset-temporada.ts. */
+export const TEMPORADA_ATUAL = '2026-T1';
 
 // ---------- outras fontes (já existiam; só vieram para cá) ----------
 /** XP fixo de atividades fora das lições da trilha (revisão, cartões, chefão, redação, ENEM…). */
@@ -71,6 +87,6 @@ export const LIMITE_DIARIO_FATOR = 0.5;
 export const CRISTAIS_META_DIARIA = 5;
 export const CRISTAIS_CHEFAO_PERFEITO = 30;
 /** Diamantes por marco de sequência: [a partir de N dias, diamantes] (do maior para o menor). */
-export const CRISTAIS_MARCOS: readonly (readonly [number, number])[] = [[365, 100], [100, 50], [30, 30], [0, 10]];
-export const PRECO_PROTETOR = 50;
+export const CRISTAIS_MARCOS: readonly (readonly [number, number])[] = [[365, 100], [100, 50], [30, 30], [7, 15], [0, 5]];
+export const PRECO_PROTETOR = PRECOS_LOJA.protetor;
 export const MAX_PROTETORES = 2;

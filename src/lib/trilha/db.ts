@@ -38,7 +38,9 @@ export interface PalavraDoc { _id: string; word: string; pos: string; meaningPt:
 export interface ProgressoLicaoDoc { userId: ObjectId; licaoId: string; moduloId: string; materia: Materia; status: 'em_andamento' | 'concluida'; precisao: number | null; melhor: number | null; iniciadaEm: Date; concluidaEm: Date | null; diaConclusao: string | null;
   /** Nível interno (0–5, não exibido) e etapas (0–3) da lição; docs antigos não têm ou estão na escala de 5:
    *  ver coroasDe/etapasDe/migrarEtapas em coroas.ts. etapasEscala = 3 marca o valor já na escala nova. */
-  coroas?: number; etapas?: number; etapasEscala?: number }
+  coroas?: number; etapas?: number; etapasEscala?: number;
+  /** Anti-farm: quantas vezes a lição foi concluída na temporada `t` (o reset começa a contagem de novo). */
+  rep?: { t: string; n: number } }
 export type ItemExecucao =
   | { k: 'ex'; exercicioId: string; seedBase: number }
   | { k: 'palavra'; palavraId: string; nova: boolean };
@@ -47,6 +49,8 @@ export interface ExecucaoDoc {
   /** id gerado no aparelho quando a sessão foi feita offline (evita importar duas vezes) */
   clienteId?: string;
   itens: ItemExecucao[]; dia: string; iniciadaEm: Date; terminadaEm: Date | null; combo: number; maiorCombo: number; diaRuim?: boolean;
+  /** Nível do aluno quando a lição começou: define o degrau de XP (15/12/10/5). */
+  nivelInicio?: number;
   resultado?: Record<string, unknown>;
 }
 export interface SubmissaoDoc {
@@ -73,10 +77,19 @@ export interface AtividadeDoc {
 export interface StatsDoc {
   _id: ObjectId; xpTotal: number; nivel: number; seq: number; seqMelhor: number; seqAntesQuebra: number | null; ultimaRecuperacao: string | null;
   cristais: number; protetores: number; ultimoDiaAtivo: string | null; marcos: number[]; migradoLegado?: boolean; diaRuimEm?: string | null; atualizadoEm: Date;
-  /** Versão da economia (2 = curva de níveis nova) e XP extra só para a curva, para o nível não descer (economia.ts). */
+  /** Versão da economia (3 = Estratégia de Pontuação; o nível vem só do XP) e o antigo XP de ajuste (sempre 0 agora). */
   economia?: number; xpAjusteNivel?: number;
+  /** Temporada (seasonId) e quando ela começou para este perfil: eventos com data anterior não pontuam (dados offline antigos). */
+  temporada?: string; temporadaInicioEm?: Date | null; temporadaDia?: string | null;
+  /** Divisão da liga semanal (1 = Bronze … 10 = Diamante) e módulos que já pagaram o bônus de 100 diamantes (moduleBonusPaid). */
+  divisao?: number; modulosBonusPagos?: string[];
   contadores: Record<string, number>;
 }
+/** Participação semanal na liga: grupo de até 30 alunos da mesma divisão e faixa de nível. `resultado` é gravado depois que a semana acaba. */
+export interface LigaMembroDoc { userId: ObjectId; semana: string; divisao: number; faixa: number; grupo: string; xp: number; entrouEm: Date; resultado: 'sobe' | 'fica' | 'desce' | 'reset' | null }
+export interface LigaGrupoDoc { _id: string; semana: string; divisao: number; faixa: number; n: number; criadoEm: Date }
+/** Registro de auditoria das operações de administração (reset de temporada). */
+export interface AuditoriaDoc { acao: string; temporada: string; por: string; em: Date; dryRun: boolean; resumo: Record<string, unknown> }
 export interface ConquistaUsuarioDoc { userId: ObjectId; conquistaId: string; em: Date }
 export interface MissaoUsuarioDoc { userId: ObjectId; missaoId: string; periodo: string; progresso: number; alvo: number; concluidaEm: Date | null }
 export interface ItemUsuarioDoc { userId: ObjectId; itemId: string; em: Date; equipado: boolean }
@@ -116,6 +129,9 @@ export async function tcols() {
     missoes: d.collection<MissaoUsuarioDoc>('user_missoes'),
     itens: d.collection<ItemUsuarioDoc>('user_itens'),
     chefoes: d.collection<ChefaoTentativaDoc>('chefao_tentativas'),
+    ligaMembros: d.collection<LigaMembroDoc>('liga_membros'),
+    ligaGrupos: d.collection<LigaGrupoDoc>('liga_grupos'),
+    auditoria: d.collection<AuditoriaDoc>('auditoria_admin'),
     duvidas: d.collection<DuvidaDoc>('duvidas'),
     relatos: d.collection<RelatoDoc>('relatos_conteudo'),
     conversas: d.collection<ConversaDoc>('conversas_ingles'),
@@ -156,6 +172,9 @@ async function indices(d: Db) {
     c('relatos_conteudo').createIndex({ resolvido: 1, criadoEm: -1 }),
     c('conversas_ingles').createIndex({ userId: 1, iniciadaEm: -1 }),
     c('ai_chamadas').createIndex({ userId: 1, dia: 1 }),
+    c('liga_membros').createIndex({ userId: 1, semana: 1 }, { unique: true }),
+    c('liga_membros').createIndex({ grupo: 1, xp: -1 }),
+    c('liga_grupos').createIndex({ semana: 1, divisao: 1, faixa: 1, n: 1 }),
   ]);
 }
 

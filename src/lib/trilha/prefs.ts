@@ -14,6 +14,8 @@ export const PrefsSchema = z.object({
   favorita: z.enum(MATERIA_IDS as [Materia, ...Materia[]]).default('mat'),
   lembrete: z.string().regex(/^\d{2}:\d{2}$/).default('07:30'),
   som: z.boolean().default(true),
+  /** Reduzir animações (além do prefers-reduced-motion do sistema): mostra só o estado final. */
+  reduzirAnimacoes: z.boolean().default(false),
   fonte: z.number().int().refine(v => [100, 115, 130].includes(v)).default(100),
   livre: z.boolean().default(false),
   /** Maratona: várias lições da mesma matéria no mesmo dia, sem o teto semanal nem o corte pelo tempo do dia. */

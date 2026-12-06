@@ -9,8 +9,9 @@ import type { Materia } from '@/lib/trilha/materias';
 import { hashSeed, rng } from '@/lib/geradores/util';
 import * as R from './regras';
 import * as E from './economyConfig';
-import { ajusteDe, bonusSubida, migrarProgresso, nivelDoProgresso, VERSAO_ECONOMIA } from './economia';
-import { CONQUISTAS, DESAFIOS_SEMANAIS, LOJA, MISSOES_DIARIAS, missao, type Contador, type Gatilho } from './catalogo';
+import { migrarProgresso, nivelDoProgresso, VERSAO_ECONOMIA } from './economia';
+import { registrarXpLiga, resumoLiga } from './ligas';
+import { CONQUISTAS, DESAFIOS_SEMANAIS, LOJA, MISSOES_DIARIAS, missao, type Contador, type Gatilho, type ItemLoja } from './catalogo';
 
 export interface Ctx { user: UserDoc; prefs: Prefs; dia: string; agora: Date; c: TCols }
 export async function criarCtx(user: UserDoc, agora = new Date()): Promise<Ctx> {
@@ -21,10 +22,14 @@ export async function criarCtx(user: UserDoc, agora = new Date()): Promise<Ctx> 
 /** O que mudou nesta requisição, para a interface mostrar (XP flutuante, conquista, subida de nível). */
 export interface Novidades {
   xp: number; cristais: number; subiuNivel: number | null; marco: number | null; recuperada: boolean;
+  /** Mudou de divisão na virada da semana (tela curta, pulável). */
+  liga: { de: number; para: number; nome: string; subiu: boolean } | null;
+  /** Concluiu o módulo inteiro: +100 diamantes uma única vez. */
+  modulo: { id: string; titulo: string; diamantes: number } | null;
   conquistas: { id: string; nome: string; icone: string; cristais: number }[];
   missoes: { id: string; titulo: string; xp: number; cristais: number }[];
 }
-export const novidades = (): Novidades => ({ xp: 0, cristais: 0, subiuNivel: null, marco: null, recuperada: false, conquistas: [], missoes: [] });
+export const novidades = (): Novidades => ({ xp: 0, cristais: 0, subiuNivel: null, marco: null, recuperada: false, liga: null, modulo: null, conquistas: [], missoes: [] });
 
 // ---------- stats ----------
 export async function garantirStats(x: Ctx): Promise<StatsDoc> {
@@ -36,6 +41,7 @@ export async function garantirStats(x: Ctx): Promise<StatsDoc> {
     _id: user._id, xpTotal: 0, nivel: 1, seq: 0, seqMelhor: 0, seqAntesQuebra: null, ultimaRecuperacao: null,
     cristais: 0, protetores: 0, ultimoDiaAtivo: null, marcos: [], migradoLegado: true, atualizadoEm: x.agora, contadores: {},
     economia: VERSAO_ECONOMIA, xpAjusteNivel: 0,
+    temporada: E.TEMPORADA_ATUAL, temporadaInicioEm: null, temporadaDia: null, divisao: 1, modulosBonusPagos: [],
   };
   try { await c.stats.insertOne(base); } catch (e) { if (!duplicado(e)) throw e; return (await c.stats.findOne({ _id: user._id }))!; }
   // Migra o XP e os dias do sistema anterior (modo ENEM) para o livro-razão.
@@ -51,19 +57,18 @@ export async function garantirStats(x: Ctx): Promise<StatsDoc> {
 }
 
 /**
- * Passa o progresso para a economia nova, uma vez por aluno: XP e diamantes não mudam e o nível nunca desce
- * (economia.ts: migrarProgresso). Níveis ganhos só pela troca de curva liberam os itens de nível, mas não pagam
- * o bônus de diamantes de subida (ele é para quem sobe estudando).
+ * Passa o progresso para a economia v3 uma vez por aluno: o nível passa a ser só o da curva para o XP guardado
+ * (nenhuma migração eleva nível sem XP: economia.ts, migrarProgresso). XP e diamantes não mudam aqui.
  */
 async function migrarEconomia(x: Ctx, st: StatsDoc): Promise<StatsDoc> {
   const m = migrarProgresso(st);
   const r = await x.c.stats.findOneAndUpdate({ _id: st._id, economia: { $ne: VERSAO_ECONOMIA } },
-    { $set: { economia: VERSAO_ECONOMIA, xpAjusteNivel: m.xpAjusteNivel, nivel: m.nivel }, $max: { 'contadores.nivel': m.nivel } }, { returnDocument: 'after' });
-  if (!r) return (await x.c.stats.findOne({ _id: st._id }))!; // outra requisição migrou junto
-  for (let n = st.nivel + 1; n <= m.nivel; n++) await x.c.cristais.updateOne({ userId: st._id, motivo: 'nivel', fonteId: `nivel-${n}` }, { $setOnInsert: { quantia: 0, criadoEm: x.agora } }, { upsert: true }).catch(e => { if (!duplicado(e)) throw e; });
-  for (const it of LOJA.filter(i => i.nivel && i.nivel <= m.nivel)) await x.c.itens.updateOne({ userId: st._id, itemId: it.id }, { $setOnInsert: { em: x.agora, equipado: false } }, { upsert: true });
-  return r;
+    { $set: { economia: VERSAO_ECONOMIA, xpAjusteNivel: 0, nivel: m.nivel, 'contadores.nivel': m.nivel } }, { returnDocument: 'after' });
+  return r ?? (await x.c.stats.findOne({ _id: st._id }))!; // outra requisição migrou junto
 }
+
+/** Evento com data anterior ao início da temporada do aluno (ex.: sessão offline antiga sincronizada depois do reset). */
+export const antesDaTemporada = (st: Pick<StatsDoc, 'temporadaInicioEm'> | null | undefined, quando: Date) => !!st?.temporadaInicioEm && quando < st.temporadaInicioEm;
 
 const atividadeVazia = (): Omit<AtividadeDoc, 'userId' | 'dia'> => ({
   xp: 0, minutos: 0, licoes: 0, licoesPorMateria: {}, revisaoZerada: false, metaCumprida: false, conta: false, tipo: 'normal', primeiraAtividade: null, horaLocal: null,
@@ -80,6 +85,7 @@ export async function incrementar(x: Ctx, contador: Contador, n = 1, modo: 'inc'
 // ---------- cristais ----------
 export async function concederCristais(x: Ctx, quantia: number, motivo: string, fonteId: string, nov?: Novidades) {
   if (!quantia) return false;
+  if (quantia > 0 && antesDaTemporada(await x.c.stats.findOne({ _id: x.user._id }, { projection: { temporadaInicioEm: 1 } }), x.agora)) return false;
   try { await x.c.cristais.insertOne({ userId: x.user._id, quantia, motivo, fonteId, criadoEm: x.agora }); } catch (e) { if (duplicado(e)) return false; throw e; }
   await x.c.stats.updateOne({ _id: x.user._id }, { $inc: { cristais: quantia } });
   if (nov && quantia > 0) nov.cristais += quantia;
@@ -92,7 +98,7 @@ export interface EventoXP { quantia: number; motivo: string; fonteTipo: string; 
 /** Concede XP uma única vez por (motivo, fonteTipo, fonteId). Devolve o XP efetivo (0 se já contabilizado). */
 export async function concederXP(x: Ctx, e: EventoXP, nov: Novidades): Promise<number> {
   const { c, user, dia, prefs } = x;
-  await garantirStats(x);
+  if (antesDaTemporada(await garantirStats(x), x.agora)) return 0; // pontos de antes do reset não voltam
   const antes = await c.atividade.findOne({ userId: user._id, dia });
   const quantia = e.quantia > 0 ? Math.max(1, Math.round(e.quantia * R.fatorDiario(antes?.xp ?? 0, prefs.metaDiaria))) : 0;
   if (quantia <= 0) return 0;
@@ -106,17 +112,18 @@ export async function concederXP(x: Ctx, e: EventoXP, nov: Novidades): Promise<n
     { $inc: { xp: quantia }, $setOnInsert: { ...semXp(), primeiraAtividade: x.agora, horaLocal: hora } }, { upsert: true, returnDocument: 'after' }))!;
   await horarios(x, at, hora, nov);
   if (!at.metaCumprida && at.xp >= prefs.metaDiaria) {
-    await c.atividade.updateOne({ userId: user._id, dia }, { $set: { metaCumprida: true, conta: true } });
+    // a ofensiva conta só dias com lição concluída (marcarDia); a meta rende diamantes e a missão semanal
+    await c.atividade.updateOne({ userId: user._id, dia }, { $set: { metaCumprida: true } });
     await concederCristais(x, E.CRISTAIS_META_DIARIA, 'meta', dia, nov);
     await progredirMissao(x, 'semana_meta_5', 1, 'inc', nov);
-    if (!at.conta) await atualizarSequencia(x, nov);
   }
 
   const st = (await c.stats.findOneAndUpdate({ _id: user._id }, { $inc: { xpTotal: quantia }, $set: { ultimoDiaAtivo: dia, atualizadoEm: x.agora } }, { returnDocument: 'after' }))!;
+  await registrarXpLiga(x, st, quantia, nov);
   const nv = nivelDoProgresso(st).nivel;
   if (nv > st.nivel) {
     await c.stats.updateOne({ _id: user._id }, { $set: { nivel: nv, 'contadores.nivel': nv } });
-    for (let n = st.nivel + 1; n <= nv; n++) await concederCristais(x, bonusSubida(n), 'nivel', `nivel-${n}`, nov);
+    for (let n = st.nivel + 1; n <= nv; n++) await concederCristais(x, E.DIAMANTES_SUBIDA_NIVEL, 'nivel', `${st.temporada ?? E.TEMPORADA_ATUAL}:nivel-${n}`, nov);
     for (const it of LOJA.filter(i => i.nivel && i.nivel <= nv)) await c.itens.updateOne({ userId: user._id, itemId: it.id }, { $setOnInsert: { em: x.agora, equipado: false } }, { upsert: true });
     nov.subiuNivel = nv;
     await avaliarConquistas(x, 'nivel', nov);
@@ -137,7 +144,7 @@ export async function marcarDia(x: Ctx, o: { licao?: Materia; revisaoZerada?: bo
   const { c, user, dia } = x;
   const inc: Record<string, number> = {}, set: Record<string, unknown> = {};
   if (o.licao) { inc.licoes = 1; inc[`licoesPorMateria.${o.licao}`] = 1; set.conta = true; }
-  if (o.revisaoZerada) { set.revisaoZerada = true; set.conta = true; }
+  if (o.revisaoZerada) set.revisaoZerada = true; // a ofensiva conta só dias com lição concluída
   if (o.vocabulario) set.vocabularioFeito = true;
   if (o.ingles) set.inglesFeito = true;
   if (o.diaRuim) set.tipo = 'dia_ruim';
@@ -152,7 +159,8 @@ export async function marcarDia(x: Ctx, o: { licao?: Materia; revisaoZerada?: bo
 export async function atualizarSequencia(x: Ctx, nov: Novidades) {
   const { c, user, dia, prefs } = x;
   const st = await garantirStats(x);
-  const docs = await c.atividade.find({ userId: user._id, dia: { $gte: R.somaDias(dia, -420) } }, { projection: { dia: 1, conta: 1, tipo: 1, metaCumprida: 1 } }).toArray();
+  const desde = [R.somaDias(dia, -420), st.temporadaDia ?? ''].sort().at(-1)!; // a temporada nova começa a ofensiva do zero
+  const docs = await c.atividade.find({ userId: user._id, dia: { $gte: desde } }, { projection: { dia: 1, conta: 1, tipo: 1, metaCumprida: 1 } }).toArray();
   const dias: Record<string, R.DiaResumo> = Object.fromEntries(docs.map(d => [d.dia, { conta: d.conta, tipo: d.tipo, metaCumprida: d.metaCumprida }]));
   let protetores = st.protetores;
   const proteger = async (lista: string[]) => {
@@ -188,7 +196,7 @@ export async function atualizarSequencia(x: Ctx, nov: Novidades) {
   const marcos = [...(st.marcos ?? [])];
   for (const m of R.MARCOS_SEQUENCIA) if (seq >= m && !marcos.includes(m)) {
     marcos.push(m); nov.marco = m;
-    await concederCristais(x, R.cristaisDoMarco(m), 'marco', `seq-${m}`, nov);
+    await concederCristais(x, R.cristaisDoMarco(m), 'marco', `${st.temporada ?? E.TEMPORADA_ATUAL}:seq-${m}`, nov);
   }
   await c.stats.updateOne({ _id: user._id }, { $set: { ...set, seq, marcos, 'contadores.seq': seq }, $max: { seqMelhor: seq } });
   await avaliarConquistas(x, 'dia', nov);
@@ -254,7 +262,7 @@ export async function estadoJogo(x: Ctx) {
   // a meta pode ter sido reduzida nas Configurações depois do XP de hoje
   const hojeDoc = await c.atividade.findOne({ userId: user._id, dia });
   if (hojeDoc && !hojeDoc.metaCumprida && hojeDoc.xp >= prefs.metaDiaria) {
-    await c.atividade.updateOne({ userId: user._id, dia }, { $set: { metaCumprida: true, conta: true } });
+    await c.atividade.updateOne({ userId: user._id, dia }, { $set: { metaCumprida: true } });
     await concederCristais(x, E.CRISTAIS_META_DIARIA, 'meta', dia, nov);
     await progredirMissao(x, 'semana_meta_5', 1, 'inc', nov);
   }
@@ -263,9 +271,11 @@ export async function estadoJogo(x: Ctx) {
   const seg = R.segundaDe(dia);
   const semanaDocs = await c.atividade.find({ userId: user._id, dia: { $gte: seg, $lte: R.somaDias(seg, 6) } }).toArray();
   const hoje = semanaDocs.find(d => d.dia === dia);
-  const diasMeta = semanaDocs.filter(d => d.metaCumprida).length;
   const missoes = (await garantirMissoes(x)).map(m => ({ ...missao(m.missaoId)!, progresso: m.progresso, alvo: m.alvo, feita: !!m.concluidaEm, semanal: m.periodo !== dia }));
-  const nivel = R.nivelDe(st.xpTotal, ajusteDe(st));
+  const nivel = R.nivelDe(st.xpTotal);
+  const estudouHoje = !!hoje?.conta;
+  // congelamento (protetor): "usado" quando protegeu ontem ou anteontem; o selo mostra os dias de proteção restantes
+  const protegidoRecente = (await c.atividade.findOne({ userId: user._id, dia: { $in: [R.somaDias(dia, -1), R.somaDias(dia, -2)] }, tipo: 'protegido' }, { sort: { dia: -1 } }))?.dia ?? null;
   return {
     dia, xpTotal: st.xpTotal, nivel, cristais: st.cristais, protetores: st.protetores, seq: st.seq, seqMelhor: st.seqMelhor,
     corChama: R.corChama(st.seq), meta: { xp: hoje?.xp ?? 0, alvo: prefs.metaDiaria, cumprida: !!hoje?.metaCumprida },
@@ -273,9 +283,54 @@ export async function estadoJogo(x: Ctx) {
       const d = R.somaDias(seg, i), a = semanaDocs.find(s => s.dia === d);
       return { dia: d, conta: !!a?.conta, tipo: a?.tipo ?? (prefs.folga != null && R.diaDaSemana(d) === prefs.folga ? 'folga' : 'normal'), meta: !!a?.metaCumprida, futuro: d > dia, hoje: d === dia };
     }),
-    liga: { atual: R.liga(diasMeta), dias: diasMeta, proxima: R.proximaLiga(diasMeta) },
+    chama: { estado: R.estadoChama(st.seq, estudouHoje), marco: R.marcoAtual(st.seq), proximoMarco: R.MARCOS_SEQUENCIA.find(m => m > st.seq) ?? null },
+    congelamento: { dias: st.protetores, max: E.MAX_PROTETORES, usadoEm: protegidoRecente },
+    /** Aviso honesto antes de perder a ofensiva: tem ofensiva, ainda não estudou hoje e não há congelamento guardado. */
+    aviso: st.seq > 0 && !estudouHoje && st.protetores === 0 ? `Conclua uma lição hoje para manter sua ofensiva de ${st.seq} ${st.seq === 1 ? 'dia' : 'dias'}.` : null,
+    liga: await resumoLiga(x, nivel.nivel),
+    temporada: st.temporada ?? E.TEMPORADA_ATUAL,
     missoes, novidades: nov, contadores: st.contadores,
   };
 }
 export type EstadoJogo = Awaited<ReturnType<typeof estadoJogo>>;
+
+// ---------- módulo completo (seção 4) ----------
+/** +100 diamantes quando o módulo inteiro está concluído: uma única vez por módulo e temporada (moduleBonusPaid). */
+export async function pagarBonusModulo(x: Ctx, modulo: { _id: string; titulo: string }, nov: Novidades) {
+  const st = await garantirStats(x);
+  if (antesDaTemporada(st, x.agora)) return false;
+  const r = await x.c.stats.updateOne({ _id: x.user._id, modulosBonusPagos: { $ne: modulo._id } }, { $addToSet: { modulosBonusPagos: modulo._id } });
+  if (!r.modifiedCount) return false;
+  await concederCristais(x, E.DIAMANTES_MODULO, 'modulo', `${st.temporada ?? E.TEMPORADA_ATUAL}:${modulo._id}`, nov);
+  nov.modulo = { id: modulo._id, titulo: modulo.titulo, diamantes: E.DIAMANTES_MODULO };
+  return true;
+}
+
+// ---------- loja (seção 4) ----------
+export class SemSaldo extends Error { constructor(public falta: number) { super(`Faltam ${falta} cristais.`); } }
+/**
+ * Compra com débito atômico: só passa com saldo suficiente (o saldo nunca fica negativo, nem com dois cliques).
+ * Devolve false se o item (não consumível) já é seu ou se já tem o máximo de protetores; nada é cobrado nesses casos.
+ */
+export async function comprarItem(x: Ctx, it: ItemLoja): Promise<'ok' | 'ja_tem' | 'maximo'> {
+  const { c, user } = x;
+  await garantirStats(x);
+  if (it.tipo !== 'protetor' && await c.itens.findOne({ userId: user._id, itemId: it.id })) return 'ja_tem';
+  const filtro = { _id: user._id, cristais: { $gte: it.preco }, ...(it.tipo === 'protetor' ? { protetores: { $lt: E.MAX_PROTETORES } } : {}) };
+  const r = await c.stats.updateOne(filtro, { $inc: { cristais: -it.preco, ...(it.tipo === 'protetor' ? { protetores: 1 } : {}) } });
+  if (!r.modifiedCount) {
+    const st = (await c.stats.findOne({ _id: user._id }))!;
+    if (st.cristais < it.preco) throw new SemSaldo(it.preco - st.cristais);
+    return 'maximo';
+  }
+  if (it.tipo !== 'protetor') {
+    try { await c.itens.insertOne({ userId: user._id, itemId: it.id, em: x.agora, equipado: false }); } catch (e) {
+      if (!duplicado(e)) throw e;
+      await c.stats.updateOne({ _id: user._id }, { $inc: { cristais: it.preco } }); // compra repetida ao mesmo tempo: devolve
+      return 'ja_tem';
+    }
+  }
+  await c.cristais.insertOne({ userId: user._id, quantia: -it.preco, motivo: 'compra', fonteId: `${it.id}:${new ObjectId()}`, criadoEm: x.agora });
+  return 'ok';
+}
 export { ObjectId };

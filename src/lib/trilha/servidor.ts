@@ -5,9 +5,9 @@ import { ObjectId } from 'mongodb';
 import { hashSeed } from '@/lib/geradores';
 import { rng } from '@/lib/geradores/util';
 import * as R from '@/lib/gamificacao/regras';
-import { avaliarConquistas, concederCristais, concederXP, garantirStats, incrementar, marcarDia, progredirMissao, type Ctx, type Novidades } from '@/lib/gamificacao/motor';
-import { ajusteDe, etapasDaSessao, nivelDoProgresso, resumoDaLicao, type QuestaoSessao } from '@/lib/gamificacao/economia';
-import { CRISTAIS_CHEFAO_PERFEITO } from '@/lib/gamificacao/economyConfig';
+import { avaliarConquistas, concederCristais, concederXP, garantirStats, incrementar, marcarDia, pagarBonusModulo, progredirMissao, type Ctx, type Novidades } from '@/lib/gamificacao/motor';
+import { etapasDaSessao, nivelDoProgresso, repeticoesDe, resumoDaLicao, type QuestaoSessao } from '@/lib/gamificacao/economia';
+import { CRISTAIS_CHEFAO_PERFEITO, TEMPORADA_ATUAL } from '@/lib/gamificacao/economyConfig';
 import { avaliar, exercicioPublico, palavraPublica, seedDaRodada, type RespostaAluno } from './publico';
 import { aplicarConclusao, coroasDe, estadosDoModulo, etapaDaExecucao, etapasDe, ETAPAS_ESCALA_ANTIGA, iconeDaLicao, STEPS_PER_LESSON } from './coroas';
 import { agendar, novoItem, PALAVRAS_POR_DIA, TETO_DIA_RUIM, TETO_RETORNO, TETO_REVISAO, type Resultado } from './srs';
@@ -128,7 +128,8 @@ export async function iniciarExecucao(x: Ctx, tipo: ExecucaoDoc['tipo'], ref: st
   const seed = (exId: string, extra = 0) => hashSeed(String(user._id), exId, String(_id), extra);
   let itens: ItemExecucao[] = [];
   let licao: LicaoDoc | null = null, modulo: ModuloDoc | null = null;
-  let economia: { vezesAntes: number; xpTotal: number; ajuste: number } | null = null;
+  let economia: { vezesAntes: number; xpTotal: number; nivelInicio: number } | null = null;
+  let nivelInicio: number | undefined;
 
   if (tipo === 'licao') {
     licao = await c.licoes.findOne({ _id: ref!, status: 'publicado' });
@@ -140,7 +141,9 @@ export async function iniciarExecucao(x: Ctx, tipo: ExecucaoDoc['tipo'], ref: st
     await subirEtapa(x, licao._id, 1); // etapa 1: abriu a lição (teoria)
     // para o navegador mostrar o XP/diamantes do fim da lição na hora (economia.ts), antes do servidor confirmar
     const [prog, st] = await Promise.all([c.progresso.findOne({ userId: user._id, licaoId: licao._id }), garantirStats(x)]);
-    economia = { vezesAntes: coroasDe(prog), xpTotal: st.xpTotal, ajuste: ajusteDe(st) };
+    // o degrau de XP é o do nível em que a lição começou (gravado na execução)
+    nivelInicio = nivelDoProgresso(st).nivel;
+    economia = { vezesAntes: repeticoesDe(prog, st.temporada ?? TEMPORADA_ATUAL), xpTotal: st.xpTotal, nivelInicio };
   } else if (tipo === 'revisao') {
     const st = await c.stats.findOne({ _id: user._id });
     const retorno = st?.ultimoDiaAtivo ? R.diffDias(x.dia, st.ultimoDiaAtivo) >= 3 : false;
@@ -196,7 +199,7 @@ export async function iniciarExecucao(x: Ctx, tipo: ExecucaoDoc['tipo'], ref: st
   }
 
   if (!itens.length && tipo !== 'licao') throw new ErroTrilha('VAZIO', tipo === 'revisao' ? 'Nada para revisar hoje. 🎉' : 'Nada para fazer aqui agora.', 409);
-  await c.execucoes.insertOne({ _id, userId: user._id, tipo, refId: ref, itens, dia: x.dia, iniciadaEm: x.agora, terminadaEm: null, combo: 0, maiorCombo: 0, diaRuim: !!o.diaRuim });
+  await c.execucoes.insertOne({ _id, userId: user._id, tipo, refId: ref, itens, dia: x.dia, iniciadaEm: x.agora, terminadaEm: null, combo: 0, maiorCombo: 0, diaRuim: !!o.diaRuim, ...(nivelInicio ? { nivelInicio } : {}) });
   const pub = await publicarItens(x, itens);
   return { execucaoId: String(_id), tipo, licao: licao && licaoPublica(licao), modulo: modulo && { id: modulo._id, titulo: modulo.titulo, materia: modulo.materia }, itens: pub.itens, correcaoLocal: pub.correcaoLocal, economia };
 }
@@ -442,10 +445,13 @@ export function questoesDaSessao(n: number, subs: { slot: number; correto: boole
   });
 }
 
-/** XP e diamantes das etapas da lição (uma vez por execução) e o nível antes/depois para a barra do fim. */
+/**
+ * XP e diamantes da lição concluída, divididos nas etapas (uma vez por execução), e o nível antes/depois para a
+ * barra do fim. O degrau de XP é o do nível em que a lição começou (sessão offline sem o dado: o nível de agora).
+ */
 async function premiarEtapas(x: Ctx, exec: ExecucaoDoc, questoes: QuestaoSessao[], vezesAntes: number, materia: Materia, nov: Novidades) {
   const nivelAntes = nivelDoProgresso(await garantirStats(x));
-  const resumo = resumoDaLicao(etapasDaSessao(questoes, STEPS_PER_LESSON), vezesAntes, nivelAntes.nivel);
+  const resumo = resumoDaLicao(etapasDaSessao(questoes, STEPS_PER_LESSON), vezesAntes, exec.nivelInicio ?? nivelAntes.nivel);
   let xpGanho = 0;
   for (const [k, e] of resumo.etapas.entries()) {
     const fonteId = `${exec._id}:${k + 1}`;
@@ -480,17 +486,17 @@ export async function concluir(x: Ctx, execucaoId: string, nov: Novidades, o: { 
     const completa = finais.length === exec.itens.length;
     const concluida = completa && (precisao >= R.LIMIAR_LICAO || total === 0);
     resultado = { ...resultado, concluida, limiar: R.LIMIAR_LICAO };
-    // XP e diamantes por etapa (aprovado ou não); r = quantas vezes a lição já tinha sido concluída (anti-farm)
+    // XP e diamantes só para lição concluída; r = quantas vezes já tinha sido concluída na temporada (anti-farm)
     const antes = await c.progresso.findOne({ userId: user._id, licaoId: licao._id });
-    if (completa) {
-      const econ = await premiarEtapas(x, exec, questoesDaSessao(exec.itens.length, subs, o.pulados), coroasDe(antes), licao.materia, nov);
-      resultado.economia = econ.resumo; resultado.nivel = econ.nivel;
-    }
+    const temporada = (await garantirStats(x)).temporada ?? TEMPORADA_ATUAL;
+    const r = repeticoesDe(antes, temporada);
     if (concluida) {
+      const econ = await premiarEtapas(x, exec, questoesDaSessao(exec.itens.length, subs, o.pulados), r, licao.materia, nov);
+      resultado.economia = econ.resumo; resultado.nivel = econ.nivel;
       // última etapa: a passagem aprovada completa o anel (e sobe o nível interno da lição, até 5)
       const cr = aplicarConclusao(antes, true);
       await c.progresso.updateOne({ userId: user._id, licaoId: licao._id },
-        { $set: { status: 'concluida', precisao, concluidaEm: x.agora, coroas: cr.coroas, etapas: cr.etapas, etapasEscala: STEPS_PER_LESSON }, $max: { melhor: precisao },
+        { $set: { status: 'concluida', precisao, concluidaEm: x.agora, coroas: cr.coroas, etapas: cr.etapas, etapasEscala: STEPS_PER_LESSON, rep: { t: temporada, n: r + 1 } }, $max: { melhor: precisao },
           $setOnInsert: { moduloId: licao.moduloId, materia: licao.materia, iniciadaEm: x.agora, diaConclusao: null } }, { upsert: true });
       resultado.coroasLicao = { antes: coroasDe(antes), depois: cr.coroas, subiu: cr.subiu };
       if (!antes?.diaConclusao) await c.progresso.updateOne({ userId: user._id, licaoId: licao._id }, { $set: { diaConclusao: x.dia } });
@@ -513,6 +519,13 @@ export async function concluir(x: Ctx, execucaoId: string, nov: Novidades, o: { 
       resultado.coroas = coroas;
       await avaliarConquistas(x, 'licao', nov);
       await avaliarConquistas(x, 'coroas', nov);
+      // módulo inteiro concluído: +100 diamantes, uma única vez por temporada
+      const doModulo = await c.licoes.find({ moduloId: licao.moduloId, status: 'publicado' }, { projection: { _id: 1 } }).toArray();
+      const feitas = await c.progresso.countDocuments({ userId: user._id, licaoId: { $in: doModulo.map(l => l._id) }, status: 'concluida' });
+      if (doModulo.length > 0 && feitas >= doModulo.length) {
+        const mod = await c.modulos.findOne({ _id: licao.moduloId });
+        if (mod && await pagarBonusModulo(x, mod, nov)) resultado.modulo = nov.modulo;
+      }
     } else {
       await marcarDia(x, { minutos }, nov);
     }

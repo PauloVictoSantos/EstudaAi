@@ -21,9 +21,9 @@ export const bonusCombo = (seguidos: number) => (seguidos >= E.COMBO_INICIO ? Ma
 export const fatorDiario = (xpHoje: number, meta: number) => (xpHoje >= E.LIMITE_DIARIO_MULT * meta ? E.LIMITE_DIARIO_FATOR : 1);
 
 // ---------- níveis: curva em economia.ts (xpToNext) ----------
-/** Nível pela curva nova. `ajuste` vem da migração (economia.ts: migrarProgresso), para o nível nunca descer. */
-export function nivelDe(xp: number, ajuste = 0) {
-  const n = nivelPorXp(xp, ajuste);
+/** Nível pela curva (só pelo XP: nenhuma migração eleva nível sem XP). */
+export function nivelDe(xp: number) {
+  const n = nivelPorXp(xp);
   return { ...n, titulo: tituloDo(n.nivel) };
 }
 export const TITULOS: [number, string, string | null][] = [
@@ -88,7 +88,20 @@ export function usarProtetores(faltas: string[], protetores: number) {
   return faltas.length > 0 && faltas.length <= protetores ? faltas : [];
 }
 
-export const MARCOS_SEQUENCIA = [7, 14, 30, 60, 100, 200, 365, 500, 1000];
+/** Marcos da ofensiva (economyConfig): chama maior e comemoração. */
+export const MARCOS_SEQUENCIA: readonly number[] = E.MARCOS_OFENSIVA;
+/** Último marco já alcançado (0 se nenhum): define o tamanho da chama. */
+export const marcoAtual = (seq: number) => [...MARCOS_SEQUENCIA].reverse().find(m => seq >= m) ?? 0;
+
+/**
+ * Estado da chama (seção 5): apagada (sem ofensiva), em risco (amarela pulsante: ainda não estudou hoje)
+ * ou garantida (laranja viva: já concluiu uma lição hoje).
+ */
+export type EstadoChama = 'apagada' | 'em_risco' | 'garantida';
+export function estadoChama(seq: number, estudouHoje: boolean): EstadoChama {
+  if (estudouHoje) return 'garantida';
+  return seq > 0 ? 'em_risco' : 'apagada';
+}
 export const cristaisDoMarco = (m: number) => E.CRISTAIS_MARCOS.find(([min]) => m >= min)![1];
 export const PRECO_PROTETOR = E.PRECO_PROTETOR, MAX_PROTETORES = E.MAX_PROTETORES;
 /** Cor da chama: 1–6 laranja, 7–29 vermelha, 30–99 azul, 100+ roxa. */
@@ -100,12 +113,42 @@ export function podeRecuperar(dias: Record<string, DiaResumo>, hoje: string, ult
   return [0, 1, 2].every(i => dias[somaDias(hoje, -i)]?.metaCumprida);
 }
 
-// ---------- liga, chefão e coroas ----------
-export function liga(diasDeMeta: number) {
-  return diasDeMeta >= 6 ? 'Diamante' : diasDeMeta >= 5 ? 'Ouro' : diasDeMeta >= 4 ? 'Prata' : diasDeMeta >= 3 ? 'Bronze' : null;
-}
-export const proximaLiga = (d: number) => (d >= 6 ? null : { nome: liga(Math.max(3, d + 1))!, faltam: Math.max(3, d + 1) - d });
+// ---------- ligas semanais (seção 6) ----------
+export const LIGAS = E.LIGAS;
+export type NomeLiga = (typeof E.LIGAS)[number];
+/** Nome da divisão (1 = Bronze … 10 = Diamante). */
+export const nomeLiga = (divisao: number): NomeLiga => E.LIGAS[Math.max(1, Math.min(E.LIGAS.length, Math.floor(divisao))) - 1];
+/** Faixa de nível para formar grupos parecidos: 1–4, 5–9, 10–14, 15+ (devolve o início da faixa). */
+export const faixaDeNivel = (nivel: number) => [...E.LIGA_FAIXAS].reverse().find(f => nivel >= f) ?? E.LIGA_FAIXAS[0];
 
+/**
+ * Quantos sobem e descem num grupo de n alunos: 7 e 5 num grupo de 30, proporcional nos menores
+ * (sempre pelo menos 1 sobe; nunca mais vagas que alunos). A primeira divisão não desce e a última não sobe.
+ */
+export function vagasDoGrupo(n: number, divisao: number) {
+  if (n <= 0) return { sobem: 0, descem: 0 };
+  const total = E.LIGA_TAMANHO_GRUPO;
+  let sobem = Math.min(E.LIGA_SOBEM, Math.max(1, Math.round((n * E.LIGA_SOBEM) / total)));
+  let descem = Math.min(E.LIGA_DESCEM, Math.round((n * E.LIGA_DESCEM) / total));
+  if (sobem + descem > n) descem = Math.max(0, n - sobem);
+  if (divisao >= E.LIGAS.length) sobem = 0;
+  if (divisao <= 1) descem = 0;
+  return { sobem, descem };
+}
+
+export type Zona = 'sobe' | 'fica' | 'desce';
+/** Zona de quem está na posição (1 = primeiro) de um grupo de n. */
+export function zonaDaPosicao(posicao: number, n: number, divisao: number): Zona {
+  const { sobem, descem } = vagasDoGrupo(n, divisao);
+  return posicao <= sobem ? 'sobe' : posicao > n - descem ? 'desce' : 'fica';
+}
+/** Divisão da semana seguinte. */
+export const proximaDivisao = (divisao: number, zona: Zona) => Math.max(1, Math.min(E.LIGAS.length, divisao + (zona === 'sobe' ? 1 : zona === 'desce' ? -1 : 0)));
+
+/** Ordem do grupo: mais XP na semana; empate → quem entrou primeiro. */
+export const ordemLiga = (a: { xp: number; entrouEm: Date | number }, b: { xp: number; entrouEm: Date | number }) => b.xp - a.xp || +a.entrouEm - +b.entrouEm;
+
+// ---------- chefão e coroas ----------
 /** Estrelas do chefão: 11, 13 e 15 de 15 (proporcional se houver menos questões). */
 export function estrelasChefao(acertos: number, total: number) {
   if (total <= 0) return 0;
