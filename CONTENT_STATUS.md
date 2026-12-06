@@ -40,7 +40,7 @@ Ordem de produção: Linguagens (Inglês → Espanhol → Francês), Matemática
 | Francês | fra-1-01 | Salutations et présentations | 8 | 144 | ✅ completo |
 | Francês | fra-1-02 | La famille et la description | 8 | 144 | ✅ completo |
 | Francês | fra-1-03 | Le quotidien | 8 | 144 | ✅ completo |
-| Francês | fra-1-04 | Manger et acheter | 0 | 0 | ⬜ vazio |
+| Francês | fra-1-04 | Manger et acheter | 8 | 144 | ✅ completo |
 | Francês | fra-1-05 | En ville et en voyage | 0 | 0 | ⬜ vazio |
 | Biologia | bio-1-01 | A célula | 0 | 0 | ⬜ vazio |
 | Biologia | bio-1-02 | Classificação dos seres vivos | 0 | 0 | ⬜ vazio |
