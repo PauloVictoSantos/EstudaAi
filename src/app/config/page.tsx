@@ -9,6 +9,7 @@ import { Segmented } from '@/components/motion';
 import { PainelUsoIA } from '@/components/UsoIA';
 import dynamic from 'next/dynamic';
 // só no navegador: usa permissão de notificação e o service worker (e quebrava a pré-renderização do /config)
+const TestarMicrofone = dynamic(() => import('@/components/TestarMicrofone').then(m => m.TestarMicrofone), { ssr: false });
 const Notificacoes = dynamic(() => import('@/components/Notificacoes').then(m => m.Notificacoes), { ssr: false, loading: () => <span className="text-muted" style={{ fontSize: 13 }}>Verificando notificações…</span> });
 
 type M = Materia;
@@ -100,6 +101,7 @@ export default function ConfigPage() {
             </section>
           </div>
         )}
+        <section style={{ marginTop: 24 }}><TestarMicrofone /></section>
         <AppEOffline />
       </main>
     </AppShell>
