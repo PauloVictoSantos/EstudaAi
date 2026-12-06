@@ -21,7 +21,7 @@ Ordem de produção: Linguagens (Inglês → Espanhol → Francês), Matemática
 | Português | por-1-02 | Sílaba e tonicidade | 8 | 144 | ✅ completo |
 | Português | por-1-03 | Acentuação gráfica | 8 | 144 | ✅ completo |
 | Português | por-1-04 | Classes de palavras I | 8 | 144 | ✅ completo |
-| Português | por-1-05 | Classes de palavras II | 0 | 0 | ⬜ vazio |
+| Português | por-1-05 | Classes de palavras II | 8 | 144 | ✅ completo |
 | Programação | prog-1-01 | Lógica e algoritmos | 5 | 35 | 🟡 incompleto |
 | Programação | prog-1-02 | Variáveis, tipos e input | 0 | 0 | ⬜ vazio |
 | Programação | prog-1-03 | Operadores, expressões e strings | 0 | 0 | ⬜ vazio |

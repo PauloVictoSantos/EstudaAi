@@ -411,6 +411,15 @@ portugues:
         habilidades:
           por.classes.pronome: Pronome
           por.classes.verbo: Verbo
+        licoes:
+          - Pronomes pessoais
+          - Pronomes de tratamento
+          - Possessivos e demonstrativos
+          - Indefinidos, interrogativos e relativos
+          - Verbo
+          - Tempos do indicativo
+          - Modos verbais
+          - Verbos irregulares e revisão
       - id: por-1-06
         titulo: Classes de palavras III
         descricao: Advérbio, preposição, conjunção e interjeição.
