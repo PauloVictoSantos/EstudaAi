@@ -28,7 +28,9 @@ export function QuestCard({ titulo, atual, meta, recompensa = 'bau', premio = 'd
     if (state !== 'ready' || pago.current) return;
     pago.current = true; setResgatado(true);
     feedback.trigger('bau');
-    if (alvo.current) setTimeout(() => voarRecompensa({ de: alvo.current!, tipo: premio, n: Math.min(8, quantia) }), 250);
+    // guarda a posição agora: o card pode sair da tela antes do voo começar
+    const de = alvo.current?.getBoundingClientRect();
+    if (de) setTimeout(() => voarRecompensa({ de, tipo: premio, n: Math.min(8, quantia) }), 250);
     void onClaim?.();
   };
   return (

@@ -10,5 +10,5 @@ export default defineConfig({
   },
   // o tsconfig usa jsx: preserve (Next); nos testes os componentes precisam virar JS
   oxc: { jsx: { runtime: 'automatic' } },
-  test: { include: ['src/**/*.test.ts'], testTimeout: 60000, hookTimeout: 120000 },
+  test: { include: ['src/**/*.test.ts', 'src/**/*.test.tsx'], testTimeout: 60000, hookTimeout: 120000 },
 });

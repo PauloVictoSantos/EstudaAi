@@ -1,4 +1,5 @@
 'use client';
+import { StatCard, StatGrid } from '@/components/game/StatCard';
 // Tela de fim de sessão (seção 5.11): XP somando, precisão, tempo, coroas ganhas; estrelas e confete no chefão.
 // Lição: detalhamento do XP por etapa (economia.ts), cristais e a barra de nível.
 import Link from 'next/link';
@@ -128,17 +129,13 @@ export function Resumo({ r, cor, titulo, acoes }: { r: Resultado; cor: string; t
           {[1, 2, 3].map(i => <motion.span key={i} initial={{ scale: 0, rotate: -40 }} animate={{ scale: 1, rotate: 0 }} transition={{ ...spring, delay: 0.3 + i * 0.2 }}><Icon name="star" size={44} fill={i <= estrelas ? 'var(--xp)' : 'none'} style={{ color: i <= estrelas ? 'var(--xp)' : 'var(--line)' }} /></motion.span>)}
         </div>
       )}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8, width: '100%', maxWidth: 480 }}>
-        {[
-          ['XP', <span key="xp" style={{ color: 'var(--xp-texto)' }}>+<Counter value={r.xp} /></span>],
-          ['Precisão', `${Math.round((r.precisao ?? 0) * 100)}%`],
-          ['Tempo', `${r.minutos ?? 1} min`],
-        ].map(([k, v]) => (
-          <div key={k as string} className="cartao" style={{ gap: 2, padding: 12, alignItems: 'center' }}>
-            <span className="text-muted" style={{ fontSize: 12, fontWeight: 600 }}>{k}</span>
-            <strong className="tnum" style={{ fontSize: 22 }}>{v}</strong>
-          </div>
-        ))}
+      {/* cards de resultado da biblioteca visual: XP (laranja), Precisão (verde), Tempo (azul), com count-up */}
+      <div style={{ width: '100%', maxWidth: 480 }}>
+        <StatGrid>
+          <StatCard kind="xp" valor={r.xp} formato={n => `+${Math.round(n)}`} />
+          <StatCard kind="accuracy" valor={Math.round((r.precisao ?? 0) * 100)} />
+          <StatCard kind="speed" titulo="Tempo" valor={(r.minutos ?? 1) * 60} />
+        </StatGrid>
       </div>
       {economia && <CristaisVoando n={economia.diamantes + ((r.modulo as { diamantes?: number } | undefined)?.diamantes ?? 0)} />}
       {economia && <CartaoEconomia e={economia} estimado={!!r.estimado} modulo={r.modulo as { titulo: string; diamantes: number } | undefined} />}
