@@ -189,7 +189,7 @@ describe('fluxo da trilha', () => {
     // "no aparelho": responde certo usando a mesma correção do navegador
     const itens = l.exercicios.map((e, i) => ({ k: 'ex' as const, exercicioId: e._id, seedBase: 1000 + i }));
     const respostas = l.exercicios.map((e, slot) => {
-      const certa: Resp = e.tipo === 'escolha' ? { indice: ordemAlternativas(e)?.indexOf(e.gabarito.correta!) ?? e.gabarito.correta! } : e.tipo === 'lacuna' ? { valor: e.gabarito.respostas![0] } : e.tipo === 'ordenar' ? { ordem: e.gabarito.blocos! } : { valor: String(e.gabarito.resposta) };
+      const certa: Resp = e.tipo === 'escolha' ? { indice: ordemAlternativas(e)?.indexOf(e.gabarito.correta!) ?? e.gabarito.correta! } : e.tipo === 'lacuna' ? { valor: e.gabarito.respostas![0] } : e.tipo === 'ordenar' ? { ordem: e.gabarito.blocos! } : e.tipo === 'pares' ? { pares: e.gabarito.pares!.map(p => p[1]) } : { valor: String(e.gabarito.resposta) };
       expect(avaliar(e, itens[slot].seedBase, certa)?.correto).toBe(true);
       return { slot, resposta: certa, dicas: 0, em: dia(8).getTime() + slot * 6e4 };
     });
