@@ -40,6 +40,15 @@ matematica:
           mat.div.criterios: Critérios de divisibilidade
           mat.div.primos: Números primos
           mat.div.mdc-mmc: MDC e MMC
+        licoes:
+          - Múltiplos de um número
+          - Divisores de um número
+          - Divisibilidade por 2, 5 e 10
+          - Divisibilidade por 3, 6 e 9
+          - Números primos e compostos
+          - Decomposição em fatores primos
+          - Mínimo múltiplo comum (MMC)
+          - Máximo divisor comum (MDC)
       - id: mat-1-03
         titulo: Frações I
         descricao: Conceito, equivalência, comparação e simplificação.
