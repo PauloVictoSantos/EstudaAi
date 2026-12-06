@@ -1339,16 +1339,12 @@ espanhol:
         licoes:
           - Hola y adiós
           - Presentarse
-          - El verbo ser
-          - Pronombres personales
-          - El alfabeto y la pronunciación
-          - Números del 0 al 20
+          - El verbo ser y los pronombres
           - Tú y usted
+          - El alfabeto y la pronunciación
           - Países y nacionalidades
           - Falsos amigos I
-          - Preguntas básicas
-          - Escuchar - conocer a alguien
-          - Revisión del módulo
+          - Conocer a alguien
       - id: esp-1-02
         titulo: La familia y la descripción
         descricao: Artigos, gênero e número, família, adjetivos, tener e possessivos.
