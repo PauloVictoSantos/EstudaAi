@@ -960,7 +960,17 @@ ingles:
         cenario: Marcar um horário
         habilidades:
           ing.a1.numeros: Números
+          ing.a1.horas: Horas, dias e compromissos
           ing.a1.there-is: There is / there are
+        licoes:
+          - Numbers 0 to 20
+          - Numbers 20 to 100
+          - Prices and phone numbers
+          - What time is it?
+          - Quarter past, quarter to and the days of the week
+          - There is and there are
+          - Is there...? Are there...? (negative and questions)
+          - Making an appointment
       - id: ing-1-04
         titulo: Present simple (affirmative)
         cefr: A1
