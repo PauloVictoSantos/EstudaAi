@@ -57,6 +57,15 @@ matematica:
           mat.fracoes.conceito: Conceito de fração
           mat.fracoes.equivalencia: Frações equivalentes
           mat.fracoes.comparacao: Comparação de frações
+        licoes:
+          - O que é uma fração
+          - Fração de uma quantidade
+          - Frações próprias, impróprias e números mistos
+          - Frações equivalentes
+          - Simplificação de frações
+          - Comparação de frações
+          - Comparar com denominadores diferentes
+          - Frações na reta numérica
       - id: mat-1-04
         titulo: Frações II
         descricao: As 4 operações com frações e problemas.
