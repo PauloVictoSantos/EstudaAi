@@ -10,7 +10,8 @@ import { Icon } from '@/components/Icon';
 import { spring } from '@/components/motion';
 import { Markdown } from './Markdown';
 import { Tutor } from './Tutor';
-import { celebrar, som, type Novidades } from './Celebracoes';
+import { celebrar, type Novidades } from './Celebracoes';
+import { feedback } from '@/lib/feedback';
 import { executar, preaquecer } from '@/lib/execucao/cliente';
 import type { MotorSessao } from '@/lib/offline-trilha';
 import { aplicar, atual, criarFila, progresso as progressoFila, terminou, type Fila } from '@/lib/trilha/fila';
@@ -93,7 +94,7 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
   const repeticao = (entrada?.rodada ?? 1) > 1;
 
   // entrou na lição: som curto de início e vibração leve (uma vez por sessão)
-  useEffect(() => { som('inicio'); }, []);
+  useEffect(() => { feedback.trigger('inicio'); }, []);
 
   // nova questão ou nova rodada da mesma questão: limpa o rascunho
   useEffect(() => {
@@ -122,7 +123,7 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
       const r = await m.responder(entrada.slot, resposta, dicasVistas, entrada.rodada) as Correcao;
       setCorrecoes(cs => ({ ...cs, [k]: { ...r, marcada: resposta } as Correcao }));
       setCombo(r.combo);
-      if (r.correto) som('ok'); else if (r.correto === false) som('erro');
+      if (r.correto) feedback.trigger('acerto'); else if (r.correto === false) feedback.trigger('erro');
       if (r.xp) { setXpFlut({ n: r.xp, k: Date.now() }); setTimeout(() => setXpFlut(null), 700); }
       celebrar(r.novidades);
       if (it.tipo === 'cartao') avancarCom(r);
@@ -141,10 +142,10 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
     const extra = { pulados: [...pulados.current] };
     // lição online: mostra o resultado na hora (prévia com a fórmula da economia) e salva em segundo plano
     const previa = m.previa?.(extra) as Resultado | null | undefined;
-    if (previa) { som(previa.concluida === false ? 'erro' : 'fim'); onFim(previa); }
+    if (previa) { feedback.trigger(previa.concluida === false ? 'erro' : 'conclusao'); onFim(previa); }
     try {
       const r = (await m.concluir(extra)) as Resultado;
-      if (!previa) som(r.concluida === false ? 'erro' : 'fim');
+      if (!previa) feedback.trigger(r.concluida === false ? 'erro' : 'conclusao');
       celebrar(r.novidades); onFim(r);
     } catch (e) {
       if (previa) onFim({ ...previa, erroSalvar: (e as Error).message });

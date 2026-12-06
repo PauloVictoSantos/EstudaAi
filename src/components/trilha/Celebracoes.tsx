@@ -23,7 +23,7 @@ export function celebrar(n?: Novidades | null) {
 }
 
 // som + vibração ficam em src/lib/feedback.ts (feedback.trigger); som() continua exportado daqui por compatibilidade
-import { som } from '@/lib/feedback';
+import { feedback, som } from '@/lib/feedback';
 export { som };
 
 export function Confete({ n = 28 }: { n?: number }) {
@@ -98,7 +98,12 @@ export function Celebracoes() {
         ...(n.liga ? [{ tipo: 'liga' as const, ...n.liga }] : []),
         ...(n.marco ? [{ tipo: 'marco' as const, dias: n.marco }] : []),
       ];
-      if (novas.length) { setTelas(t => [...t, ...novas]); som('fim'); }
+      if (novas.length) setTelas(t => [...t, ...novas]);
+      // um som por lote, do mais importante para o menos (feedback.trigger: som + vibração + ganchos)
+      if (n.liga) feedback.trigger(n.liga.subiu ? 'liga-sobe' : 'liga-desce');
+      else if (n.conquistas.length) feedback.trigger('conquista');
+      else if (novas.length) feedback.trigger('conclusao');
+      else if (n.missoes.length) feedback.trigger('bau');
       if (n.xp || n.cristais || n.subiuNivel) atualizarStatus();
     };
     addEventListener('estudaai:novidades', f);
