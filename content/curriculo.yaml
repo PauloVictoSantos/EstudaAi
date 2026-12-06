@@ -1467,17 +1467,13 @@ frances:
           fra.a1.negation: Negação e perguntas
         licoes:
           - Les verbes en -er
-          - Les jours de la semaine
+          - Aller et faire
+          - Jours, mois et saisons
           - L'heure
           - Les verbes pronominaux
-          - La routine
           - La négation
-          - Les mois et les saisons
-          - Les nombres jusqu'à 100
-          - Aller et faire
           - Poser des questions
-          - Écouter - une journée
-          - Révision du module
+          - Une journée typique
       - id: fra-1-04
         titulo: Manger et acheter
         descricao: Alimentos, café, gostos, partitivo, preços e demonstrativos.
