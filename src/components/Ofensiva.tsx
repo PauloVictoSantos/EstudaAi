@@ -5,6 +5,7 @@
 import { useEffect, useId, useState } from 'react';
 import Link from 'next/link';
 import { Icon } from './Icon';
+import { feedback } from '@/lib/feedback';
 
 export type EstadoChama = 'apagada' | 'em_risco' | 'garantida';
 
@@ -14,23 +15,8 @@ export function movimentoReduzido() {
   return matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.movimento === 'reduzido';
 }
 
-/** Som curto de gelo (respeita a opção Sons) e vibração de 15 ms. */
-export function somGelo(tipo: 'congelar' | 'descongelar') {
-  try {
-    if (localStorage.getItem('estudaai.som') !== '0') {
-      const a = new AudioContext();
-      const notas = tipo === 'congelar' ? [1568, 2093, 2637] : [2637, 1976, 1319];
-      notas.forEach((f, i) => {
-        const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + i * 0.06;
-        o.type = 'sine'; o.frequency.value = f;
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
-        o.connect(g).connect(a.destination); o.start(t); o.stop(t + 0.13);
-      });
-      setTimeout(() => a.close().catch(() => {}), 600);
-    }
-  } catch { /* sem áudio */ }
-  try { navigator.vibrate?.(15); } catch { /* sem vibração */ }
-}
+/** Som curto de gelo (respeita a opção Sons) e vibração de 15 ms: agora via feedback.trigger. */
+export function somGelo(tipo: 'congelar' | 'descongelar') { feedback.trigger(tipo); }
 
 const COR_CHAMA: Record<EstadoChama, string> = { apagada: 'var(--color-muted)', em_risco: '#EAB308', garantida: '#F97316' };
 const TITULO_CHAMA: Record<EstadoChama, string> = { apagada: 'Ofensiva apagada', em_risco: 'Ofensiva em risco hoje: conclua uma lição', garantida: 'Ofensiva garantida hoje' };
