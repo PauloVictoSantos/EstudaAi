@@ -1,110 +1,20 @@
 [
-  {
-    "id": "mat-1-01-04-e1",
-    "tipo": "numerica",
-    "dificuldade": 1,
-    "habilidade": "mat.nat.operacoes",
-    "enunciado": "Calcule a soma: $38 + 25$.",
-    "dicas": [
-      "Comece somando os dígitos da coluna das unidades.",
-      "Some $8 + 5$. Se o resultado for maior que 9, reagrupe."
-    ],
-    "explicacao": "1. Unidades: $8 + 5 = 13$. Escreva 3 na coluna das unidades e leve 1 para a coluna das dezenas.\n2. Dezenas: $1$ (que foi levado) $+ 3 + 2 = 6$. Escreva 6 na coluna das dezenas.\n3. O resultado é 63.",
-    "resposta": 63,
-    "tolerancia": 0,
-    "verificacao_python": "38 + 25"
-  },
-  {
-    "id": "mat-1-01-04-e2",
-    "tipo": "numerica",
-    "dificuldade": 1,
-    "habilidade": "mat.nat.operacoes",
-    "enunciado": "Calcule a diferença: $72 - 19$.",
-    "dicas": [
-      "Comece subtraindo os dígitos da coluna das unidades.",
-      "Você precisa subtrair 9 de 2. Pense em 'pegar emprestado' da coluna das dezenas."
-    ],
-    "explicacao": "1. Unidades: Não podemos fazer $2 - 9$. Pegue 1 dezena do 7 (que vira 6). O 2 vira 12. Então, $12 - 9 = 3$.\n2. Dezenas: Agora temos $6 - 1 = 5$.\n3. O resultado é 53.",
-    "resposta": 53,
-    "tolerancia": 0,
-    "verificacao_python": "72 - 19"
-  },
-  {
-    "id": "mat-1-01-04-e3",
-    "tipo": "gerado",
-    "gerador": "nat.operacoes",
-    "dificuldade": 2,
-    "habilidade": "mat.nat.operacoes"
-  },
-  {
-    "id": "mat-1-01-04-e4",
-    "tipo": "numerica",
-    "dificuldade": 2,
-    "habilidade": "mat.nat.operacoes",
-    "enunciado": "Uma loja tinha 405 camisetas e vendeu 167. Quantas camisetas restaram?",
-    "dicas": [
-      "A palavra 'restaram' indica uma subtração.",
-      "Arme a conta $405 - 167$. Preste atenção ao '0' nas dezenas ao 'pegar emprestado'."
-    ],
-    "explicacao": "1. Unidades: Não podemos fazer $5 - 7$. Precisamos 'pegar emprestado'. Como não há dezenas (0), pegamos 1 centena do 4 (que vira 3). Essa 1 centena vira 10 dezenas. Agora, pegamos 1 dezena dessas 10 (que viram 9) e a adicionamos às unidades (o 5 vira 15). Então, $15 - 7 = 8$.\n2. Dezenas: Agora temos 9 dezenas (do passo anterior) e subtraímos 6: $9 - 6 = 3$.\n3. Centenas: Agora temos 3 centenas (do passo anterior) e subtraímos 1: $3 - 1 = 2$.\n4. Restaram 238 camisetas.",
-    "resposta": 238,
-    "tolerancia": 0,
-    "verificacao_python": "405 - 167"
-  },
-  {
-    "id": "mat-1-01-04-e5",
-    "tipo": "escolha",
-    "dificuldade": 3,
-    "habilidade": "mat.nat.valor-posicional",
-    "enunciado": "Qual das seguintes operações exige reagrupamento tanto na coluna das dezenas quanto na coluna das centenas?",
-    "dicas": [
-      "Analise cada opção separadamente, realizando a operação e observando onde ocorre o reagrupamento (levar ou pegar emprestado).",
-      "Para a opção A, comece somando as unidades: $3+6=9$. Não há reagrupamento nesta coluna."
-    ],
-    "explicacao": "Vamos analisar cada opção:\n*   A) $123 + 456 = 579$. Não há reagrupamento em nenhuma coluna.\n*   B) $381 + 245 = 626$. Há reagrupamento na coluna das dezenas ($8+4=12$, leva 1 para as centenas), mas não na coluna das centenas ($3+2+1=6$, não leva para milhares).\n*   C) $500 - 123 = 377$.\n    *   Unidades: Para $0-3$, precisamos 'pegar emprestado'. Não há dezenas (0), então pegamos 1 centena do 5 (que vira 4). O 0 das dezenas vira 10. Agora, pegamos 1 dezena do 10 (que vira 9) e adicionamos ao 0 das unidades (que vira 10). $10-3=7$. (Reagrupamento nas unidades e dezenas).\n    *   Dezenas: Agora temos 9 dezenas e subtraímos 2: $9-2=7$. (Houve um reagrupamento na coluna das dezenas, pois o 0 original precisou de empréstimo).\n    *   Centenas: Agora temos 4 centenas e subtraímos 1: $4-1=3$. (Houve um reagrupamento na coluna das centenas, pois o 5 original precisou emprestar).\n    Esta opção exige reagrupamento tanto na coluna das dezenas quanto na coluna das centenas.\n*   D) $678 - 345 = 333$. Não há reagrupamento em nenhuma coluna.",
-    "alternativas": [
-      "$123 + 456$",
-      "$381 + 245$",
-      "$500 - 123$",
-      "$678 - 345$"
-    ],
-    "correta": 2,
-    "erro_de_cada_alternativa": [
-      "Não há reagrupamento em nenhuma coluna ($3+6=9$, $2+5=7$, $1+4=5$).",
-      "Há reagrupamento na coluna das dezenas ($8+4=12$, leva 1), mas não na coluna das centenas ($3+2+1=6$, não leva para milhares).",
-      null,
-      "Não há reagrupamento em nenhuma coluna ($8-5=3$, $7-4=3$, $6-3=3$). É uma subtração sem empréstimo."
-    ]
-  },
-  {
-    "id": "mat-1-01-04-e6",
-    "tipo": "numerica",
-    "dificuldade": 4,
-    "habilidade": "mat.nat.operacoes",
-    "enunciado": "Uma biblioteca tinha 850 livros. No mês passado, recebeu 175 livros novos. Este mês, 238 livros foram emprestados. Quantos livros a biblioteca tem agora?",
-    "dicas": [
-      "Divida o problema em duas etapas: primeiro, some os livros recebidos; depois, subtraia os livros emprestados.",
-      "Comece somando: $850 + 175$."
-    ],
-    "explicacao": "1.  **Calcule o total de livros após receber os novos:**\n    $850 + 175 = 1025$ livros.\n    *   Unidades: $0+5=5$.\n    *   Dezenas: $5+7=12$. Escreva 2, leve 1 para as centenas.\n    *   Centenas: $1$ (levado) $+ 8 + 1 = 10$. Escreva 0, leve 1 para os milhares.\n    *   Milhares: $1$ (levado).\n\n2.  **Subtraia os livros emprestados do novo total:**\n    $1025 - 238$.\n    *   Unidades: Não podemos fazer $5-8$. Pegue 1 dezena do 2 (que vira 1). O 5 vira 15. $15-8=7$.\n    *   Dezenas: Não podemos fazer $1-3$. Pegue 1 centena do 0 (não tem!). Pegue 1 milhar do 1 (que vira 0). O 0 das centenas vira 10. Agora, pegue 1 dezena do 10 (que vira 9). O 1 das dezenas vira 11. $11-3=8$.\n    *   Centenas: Agora temos 9 centenas e subtraímos 2: $9-2=7$.\n    *   Milhares: Temos 0.\n\n3.  A biblioteca tem agora 787 livros.",
-    "resposta": 787,
-    "tolerancia": 0,
-    "verificacao_python": "850 + 175 - 238"
-  },
-  {
-    "id": "mat-1-01-04-e7",
-    "tipo": "numerica",
-    "dificuldade": 1,
-    "habilidade": "mat.nat.ordem-das-operacoes",
-    "enunciado": "Calcule o valor da expressão: $15 + (8 \\times 2) - 10 \\div 5$.",
-    "dicas": [
-      "Lembre-se da ordem das operações: Parênteses, Potências, Multiplicação/Divisão (da esquerda para a direita), Adição/Subtração (da esquerda para a direita).",
-      "Comece resolvendo o que está dentro dos parênteses."
-    ],
-    "explicacao": "1.  Primeiro, resolva o que está dentro dos parênteses: $8 \\times 2 = 16$.\n    A expressão fica: $15 + 16 - 10 \\div 5$.\n2.  Em seguida, faça a divisão: $10 \\div 5 = 2$.\n    A expressão fica: $15 + 16 - 2$.\n3.  Agora, faça a adição e subtração da esquerda para a direita:\n    $15 + 16 = 31$.\n    $31 - 2 = 29$.\n4.  O valor da expressão é 29.",
-    "revisao": true,
-    "resposta": 29,
-    "tolerancia": 0,
-    "verificacao_python": "15 + (8 * 2) - 10 / 5"
-  }
+  {"id": "mat-1-01-04-e1", "tipo": "numerica", "dificuldade": 1, "habilidade": "mat.nat.operacoes", "enunciado": "Calcule a soma: $38 + 25$.", "dicas": ["Comece somando os dígitos da coluna das unidades.", "Some $8 + 5$. Se o resultado for maior que 9, reagrupe."], "explicacao": "1. Unidades: $8 + 5 = 13$. Escreva 3 na coluna das unidades e leve 1 para a coluna das dezenas.\n2. Dezenas: $1$ (que foi levado) $+ 3 + 2 = 6$. Escreva 6 na coluna das dezenas.\n3. O resultado é 63.", "resposta": 63, "tolerancia": 0, "verificacao_python": "38 + 25", "etapa": 1},
+  {"id": "mat-1-01-04-e2", "tipo": "numerica", "dificuldade": 1, "habilidade": "mat.nat.operacoes", "enunciado": "Calcule a diferença: $72 - 19$.", "dicas": ["Comece subtraindo os dígitos da coluna das unidades.", "Você precisa subtrair 9 de 2. Pense em 'pegar emprestado' da coluna das dezenas."], "explicacao": "1. Unidades: Não podemos fazer $2 - 9$. Pegue 1 dezena do 7 (que vira 6). O 2 vira 12. Então, $12 - 9 = 3$.\n2. Dezenas: Agora temos $6 - 1 = 5$.\n3. O resultado é 53.", "resposta": 53, "tolerancia": 0, "verificacao_python": "72 - 19", "etapa": 1},
+  {"id": "mat-1-01-04-e7", "tipo": "numerica", "dificuldade": 1, "habilidade": "mat.nat.ordem-das-operacoes", "enunciado": "Calcule o valor da expressão: $15 + (8 \\times 2) - 10 \\div 5$.", "dicas": ["Lembre-se da ordem das operações: Parênteses, Potências, Multiplicação/Divisão (da esquerda para a direita), Adição/Subtração (da esquerda para a direita).", "Comece resolvendo o que está dentro dos parênteses."], "explicacao": "1.  Primeiro, resolva o que está dentro dos parênteses: $8 \\times 2 = 16$.\n    A expressão fica: $15 + 16 - 10 \\div 5$.\n2.  Em seguida, faça a divisão: $10 \\div 5 = 2$.\n    A expressão fica: $15 + 16 - 2$.\n3.  Agora, faça a adição e subtração da esquerda para a direita:\n    $15 + 16 = 31$.\n    $31 - 2 = 29$.\n4.  O valor da expressão é 29.", "revisao": true, "resposta": 29, "tolerancia": 0, "verificacao_python": "15 + (8 * 2) - 10 / 5", "etapa": 1},
+  {"id": "mat-1-01-04-e8", "etapa": 1, "tipo": "escolha", "enunciado": "Em $47 + 36$, as unidades dão $7 + 6 = 13$. O que se faz?", "alternativas": ["escreve 3 e leva 1 dezena", "escreve 13 nas unidades", "escreve 1 e leva 3", "descarta o 1"], "correta": 0, "erro_de_cada_alternativa": [null, "cada casa só tem um algarismo", "inverteu", "a dezena não pode sumir"], "dicas": ["13 = 1 dezena + 3 unidades.", "\"Vai um\"."], "explicacao": "13 unidades = 1 dezena + 3 unidades: escreve 3 e leva 1 para as dezenas.", "dificuldade": 1, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-04-e9", "etapa": 1, "tipo": "numerica", "enunciado": "Calcule: $56 + 27$", "resposta": 83, "verificacao_python": "56 + 27", "dicas": ["6 + 7 = 13: vai um.", "5 + 2 + 1."], "explicacao": "6 + 7 = 13 (escreve 3, vai 1); 5 + 2 + 1 = 8: 83.", "dificuldade": 1, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-04-e10", "etapa": 1, "tipo": "vf", "enunciado": "Em $52 - 18$, é preciso trocar 1 dezena por 10 unidades.", "resposta": true, "dicas": ["2 é menor que 8.", "Empresta das dezenas."], "explicacao": "Verdadeiro: 2 < 8, então 1 dezena vira 10 unidades (12 − 8 = 4).", "dificuldade": 1, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-04-e3", "tipo": "gerado", "gerador": "nat.operacoes", "dificuldade": 2, "habilidade": "mat.nat.operacoes", "etapa": 2},
+  {"id": "mat-1-01-04-e4", "tipo": "numerica", "dificuldade": 2, "habilidade": "mat.nat.operacoes", "enunciado": "Uma loja tinha 405 camisetas e vendeu 167. Quantas camisetas restaram?", "dicas": ["A palavra 'restaram' indica uma subtração.", "Arme a conta $405 - 167$. Preste atenção ao '0' nas dezenas ao 'pegar emprestado'."], "explicacao": "1. Unidades: Não podemos fazer $5 - 7$. Precisamos 'pegar emprestado'. Como não há dezenas (0), pegamos 1 centena do 4 (que vira 3). Essa 1 centena vira 10 dezenas. Agora, pegamos 1 dezena dessas 10 (que viram 9) e a adicionamos às unidades (o 5 vira 15). Então, $15 - 7 = 8$.\n2. Dezenas: Agora temos 9 dezenas (do passo anterior) e subtraímos 6: $9 - 6 = 3$.\n3. Centenas: Agora temos 3 centenas (do passo anterior) e subtraímos 1: $3 - 1 = 2$.\n4. Restaram 238 camisetas.", "resposta": 238, "tolerancia": 0, "verificacao_python": "405 - 167", "etapa": 2},
+  {"id": "mat-1-01-04-e11", "etapa": 2, "tipo": "numerica", "enunciado": "Calcule: $604 - 238$", "resposta": 366, "verificacao_python": "604 - 238", "dicas": ["Não há dezenas no 604: troque 1 centena.", "Confira somando 366 + 238."], "explicacao": "604 − 238 = 366 (reagrupando centena → dezenas → unidades).", "dificuldade": 2, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-04-e12", "etapa": 2, "tipo": "numerica", "enunciado": "Calcule: $1275 + 3846$", "resposta": 5121, "verificacao_python": "1275 + 3846", "dicas": ["Vai um em várias colunas.", "5 + 6 = 11."], "explicacao": "1.275 + 3.846 = 5.121.", "dificuldade": 2, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-04-e13", "etapa": 2, "tipo": "lacuna", "enunciado": "Complete: $83 - 47 =$ ___", "respostas": ["36"], "dicas": ["3 < 7: reagrupe.", "13 − 7 = 6."], "explicacao": "13 − 7 = 6; 7 − 4 = 3: 36.", "dificuldade": 2, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-04-e14", "etapa": 2, "tipo": "escolha", "enunciado": "Qual subtração **não** precisa de reagrupamento?", "alternativas": ["$98 - 45$", "$72 - 38$", "$61 - 29$", "$50 - 13$"], "correta": 0, "erro_de_cada_alternativa": [null, "2 < 8", "1 < 9", "0 < 3"], "dicas": ["Compare as unidades.", "De cima maior ou igual ao de baixo."], "explicacao": "Em 98 − 45, 8 ≥ 5 e 9 ≥ 4: não há troca.", "dificuldade": 2, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-04-e5", "tipo": "escolha", "dificuldade": 3, "habilidade": "mat.nat.valor-posicional", "enunciado": "Qual das seguintes operações exige reagrupamento tanto na coluna das dezenas quanto na coluna das centenas?", "dicas": ["Analise cada opção separadamente, realizando a operação e observando onde ocorre o reagrupamento (levar ou pegar emprestado).", "Para a opção A, comece somando as unidades: $3+6=9$. Não há reagrupamento nesta coluna."], "explicacao": "Vamos analisar cada opção:\n*   A) $123 + 456 = 579$. Não há reagrupamento em nenhuma coluna.\n*   B) $381 + 245 = 626$. Há reagrupamento na coluna das dezenas ($8+4=12$, leva 1 para as centenas), mas não na coluna das centenas ($3+2+1=6$, não leva para milhares).\n*   C) $500 - 123 = 377$.\n    *   Unidades: Para $0-3$, precisamos 'pegar emprestado'. Não há dezenas (0), então pegamos 1 centena do 5 (que vira 4). O 0 das dezenas vira 10. Agora, pegamos 1 dezena do 10 (que vira 9) e adicionamos ao 0 das unidades (que vira 10). $10-3=7$. (Reagrupamento nas unidades e dezenas).\n    *   Dezenas: Agora temos 9 dezenas e subtraímos 2: $9-2=7$. (Houve um reagrupamento na coluna das dezenas, pois o 0 original precisou de empréstimo).\n    *   Centenas: Agora temos 4 centenas e subtraímos 1: $4-1=3$. (Houve um reagrupamento na coluna das centenas, pois o 5 original precisou emprestar).\n    Esta opção exige reagrupamento tanto na coluna das dezenas quanto na coluna das centenas.\n*   D) $678 - 345 = 333$. Não há reagrupamento em nenhuma coluna.", "alternativas": ["$123 + 456$", "$381 + 245$", "$500 - 123$", "$678 - 345$"], "correta": 2, "erro_de_cada_alternativa": ["Não há reagrupamento em nenhuma coluna ($3+6=9$, $2+5=7$, $1+4=5$).", "Há reagrupamento na coluna das dezenas ($8+4=12$, leva 1), mas não na coluna das centenas ($3+2+1=6$, não leva para milhares).", null, "Não há reagrupamento em nenhuma coluna ($8-5=3$, $7-4=3$, $6-3=3$). É uma subtração sem empréstimo."], "etapa": 3},
+  {"id": "mat-1-01-04-e6", "tipo": "numerica", "dificuldade": 4, "habilidade": "mat.nat.operacoes", "enunciado": "Uma biblioteca tinha 850 livros. No mês passado, recebeu 175 livros novos. Este mês, 238 livros foram emprestados. Quantos livros a biblioteca tem agora?", "dicas": ["Divida o problema em duas etapas: primeiro, some os livros recebidos; depois, subtraia os livros emprestados.", "Comece somando: $850 + 175$."], "explicacao": "1.  **Calcule o total de livros após receber os novos:**\n    $850 + 175 = 1025$ livros.\n    *   Unidades: $0+5=5$.\n    *   Dezenas: $5+7=12$. Escreva 2, leve 1 para as centenas.\n    *   Centenas: $1$ (levado) $+ 8 + 1 = 10$. Escreva 0, leve 1 para os milhares.\n    *   Milhares: $1$ (levado).\n\n2.  **Subtraia os livros emprestados do novo total:**\n    $1025 - 238$.\n    *   Unidades: Não podemos fazer $5-8$. Pegue 1 dezena do 2 (que vira 1). O 5 vira 15. $15-8=7$.\n    *   Dezenas: Não podemos fazer $1-3$. Pegue 1 centena do 0 (não tem!). Pegue 1 milhar do 1 (que vira 0). O 0 das centenas vira 10. Agora, pegue 1 dezena do 10 (que vira 9). O 1 das dezenas vira 11. $11-3=8$.\n    *   Centenas: Agora temos 9 centenas e subtraímos 2: $9-2=7$.\n    *   Milhares: Temos 0.\n\n3.  A biblioteca tem agora 787 livros.", "resposta": 787, "tolerancia": 0, "verificacao_python": "850 + 175 - 238", "etapa": 3},
+  {"id": "mat-1-01-04-e15", "etapa": 3, "tipo": "numerica", "enunciado": "Calcule: $5000 - 2763$", "resposta": 2237, "verificacao_python": "5000 - 2763", "dicas": ["Muitos zeros: troque em cadeia.", "Confira: 2237 + 2763."], "explicacao": "5.000 − 2.763 = 2.237.", "dificuldade": 3, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-04-e16", "etapa": 3, "tipo": "numerica", "enunciado": "No 1º tempo havia 1.238 torcedores no estádio. No intervalo, 395 saíram e 1.107 entraram. Quantos havia no 2º tempo?", "resposta": 1950, "verificacao_python": "1238 - 395 + 1107", "dicas": ["Saíram: subtraia.", "Entraram: some."], "explicacao": "1.238 − 395 = 843; 843 + 1.107 = 1.950.", "dificuldade": 3, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-04-e17", "etapa": 3, "tipo": "escolha", "enunciado": "Para conferir $731 - 456 = 275$, qual conta se faz?", "alternativas": ["$275 + 456$", "$731 + 456$", "$275 - 456$", "$731 + 275$"], "correta": 0, "erro_de_cada_alternativa": [null, "isso não volta ao 731", "daria negativo", "isso não volta ao 731"], "dicas": ["Subtração e adição são inversas.", "Diferença + subtraendo."], "explicacao": "Diferença + subtraendo = minuendo: 275 + 456 = 731.", "dificuldade": 3, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-04-e18", "etapa": 3, "tipo": "numerica", "enunciado": "Qual número somado a 1.789 dá 4.000?", "resposta": 2211, "verificacao_python": "4000 - 1789", "dicas": ["Use a operação inversa.", "4.000 − 1.789."], "explicacao": "4.000 − 1.789 = 2.211.", "dificuldade": 3, "habilidade": "mat.nat.operacoes"}
 ]

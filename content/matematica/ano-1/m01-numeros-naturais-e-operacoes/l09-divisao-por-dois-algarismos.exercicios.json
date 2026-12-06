@@ -1,74 +1,20 @@
 [
-  {
-    "id": "mat-1-01-09-e1",
-    "tipo": "numerica",
-    "dificuldade": 1,
-    "habilidade": "mat.nat.operacoes",
-    "enunciado": "Calcule: $96 \\div 12$",
-    "resposta": 8,
-    "verificacao_python": "96 // 12",
-    "dicas": ["Quantas vezes 12 cabe em 96? Pense em 12 ≈ 10.", "Teste 8: quanto é 8 × 12?"],
-    "explicacao": "$8 \\times 12 = 96$, então $96 \\div 12 = 8$."
-  },
-  {
-    "id": "mat-1-01-09-e2",
-    "tipo": "escolha",
-    "dificuldade": 1,
-    "habilidade": "mat.nat.operacoes",
-    "enunciado": "Para estimar quantas vezes 31 cabe em 125, qual é a melhor arredondada para o divisor?",
-    "alternativas": ["30", "40", "100", "35"],
-    "correta": 0,
-    "erro_de_cada_alternativa": [null, "arredondou para a dezena errada: 31 está mais perto de 30", "arredondou demais: o divisor tem dois algarismos", "35 não facilita a conta como uma dezena exata"],
-    "dicas": ["Arredonde o divisor para a dezena mais próxima.", "31 está mais perto de 30 ou de 40?"],
-    "explicacao": "31 fica mais perto de 30. Com 30 a estimativa é fácil: 30 cabe 4 vezes em 125 ($4 \\times 30 = 120$)."
-  },
-  {
-    "id": "mat-1-01-09-e3",
-    "tipo": "gerado",
-    "gerador": "nat.operacoes",
-    "dificuldade": 2,
-    "habilidade": "mat.nat.operacoes"
-  },
-  {
-    "id": "mat-1-01-09-e4",
-    "tipo": "numerica",
-    "dificuldade": 2,
-    "habilidade": "mat.nat.operacoes",
-    "enunciado": "Calcule: $672 \\div 21$",
-    "resposta": 32,
-    "verificacao_python": "672 // 21",
-    "dicas": ["21 não cabe em 6: comece com 67.", "21 cabe 3 vezes em 67 e sobram 4. Desça o 2 e continue com 42."],
-    "explicacao": "67 ÷ 21 = 3 (sobram 4); descendo o 2, fica 42 ÷ 21 = 2. Resultado: 32. Confira: $21 \\times 32 = 672$."
-  },
-  {
-    "id": "mat-1-01-09-e5",
-    "tipo": "numerica",
-    "dificuldade": 3,
-    "habilidade": "mat.nat.operacoes",
-    "enunciado": "Uma compra de R$ 864 foi parcelada em 24 vezes iguais, sem juros. Qual é o valor de cada parcela, em reais?",
-    "resposta": 36,
-    "verificacao_python": "864 / 24",
-    "dicas": ["Dividir em parcelas iguais é dividir o total pelo número de parcelas.", "Calcule 864 ÷ 24. Comece com 86: 24 cabe 3 vezes."],
-    "explicacao": "86 ÷ 24 = 3 (sobram 14); descendo o 4, fica 144 ÷ 24 = 6. Cada parcela é R$ 36. Confira: $24 \\times 36 = 864$."
-  },
-  {
-    "id": "mat-1-01-09-e6",
-    "tipo": "escolha",
-    "dificuldade": 4,
-    "habilidade": "mat.nat.operacoes",
-    "enunciado": "Em $935 \\div 42$, qual é o **resto**?",
-    "alternativas": ["11", "22", "9", "0"],
-    "correta": 0,
-    "erro_de_cada_alternativa": [null, "esse é o quociente, não o resto", "esse é o resto da primeira etapa (93 − 84); faltou descer o 5", "a divisão não é exata"],
-    "dicas": ["Faça a divisão até o fim: o resto é o que sobra na última etapa.", "93 ÷ 42 = 2 (sobram 9). Desça o 5: 95 ÷ 42 = 2. Quanto sobra?"],
-    "explicacao": "O quociente é 22 e sobram $95 - 84 = 11$. Confira: $42 \\times 22 + 11 = 935$, e 11 é menor que 42."
-  },
-  {
-    "id": "mat-1-01-09-e7",
-    "tipo": "gerado",
-    "gerador": "nat.ordem_operacoes",
-    "dificuldade": 2,
-    "habilidade": "mat.nat.ordem-das-operacoes",
-    "revisao": true
-  }
+  {"id": "mat-1-01-09-e1", "tipo": "numerica", "dificuldade": 1, "habilidade": "mat.nat.operacoes", "enunciado": "Calcule: $96 \\div 12$", "resposta": 8, "verificacao_python": "96 // 12", "dicas": ["Quantas vezes 12 cabe em 96? Pense em 12 ≈ 10.", "Teste 8: quanto é 8 × 12?"], "explicacao": "$8 \\times 12 = 96$, então $96 \\div 12 = 8$.", "etapa": 1},
+  {"id": "mat-1-01-09-e2", "tipo": "escolha", "dificuldade": 1, "habilidade": "mat.nat.operacoes", "enunciado": "Para estimar quantas vezes 31 cabe em 125, qual é a melhor arredondada para o divisor?", "alternativas": ["30", "40", "100", "35"], "correta": 0, "erro_de_cada_alternativa": [null, "arredondou para a dezena errada: 31 está mais perto de 30", "arredondou demais: o divisor tem dois algarismos", "35 não facilita a conta como uma dezena exata"], "dicas": ["Arredonde o divisor para a dezena mais próxima.", "31 está mais perto de 30 ou de 40?"], "explicacao": "31 fica mais perto de 30. Com 30 a estimativa é fácil: 30 cabe 4 vezes em 125 ($4 \\times 30 = 120$).", "etapa": 1},
+  {"id": "mat-1-01-09-e8", "etapa": 1, "tipo": "numerica", "enunciado": "Calcule: $80 \\div 20$", "resposta": 4, "verificacao_python": "80 / 20", "dicas": ["Corte um zero de cada.", "8 ÷ 2."], "explicacao": "80 ÷ 20 = 8 ÷ 2 = 4.", "dificuldade": 1, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-09-e9", "etapa": 1, "tipo": "vf", "enunciado": "Para estimar $186 \\div 31$, podemos pensar em $180 \\div 30$.", "resposta": true, "dicas": ["Arredondar o divisor ajuda.", "31 ≈ 30."], "explicacao": "Verdadeiro: 180 ÷ 30 = 6, e de fato 186 ÷ 31 = 6.", "dificuldade": 1, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-09-e10", "etapa": 1, "tipo": "escolha", "enunciado": "Quanto é $120 \\div 40$?", "alternativas": ["3", "30", "4", "80"], "correta": 0, "erro_de_cada_alternativa": [null, "sobrou um zero", "40 × 4 = 160", "isso é 120 − 40"], "dicas": ["12 ÷ 4.", "Corte os zeros."], "explicacao": "120 ÷ 40 = 12 ÷ 4 = 3.", "dificuldade": 1, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-09-e11", "etapa": 1, "tipo": "numerica", "enunciado": "Calcule: $75 \\div 15$", "resposta": 5, "verificacao_python": "75 / 15", "dicas": ["15 × 5 = ?", "Conte de 15 em 15."], "explicacao": "15 × 5 = 75, então 75 ÷ 15 = 5.", "dificuldade": 1, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-09-e3", "tipo": "gerado", "gerador": "nat.operacoes", "dificuldade": 2, "habilidade": "mat.nat.operacoes", "etapa": 2},
+  {"id": "mat-1-01-09-e4", "tipo": "numerica", "dificuldade": 2, "habilidade": "mat.nat.operacoes", "enunciado": "Calcule: $672 \\div 21$", "resposta": 32, "verificacao_python": "672 // 21", "dicas": ["21 não cabe em 6: comece com 67.", "21 cabe 3 vezes em 67 e sobram 4. Desça o 2 e continue com 42."], "explicacao": "67 ÷ 21 = 3 (sobram 4); descendo o 2, fica 42 ÷ 21 = 2. Resultado: 32. Confira: $21 \\times 32 = 672$.", "etapa": 2},
+  {"id": "mat-1-01-09-e7", "tipo": "gerado", "gerador": "nat.ordem_operacoes", "dificuldade": 2, "habilidade": "mat.nat.ordem-das-operacoes", "revisao": true, "etapa": 2},
+  {"id": "mat-1-01-09-e12", "etapa": 2, "tipo": "numerica", "enunciado": "Calcule: $384 \\div 16$", "resposta": 24, "verificacao_python": "384 / 16", "dicas": ["38 ÷ 16 = 2, resto 6.", "64 ÷ 16 = 4."], "explicacao": "16 × 24 = 384, então 384 ÷ 16 = 24.", "dificuldade": 2, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-09-e13", "etapa": 2, "tipo": "lacuna", "enunciado": "Complete: $500 \\div 25 =$ ___", "respostas": ["20"], "dicas": ["25 × 4 = 100.", "Quantos 100 há em 500?"], "explicacao": "25 cabe 4 vezes em 100; em 500 cabe 20 vezes.", "dificuldade": 2, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-09-e14", "etapa": 2, "tipo": "escolha", "enunciado": "Em $258 \\div 12$, quantos algarismos terá o quociente?", "alternativas": ["2", "1", "3", "4"], "correta": 0, "erro_de_cada_alternativa": [null, "12 cabe mais de 9 vezes em 258", "12 não cabe em 2", "o dividendo só tem 3 algarismos"], "dicas": ["12 não cabe em 2; cabe em 25.", "Começa nas dezenas."], "explicacao": "A divisão começa em 25 (dezenas): quociente de 2 algarismos (21, resto 6).", "dificuldade": 2, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-09-e5", "tipo": "numerica", "dificuldade": 3, "habilidade": "mat.nat.operacoes", "enunciado": "Uma compra de R$ 864 foi parcelada em 24 vezes iguais, sem juros. Qual é o valor de cada parcela, em reais?", "resposta": 36, "verificacao_python": "864 / 24", "dicas": ["Dividir em parcelas iguais é dividir o total pelo número de parcelas.", "Calcule 864 ÷ 24. Comece com 86: 24 cabe 3 vezes."], "explicacao": "86 ÷ 24 = 3 (sobram 14); descendo o 4, fica 144 ÷ 24 = 6. Cada parcela é R$ 36. Confira: $24 \\times 36 = 864$.", "etapa": 3},
+  {"id": "mat-1-01-09-e6", "tipo": "escolha", "dificuldade": 4, "habilidade": "mat.nat.operacoes", "enunciado": "Em $935 \\div 42$, qual é o **resto**?", "alternativas": ["11", "22", "9", "0"], "correta": 0, "erro_de_cada_alternativa": [null, "esse é o quociente, não o resto", "esse é o resto da primeira etapa (93 − 84); faltou descer o 5", "a divisão não é exata"], "dicas": ["Faça a divisão até o fim: o resto é o que sobra na última etapa.", "93 ÷ 42 = 2 (sobram 9). Desça o 5: 95 ÷ 42 = 2. Quanto sobra?"], "explicacao": "O quociente é 22 e sobram $95 - 84 = 11$. Confira: $42 \\times 22 + 11 = 935$, e 11 é menor que 42.", "etapa": 3},
+  {"id": "mat-1-01-09-e15", "etapa": 3, "tipo": "numerica", "enunciado": "Qual é o resto de $500 \\div 23$?", "resposta": 17, "verificacao_python": "500 % 23", "dicas": ["23 × 21 = 483.", "500 − 483."], "explicacao": "23 × 21 = 483; 500 − 483 = 17.", "dificuldade": 3, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-09-e16", "etapa": 3, "tipo": "numerica", "enunciado": "Um auditório tem 1.020 lugares, em fileiras de 34 lugares. Quantas fileiras há?", "resposta": 30, "verificacao_python": "1020 / 34", "dicas": ["1.020 ÷ 34.", "34 × 3 = 102."], "explicacao": "34 × 30 = 1.020: são 30 fileiras.", "dificuldade": 3, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-09-e17", "etapa": 3, "tipo": "vf", "enunciado": "$1200 \\div 24 = 50$", "resposta": true, "dicas": ["24 × 50 = ?", "24 × 5 = 120."], "explicacao": "Verdadeiro: 24 × 50 = 1.200.", "dificuldade": 3, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-09-e18", "etapa": 3, "tipo": "numerica", "enunciado": "Uma gráfica imprime 45 páginas por minuto. Quantos minutos leva para imprimir 2.700 páginas?", "resposta": 60, "verificacao_python": "2700 / 45", "dicas": ["2.700 ÷ 45.", "45 × 6 = 270."], "explicacao": "45 × 60 = 2.700: 60 minutos.", "dificuldade": 3, "habilidade": "mat.nat.operacoes"}
 ]

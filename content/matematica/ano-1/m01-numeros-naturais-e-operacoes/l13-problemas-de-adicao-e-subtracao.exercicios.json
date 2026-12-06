@@ -1,109 +1,20 @@
 [
-  {
-    "id": "mat-1-01-13-e1",
-    "tipo": "escolha",
-    "dificuldade": 1,
-    "habilidade": "mat.nat.operacoes",
-    "enunciado": "Maria comprou 5 maçãs e depois comprou mais 3. Quantas maçãs ela tem no total?",
-    "dicas": [
-      "A palavra 'total' sugere qual operação matemática.",
-      "Comece com as 5 maçãs e adicione as 3 que ela comprou depois."
-    ],
-    "explicacao": "Para encontrar o total, você deve somar as maçãs que Maria comprou: $5 + 3 = 8$. Portanto, Maria tem 8 maçãs no total.",
-    "alternativas": [
-      "5",
-      "3",
-      "8",
-      "2"
-    ],
-    "correta": 2,
-    "erro_de_cada_alternativa": [
-      "Você considerou apenas o primeiro valor, ignorando a adição.",
-      "Você considerou apenas o segundo valor, ignorando a adição.",
-      null,
-      "Você subtraiu os valores em vez de adicioná-los."
-    ]
-  },
-  {
-    "id": "mat-1-01-13-e2",
-    "tipo": "numerica",
-    "dificuldade": 1,
-    "habilidade": "mat.nat.operacoes",
-    "enunciado": "Pedro tinha 10 lápis e deu 4 para seu irmão. Quantos lápis Pedro tem agora?",
-    "dicas": [
-      "A ação de 'dar' algo indica que a quantidade diminuiu.",
-      "Comece com o número inicial de lápis e retire a quantidade que foi dada."
-    ],
-    "explicacao": "Quando Pedro 'deu' lápis, a quantidade diminuiu. Então, você subtrai: $10 - 4 = 6$. Pedro tem 6 lápis agora.",
-    "resposta": 6,
-    "tolerancia": 0,
-    "verificacao_python": "10 - 4"
-  },
-  {
-    "id": "mat-1-01-13-e3",
-    "tipo": "gerado",
-    "gerador": "nat.operacoes",
-    "dificuldade": 2,
-    "habilidade": "mat.nat.operacoes"
-  },
-  {
-    "id": "mat-1-01-13-e4",
-    "tipo": "lacuna",
-    "dificuldade": 2,
-    "habilidade": "mat.nat.operacoes",
-    "enunciado": "Para encontrar o total de objetos quando juntamos duas coleções, usamos a operação de ___.",
-    "dicas": [
-      "A palavra 'juntar' é a chave para identificar a operação.",
-      "Pense na operação que une quantidades."
-    ],
-    "explicacao": "Quando 'juntamos' coleções, estamos adicionando os itens. A operação correta é a adição (ou soma).",
-    "respostas": [
-      "adição",
-      "soma"
-    ]
-  },
-  {
-    "id": "mat-1-01-13-e5",
-    "tipo": "numerica",
-    "dificuldade": 3,
-    "habilidade": "mat.nat.operacoes",
-    "enunciado": "Uma loja vendeu 45 camisetas na segunda-feira e 32 na terça-feira. Na quarta-feira, 18 camisetas foram devolvidas. Quantas camisetas foram vendidas no total, considerando as devoluções?",
-    "dicas": [
-      "Vendas aumentam o total, devoluções diminuem.",
-      "Some as vendas dos dois dias e depois subtraia as devoluções."
-    ],
-    "explicacao": "Primeiro, some as vendas: $45 + 32 = 77$. Depois, subtraia as devoluções: $77 - 18 = 59$. No total, 59 camisetas foram vendidas.",
-    "resposta": 59,
-    "tolerancia": 0,
-    "verificacao_python": "45 + 32 - 18"
-  },
-  {
-    "id": "mat-1-01-13-e6",
-    "tipo": "numerica",
-    "dificuldade": 4,
-    "habilidade": "mat.nat.operacoes",
-    "enunciado": "Um fazendeiro tinha 120 ovelhas. Ele vendeu 35 ovelhas para um vizinho e comprou 20 novas ovelhas. Se 5 ovelhas fugiram, quantas ovelhas o fazendeiro tem agora?",
-    "dicas": [
-      "Analise cada evento separadamente: venda, compra e fuga, e como cada um afeta o total de ovelhas.",
-      "Comece com 120. Subtraia as que vendeu, adicione as que comprou e subtraia as que fugiram."
-    ],
-    "explicacao": "Comece com 120 ovelhas. Vendeu 35: $120 - 35 = 85$. Comprou 20: $85 + 20 = 105$. Fugiram 5: $105 - 5 = 100$. O fazendeiro tem 100 ovelhas.",
-    "resposta": 100,
-    "tolerancia": 0,
-    "verificacao_python": "120 - 35 + 20 - 5"
-  },
-  {
-    "id": "mat-1-01-13-e7",
-    "tipo": "gerado",
-    "gerador": "nat.valor_posicional",
-    "params": {
-      "digitos": [
-        4,
-        6
-      ]
-    },
-    "dificuldade": 2,
-    "habilidade": "mat.nat.valor-posicional",
-    "revisao": true
-  }
+  {"id": "mat-1-01-13-e1", "tipo": "escolha", "dificuldade": 1, "habilidade": "mat.nat.operacoes", "enunciado": "Maria comprou 5 maçãs e depois comprou mais 3. Quantas maçãs ela tem no total?", "dicas": ["A palavra 'total' sugere qual operação matemática.", "Comece com as 5 maçãs e adicione as 3 que ela comprou depois."], "explicacao": "Para encontrar o total, você deve somar as maçãs que Maria comprou: $5 + 3 = 8$. Portanto, Maria tem 8 maçãs no total.", "alternativas": ["5", "3", "8", "2"], "correta": 2, "erro_de_cada_alternativa": ["Você considerou apenas o primeiro valor, ignorando a adição.", "Você considerou apenas o segundo valor, ignorando a adição.", null, "Você subtraiu os valores em vez de adicioná-los."], "etapa": 1},
+  {"id": "mat-1-01-13-e2", "tipo": "numerica", "dificuldade": 1, "habilidade": "mat.nat.operacoes", "enunciado": "Pedro tinha 10 lápis e deu 4 para seu irmão. Quantos lápis Pedro tem agora?", "dicas": ["A ação de 'dar' algo indica que a quantidade diminuiu.", "Comece com o número inicial de lápis e retire a quantidade que foi dada."], "explicacao": "Quando Pedro 'deu' lápis, a quantidade diminuiu. Então, você subtrai: $10 - 4 = 6$. Pedro tem 6 lápis agora.", "resposta": 6, "tolerancia": 0, "verificacao_python": "10 - 4", "etapa": 1},
+  {"id": "mat-1-01-13-e8", "etapa": 1, "tipo": "numerica", "enunciado": "Ana tinha 24 figurinhas e ganhou 18. Quantas tem agora?", "resposta": 42, "verificacao_python": "24 + 18", "dicas": ["Ganhou: some.", "24 + 18."], "explicacao": "24 + 18 = 42 figurinhas.", "dificuldade": 1, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-13-e9", "etapa": 1, "tipo": "escolha", "enunciado": "\"Quantos a mais\" num problema costuma indicar qual operação?", "alternativas": ["subtração", "adição", "multiplicação", "divisão"], "correta": 0, "erro_de_cada_alternativa": [null, "comparar diferença não é juntar", "não há grupos iguais", "não há repartição"], "dicas": ["Comparar duas quantidades.", "Diferença."], "explicacao": "Comparar e achar a diferença é uma subtração.", "dificuldade": 1, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-13-e10", "etapa": 1, "tipo": "vf", "enunciado": "\"Juntar\" e \"acrescentar\" são ideias da adição.", "resposta": true, "dicas": ["Mais coisas.", "Somar."], "explicacao": "Verdadeiro: juntar e acrescentar são adição.", "dificuldade": 1, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-13-e11", "etapa": 1, "tipo": "numerica", "enunciado": "Um livro tem 120 páginas. Lucas já leu 75. Quantas faltam?", "resposta": 45, "verificacao_python": "120 - 75", "dicas": ["Falta = total − lido.", "120 − 75."], "explicacao": "120 − 75 = 45 páginas.", "dificuldade": 1, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-13-e3", "tipo": "gerado", "gerador": "nat.operacoes", "dificuldade": 2, "habilidade": "mat.nat.operacoes", "etapa": 2},
+  {"id": "mat-1-01-13-e4", "tipo": "lacuna", "dificuldade": 2, "habilidade": "mat.nat.operacoes", "enunciado": "Para encontrar o total de objetos quando juntamos duas coleções, usamos a operação de ___.", "dicas": ["A palavra 'juntar' é a chave para identificar a operação.", "Pense na operação que une quantidades."], "explicacao": "Quando 'juntamos' coleções, estamos adicionando os itens. A operação correta é a adição (ou soma).", "respostas": ["adição", "soma"], "etapa": 2},
+  {"id": "mat-1-01-13-e7", "tipo": "gerado", "gerador": "nat.valor_posicional", "params": {"digitos": [4, 6]}, "dificuldade": 2, "habilidade": "mat.nat.valor-posicional", "revisao": true, "etapa": 2},
+  {"id": "mat-1-01-13-e12", "etapa": 2, "tipo": "numerica", "enunciado": "Carla tem 52 anos e a filha tem 27. Quantos anos Carla tem a mais que a filha?", "resposta": 25, "verificacao_python": "52 - 27", "dicas": ["Diferença.", "52 − 27."], "explicacao": "52 − 27 = 25 anos a mais.", "dificuldade": 2, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-13-e13", "etapa": 2, "tipo": "lacuna", "enunciado": "Um ônibus saiu com 38 passageiros. Na 1ª parada desceram 12 e subiram 9. Agora há ___ passageiros.", "respostas": ["35"], "dicas": ["38 − 12.", "Depois + 9."], "explicacao": "38 − 12 = 26; 26 + 9 = 35.", "dificuldade": 2, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-13-e14", "etapa": 2, "tipo": "escolha", "enunciado": "Rui fez 345 pontos e Bia fez 289. Que conta mostra quantos pontos Rui fez a mais?", "alternativas": ["$345 - 289$", "$345 + 289$", "$289 - 345$", "$345 \\times 289$"], "correta": 0, "erro_de_cada_alternativa": [null, "isso é o total dos dois", "o maior vem primeiro", "não é multiplicação"], "dicas": ["Diferença.", "Maior − menor."], "explicacao": "345 − 289 = 56 pontos a mais.", "dificuldade": 2, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-13-e5", "tipo": "numerica", "dificuldade": 3, "habilidade": "mat.nat.operacoes", "enunciado": "Uma loja vendeu 45 camisetas na segunda-feira e 32 na terça-feira. Na quarta-feira, 18 camisetas foram devolvidas. Quantas camisetas foram vendidas no total, considerando as devoluções?", "dicas": ["Vendas aumentam o total, devoluções diminuem.", "Some as vendas dos dois dias e depois subtraia as devoluções."], "explicacao": "Primeiro, some as vendas: $45 + 32 = 77$. Depois, subtraia as devoluções: $77 - 18 = 59$. No total, 59 camisetas foram vendidas.", "resposta": 59, "tolerancia": 0, "verificacao_python": "45 + 32 - 18", "etapa": 3},
+  {"id": "mat-1-01-13-e6", "tipo": "numerica", "dificuldade": 4, "habilidade": "mat.nat.operacoes", "enunciado": "Um fazendeiro tinha 120 ovelhas. Ele vendeu 35 ovelhas para um vizinho e comprou 20 novas ovelhas. Se 5 ovelhas fugiram, quantas ovelhas o fazendeiro tem agora?", "dicas": ["Analise cada evento separadamente: venda, compra e fuga, e como cada um afeta o total de ovelhas.", "Comece com 120. Subtraia as que vendeu, adicione as que comprou e subtraia as que fugiram."], "explicacao": "Comece com 120 ovelhas. Vendeu 35: $120 - 35 = 85$. Comprou 20: $85 + 20 = 105$. Fugiram 5: $105 - 5 = 100$. O fazendeiro tem 100 ovelhas.", "resposta": 100, "tolerancia": 0, "verificacao_python": "120 - 35 + 20 - 5", "etapa": 3},
+  {"id": "mat-1-01-13-e15", "etapa": 3, "tipo": "numerica", "enunciado": "Uma cidade tinha 15.420 habitantes. Em um ano nasceram 312, morreram 128, chegaram 540 e saíram 205. Quantos habitantes há no fim do ano?", "resposta": 15939, "verificacao_python": "15420 + 312 - 128 + 540 - 205", "dicas": ["Nasceram e chegaram: some.", "Morreram e saíram: subtraia."], "explicacao": "15.420 + 312 − 128 + 540 − 205 = 15.939.", "dificuldade": 3, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-13-e16", "etapa": 3, "tipo": "numerica", "enunciado": "A soma de dois números é 150. Um deles é 87. Qual é o outro?", "resposta": 63, "verificacao_python": "150 - 87", "dicas": ["Operação inversa.", "150 − 87."], "explicacao": "150 − 87 = 63.", "dificuldade": 3, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-13-e17", "etapa": 3, "tipo": "vf", "enunciado": "Léo tem R$ 30 a mais que Mia, e Mia tem R$ 45. Então Léo tem R$ 15.", "resposta": false, "dicas": ["\"A mais\" que Mia.", "45 + 30."], "explicacao": "Falso: Léo tem 45 + 30 = R$ 75.", "dificuldade": 3, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-13-e18", "etapa": 3, "tipo": "numerica", "enunciado": "Uma estante tem 3 prateleiras com 48, 56 e 39 livros. Foram doados 60 livros. Quantos restam?", "resposta": 83, "verificacao_python": "48 + 56 + 39 - 60", "dicas": ["Some as prateleiras.", "Depois tire 60."], "explicacao": "48 + 56 + 39 = 143; 143 − 60 = 83 livros.", "dificuldade": 3, "habilidade": "mat.nat.operacoes"}
 ]

@@ -1,121 +1,20 @@
 [
-  {
-    "id": "mat-1-01-07-e1",
-    "tipo": "escolha",
-    "dificuldade": 1,
-    "habilidade": "mat.nat.operacoes",
-    "enunciado": "Qual é o resultado de $12 \\times 10$?",
-    "dicas": [
-      "Multiplicar por 10 é o mesmo que adicionar um zero ao final do número.",
-      "Pense em $12 \\times 1$ e depois adicione o zero."
-    ],
-    "explicacao": "Multiplicar um número por 10 significa que você está pegando esse número 10 vezes. Isso é feito adicionando um zero ao final do número. Assim, $12 \\times 10 = 120$.",
-    "alternativas": [
-      "12",
-      "22",
-      "120",
-      "102"
-    ],
-    "correta": 2,
-    "erro_de_cada_alternativa": [
-      "Ignorar o zero da multiplicação por 10.",
-      "Somar os números em vez de multiplicá-los.",
-      null,
-      "Inverter os algarismos ou erro de cálculo."
-    ]
-  },
-  {
-    "id": "mat-1-01-07-e2",
-    "tipo": "numerica",
-    "dificuldade": 1,
-    "habilidade": "mat.nat.operacoes",
-    "enunciado": "Calcule $25 \\times 11$.",
-    "dicas": [
-      "Lembre-se de multiplicar primeiro pelo algarismo da unidade e depois pelo da dezena.",
-      "Comece multiplicando $25 \\times 1$ (o 1 da unidade)."
-    ],
-    "explicacao": "1. Multiplique 25 por 1 (unidade): $25 \\times 1 = 25$.\n2. Multiplique 25 por 10 (dezena): $25 \\times 10 = 250$.\n3. Some os resultados parciais: $25 + 250 = 275$.",
-    "resposta": 275,
-    "tolerancia": 0,
-    "verificacao_python": "25 * 11"
-  },
-  {
-    "id": "mat-1-01-07-e3",
-    "tipo": "gerado",
-    "gerador": "nat.operacoes",
-    "dificuldade": 2,
-    "habilidade": "mat.nat.operacoes"
-  },
-  {
-    "id": "mat-1-01-07-e4",
-    "tipo": "lacuna",
-    "dificuldade": 2,
-    "habilidade": "mat.nat.valor-posicional",
-    "enunciado": "Ao multiplicar $45 \times 32$, o primeiro produto parcial (multiplicando por 2) é 90. O segundo produto parcial (multiplicando por 30) é ___.",
-    "dicas": [
-      "Lembre-se que o algarismo 3 em 32 representa 30.",
-      "Para o segundo produto, calcule $45 \\times 3$, e depois adicione um zero."
-    ],
-    "explicacao": "$45 \times 30$ é o mesmo que $45 \times 3 = 135$ com um zero no fim: 1.350. Somando os produtos parciais: $90 + 1350 = 1440$.",
-    "respostas": [
-      "1350",
-      "1.350"
-    ]
-  },
-  {
-    "id": "mat-1-01-07-e5",
-    "tipo": "escolha",
-    "dificuldade": 3,
-    "habilidade": "mat.nat.operacoes",
-    "enunciado": "Qual é o produto de $56 \\times 48$?",
-    "dicas": [
-      "Siga o algoritmo padrão: multiplique pela unidade, depois pela dezena, e some.",
-      "Comece multiplicando $56 \\times 8$."
-    ],
-    "explicacao": "1. Multiplique $56 \\times 8$:\n    *   $8 \\times 6 = 48$. Escreva 8, sobe 4.\n    *   $8 \\times 5 = 40$. $40 + 4 = 44$. Primeiro produto parcial: 448.\n2. Multiplique $56 \\times 40$:\n    *   Coloque um zero.\n    *   $4 \\times 6 = 24$. Escreva 4, sobe 2.\n    *   $4 \\times 5 = 20$. $20 + 2 = 22$. Segundo produto parcial: 2240.\n3. Some os produtos parciais: $448 + 2240 = 2688$.",
-    "alternativas": [
-      "2688",
-      "2448",
-      "2708",
-      "2648"
-    ],
-    "correta": 0,
-    "erro_de_cada_alternativa": [
-      null,
-      "Erro na soma dos produtos parciais ou na multiplicação de um dos algarismos.",
-      "Erro na multiplicação de um dos algarismos ou na subida.",
-      "Erro na soma dos produtos parciais ou na multiplicação de um dos algarismos."
-    ]
-  },
-  {
-    "id": "mat-1-01-07-e6",
-    "tipo": "numerica",
-    "dificuldade": 4,
-    "habilidade": "mat.nat.operacoes",
-    "enunciado": "Uma fábrica produz 125 brinquedos por dia. Quantos brinquedos ela produzirá em 22 dias úteis?",
-    "dicas": [
-      "Você precisa multiplicar a produção diária pelo número de dias.",
-      "Arme a conta: $125 \\times 22$. Multiplique 125 por 2 e depois por 20."
-    ],
-    "explicacao": "Para saber o total de brinquedos, multiplique a produção diária pelo número de dias: $125 \\times 22$.\n1. Multiplique $125 \\times 2$ (unidade):\n    *   $2 \\times 5 = 10$. Escreva 0, sobe 1.\n    *   $2 \\times 2 = 4$. $4 + 1 = 5$. Escreva 5.\n    *   $2 \\times 1 = 2$. Escreva 2. Primeiro produto parcial: 250.\n2. Multiplique $125 \\times 20$ (dezena):\n    *   Coloque um zero.\n    *   $2 \\times 5 = 10$. Escreva 0, sobe 1.\n    *   $2 \\times 2 = 4$. $4 + 1 = 5$. Escreva 5.\n    *   $2 \\times 1 = 2$. Escreva 2. Segundo produto parcial: 2500.\n3. Some os produtos parciais: $250 + 2500 = 2750$.\nA fábrica produzirá 2750 brinquedos em 22 dias.",
-    "resposta": 2750,
-    "tolerancia": 0,
-    "verificacao_python": "125 * 22"
-  },
-  {
-    "id": "mat-1-01-07-e7",
-    "tipo": "numerica",
-    "dificuldade": 1,
-    "habilidade": "mat.nat.operacoes",
-    "enunciado": "Calcule $7 \\times 8$.",
-    "dicas": [
-      "Lembre-se da tabuada.",
-      "Conte de 8 em 8, 7 vezes, ou de 7 em 7, 8 vezes."
-    ],
-    "explicacao": "A multiplicação $7 \\times 8$ significa somar o número 7, 8 vezes, ou o número 8, 7 vezes. O resultado é 56.",
-    "revisao": true,
-    "resposta": 56,
-    "tolerancia": 0,
-    "verificacao_python": "7 * 8"
-  }
+  {"id": "mat-1-01-07-e1", "tipo": "escolha", "dificuldade": 1, "habilidade": "mat.nat.operacoes", "enunciado": "Qual é o resultado de $12 \\times 10$?", "dicas": ["Multiplicar por 10 é o mesmo que adicionar um zero ao final do número.", "Pense em $12 \\times 1$ e depois adicione o zero."], "explicacao": "Multiplicar um número por 10 significa que você está pegando esse número 10 vezes. Isso é feito adicionando um zero ao final do número. Assim, $12 \\times 10 = 120$.", "alternativas": ["12", "22", "120", "102"], "correta": 2, "erro_de_cada_alternativa": ["Ignorar o zero da multiplicação por 10.", "Somar os números em vez de multiplicá-los.", null, "Inverter os algarismos ou erro de cálculo."], "etapa": 1},
+  {"id": "mat-1-01-07-e2", "tipo": "numerica", "dificuldade": 1, "habilidade": "mat.nat.operacoes", "enunciado": "Calcule $25 \\times 11$.", "dicas": ["Lembre-se de multiplicar primeiro pelo algarismo da unidade e depois pelo da dezena.", "Comece multiplicando $25 \\times 1$ (o 1 da unidade)."], "explicacao": "1. Multiplique 25 por 1 (unidade): $25 \\times 1 = 25$.\n2. Multiplique 25 por 10 (dezena): $25 \\times 10 = 250$.\n3. Some os resultados parciais: $25 + 250 = 275$.", "resposta": 275, "tolerancia": 0, "verificacao_python": "25 * 11", "etapa": 1},
+  {"id": "mat-1-01-07-e7", "tipo": "numerica", "dificuldade": 1, "habilidade": "mat.nat.operacoes", "enunciado": "Calcule $7 \\times 8$.", "dicas": ["Lembre-se da tabuada.", "Conte de 8 em 8, 7 vezes, ou de 7 em 7, 8 vezes."], "explicacao": "A multiplicação $7 \\times 8$ significa somar o número 7, 8 vezes, ou o número 8, 7 vezes. O resultado é 56.", "revisao": true, "resposta": 56, "tolerancia": 0, "verificacao_python": "7 * 8", "etapa": 1},
+  {"id": "mat-1-01-07-e8", "etapa": 1, "tipo": "numerica", "enunciado": "Calcule: $30 \\times 4$", "resposta": 120, "verificacao_python": "30 * 4", "dicas": ["3 × 4 = 12.", "Acrescente o zero."], "explicacao": "3 × 4 = 12, com o zero: 120.", "dificuldade": 1, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-07-e9", "etapa": 1, "tipo": "vf", "enunciado": "Para multiplicar um número natural por 10, basta acrescentar um zero à direita.", "resposta": true, "dicas": ["7 × 10 = 70.", "Tudo sobe uma ordem."], "explicacao": "Verdadeiro: cada algarismo passa para a ordem seguinte.", "dificuldade": 1, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-07-e10", "etapa": 1, "tipo": "escolha", "enunciado": "Quanto é $15 \\times 100$?", "alternativas": ["1.500", "150", "15.000", "1.050"], "correta": 0, "erro_de_cada_alternativa": [null, "isso é 15 × 10", "isso é 15 × 1.000", "zeros no lugar errado"], "dicas": ["Dois zeros.", "15 seguido de 00."], "explicacao": "15 × 100 = 1.500 (acrescenta dois zeros).", "dificuldade": 1, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-07-e3", "tipo": "gerado", "gerador": "nat.operacoes", "dificuldade": 2, "habilidade": "mat.nat.operacoes", "etapa": 2},
+  {"id": "mat-1-01-07-e4", "tipo": "lacuna", "dificuldade": 2, "habilidade": "mat.nat.valor-posicional", "enunciado": "Ao multiplicar $45 \times 32$, o primeiro produto parcial (multiplicando por 2) é 90. O segundo produto parcial (multiplicando por 30) é ___.", "dicas": ["Lembre-se que o algarismo 3 em 32 representa 30.", "Para o segundo produto, calcule $45 \\times 3$, e depois adicione um zero."], "explicacao": "$45 \times 30$ é o mesmo que $45 \times 3 = 135$ com um zero no fim: 1.350. Somando os produtos parciais: $90 + 1350 = 1440$.", "respostas": ["1350", "1.350"], "etapa": 2},
+  {"id": "mat-1-01-07-e11", "etapa": 2, "tipo": "numerica", "enunciado": "Calcule: $23 \\times 14$", "resposta": 322, "verificacao_python": "23 * 14", "dicas": ["23 × 4 = 92.", "23 × 10 = 230."], "explicacao": "92 + 230 = 322.", "dificuldade": 2, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-07-e12", "etapa": 2, "tipo": "lacuna", "enunciado": "Em $34 \\times 12$, os produtos parciais são $34 \\times 2 = 68$ e $34 \\times 10 =$ ___.", "respostas": ["340"], "dicas": ["Vezes 10.", "Acrescente um zero."], "explicacao": "34 × 10 = 340; total 68 + 340 = 408.", "dificuldade": 2, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-07-e13", "etapa": 2, "tipo": "numerica", "enunciado": "Calcule: $40 \\times 50$", "resposta": 2000, "verificacao_python": "40 * 50", "dicas": ["4 × 5 = 20.", "Mais dois zeros."], "explicacao": "4 × 5 = 20; com os dois zeros: 2.000.", "dificuldade": 2, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-07-e14", "etapa": 2, "tipo": "escolha", "enunciado": "Qual é a melhor estimativa para $48 \\times 21$?", "alternativas": ["$50 \\times 20 = 1.000$", "$40 \\times 20 = 800$", "$50 \\times 30 = 1.500$", "$48 \\times 2 = 96$"], "correta": 0, "erro_de_cada_alternativa": [null, "48 fica mais perto de 50", "21 fica mais perto de 20", "esqueceu o zero do 20"], "dicas": ["Arredonde para a dezena mais próxima.", "48 → 50, 21 → 20."], "explicacao": "48 ≈ 50 e 21 ≈ 20: cerca de 1.000 (o exato é 1.008).", "dificuldade": 2, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-07-e5", "tipo": "escolha", "dificuldade": 3, "habilidade": "mat.nat.operacoes", "enunciado": "Qual é o produto de $56 \\times 48$?", "dicas": ["Siga o algoritmo padrão: multiplique pela unidade, depois pela dezena, e some.", "Comece multiplicando $56 \\times 8$."], "explicacao": "1. Multiplique $56 \\times 8$:\n    *   $8 \\times 6 = 48$. Escreva 8, sobe 4.\n    *   $8 \\times 5 = 40$. $40 + 4 = 44$. Primeiro produto parcial: 448.\n2. Multiplique $56 \\times 40$:\n    *   Coloque um zero.\n    *   $4 \\times 6 = 24$. Escreva 4, sobe 2.\n    *   $4 \\times 5 = 20$. $20 + 2 = 22$. Segundo produto parcial: 2240.\n3. Some os produtos parciais: $448 + 2240 = 2688$.", "alternativas": ["2688", "2448", "2708", "2648"], "correta": 0, "erro_de_cada_alternativa": [null, "Erro na soma dos produtos parciais ou na multiplicação de um dos algarismos.", "Erro na multiplicação de um dos algarismos ou na subida.", "Erro na soma dos produtos parciais ou na multiplicação de um dos algarismos."], "etapa": 3},
+  {"id": "mat-1-01-07-e6", "tipo": "numerica", "dificuldade": 4, "habilidade": "mat.nat.operacoes", "enunciado": "Uma fábrica produz 125 brinquedos por dia. Quantos brinquedos ela produzirá em 22 dias úteis?", "dicas": ["Você precisa multiplicar a produção diária pelo número de dias.", "Arme a conta: $125 \\times 22$. Multiplique 125 por 2 e depois por 20."], "explicacao": "Para saber o total de brinquedos, multiplique a produção diária pelo número de dias: $125 \\times 22$.\n1. Multiplique $125 \\times 2$ (unidade):\n    *   $2 \\times 5 = 10$. Escreva 0, sobe 1.\n    *   $2 \\times 2 = 4$. $4 + 1 = 5$. Escreva 5.\n    *   $2 \\times 1 = 2$. Escreva 2. Primeiro produto parcial: 250.\n2. Multiplique $125 \\times 20$ (dezena):\n    *   Coloque um zero.\n    *   $2 \\times 5 = 10$. Escreva 0, sobe 1.\n    *   $2 \\times 2 = 4$. $4 + 1 = 5$. Escreva 5.\n    *   $2 \\times 1 = 2$. Escreva 2. Segundo produto parcial: 2500.\n3. Some os produtos parciais: $250 + 2500 = 2750$.\nA fábrica produzirá 2750 brinquedos em 22 dias.", "resposta": 2750, "tolerancia": 0, "verificacao_python": "125 * 22", "etapa": 3},
+  {"id": "mat-1-01-07-e15", "etapa": 3, "tipo": "numerica", "enunciado": "Calcule: $87 \\times 65$", "resposta": 5655, "verificacao_python": "87 * 65", "dicas": ["87 × 5 = 435.", "87 × 60 = 5.220."], "explicacao": "435 + 5.220 = 5.655.", "dificuldade": 3, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-07-e16", "etapa": 3, "tipo": "numerica", "enunciado": "Uma escola tem 18 turmas com 32 alunos cada. Quantos alunos ao todo?", "resposta": 576, "verificacao_python": "18 * 32", "dicas": ["18 × 32.", "18 × 2 + 18 × 30."], "explicacao": "18 × 32 = 36 + 540 = 576 alunos.", "dificuldade": 3, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-07-e17", "etapa": 3, "tipo": "ordenar", "enunciado": "Ordene os passos para calcular $26 \\times 13$.", "blocos": ["$26 \\times 3 = 78$", "$26 \\times 10 = 260$", "$78 + 260 = 338$"], "dicas": ["Unidades primeiro.", "Some os parciais no fim."], "explicacao": "26 × 3 = 78; 26 × 10 = 260; 78 + 260 = 338.", "dificuldade": 3, "habilidade": "mat.nat.operacoes"},
+  {"id": "mat-1-01-07-e18", "etapa": 3, "tipo": "vf", "enunciado": "$99 \\times 11 = 1.089$", "resposta": true, "dicas": ["99 × 10 + 99.", "990 + 99."], "explicacao": "Verdadeiro: 990 + 99 = 1.089.", "dificuldade": 3, "habilidade": "mat.nat.operacoes"}
 ]

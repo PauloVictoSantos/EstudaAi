@@ -1,83 +1,20 @@
 [
-  {
-    "id": "mat-1-01-01-e1",
-    "tipo": "escolha",
-    "dificuldade": 1,
-    "habilidade": "mat.nat.valor-posicional",
-    "enunciado": "Quantas dezenas formam 1 centena?",
-    "alternativas": ["1", "10", "100", "1.000"],
-    "correta": 1,
-    "erro_de_cada_alternativa": ["confundiu dezena com centena", null, "contou unidades em vez de dezenas", "pulou duas casas"],
-    "dicas": ["No sistema decimal, cada casa vale 10 vezes a casa da direita.", "A centena está logo à esquerda da dezena."],
-    "explicacao": "A centena fica logo à esquerda da dezena, então vale 10 dezenas (10 × 10 = 100 unidades)."
-  },
-  {
-    "id": "mat-1-01-01-e2",
-    "tipo": "escolha",
-    "dificuldade": 1,
-    "habilidade": "mat.nat.valor-posicional",
-    "enunciado": "Como se escreve, com algarismos, \"quarenta mil e cinco\"?",
-    "alternativas": ["4.005", "40.005", "400.005", "40.050"],
-    "correta": 1,
-    "erro_de_cada_alternativa": ["escreveu quatro mil", null, "escreveu quatrocentos mil", "colocou o 5 na casa das dezenas"],
-    "dicas": ["Monte a classe dos milhares e a classe das unidades separadamente.", "\"Quarenta mil\" é 040 na classe dos milhares; \"cinco\" é 005 na classe das unidades."],
-    "explicacao": "Milhares: 40. Unidades: 005 (o 5 fica nas unidades e as outras casas são zero). Juntando: 40.005."
-  },
-  {
-    "id": "mat-1-01-01-e3",
-    "tipo": "gerado",
-    "gerador": "nat.valor_posicional",
-    "params": { "digitos": [4, 5] },
-    "dificuldade": 2,
-    "habilidade": "mat.nat.valor-posicional"
-  },
-  {
-    "id": "mat-1-01-01-e4",
-    "tipo": "numerica",
-    "dificuldade": 2,
-    "habilidade": "mat.nat.valor-posicional",
-    "enunciado": "Escreva com algarismos: \"dois milhões, trezentos e quarenta e cinco mil e dezoito\".",
-    "resposta": 2345018,
-    "verificacao_python": "2*10**6 + 345*10**3 + 18",
-    "dicas": ["Monte as três classes: milhões, milhares e unidades.", "Milhões: 2. Milhares: 345. Unidades: 018."],
-    "explicacao": "Milhões: 2. Milhares: 345. Unidades: 018. Resultado: 2.345.018."
-  },
-  {
-    "id": "mat-1-01-01-e5",
-    "tipo": "escolha",
-    "dificuldade": 3,
-    "habilidade": "mat.nat.valor-posicional",
-    "enunciado": "Qual é a forma correta de ler 1.050.300?",
-    "alternativas": [
-      "Um milhão, cinquenta mil e trezentos",
-      "Um milhão, quinhentos mil e trezentos",
-      "Cento e cinco mil e trezentos",
-      "Um milhão, cinco mil e trezentos"
-    ],
-    "correta": 0,
-    "erro_de_cada_alternativa": [null, "leu 050 como 500", "ignorou a classe dos milhões", "leu 050 como 005"],
-    "dicas": ["Separe as classes pelos pontos: 1 | 050 | 300.", "Leia cada classe e diga o nome dela: milhão, mil."],
-    "explicacao": "Classes: 1 (milhão), 050 (cinquenta mil), 300 (trezentos). Leitura: um milhão, cinquenta mil e trezentos."
-  },
-  {
-    "id": "mat-1-01-01-e6",
-    "tipo": "numerica",
-    "dificuldade": 4,
-    "habilidade": "mat.nat.valor-posicional",
-    "enunciado": "Um número tem 3 unidades de milhão, 0 centenas de milhar, 7 dezenas de milhar, 2 centenas e 9 unidades. As outras casas são zero. Que número é esse?",
-    "resposta": 3070209,
-    "verificacao_python": "3*10**6 + 7*10**4 + 2*100 + 9",
-    "dicas": ["Desenhe as 7 casas, da unidade de milhão até a unidade.", "Preencha: UM=3, CM=0, DM=7, UMil=0, C=2, D=0, U=9."],
-    "explicacao": "Casas: 3 | 0 7 0 | 2 0 9 → 3.070.209."
-  },
-  {
-    "id": "mat-1-01-01-e7",
-    "tipo": "lacuna",
-    "dificuldade": 2,
-    "habilidade": "mat.nat.valor-posicional",
-    "enunciado": "Complete com uma palavra: o algarismo que marca uma casa vazia é o ___.",
-    "respostas": ["zero", "0"],
-    "dicas": ["Pense no número 405: o que há na casa das dezenas?", "É o algarismo que vale \"nada\"."],
-    "explicacao": "O zero marca casas vazias. Sem ele, 405 e 45 seriam o mesmo número."
-  }
+  {"id": "mat-1-01-01-e1", "tipo": "escolha", "dificuldade": 1, "habilidade": "mat.nat.valor-posicional", "enunciado": "Quantas dezenas formam 1 centena?", "alternativas": ["1", "10", "100", "1.000"], "correta": 1, "erro_de_cada_alternativa": ["confundiu dezena com centena", null, "contou unidades em vez de dezenas", "pulou duas casas"], "dicas": ["No sistema decimal, cada casa vale 10 vezes a casa da direita.", "A centena está logo à esquerda da dezena."], "explicacao": "A centena fica logo à esquerda da dezena, então vale 10 dezenas (10 × 10 = 100 unidades).", "etapa": 1},
+  {"id": "mat-1-01-01-e2", "tipo": "escolha", "dificuldade": 1, "habilidade": "mat.nat.valor-posicional", "enunciado": "Como se escreve, com algarismos, \"quarenta mil e cinco\"?", "alternativas": ["4.005", "40.005", "400.005", "40.050"], "correta": 1, "erro_de_cada_alternativa": ["escreveu quatro mil", null, "escreveu quatrocentos mil", "colocou o 5 na casa das dezenas"], "dicas": ["Monte a classe dos milhares e a classe das unidades separadamente.", "\"Quarenta mil\" é 040 na classe dos milhares; \"cinco\" é 005 na classe das unidades."], "explicacao": "Milhares: 40. Unidades: 005 (o 5 fica nas unidades e as outras casas são zero). Juntando: 40.005.", "etapa": 1},
+  {"id": "mat-1-01-01-e8", "etapa": 1, "tipo": "escolha", "enunciado": "Quantos algarismos diferentes usamos no sistema decimal?", "alternativas": ["10", "9", "100", "Infinitos"], "correta": 0, "erro_de_cada_alternativa": [null, "esqueceu o zero", "100 é uma centena, não a quantidade de símbolos", "com 10 símbolos escrevemos qualquer número"], "dicas": ["Conte de 0 até 9.", "Não esqueça o zero."], "explicacao": "São 10 algarismos: 0, 1, 2, 3, 4, 5, 6, 7, 8 e 9.", "dificuldade": 1, "habilidade": "mat.nat.valor-posicional"},
+  {"id": "mat-1-01-01-e9", "etapa": 1, "tipo": "vf", "enunciado": "No sistema decimal, 10 unidades formam 1 dezena.", "resposta": true, "dicas": ["Deci = dez.", "Agrupamos de 10 em 10."], "explicacao": "Verdadeiro: a cada 10 de uma ordem, forma-se 1 da ordem seguinte.", "dificuldade": 1, "habilidade": "mat.nat.valor-posicional"},
+  {"id": "mat-1-01-01-e10", "etapa": 1, "tipo": "numerica", "enunciado": "Quantas unidades há em 1 milhar?", "resposta": 1000, "verificacao_python": "10 * 10 * 10", "dicas": ["1 milhar = 10 centenas.", "1 centena = 100 unidades."], "explicacao": "1 milhar = 10 centenas = 10 × 100 = 1.000 unidades.", "dificuldade": 1, "habilidade": "mat.nat.valor-posicional"},
+  {"id": "mat-1-01-01-e11", "etapa": 1, "tipo": "pares", "enunciado": "Associe cada ordem à quantidade de unidades.", "pares": [["1 dezena", "10 unidades"], ["1 centena", "100 unidades"], ["1 milhar", "1.000 unidades"], ["1 milhão", "1.000.000 de unidades"]], "dicas": ["Cada ordem vale 10 vezes a anterior.", "Milhão tem 6 zeros."], "explicacao": "10, 100, 1.000 e 1.000.000: cada passo multiplica por 10 (ou por 1.000 entre classes).", "dificuldade": 1, "habilidade": "mat.nat.valor-posicional"},
+  {"id": "mat-1-01-01-e3", "tipo": "gerado", "gerador": "nat.valor_posicional", "params": {"digitos": [4, 5]}, "dificuldade": 2, "habilidade": "mat.nat.valor-posicional", "etapa": 2},
+  {"id": "mat-1-01-01-e4", "tipo": "numerica", "dificuldade": 2, "habilidade": "mat.nat.valor-posicional", "enunciado": "Escreva com algarismos: \"dois milhões, trezentos e quarenta e cinco mil e dezoito\".", "resposta": 2345018, "verificacao_python": "2*10**6 + 345*10**3 + 18", "dicas": ["Monte as três classes: milhões, milhares e unidades.", "Milhões: 2. Milhares: 345. Unidades: 018."], "explicacao": "Milhões: 2. Milhares: 345. Unidades: 018. Resultado: 2.345.018.", "etapa": 2},
+  {"id": "mat-1-01-01-e7", "tipo": "lacuna", "dificuldade": 2, "habilidade": "mat.nat.valor-posicional", "enunciado": "Complete com uma palavra: o algarismo que marca uma casa vazia é o ___.", "respostas": ["zero", "0"], "dicas": ["Pense no número 405: o que há na casa das dezenas?", "É o algarismo que vale \"nada\"."], "explicacao": "O zero marca casas vazias. Sem ele, 405 e 45 seriam o mesmo número.", "etapa": 2},
+  {"id": "mat-1-01-01-e12", "etapa": 2, "tipo": "lacuna", "enunciado": "Escreva com algarismos: \"trezentos e oito\" → ___", "respostas": ["308"], "dicas": ["Não há dezenas.", "A casa vazia leva zero."], "explicacao": "3 centenas, 0 dezenas e 8 unidades: 308.", "dificuldade": 2, "habilidade": "mat.nat.valor-posicional"},
+  {"id": "mat-1-01-01-e13", "etapa": 2, "tipo": "numerica", "enunciado": "Quantas centenas há em 4.000?", "resposta": 40, "verificacao_python": "4000 // 100", "dicas": ["1 milhar = 10 centenas.", "4 milhares = ? centenas."], "explicacao": "4.000 ÷ 100 = 40 centenas.", "dificuldade": 2, "habilidade": "mat.nat.valor-posicional"},
+  {"id": "mat-1-01-01-e14", "etapa": 2, "tipo": "ordenar", "enunciado": "Ordene as classes, da menor para a maior.", "blocos": ["unidades simples", "milhares", "milhões", "bilhões"], "dicas": ["Comece pela direita do número.", "Cada classe tem 3 ordens."], "explicacao": "Unidades simples → milhares → milhões → bilhões.", "dificuldade": 2, "habilidade": "mat.nat.valor-posicional"},
+  {"id": "mat-1-01-01-e5", "tipo": "escolha", "dificuldade": 3, "habilidade": "mat.nat.valor-posicional", "enunciado": "Qual é a forma correta de ler 1.050.300?", "alternativas": ["Um milhão, cinquenta mil e trezentos", "Um milhão, quinhentos mil e trezentos", "Cento e cinco mil e trezentos", "Um milhão, cinco mil e trezentos"], "correta": 0, "erro_de_cada_alternativa": [null, "leu 050 como 500", "ignorou a classe dos milhões", "leu 050 como 005"], "dicas": ["Separe as classes pelos pontos: 1 | 050 | 300.", "Leia cada classe e diga o nome dela: milhão, mil."], "explicacao": "Classes: 1 (milhão), 050 (cinquenta mil), 300 (trezentos). Leitura: um milhão, cinquenta mil e trezentos.", "etapa": 3},
+  {"id": "mat-1-01-01-e6", "tipo": "numerica", "dificuldade": 4, "habilidade": "mat.nat.valor-posicional", "enunciado": "Um número tem 3 unidades de milhão, 0 centenas de milhar, 7 dezenas de milhar, 2 centenas e 9 unidades. As outras casas são zero. Que número é esse?", "resposta": 3070209, "verificacao_python": "3*10**6 + 7*10**4 + 2*100 + 9", "dicas": ["Desenhe as 7 casas, da unidade de milhão até a unidade.", "Preencha: UM=3, CM=0, DM=7, UMil=0, C=2, D=0, U=9."], "explicacao": "Casas: 3 | 0 7 0 | 2 0 9 → 3.070.209.", "etapa": 3},
+  {"id": "mat-1-01-01-e15", "etapa": 3, "tipo": "escolha", "enunciado": "Qual número tem 5 centenas de milhar, 8 unidades de milhar e zero em todas as outras ordens?", "alternativas": ["508.000", "580.000", "50.800", "5.080.000"], "correta": 0, "erro_de_cada_alternativa": [null, "pôs o 8 nas dezenas de milhar", "faltou uma ordem", "sobrou uma ordem"], "dicas": ["Centena de milhar é a 6ª ordem.", "As dezenas de milhar ficam com zero."], "explicacao": "5 centenas de milhar, 0 dezenas de milhar, 8 unidades de milhar e 000: 508.000.", "dificuldade": 3, "habilidade": "mat.nat.valor-posicional"},
+  {"id": "mat-1-01-01-e16", "etapa": 3, "tipo": "numerica", "enunciado": "Escreva com algarismos (sem pontos): \"doze milhões e quarenta mil\".", "resposta": 12040000, "verificacao_python": "12_000_000 + 40_000", "dicas": ["Classe dos milhões: 12.", "Classe dos milhares: 040."], "explicacao": "12 milhões = 12.000.000; mais 40.000 = 12.040.000.", "dificuldade": 3, "habilidade": "mat.nat.valor-posicional"},
+  {"id": "mat-1-01-01-e17", "etapa": 3, "tipo": "vf", "enunciado": "O número 1.000.000 tem 7 algarismos.", "resposta": true, "dicas": ["Conte o 1 e os zeros.", "Seis zeros."], "explicacao": "Verdadeiro: 1 seguido de 6 zeros = 7 algarismos.", "dificuldade": 3, "habilidade": "mat.nat.valor-posicional"},
+  {"id": "mat-1-01-01-e18", "etapa": 3, "tipo": "numerica", "enunciado": "Quantos números naturais de dois algarismos existem (de 10 a 99)?", "resposta": 90, "verificacao_python": "99 - 10 + 1", "dicas": ["De 1 a 99 são 99 números.", "Tire os de um algarismo (1 a 9)."], "explicacao": "De 10 a 99: 99 − 10 + 1 = 90 números.", "dificuldade": 3, "habilidade": "mat.nat.valor-posicional"}
 ]

@@ -1,71 +1,20 @@
 [
-  {
-    "id": "mat-1-01-03-e1",
-    "tipo": "escolha",
-    "dificuldade": 1,
-    "habilidade": "mat.nat.ordem-das-operacoes",
-    "enunciado": "Quanto é $2 + 3 \\times 4$?",
-    "alternativas": ["20", "14", "24", "9"],
-    "correta": 1,
-    "erro_de_cada_alternativa": ["fez da esquerda para a direita", null, "multiplicou tudo", "somou todos os números"],
-    "dicas": ["A multiplicação vem antes da adição.", "Calcule 3 × 4 primeiro."],
-    "explicacao": "3 × 4 = 12, depois 2 + 12 = 14."
-  },
-  {
-    "id": "mat-1-01-03-e2",
-    "tipo": "numerica",
-    "dificuldade": 1,
-    "habilidade": "mat.nat.ordem-das-operacoes",
-    "enunciado": "Calcule: $(2 + 3) \\times 4$",
-    "resposta": 20,
-    "verificacao_python": "(2 + 3) * 4",
-    "dicas": ["O que está entre parênteses é feito primeiro.", "2 + 3 = 5. E agora?"],
-    "explicacao": "Parênteses: 2 + 3 = 5. Depois 5 × 4 = 20."
-  },
-  {
-    "id": "mat-1-01-03-e3",
-    "tipo": "gerado",
-    "gerador": "nat.ordem_operacoes",
-    "dificuldade": 2,
-    "habilidade": "mat.nat.ordem-das-operacoes"
-  },
-  {
-    "id": "mat-1-01-03-e4",
-    "tipo": "escolha",
-    "dificuldade": 3,
-    "habilidade": "mat.nat.ordem-das-operacoes",
-    "enunciado": "Quanto é $24 \\div 4 \\times 2$?",
-    "alternativas": ["3", "12", "6", "48"],
-    "correta": 1,
-    "erro_de_cada_alternativa": ["fez a multiplicação antes da divisão", null, "parou na divisão", "multiplicou tudo"],
-    "dicas": ["Multiplicação e divisão têm a mesma prioridade.", "Faça da esquerda para a direita: primeiro 24 ÷ 4."],
-    "explicacao": "Mesma prioridade, da esquerda para a direita: 24 ÷ 4 = 6, depois 6 × 2 = 12."
-  },
-  {
-    "id": "mat-1-01-03-e5",
-    "tipo": "gerado",
-    "gerador": "nat.operacoes",
-    "dificuldade": 3,
-    "habilidade": "mat.nat.operacoes"
-  },
-  {
-    "id": "mat-1-01-03-e6",
-    "tipo": "numerica",
-    "dificuldade": 4,
-    "habilidade": "mat.nat.ordem-das-operacoes",
-    "enunciado": "Ana comprou 3 cadernos de R$ 12 e 2 canetas de R$ 4. Pagou com R$ 50. Escreva a expressão e calcule o troco, em reais.",
-    "resposta": 6,
-    "verificacao_python": "50 - (3 * 12 + 2 * 4)",
-    "dicas": ["O troco é: valor pago − total da compra. O total da compra precisa estar entre parênteses.", "50 − (3 × 12 + 2 × 4). Resolva primeiro o que está dentro dos parênteses."],
-    "explicacao": "50 − (3 × 12 + 2 × 4) = 50 − (36 + 8) = 50 − 44 = 6. O troco é R$ 6."
-  },
-  {
-    "id": "mat-1-01-03-e7",
-    "tipo": "gerado",
-    "gerador": "nat.valor_posicional",
-    "params": { "digitos": [6, 7] },
-    "dificuldade": 2,
-    "habilidade": "mat.nat.valor-posicional",
-    "revisao": true
-  }
+  {"id": "mat-1-01-03-e1", "tipo": "escolha", "dificuldade": 1, "habilidade": "mat.nat.ordem-das-operacoes", "enunciado": "Quanto é $2 + 3 \\times 4$?", "alternativas": ["20", "14", "24", "9"], "correta": 1, "erro_de_cada_alternativa": ["fez da esquerda para a direita", null, "multiplicou tudo", "somou todos os números"], "dicas": ["A multiplicação vem antes da adição.", "Calcule 3 × 4 primeiro."], "explicacao": "3 × 4 = 12, depois 2 + 12 = 14.", "etapa": 1},
+  {"id": "mat-1-01-03-e2", "tipo": "numerica", "dificuldade": 1, "habilidade": "mat.nat.ordem-das-operacoes", "enunciado": "Calcule: $(2 + 3) \\times 4$", "resposta": 20, "verificacao_python": "(2 + 3) * 4", "dicas": ["O que está entre parênteses é feito primeiro.", "2 + 3 = 5. E agora?"], "explicacao": "Parênteses: 2 + 3 = 5. Depois 5 × 4 = 20.", "etapa": 1},
+  {"id": "mat-1-01-03-e8", "etapa": 1, "tipo": "escolha", "enunciado": "Na expressão $8 + 6 \\div 2$, qual operação se faz primeiro?", "alternativas": ["a divisão", "a adição", "tanto faz", "a que está à esquerda"], "correta": 0, "erro_de_cada_alternativa": [null, "divisão tem prioridade", "a ordem muda o resultado", "prioridade vence a posição"], "dicas": ["÷ e × antes de + e −.", "6 ÷ 2 primeiro."], "explicacao": "A divisão vem antes: 6 ÷ 2 = 3; 8 + 3 = 11.", "dificuldade": 1, "habilidade": "mat.nat.ordem-das-operacoes"},
+  {"id": "mat-1-01-03-e9", "etapa": 1, "tipo": "numerica", "enunciado": "Calcule: $10 - 2 \\times 3$", "resposta": 4, "verificacao_python": "10 - 2 * 3", "dicas": ["Multiplicação primeiro.", "2 × 3 = 6."], "explicacao": "2 × 3 = 6; 10 − 6 = 4.", "dificuldade": 1, "habilidade": "mat.nat.ordem-das-operacoes"},
+  {"id": "mat-1-01-03-e10", "etapa": 1, "tipo": "vf", "enunciado": "Em $5 \\times 2 + 1$, primeiro se calcula $2 + 1$.", "resposta": false, "dicas": ["Sem parênteses.", "× antes de +."], "explicacao": "Falso: 5 × 2 = 10; 10 + 1 = 11.", "dificuldade": 1, "habilidade": "mat.nat.ordem-das-operacoes"},
+  {"id": "mat-1-01-03-e11", "etapa": 1, "tipo": "ordenar", "enunciado": "Ordene as prioridades, da primeira para a última.", "blocos": ["parênteses", "multiplicação e divisão", "adição e subtração"], "dicas": ["Parênteses mandam.", "Somar e subtrair por último."], "explicacao": "Parênteses → × e ÷ → + e −.", "dificuldade": 1, "habilidade": "mat.nat.ordem-das-operacoes"},
+  {"id": "mat-1-01-03-e3", "tipo": "gerado", "gerador": "nat.ordem_operacoes", "dificuldade": 2, "habilidade": "mat.nat.ordem-das-operacoes", "etapa": 2},
+  {"id": "mat-1-01-03-e7", "tipo": "gerado", "gerador": "nat.valor_posicional", "params": {"digitos": [6, 7]}, "dificuldade": 2, "habilidade": "mat.nat.valor-posicional", "revisao": true, "etapa": 2},
+  {"id": "mat-1-01-03-e12", "etapa": 2, "tipo": "numerica", "enunciado": "Calcule: $18 \\div 3 + 4 \\times 2$", "resposta": 14, "verificacao_python": "18 / 3 + 4 * 2", "dicas": ["Faça as duas contas de prioridade.", "6 + 8."], "explicacao": "18 ÷ 3 = 6; 4 × 2 = 8; 6 + 8 = 14.", "dificuldade": 2, "habilidade": "mat.nat.ordem-das-operacoes"},
+  {"id": "mat-1-01-03-e13", "etapa": 2, "tipo": "numerica", "enunciado": "Calcule: $(9 - 4) \\times (2 + 6)$", "resposta": 40, "verificacao_python": "(9 - 4) * (2 + 6)", "dicas": ["Resolva cada parêntese.", "5 × 8."], "explicacao": "(9 − 4) = 5; (2 + 6) = 8; 5 × 8 = 40.", "dificuldade": 2, "habilidade": "mat.nat.ordem-das-operacoes"},
+  {"id": "mat-1-01-03-e14", "etapa": 2, "tipo": "escolha", "enunciado": "Qual expressão vale **20**?", "alternativas": ["$(2 + 3) \\times 4$", "$2 + 3 \\times 4$", "$2 \\times 3 + 4$", "$2 + 3 + 4$"], "correta": 0, "erro_de_cada_alternativa": [null, "vale 14", "vale 10", "vale 9"], "dicas": ["Calcule cada uma.", "Parênteses mudam tudo."], "explicacao": "(2 + 3) × 4 = 5 × 4 = 20.", "dificuldade": 2, "habilidade": "mat.nat.ordem-das-operacoes"},
+  {"id": "mat-1-01-03-e15", "etapa": 2, "tipo": "lacuna", "enunciado": "Em $40 - 10 - 5$, fazendo da esquerda para a direita, o resultado é ___.", "respostas": ["25"], "dicas": ["Subtrações seguidas: da esquerda para a direita.", "40 − 10 = 30."], "explicacao": "40 − 10 = 30; 30 − 5 = 25.", "dificuldade": 2, "habilidade": "mat.nat.ordem-das-operacoes"},
+  {"id": "mat-1-01-03-e4", "tipo": "escolha", "dificuldade": 3, "habilidade": "mat.nat.ordem-das-operacoes", "enunciado": "Quanto é $24 \\div 4 \\times 2$?", "alternativas": ["3", "12", "6", "48"], "correta": 1, "erro_de_cada_alternativa": ["fez a multiplicação antes da divisão", null, "parou na divisão", "multiplicou tudo"], "dicas": ["Multiplicação e divisão têm a mesma prioridade.", "Faça da esquerda para a direita: primeiro 24 ÷ 4."], "explicacao": "Mesma prioridade, da esquerda para a direita: 24 ÷ 4 = 6, depois 6 × 2 = 12.", "etapa": 3},
+  {"id": "mat-1-01-03-e5", "tipo": "gerado", "gerador": "nat.operacoes", "dificuldade": 3, "habilidade": "mat.nat.operacoes", "etapa": 3},
+  {"id": "mat-1-01-03-e6", "tipo": "numerica", "dificuldade": 4, "habilidade": "mat.nat.ordem-das-operacoes", "enunciado": "Ana comprou 3 cadernos de R$ 12 e 2 canetas de R$ 4. Pagou com R$ 50. Escreva a expressão e calcule o troco, em reais.", "resposta": 6, "verificacao_python": "50 - (3 * 12 + 2 * 4)", "dicas": ["O troco é: valor pago − total da compra. O total da compra precisa estar entre parênteses.", "50 − (3 × 12 + 2 × 4). Resolva primeiro o que está dentro dos parênteses."], "explicacao": "50 − (3 × 12 + 2 × 4) = 50 − (36 + 8) = 50 − 44 = 6. O troco é R$ 6.", "etapa": 3},
+  {"id": "mat-1-01-03-e16", "etapa": 3, "tipo": "numerica", "enunciado": "Calcule: $100 - 4 \\times (5 + 15) \\div 8$", "resposta": 90, "verificacao_python": "100 - 4 * (5 + 15) / 8", "dicas": ["Parênteses: 20.", "4 × 20 ÷ 8, da esquerda para a direita."], "explicacao": "(5 + 15) = 20; 4 × 20 = 80; 80 ÷ 8 = 10; 100 − 10 = 90.", "dificuldade": 3, "habilidade": "mat.nat.ordem-das-operacoes"},
+  {"id": "mat-1-01-03-e17", "etapa": 3, "tipo": "escolha", "enunciado": "Lia calculou $6 + 4 \\div 2$ e obteve 8. João obteve 5. Quem acertou?", "alternativas": ["Lia", "João", "os dois", "nenhum"], "correta": 0, "erro_de_cada_alternativa": [null, "João fez a adição primeiro", "só um resultado é certo", "um deles acertou"], "dicas": ["÷ antes de +.", "4 ÷ 2 = 2."], "explicacao": "4 ÷ 2 = 2 e 6 + 2 = 8: Lia acertou.", "dificuldade": 3, "habilidade": "mat.nat.ordem-das-operacoes"},
+  {"id": "mat-1-01-03-e18", "etapa": 3, "tipo": "numerica", "enunciado": "Um cinema cobra R$ 20 a inteira e R$ 10 a meia. Um grupo comprou 3 inteiras e 4 meias e usou um cupom de R$ 15. Quanto pagou, em reais?", "resposta": 85, "verificacao_python": "3 * 20 + 4 * 10 - 15", "dicas": ["3 × 20 + 4 × 10 − 15.", "Multiplicações primeiro."], "explicacao": "3 × 20 = 60; 4 × 10 = 40; 60 + 40 − 15 = 85. Pagou R$ 85.", "dificuldade": 3, "habilidade": "mat.nat.ordem-das-operacoes"}
 ]
