@@ -1,4 +1,5 @@
 'use client';
+import { Diamond } from '@/components/art/Diamond';
 import { StatCard, StatGrid } from '@/components/game/StatCard';
 // Tela de fim de sessão (seção 5.11): XP somando, precisão, tempo, coroas ganhas; estrelas e confete no chefão.
 // Lição: detalhamento do XP por etapa (economia.ts), cristais e a barra de nível.
@@ -48,11 +49,11 @@ function CartaoEconomia({ e, estimado, modulo }: { e: Economia; estimado: boolea
         <strong>Total de XP</strong><strong className="tnum" style={{ color: 'var(--xp-texto)' }}>+{e.limiteDiario && e.xpGanho != null ? e.xpGanho : e.xp}</strong>
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 15 }}>
-        <strong>Cristais{e.vezesAntes > 0 ? ' (lição refeita)' : ''}</strong><strong className="tnum" style={{ display: 'flex', gap: 4, alignItems: 'center', color: 'var(--cristal)' }}><Icon name="gem" size={16} />+{e.diamantes}</strong>
+        <strong>Diamantes{e.vezesAntes > 0 ? ' (lição refeita)' : ''}</strong><strong className="tnum" style={{ display: 'flex', gap: 4, alignItems: 'center', color: 'var(--cristal)' }}><Diamond size={22} title="" />+{e.diamantes}</strong>
       </div>
       {modulo && (
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 15 }}>
-          <strong>Módulo concluído!</strong><strong className="tnum" style={{ display: 'flex', gap: 4, alignItems: 'center', color: 'var(--cristal)' }}><Icon name="gem" size={16} />+{modulo.diamantes}</strong>
+          <strong>Módulo concluído!</strong><strong className="tnum" style={{ display: 'flex', gap: 4, alignItems: 'center', color: 'var(--cristal)' }}><Diamond size={22} title="" />+{modulo.diamantes}</strong>
         </div>
       )}
       {e.limiteDiario && <span className="text-muted" style={{ fontSize: 12 }}>Você passou de 3× a meta de hoje: o XP vale metade até amanhã.</span>}
@@ -71,7 +72,7 @@ function CristaisVoando({ n }: { n: number }) {
       {Array.from({ length: Math.min(8, Math.max(3, n)) }, (_, i) => (
         <motion.span key={i} initial={{ x: 0, y: 40, opacity: 0, scale: 0.6 }} animate={{ x: [0, (i - 3.5) * 22, 120], y: [40, -30, -260], opacity: [0, 1, 0], scale: [0.6, 1.1, 0.5] }}
           transition={{ duration: 1.2, delay: 0.5 + i * 0.07, ease: 'easeInOut' }} style={{ position: 'absolute', left: '50%', top: 40, color: 'var(--cristal)' }}>
-          <Icon name="gem" size={18} />
+          <Diamond size={24} title="" />
         </motion.span>
       ))}
     </div>

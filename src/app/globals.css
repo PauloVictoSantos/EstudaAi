@@ -1,21 +1,21 @@
 :root {
-  --color-bg: #f3f2f2;
+  --color-bg: #F7F9FF;
   --color-surface: #ffffff;
-  --color-text: #1b1918;
+  --color-text: #0B0F1A;
   --color-muted: color-mix(in srgb, var(--color-text) 60%, transparent);
   --color-divider: color-mix(in srgb, var(--color-text) 18%, transparent);
-  --color-accent: #ec3013;
-  --color-accent-100: #fde4df;
-  --color-accent-600: #c92a10;
-  --color-accent-700: #a8240e;
-  --color-accent-800: #7a1a0a;
-  --color-neutral-300: #dcd8d7;
-  --color-neutral-400: #b9b4b3;
+  --color-accent: #2F6BFF;
+  --color-accent-100: #E3ECFF;
+  --color-accent-600: #1F4BD1;
+  --color-accent-700: #1F4BD1;
+  --color-accent-800: #12275E;
+  --color-neutral-300: #D3DCF0;
+  --color-neutral-400: #A9B4CC;
   --line: var(--color-neutral-300);
-  --ok: #1d8a4e; --ok-100: #e3f4ea;
+  --ok: #15803D; --ok-100: #E3F7EA;
   --warn: #a86b00; --warn-100: #fcf1d8;
-  --ice: #2f7fd1; --ice-100: #e3effb;
-  --hl-red: rgba(236, 48, 19, .22); --hl-yellow: rgba(240, 181, 40, .34); --hl-green: rgba(29, 138, 78, .22);
+  --ice: #2F6BFF; --ice-100: #E3ECFF;
+  --hl-red: rgba(220, 38, 38, .2); --hl-yellow: rgba(240, 181, 40, .34); --hl-green: rgba(29, 138, 78, .22);
   --radius-sm: 8px; --radius-md: 12px; --radius-lg: 20px;
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px;
   --shadow-sm: 0 1px 2px rgba(0,0,0,.08); --shadow-md: 0 6px 20px rgba(0,0,0,.12); --shadow-lg: 0 16px 40px rgba(0,0,0,.18);
@@ -24,10 +24,10 @@
   color-scheme: light;
 }
 [data-theme=dark] {
-  --line: #3a3635; --ok: #4cc985; --ok-100: #163323; --warn: #f0b54a; --warn-100: #3a2c10; --ice: #7cb6f2; --ice-100: #16263a;
-  --hl-red: rgba(255,110,85,.3); --hl-yellow: rgba(240,181,74,.3); --hl-green: rgba(76,201,133,.25);
-  --color-bg: #1b1918; --color-surface: #262322; --color-text: #f1eeec; --color-divider: color-mix(in srgb, #f1eeec 35%, transparent);
-  --color-accent-700: #ff9783; --color-accent-100: #3a1a14; --color-accent-800: #ffc4b8; --color-neutral-400: #5a5452;
+  --line: #2A3550; --ok: #22C55E; --ok-100: #0F2A1B; --warn: #FACC15; --warn-100: #2E2608; --ice: #5B8DFF; --ice-100: #12275E;
+  --hl-red: rgba(220,38,38,.3); --hl-yellow: rgba(240,181,74,.3); --hl-green: rgba(76,201,133,.25);
+  --color-bg: #0B0F1A; --color-surface: #121A2B; --color-text: #FFFFFF; --color-divider: color-mix(in srgb, #FFFFFF 22%, transparent);
+  --color-accent-700: #5B8DFF; --color-accent-100: #12275E; --color-accent-800: #BFD4FF; --color-neutral-400: #5A6A8F;
   color-scheme: dark;
 }
 

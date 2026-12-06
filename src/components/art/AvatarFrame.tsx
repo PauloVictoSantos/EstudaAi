@@ -9,9 +9,15 @@ import { C } from '@/lib/ui/tokens';
 import { pop, useLoop, useMotionSafe } from '@/lib/ui/motion';
 import { faisca, Grad, Svg, useGid, type ArtProps } from './base';
 
-export const FRAME_VARIANTS = ['common', 'rare', 'epic', 'legendary', 'neon', 'forest', 'ocean', 'sunset'] as const;
+export const FRAME_VARIANTS = ['common', 'rare', 'epic', 'legendary', 'neon', 'forest', 'ocean', 'sunset', 'bronze'] as const;
 export type FrameVariant = typeof FRAME_VARIANTS[number];
-export const FRAME_NOME: Record<FrameVariant, string> = { common: 'Comum', rare: 'Rara', epic: 'Épica', legendary: 'Lendária', neon: 'Neon', forest: 'Floresta', ocean: 'Oceano', sunset: 'Pôr do sol' };
+export const FRAME_NOME: Record<FrameVariant, string> = { common: 'Comum', rare: 'Rara', epic: 'Épica', legendary: 'Lendária', neon: 'Neon', forest: 'Floresta', ocean: 'Oceano', sunset: 'Pôr do sol', bronze: 'Bronze' };
+
+/** Item da loja (id) → desenho da moldura. Temas da loja usam ocean/sunset como prévia. */
+export const MOLDURA_DO_ITEM: Record<string, FrameVariant> = {
+  moldura_neon: 'neon', moldura_floresta: 'forest', moldura_bronze: 'bronze', moldura_prata: 'common', moldura_ouro: 'epic', moldura_animada: 'legendary',
+  tema_oceano: 'ocean', tema_por_do_sol: 'sunset', tema_veterano: 'rare',
+};
 
 const giro = (s: number) => ({ animate: { rotate: 360 }, transition: { duration: s, repeat: Infinity, ease: 'linear' as const } });
 const ponto = (a: number, r: number) => [64 + r * Math.cos((a - 90) * Math.PI / 180), 64 + r * Math.sin((a - 90) * Math.PI / 180)].map(n => +n.toFixed(1));
@@ -59,6 +65,10 @@ function Desenho({ v, loop }: { v: FrameVariant; loop: boolean }) {
       </g>
       {[[104, 36, 4], [110, 50, 2.5], [22, 92, 3]].map(([x, y, r], i) => (
         <motion.circle key={i} cx={x} cy={y} r={r} fill="none" stroke={C.blue200} strokeWidth="1.5" animate={loop ? { y: [0, -6, 0], opacity: [1, 0.4, 1] } : undefined} transition={{ duration: 2.6, repeat: Infinity, delay: i * 0.6 }} />))}</>);
+    case 'bronze': return (<>
+      <circle cx="64" cy="64" r="47" fill="none" stroke={C.orange700} strokeWidth="8" />
+      <circle cx="64" cy="64" r="52.5" fill="none" stroke={C.orange300} strokeWidth="1.5" opacity=".8" />
+      {[45, 135, 225, 315].map(a => { const [x, y] = ponto(a, 47); return <circle key={a} cx={x} cy={y} r="4" fill={C.orange300} />; })}</>);
     case 'sunset': return (<>
       <defs><Grad id={g('s')} de={C.orange300} ate={C.orange700} vertical /></defs>
       <circle cx="64" cy="64" r="47" fill="none" stroke={`url(#${g('s')})`} strokeWidth="8" />

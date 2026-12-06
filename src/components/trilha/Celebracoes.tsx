@@ -1,4 +1,5 @@
 'use client';
+import { Diamond } from '@/components/art/Diamond';
 // Feedback de jogo global (seção 5.11): toasts de conquista e missão, modal de subida de nível (confete só aqui e no chefão).
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -50,7 +51,7 @@ function ConteudoTela({ t }: { t: Tela }) {
     <motion.span {...pop} style={{ display: 'grid', placeItems: 'center', width: 96, height: 96, borderRadius: '50%', background: 'var(--xp)', color: '#1b1918' }}><Icon name="trophy" size={48} /></motion.span>
     <h3 id="tela-titulo" style={{ margin: 0 }}>Módulo concluído!</h3>
     <p style={{ margin: 0 }}>{t.titulo}</p>
-    <strong style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 22, color: 'var(--cristal)' }}><Icon name="gem" size={22} />+{t.diamantes} cristais</strong>
+    <strong style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 22, color: 'var(--cristal)' }}><Diamond size={28} title="" />+{t.diamantes} diamantes</strong>
   </>);
   if (t.tipo === 'nivel') return (<>
     <Confete />

@@ -11,7 +11,7 @@ import { FLAME_CORE, FLAME_OUT } from './Flame';
 
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
 export type AchievementState = 'unlocked' | 'locked' | 'progress';
-export type AchievementSymbol = 'star' | 'flame' | 'target' | 'trophy' | 'chat' | 'crown' | 'level10' | 'level25' | 'shield' | 'no-help' | 'thousand' | 'sun-moon';
+export type AchievementSymbol = 'none' | 'star' | 'flame' | 'target' | 'trophy' | 'chat' | 'crown' | 'level10' | 'level25' | 'shield' | 'no-help' | 'thousand' | 'sun-moon';
 
 export interface AchievementDef { id: string; nome: string; descricao: string; simbolo: AchievementSymbol; raridade: Rarity; corSimbolo: 'white' | 'orange'; meta: number }
 /** Catálogo inicial (12). `meta` é o alvo do anel de progresso. */
@@ -39,6 +39,7 @@ const MOLDURA: Record<Rarity, { aro: string; miolo: string }> = {
 function Simbolo({ s, cor }: { s: AchievementSymbol; cor: string }) {
   const t = (txt: string, fs = 15) => <text y={fs * 0.36} textAnchor="middle" fontSize={fs} fontWeight="800" fill={cor} fontFamily="system-ui, sans-serif">{txt}</text>;
   switch (s) {
+    case 'none': return null;
     case 'star': return <path d={estrela(0, 1, 13, 5.5)} fill={cor} strokeLinejoin="round" />;
     case 'flame': return <g transform="scale(.45) translate(-32 -36)"><path d={FLAME_OUT} fill={C.orange500} /><path d={FLAME_CORE} fill={C.cream} /></g>;
     case 'target': return <g fill="none" stroke={cor} strokeWidth="3"><circle r="12" /><circle r="6.5" /><circle r="2" fill={C.orange500} stroke="none" /></g>;
@@ -52,6 +53,16 @@ function Simbolo({ s, cor }: { s: AchievementSymbol; cor: string }) {
     case 'thousand': return t('1000', 11);
     case 'sun-moon': return <g><circle cx="-5" cy="-3" r="7" fill={C.orange300} /><path d="M6 -9a9 9 0 1 0 6 14 7 7 0 0 1-6-14Z" fill={cor} /></g>;
   }
+}
+
+/** Medalha com um ícone próprio (HTML) no centro, para conquistas fora do catálogo de símbolos. */
+export function AchievementWithIcon({ children, size = 64, ...p }: Parameters<typeof Achievement>[0] & { children: React.ReactNode }) {
+  return (
+    <span style={{ position: 'relative', display: 'inline-grid', placeItems: 'center', width: size, height: size, flexShrink: 0 }}>
+      <Achievement {...p} size={size} simbolo="none" />
+      {p.state !== 'locked' && <span aria-hidden style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: p.corSimbolo === 'orange' ? C.orange500 : C.white, pointerEvents: 'none' }}>{children}</span>}
+    </span>
+  );
 }
 
 export function Achievement({ simbolo = 'star', raridade = 'common', state = 'unlocked', progresso = 0, corSimbolo = 'white', size = 64, className, title, play = 0 }:

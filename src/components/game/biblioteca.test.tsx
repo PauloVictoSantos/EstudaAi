@@ -60,12 +60,12 @@ describe('assets SVG renderizam em todos os estados', () => {
     expect(screen.getByRole('img', { name: 'Conquista 50%' })).toBeTruthy();
   });
 
-  it('as 8 molduras e as 10 ligas (e a bloqueada)', () => {
+  it('as 9 molduras e as 10 ligas (e a bloqueada)', () => {
     render(<>
       {FRAME_VARIANTS.map(v => <AvatarFrame key={v} variant={v} />)}
       {leaguesConfig.map(l => <LeagueBadge key={l.tier} tier={l.tier} />)}<LeagueBadge tier={3} locked />
     </>);
-    expect(screen.getAllByRole('img', { name: /^Moldura/ })).toHaveLength(8);
+    expect(screen.getAllByRole('img', { name: /^Moldura/ })).toHaveLength(FRAME_VARIANTS.length);
     for (const l of leaguesConfig) expect(screen.getByRole('img', { name: `Liga ${l.nome}` })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Liga Ouro (bloqueada)' })).toBeTruthy();
   });

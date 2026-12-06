@@ -7,7 +7,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Icon } from './Icon';
 import { spring } from './motion';
-import { ChamaOfensiva, type EstadoChama } from './Ofensiva';
+import { type EstadoChama } from './Ofensiva';
+import { Diamond } from './art/Diamond';
+import { Flame } from './art/Flame';
+import { ProgressBar } from './game/ProgressBar';
 import { AVISO_TEMPORADA } from '@/lib/gamificacao/economyConfig';
 
 const ABAS = [
@@ -116,8 +119,12 @@ export function useStatus() {
 }
 
 /** Chama da ofensiva (Ofensiva.tsx): com `estado`, apagada / amarela pulsante (em risco) / laranja viva (garantida). */
-export function Chama({ seq, cor, size = 20, estado, marco }: { seq: number; cor?: string; size?: number; estado?: EstadoChama; marco?: number }) {
-  return <ChamaOfensiva seq={seq} cor={cor} size={size} estado={estado} marco={marco} />;
+export function Chama({ seq, size = 20, estado, marco = 0 }: { seq: number; cor?: string; size?: number; estado?: EstadoChama; marco?: number }) {
+  // desenho da biblioteca visual (components/art/Flame); sem `estado` (perfil de outra pessoa) usa só a sequência
+  const e = estado ?? (seq > 0 ? 'garantida' : 'apagada');
+  const st = e === 'apagada' ? 'off' : e === 'em_risco' ? 'risk' : marco >= 7 ? 'milestone' : 'active';
+  const titulo = e === 'apagada' ? 'Ofensiva apagada' : e === 'em_risco' ? 'Ofensiva em risco hoje' : 'Ofensiva garantida hoje';
+  return <Flame state={st} milestone={marco} size={Math.round(size * 1.35)} title={titulo} />;
 }
 
 export function BarraStatus() {
@@ -126,10 +133,10 @@ export function BarraStatus() {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontWeight: 800, fontSize: 15 }} className="tnum">
       <Link href="/progresso" title={`Ofensiva de ${s.seq} dias`} style={{ display: 'flex', gap: 4, alignItems: 'center', color: 'inherit', textDecoration: 'none', minHeight: 44 }}><Chama seq={s.seq} estado={s.chama} marco={s.marco} /><span>{s.seq}</span><span className="sr-only"> dias de ofensiva{s.chama === 'em_risco' ? ', em risco hoje' : s.chama === 'garantida' ? ', garantida hoje' : ''}</span></Link>
-      <Link href="/perfil?aba=loja" title={`${s.cristais} cristais`} style={{ display: 'flex', gap: 4, alignItems: 'center', color: 'inherit', textDecoration: 'none', minHeight: 44 }}><Icon name="gem" size={18} style={{ color: 'var(--cristal)' }} /><span>{s.cristais}</span><span className="sr-only"> cristais</span></Link>
+      <Link href="/perfil?aba=loja" title={`${s.cristais} diamantes`} style={{ display: 'flex', gap: 4, alignItems: 'center', color: 'inherit', textDecoration: 'none', minHeight: 44 }}><span data-wallet="diamante" style={{ display: 'flex', gap: 4, alignItems: 'center' }}><Diamond size={22} title="Diamantes" /><span>{s.cristais}</span></span><span className="sr-only"> diamantes</span></Link>
       <Link href="/perfil" title={`Nível ${s.nivel} · ${s.titulo}`} style={{ display: 'flex', gap: 6, alignItems: 'center', color: 'inherit', textDecoration: 'none', minHeight: 44 }}>
         <span>Nv {s.nivel}</span>
-        <span className="bar" style={{ width: 44, height: 6 }}><span style={{ display: 'block', width: `${Math.round(s.pct * 100)}%`, background: 'var(--xp)' }} /></span>
+        <span style={{ width: 48 }}><ProgressBar value={Math.round(s.pct * 100)} max={100} height={8} mostrarContador={false} label={`Nível ${s.nivel}`} /></span>
       </Link>
     </div>
   );
