@@ -89,6 +89,15 @@ matematica:
         habilidades:
           mat.dec.conversao: Fração e decimal
           mat.dec.operacoes: Operações com decimais
+        licoes:
+          - O que são números decimais
+          - Comparar e ordenar decimais
+          - Frações decimais e números decimais
+          - Da fração ao decimal pela divisão
+          - Adição e subtração de decimais
+          - Multiplicação de decimais
+          - Divisão com decimais
+          - Decimais no dia a dia
       - id: mat-1-06
         titulo: Porcentagem
         descricao: Cálculo, aumentos, descontos e problemas do dia a dia.
