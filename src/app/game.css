@@ -8,9 +8,6 @@
 @source "../app";
 
 :root {
-  /* 60%: preto-azulado */
-  --g-bg: #0B0F1A; --g-surface: #121A2B; --g-surface2: #1A2540; --g-line: #2A3550; --g-muted: #A9B4CC; --g-locked: #5A6A8F;
-  --g-text: #FFFFFF; --g-sombra: #12275E;
   /* 30%: azul (a cor escolhida pelo usuário substitui esta escala) */
   --g-blue-200: #BFD4FF; --g-blue-400: #5B8DFF; --g-blue-500: #2F6BFF; --g-blue-700: #1F4BD1; --g-blue-900: #12275E;
   /* 10%: laranja */
@@ -19,6 +16,11 @@
   --g-success: #22C55E; --g-success-dark: #15803D; --g-on-success: #052E16;
   --g-pending: #FACC15; --g-on-pending: #1F1500; --g-danger: #DC2626;
   --g-white: #FFFFFF; --g-ice: #3A4766; --g-cream: #FFE3B8; --g-core: #FFB347; --g-night: #0B0F1A; --g-steel: #A9B4CC;
+}
+/* 60%: preto-azulado (padrão). Repetido em [data-theme=dark] para valer também dentro de um bloco claro (página /dev/components). */
+:root, [data-theme=dark] {
+  --g-bg: #0B0F1A; --g-surface: #121A2B; --g-surface2: #1A2540; --g-line: #2A3550; --g-muted: #A9B4CC; --g-locked: #5A6A8F;
+  --g-text: #FFFFFF; --g-sombra: #12275E; --g-ice: #3A4766;
 }
 /* tema claro: só o 60% inverte; azul e laranja ficam */
 [data-theme=light] {

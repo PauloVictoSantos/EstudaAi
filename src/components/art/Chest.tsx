@@ -42,7 +42,7 @@ export function Chest({ size = 64, className, title, rarity = 'common', open = f
         <rect x="10" y="30" width="44" height="24" rx="4" fill={`url(#${g('b')})`} />
         <rect x="10" y="30" width="44" height="4" fill={C.bg} opacity=".18" />
         <rect x="28.5" y="30" width="7" height="24" fill={c.faixa} />
-        <motion.g data-part="lid" style={{ originX: 0, originY: 1 }}
+        <motion.g data-part="lid" style={{ originX: 0, originY: 1 }} initial={false}
           animate={open ? { y: -9, rotate: -16 } : { y: 0, rotate: 0 }} transition={reduzido ? { duration: 0 } : spring.pop}>
           <path d="M10 31V24a8 8 0 0 1 8-8h28a8 8 0 0 1 8 8v7Z" fill={c.tampa} />
           <rect x="28.5" y="16" width="7" height="15" fill={c.faixa} />

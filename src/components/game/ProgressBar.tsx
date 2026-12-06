@@ -7,8 +7,8 @@ import { motion } from 'motion/react';
 import { C } from '@/lib/ui/tokens';
 import { ease, useMotionSafe } from '@/lib/ui/motion';
 
-export function ProgressBar({ value, max, height = 16, label, mostrarContador = true, className }:
-  { value: number; max: number; height?: number; label?: string; mostrarContador?: boolean; className?: string }) {
+export function ProgressBar({ value, max, height = 16, label, mostrarContador = true, corContador, className }:
+  { value: number; max: number; height?: number; label?: string; mostrarContador?: boolean; /** cor do "x / y" sobre fundos coloridos */ corContador?: string; className?: string }) {
   const { reduzido } = useMotionSafe();
   const v = Math.max(0, Math.min(max, value)), pct = max > 0 ? v / max : 0, cheia = max > 0 && v >= max;
   const antes = useRef(cheia);
@@ -31,7 +31,7 @@ export function ProgressBar({ value, max, height = 16, label, mostrarContador = 
         )}
       </div>
       {mostrarContador && (
-        <span className="tw:tabular-nums tw:text-sm tw:font-semibold" style={{ color: cheia ? C.success : C.muted, minWidth: 48 }}>{v} / {max}</span>
+        <span className="tw:tabular-nums tw:text-sm tw:font-semibold" style={{ color: corContador ?? (cheia ? C.success : C.muted), minWidth: 48 }}>{v} / {max}</span>
       )}
     </div>
   );

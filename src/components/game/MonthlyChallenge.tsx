@@ -31,7 +31,7 @@ export function MonthlyChallenge({ titulo, atual, meta, fim, agora }: { titulo: 
         </div>
       </div>
       <div className="tw:flex tw:items-center tw:gap-2">
-        <div className="tw:flex-1"><ProgressBar value={atual} max={meta} height={20} label={titulo} /></div>
+        <div className="tw:flex-1"><ProgressBar value={atual} max={meta} height={20} label={titulo} corContador={C.white} /></div>
         <Chest size={44} rarity="rare" ready={atual >= meta} title="Prêmio do desafio" />
       </div>
     </section>

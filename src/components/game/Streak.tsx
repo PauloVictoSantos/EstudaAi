@@ -38,7 +38,7 @@ export function StreakFlame({ estado, dias, size = 32 }: { estado: StreakState; 
   const rotulo = { active: 'ativa', risk: 'em risco hoje', frozen: 'congelada', off: 'apagada' }[estado];
   return (
     <span className="tw:inline-flex tw:items-center tw:gap-1 tw:font-extrabold tw:tabular-nums" aria-label={`Ofensiva de ${dias} dias, ${rotulo}`}
-      style={{ color: estado === 'off' ? C.muted : estado === 'frozen' ? C.blue200 : C.orange500 }}>
+      style={{ color: estado === 'off' ? C.muted : estado === 'frozen' ? C.blue400 : C.orange500 }}>
       <AnimatePresence mode="wait" initial={false}>
         <motion.span key={estado} variants={pop} initial={reduzido ? false : 'hidden'} animate="show" exit={{ opacity: 0, transition: { duration: 0.1 } }} style={{ display: 'inline-grid' }}>
           {estado === 'frozen'
