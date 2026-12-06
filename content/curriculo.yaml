@@ -977,6 +977,16 @@ ingles:
         cenario: Contar a rotina
         habilidades:
           ing.a1.presente-simples: Presente simples
+          ing.a1.frequencia: Advérbios e expressões de frequência
+        licoes:
+          - Daily routine verbs
+          - Present simple with I, you, we and they
+          - He, she and it (the -s)
+          - Spelling (-es, -ies, has, goes, does)
+          - Adverbs of frequency (always, usually, never)
+          - Every day, once a week, on Mondays
+          - Like, love and hate (+ -ing)
+          - A day in the life
       - id: ing-1-05
         titulo: Present simple (negative and questions)
         cefr: A1
