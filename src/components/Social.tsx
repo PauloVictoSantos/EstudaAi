@@ -1,16 +1,14 @@
 'use client';
 import { Icon } from './Icon';
+import { EmblemaLiga, LIGAS } from './Liga';
 
-export const COR_LIGA: Record<string, string> = { Bronze: '#b45309', Prata: '#94a3b8', Ouro: '#eab308', Diamante: '#22d3ee' };
-
-/** Selo da liga da semana (Bronze, Prata, Ouro, Diamante). */
+/** Selo da liga (divisão semanal, 1 Bronze … 10 Diamante): o emblema em escudo de Liga.tsx. */
 export function Selo({ liga, size = 22, comNome = false }: { liga: string | null; size?: number; comNome?: boolean }) {
-  const cor = liga ? COR_LIGA[liga] : 'var(--line)';
+  const d = liga ? LIGAS.indexOf(liga as (typeof LIGAS)[number]) + 1 : 0;
   return (
-    <span title={liga ? `Liga ${liga}` : 'Sem liga nesta semana'} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: liga ? cor : 'var(--color-muted)', fontWeight: 700, fontSize: 13 }}>
-      <Icon name="medal" size={size} fill={liga ? cor : 'none'} style={{ color: liga ? '#1b1918' : 'var(--color-muted)', opacity: liga ? 0.9 : 0.5 }} />
+    <span title={liga ? `Liga ${liga}` : 'Sem liga'} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontWeight: 700, fontSize: 13 }}>
+      <EmblemaLiga divisao={d || 1} size={size} bloqueada={!d} />
       {comNome && <span>{liga ?? 'Sem liga'}</span>}
-      <span className="sr-only">{liga ? `Liga ${liga}` : 'Sem liga'}</span>
     </span>
   );
 }

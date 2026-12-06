@@ -5,9 +5,13 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Icon } from '@/components/Icon';
 import { atualizarStatus } from '@/components/AppShell';
 import { Dialog, spring } from '@/components/motion';
+import { ChamaOfensiva, movimentoReduzido } from '@/components/Ofensiva';
+import { EmblemaLiga } from '@/components/Liga';
 
 export interface Novidades {
   xp: number; cristais: number; subiuNivel: number | null; marco: number | null; recuperada: boolean;
+  liga?: { de: number; para: number; nome: string; subiu: boolean } | null;
+  modulo?: { id: string; titulo: string; diamantes: number } | null;
   conquistas: { id: string; nome: string; icone: string; cristais: number }[];
   missoes: { id: string; titulo: string; xp: number; cristais: number }[];
 }
@@ -51,9 +55,45 @@ export function Confete({ n = 28 }: { n?: number }) {
   );
 }
 
+/** Telas curtas e puláveis, uma de cada vez, do evento maior para o menor (celebração proporcional). */
+type Tela = { tipo: 'modulo'; titulo: string; diamantes: number } | { tipo: 'nivel'; nivel: number } | { tipo: 'liga'; de: number; para: number; nome: string; subiu: boolean } | { tipo: 'marco'; dias: number };
+
+function ConteudoTela({ t }: { t: Tela }) {
+  const pop = { initial: { scale: 0 }, animate: { scale: 1 }, transition: { type: 'spring' as const, stiffness: 300, damping: 12 } };
+  if (t.tipo === 'modulo') return (<>
+    <Confete n={40} />
+    <motion.span {...pop} style={{ display: 'grid', placeItems: 'center', width: 96, height: 96, borderRadius: '50%', background: 'var(--xp)', color: '#1b1918' }}><Icon name="trophy" size={48} /></motion.span>
+    <h3 id="tela-titulo" style={{ margin: 0 }}>Módulo concluído!</h3>
+    <p style={{ margin: 0 }}>{t.titulo}</p>
+    <strong style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 22, color: 'var(--cristal)' }}><Icon name="gem" size={22} />+{t.diamantes} cristais</strong>
+  </>);
+  if (t.tipo === 'nivel') return (<>
+    <Confete />
+    <motion.span {...pop} style={{ display: 'grid', placeItems: 'center', width: 88, height: 88, borderRadius: '50%', background: 'var(--xp)', color: '#1b1918', font: '700 38px/1 var(--font-heading)' }}>{t.nivel}</motion.span>
+    <h3 id="tela-titulo" style={{ margin: 0 }}>Nível {t.nivel}!</h3>
+    <p className="text-muted" style={{ margin: 0 }}>Cada lição te trouxe até aqui.</p>
+  </>);
+  if (t.tipo === 'liga') return (<>
+    {t.subiu && <Confete n={24} />}
+    <motion.span initial={{ scale: 1.4, rotate: -20, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 14 }}><EmblemaLiga divisao={t.para} size={96} /></motion.span>
+    <h3 id="tela-titulo" style={{ margin: 0 }}>{t.subiu ? `Subiu para a liga ${t.nome}!` : `Nova semana na liga ${t.nome}`}</h3>
+    <p className="text-muted" style={{ margin: 0 }}>{t.subiu ? 'Sua constância na semana passada fez a diferença.' : 'Semana nova, chance nova: cada lição conta.'}</p>
+  </>);
+  return (<>
+    <Confete n={30} />
+    <motion.span {...pop}><ChamaOfensiva seq={t.dias} estado="garantida" marco={t.dias} size={72} /></motion.span>
+    <h3 id="tela-titulo" style={{ margin: 0 }}>{t.dias} dias de ofensiva!</h3>
+    <p className="text-muted" style={{ margin: 0 }}>Constância vale mais que intensidade.</p>
+  </>);
+}
+
 export function Celebracoes() {
   const [toasts, setToasts] = useState<{ id: number; icone: string; titulo: string; sub: string; cor: string }[]>([]);
-  const [nivel, setNivel] = useState<number | null>(null);
+  const [telas, setTelas] = useState<Tela[]>([]);
+  const tela = telas[0] ?? null;
+  const proxima = () => setTelas(t => t.slice(1));
+  // a tela some sozinha em ~2 s (com movimento reduzido fica até o aluno tocar em Continuar)
+  useEffect(() => { if (!tela || movimentoReduzido()) return; const t = setTimeout(proxima, tela.tipo === 'modulo' ? 3200 : 2200); return () => clearTimeout(t); }, [tela]);
   useEffect(() => {
     let seq = 0;
     const f = (e: Event) => {
@@ -61,14 +101,19 @@ export function Celebracoes() {
       const novos = [
         ...n.conquistas.map(c => ({ id: ++seq, icone: c.icone, titulo: `Conquista: ${c.nome}`, sub: c.cristais ? `+${c.cristais} cristais` : '', cor: 'var(--xp)' })),
         ...n.missoes.map(m => ({ id: ++seq, icone: 'target', titulo: `Missão cumprida: ${m.titulo}`, sub: `+${m.xp} XP · +${m.cristais} cristais`, cor: 'var(--ok-forte)' })),
-        ...(n.marco ? [{ id: ++seq, icone: 'flame', titulo: `${n.marco} dias de sequência!`, sub: 'Constância vale mais que intensidade.', cor: 'var(--fogo)' }] : []),
         ...(n.recuperada ? [{ id: ++seq, icone: 'rotate-cw', titulo: 'Sequência recuperada', sub: '3 dias de meta cumprida trouxeram sua sequência de volta.', cor: 'var(--ing)' }] : []),
       ];
       if (novos.length) {
         setToasts(t => [...t, ...novos]);
         novos.forEach(x => setTimeout(() => setToasts(t => t.filter(y => y.id !== x.id)), 4200));
       }
-      if (n.subiuNivel) { setNivel(n.subiuNivel); som('fim'); }
+      const novas: Tela[] = [
+        ...(n.modulo ? [{ tipo: 'modulo' as const, titulo: n.modulo.titulo, diamantes: n.modulo.diamantes }] : []),
+        ...(n.subiuNivel ? [{ tipo: 'nivel' as const, nivel: n.subiuNivel }] : []),
+        ...(n.liga ? [{ tipo: 'liga' as const, ...n.liga }] : []),
+        ...(n.marco ? [{ tipo: 'marco' as const, dias: n.marco }] : []),
+      ];
+      if (novas.length) { setTelas(t => [...t, ...novas]); som('fim'); }
       if (n.xp || n.cristais || n.subiuNivel) atualizarStatus();
     };
     addEventListener('estudaai:novidades', f);
@@ -87,13 +132,10 @@ export function Celebracoes() {
           ))}
         </AnimatePresence>
       </div>
-      <Dialog open={nivel != null} onClose={() => setNivel(null)} labelledBy="nivel-titulo" width={380}>
+      <Dialog open={tela != null} onClose={proxima} labelledBy="tela-titulo" width={380}>
         <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center', textAlign: 'center' }}>
-          <Confete />
-          <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 12 }} style={{ display: 'grid', placeItems: 'center', width: 88, height: 88, borderRadius: '50%', background: 'var(--xp)', color: '#1b1918', font: '700 38px/1 var(--font-heading)' }}>{nivel}</motion.span>
-          <h3 id="nivel-titulo" style={{ margin: 0 }}>Nível {nivel}!</h3>
-          <p className="text-muted" style={{ margin: 0 }}>+20 cristais. Cada dia de estudo te trouxe até aqui.</p>
-          <button className="btn-principal" onClick={() => setNivel(null)} autoFocus>Continuar</button>
+          {tela && <ConteudoTela key={JSON.stringify(tela)} t={tela} />}
+          <button className="btn-principal" onClick={proxima} autoFocus>{telas.length > 1 ? 'Próximo' : 'Continuar'}</button>
         </div>
       </Dialog>
     </>

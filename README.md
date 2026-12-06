@@ -109,49 +109,99 @@ Toda chamada ao Gemini passa por `src/lib/ia/index.ts`, que confere três travas
 
 Na redação, o corretor local roda enquanto o aluno digita (grátis); o Gemini só roda no botão "Correção inteligente".
 
-## Economia (XP, níveis e cristais)
+## Economia (Estratégia de Pontuação e Gamificação)
 
-Constantes em `src/lib/gamificacao/economyConfig.ts`; fórmulas puras em `economia.ts` (testes em `economia.test.ts`).
-"Diamantes" são os cristais do app.
+Todos os valores ficam em `src/lib/gamificacao/economyConfig.ts`. As fórmulas puras estão em `economia.ts` e `regras.ts`, com testes em `economia.test.ts`. Os testes com banco estão em `gamificacao.fluxo.test.ts`. "Diamantes" são os cristais do app.
 
-- **XP por etapa** (3 por lição): `round(20 × m_perf × m_retry × m_rep)`, com `m_perf = max(0,20; 0,85^erros × 0,75^ajudas)` (perfeita = 1,20),
-  `m_retry` = média por questão da etapa (1, ou 0,5 se voltou à fila por erro ou pulo) e `m_rep = max(0,10; 0,5^r)` (r = vezes que a lição já foi concluída).
-  As questões da lição são divididas em 3 fatias, em ordem; cada fatia é uma etapa. Na lição não há mais XP por questão.
-- **Níveis:** `xpToNext(L) = round((100 + 15 × L^1,3) × LEVEL_CURVE_SCALE)`.
-- **Cristais por etapa:** `floor((3 + 2 × min(L,100)/100) × f_dif(L) × min(1, m_perf) × m_retry × m_rep)`; etapa perfeita dá pelo menos 1.
-  Ao subir para o nível L: `max(5, round(100 × 0,97^L)) × f_dif(L)`.
-- **Migração:** na primeira vez que o progresso é lido, XP e cristais ficam iguais e o nível nunca desce. Se a curva nova
-  der um nível menor, o aluno fica no nível que tinha, começando do 0% dele (`xpAjusteNivel`). Níveis ganhos só pela troca
-  de curva liberam os itens de nível, mas não pagam o bônus de cristais de subida.
+**XP por lição concluída**
 
-### Calibração de `LEVEL_CURVE_SCALE = 0,2`
+- O degrau é definido pelo nível em que a lição **começou**:
+  - níveis 1–4: 15 XP;
+  - níveis 5–9: 12 XP;
+  - níveis 10–14: 10 XP;
+  - nível 15 ou mais: 5 XP.
+- Fórmula: `XP = max(1, round(degrau × 0,85^erros × 0,75^ajudas))`.
+- Não há bônus de perfeição: o teto é o degrau.
+- O XP é dividido nas 3 etapas em inteiros que somam o total (10 → 4/3/3).
+- Lição não aprovada (abaixo de 70%) não rende XP nem diamantes.
 
-- Com a escala 1,0, o nível 100 exige 266.554 XP: mais de 3.700 lições perfeitas (72 XP cada).
-- **Conteúdo hoje:** 29 lições publicadas, ou seja, 87 etapas.
-  - Uma passagem perfeita em todas: 29 × 3 × 24 = 2.088 XP.
-  - Com as repetições que ainda rendem algo (r = 1, 2, 3: 0,5 + 0,25 + 0,125): +1.827 XP.
-  - Total: cerca de 3.900 XP. Depois disso, cada repetição rende 6 XP por lição (piso de 10%).
-  - Isso não sustenta nível 100 com nenhuma escala razoável.
-- **Currículo planejado:** 200 módulos × 16 = 3.200 lições, ou seja, 9.600 etapas.
-  - Passagem perfeita em todas: 230.400 XP.
-  - Com desempenho típico (~60 XP por lição): cerca de 190.000 XP.
-- **Meta:** nível 100 com cerca de 9 meses de uso diário.
-  - Uso diário de ~200 XP: 3 lições (~180 XP) + revisão.
-  - 270 dias × 200 XP = 54.000 XP.
-  - 54.000 / 266.554 ≈ 0,20.
-- **Resultado com 0,2:** o nível 100 custa 53.313 XP.
-  - ~8,9 meses com 200 XP/dia.
-  - ~11,8 meses na meta "normal" (150 XP/dia).
-  - ~7 meses na meta "sério" (250 XP/dia).
-  - Exige ~890 lições, que o currículo planejado comporta.
+**Anti-farm**
 
-| Nível | xpToNext | XP acumulado (para sair do nível) |
-|---|---|---|
-| 1 | 23 | 23 |
-| 5 | 44 | 165 |
-| 10 | 80 | 491 |
-| 25 | 217 | 2.741 |
-| 50 | 505 | 11.791 |
-| 100 | 1.214 | 54.527 |
-| 150 | 2.043 | 135.961 |
-| 200 | 2.961 | 261.192 |
+- Fórmula: `XP = max(1, round(XP × 0,5^r))`, onde r = quantas vezes a lição já foi concluída na temporada (`licao_progresso.rep`).
+
+**Diamantes**
+
+- Lição concluída pela 1ª vez: 5.
+- Repetição: `max(1, round(5 × 0,5^r))`.
+- Módulo inteiro concluído: +100, uma vez por temporada (`user_stats.modulosBonusPagos`).
+- Erros e ajuda não reduzem diamantes.
+- Subir de nível não dá diamantes.
+
+**Loja**
+
+| Item | Preço (diamantes) |
+|---|---|
+| Moldura neon | 300 |
+| Moldura floresta | 300 |
+| Tema oceano | 500 |
+| Tema pôr do sol | 500 |
+| Congelamento | 50 |
+
+- O débito é atômico: sem saldo, a compra é bloqueada.
+
+**Níveis**
+
+- A curva continua a mesma: `xpToNext(L) = round((100 + 15 × L^1,3) × 0,2)`.
+- O nível vem só do XP: nenhuma migração dá nível sem o XP correspondente.
+- Simulação com 3 lições perfeitas por dia:
+  - nível 5 no 3º dia;
+  - nível 15 em cerca de 4 semanas;
+  - nível 30 em cerca de 7 meses;
+  - nível 50 em cerca de 2 anos.
+
+**Ofensiva**
+
+- Conta os dias com pelo menos 1 lição concluída. Revisão e meta de XP não contam.
+- A chama tem três estados: apagada, amarela pulsante (em risco hoje) e laranja viva (garantida hoje).
+- Marcos de 3, 7, 30, 100 e 365 dias dão chama maior e uma tela de comemoração.
+- O congelamento (protetor) mostra o selo congelado (`components/Ofensiva.tsx`).
+- Sem congelamento guardado, a tela avisa antes de a ofensiva ser perdida.
+
+**Ligas semanais** (`ligas.ts`)
+
+- São 10 divisões, de Bronze a Diamante, disputadas pelo XP da semana.
+- Os grupos têm até 30 alunos da mesma divisão e da mesma faixa de nível (1–4, 5–9, 10–14, 15+).
+- Os 7 primeiros sobem e os 5 últimos descem.
+  - Em grupos menores as vagas são proporcionais, e sempre pelo menos 1 sobe.
+- A semana vira na segunda-feira e o resultado é calculado quando o aluno volta a ganhar XP.
+- Semana sem estudo não muda a divisão.
+
+**Reset de temporada** (`scripts/reset-temporada.ts`)
+
+1. Faça o backup (`mongodump`) e guarde-o por 30 dias.
+2. Ligue `AVISO_TEMPORADA` com a data e publique o app.
+3. Teste em homologação.
+4. Troque `TEMPORADA_ATUAL` e publique.
+5. Rode `npm run temporada:reset -- --dry-run`.
+6. Rode `npm run temporada:reset -- --executar --backup-feito`. O comando pede para digitar `ZERAR-<temporada>`.
+7. Rode `npm run temporada:reset -- --verificar`.
+
+O que o reset faz:
+
+- **Zera:**
+  - XP;
+  - nível;
+  - liga;
+  - ofensiva e recordes;
+  - anti-farm;
+  - bônus de módulo;
+  - diamantes (`--manter-diamantes` preserva).
+- **Preserva:**
+  - itens comprados e equipados;
+  - congelamentos;
+  - conquistas;
+  - histórico de lições;
+  - preferências e perfil.
+- É idempotente e grava auditoria em `auditoria_admin`.
+- O servidor recusa pontos de eventos com data anterior ao início da temporada (sessões offline antigas).
+- O aparelho descarta as sessões offline pendentes de antes do reset.

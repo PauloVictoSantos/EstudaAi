@@ -228,12 +228,12 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
   const errou = c?.correto === false;
 
   const rodape = !it ? null : mostrarFeedback ? (
-    <motion.div role="status" aria-live="polite" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.2 }} className="folha" data-tipo={c!.correto ? 'ok' : 'erro'}
+    <motion.div role="status" aria-live="polite" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.2 }} className={errou ? 'folha tremer' : 'folha'} data-tipo={c!.correto ? 'ok' : 'erro'}
       style={{ borderTop: `4px solid ${c!.correto ? 'var(--ok-forte)' : c!.correto === false ? 'var(--erro)' : 'var(--line)'}` }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <span style={{ display: 'grid', placeItems: 'center', width: 36, height: 36, borderRadius: '50%', background: c!.correto ? 'var(--ok-forte)' : c!.correto === false ? 'var(--erro)' : 'var(--color-muted)', color: '#fff', flex: 'none' }}><Icon name={c!.correto ? 'check' : c!.correto === false ? 'x' : 'skip-forward'} size={20} /></span>
         <strong style={{ fontSize: 20, flex: 1, color: c!.correto ? 'var(--ok-forte)' : c!.correto === false ? 'var(--erro)' : undefined }}>
-          {c!.correto ? (combo >= 3 && !repeticao ? `Correto! Combo ×${combo}` : 'Correto!') : c!.correto === false ? 'Resposta errada' : 'Dispensada'}
+          {c!.correto ? (combo >= 3 && !repeticao ? `Correto! Combo ×${combo}` : 'Correto!') : c!.correto === false ? 'Quase! Veja a resposta certa' : 'Dispensada'}
         </strong>
         {c!.xp > 0 && <span className="pilula" style={{ background: 'color-mix(in srgb, var(--xp) 20%, transparent)', color: 'var(--xp-texto)' }}>+{c!.xp} XP</span>}
       </div>

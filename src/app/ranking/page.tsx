@@ -7,6 +7,7 @@ import { AppShell, api, Chama } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
 import { spring, Tabs } from '@/components/motion';
 import { Avatar, Selo } from '@/components/Social';
+import { CartaoLiga, TabelaLiga, type LinhaLiga, type ResumoLiga } from '@/components/Liga';
 
 interface Linha { posicao: number; codigo: string; nome: string; foto: string | null; xpTotal: number; xpSemana: number; nivel: number; titulo: string; seq: number; seqMelhor: number; corChama: string; estudouHoje: boolean; liga: string | null; moldura: string | null; eu: boolean }
 interface Ranking { por: 'total' | 'semana'; meuCodigo: string; seguindo: number; ranking: Linha[] }
@@ -15,8 +16,12 @@ const PODIO = ['#eab308', '#94a3b8', '#b45309'];
 export default function RankingPage() {
   const [r, setR] = useState<Ranking | null>(null), [erro, setErro] = useState('');
   const [busca, setBusca] = useState(''), [msg, setMsg] = useState(''), [busy, setBusy] = useState(false), [copiado, setCopiado] = useState(false);
-  const [por, setPor] = useState<'total' | 'semana'>('total');
-  const carregar = useCallback(() => api<Ranking>(`/api/ranking?por=${por}`).then(setR).catch(e => setErro(e.message)), [por]);
+  const [por, setPor] = useState<'total' | 'semana' | 'liga'>('total');
+  const [liga, setLiga] = useState<{ resumo: ResumoLiga; linhas: LinhaLiga[] } | null>(null);
+  const carregar = useCallback(() => (por === 'liga'
+    ? api<{ resumo: ResumoLiga; linhas: LinhaLiga[] }>('/api/liga').then(setLiga)
+    : api<Ranking>(`/api/ranking?por=${por}`).then(setR)).catch(e => setErro(e.message)), [por]);
+  useEffect(() => { if (new URLSearchParams(location.search).get('aba') === 'liga') setPor('liga'); }, []);
   useEffect(() => { carregar(); }, [carregar]);
 
   const seguir = async () => {
@@ -54,8 +59,13 @@ export default function RankingPage() {
           )}
         </section>
 
-        <Tabs label="Período" value={por} onChange={v => setPor(v as 'total' | 'semana')} tabs={[{ v: 'total', label: 'Pontos totais' }, { v: 'semana', label: 'Esta semana' }]} />
-        {erro ? <p role="alert">{erro}</p> : !r ? <p className="text-muted">Carregando ranking…</p> : (
+        <Tabs label="Período" value={por} onChange={v => setPor(v as 'total' | 'semana' | 'liga')} tabs={[{ v: 'total', label: 'Pontos totais' }, { v: 'semana', label: 'Esta semana' }, { v: 'liga', label: 'Liga' }]} />
+        {por === 'liga' ? (!liga ? <p className="text-muted">Carregando liga…</p> : (
+          <>
+            <CartaoLiga liga={liga.resumo} />
+            {liga.linhas.length > 0 && <section className="cartao"><TabelaLiga linhas={liga.linhas} /></section>}
+          </>
+        )) : erro ? <p role="alert">{erro}</p> : !r ? <p className="text-muted">Carregando ranking…</p> : (
           <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
             {r.ranking.map((u, i) => (
               <motion.li key={u.codigo} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring, delay: i * 0.03 }}>
@@ -81,10 +91,10 @@ export default function RankingPage() {
             ))}
           </ol>
         )}
-        {r && r.seguindo === 0 && (
+        {por !== 'liga' && r && r.seguindo === 0 && (
           <p className="text-muted" style={{ margin: 0, textAlign: 'center' }}>Você ainda não segue ninguém. Peça o código de amigo de alguém (fica nesta tela) ou digite o e-mail da pessoa.</p>
         )}
-        <p className="text-muted" style={{ margin: 0, fontSize: 12 }}>Pontos = XP ganho estudando (lições, revisões, inglês…). O fogo conta os dias seguidos de estudo. O selo é a liga da semana: Bronze (3 dias de meta), Prata (4), Ouro (5) e Diamante (6+).</p>
+        <p className="text-muted" style={{ margin: 0, fontSize: 12 }}>Pontos = XP ganho estudando (lições, revisões, inglês…). O fogo (ofensiva) conta os dias seguidos com pelo menos uma lição concluída. O selo é a divisão na liga semanal (10 divisões, de Bronze a Diamante), decidida pelo XP da semana num grupo de até 30 alunos de nível parecido.</p>
       </main>
     </AppShell>
   );

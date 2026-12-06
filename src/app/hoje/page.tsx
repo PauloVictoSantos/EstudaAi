@@ -7,6 +7,8 @@ import { AppShell, api, Chama } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
 import { item, Stagger } from '@/components/motion';
 import { celebrar, type Novidades } from '@/components/trilha/Celebracoes';
+import { CongelamentoCartao, type EstadoChama } from '@/components/Ofensiva';
+import { CartaoLiga, type ResumoLiga } from '@/components/Liga';
 import { MATERIA_IDS, MATERIAS, type Materia } from '@/lib/trilha/materias';
 
 interface Cartao { id: string; tipo: string; materia: Materia | null; titulo: string; subtitulo: string; minutos: number; xp: number; href: string; feito: boolean; itens?: number }
@@ -15,7 +17,8 @@ interface Hoje {
   saudacao: string; nome: string | null; dia: string; diaRuim: boolean; ausente: number; folgaConteudo: Record<string, number>;
   plano: { folga: boolean; cartoes: Cartao[]; minutos: number; orcamento: number; proximo: Cartao | null; concluido: boolean };
   jogo: { seq: number; corChama: string; protetores: number; cristais: number; nivel: { nivel: number; pct: number; titulo: string }; meta: { xp: number; alvo: number; cumprida: boolean };
-    semana: { dia: string; conta: boolean; tipo: string; meta: boolean; futuro: boolean; hoje: boolean }[]; liga: { atual: string | null; dias: number; proxima: { nome: string; faltam: number } | null }; missoes: Missao[]; novidades: Novidades };
+    semana: { dia: string; conta: boolean; tipo: string; meta: boolean; futuro: boolean; hoje: boolean }[]; liga: ResumoLiga; missoes: Missao[]; novidades: Novidades;
+    chama: { estado: EstadoChama; marco: number; proximoMarco: number | null }; congelamento: { dias: number; max: number; usadoEm: string | null }; aviso: string | null };
 }
 const COR = Object.fromEntries(MATERIA_IDS.map(m => [m, `var(--${m})`])) as Record<string, string>;
 const ICONE: Record<string, string> = { revisao: 'rotate-ccw', licao: 'book-open', ingles: 'message-circle', vocabulario: 'languages', chefao: 'swords' };
@@ -35,19 +38,21 @@ export default function HojePage() {
   const painel = (
     <>
       <section className="cartao">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><h5>Sequência</h5><span style={{ display: 'flex', gap: 6, alignItems: 'center', fontWeight: 800 }}><Chama seq={jogo.seq} cor={jogo.corChama} />{jogo.seq} {jogo.seq === 1 ? 'dia' : 'dias'}</span></div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><h5>Ofensiva</h5><span style={{ display: 'flex', gap: 6, alignItems: 'center', fontWeight: 800 }}><Chama seq={jogo.seq} estado={jogo.chama.estado} marco={jogo.chama.marco} size={22} />{jogo.seq} {jogo.seq === 1 ? 'dia' : 'dias'}</span></div>
+        <span className="text-muted" style={{ fontSize: 13 }}>{jogo.chama.estado === 'garantida' ? 'Garantida hoje. ' : jogo.chama.estado === 'em_risco' ? 'Conclua uma lição para garantir hoje. ' : 'Conclua uma lição para acender. '}{jogo.chama.proximoMarco ? `Próximo marco: ${jogo.chama.proximoMarco} dias.` : ''}</span>
+        {jogo.aviso && <p role="status" style={{ margin: 0, padding: '8px 12px', borderRadius: 10, background: 'var(--warn-100)', color: 'var(--warn)', fontSize: 13, display: 'flex', gap: 6, alignItems: 'center' }}><Icon name="flame" size={14} />{jogo.aviso}</p>}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4, textAlign: 'center', fontSize: 12 }}>
           {jogo.semana.map((d, i) => (
             <div key={d.dia} style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'center' }}>
               <span className="text-muted">{'STQQSSD'[i]}</span>
-              <span title={d.tipo === 'folga' ? 'Folga programada' : d.tipo === 'protegido' ? 'Protetor usado' : d.conta ? 'Estudou' : ''}
-                style={{ display: 'grid', placeItems: 'center', width: 30, height: 30, borderRadius: '50%', background: d.conta ? jogo.corChama : d.tipo === 'protegido' ? 'var(--ice-100)' : 'var(--color-bg)', color: d.conta ? '#fff' : d.tipo === 'protegido' ? 'var(--ice)' : 'var(--color-muted)', boxShadow: d.hoje ? '0 0 0 2px var(--color-text)' : 'none' }}>
-                <Icon name={d.conta ? 'check' : d.tipo === 'protegido' ? 'shield' : d.tipo === 'folga' ? 'coffee' : 'circle'} size={14} style={{ opacity: d.conta || d.tipo !== 'normal' ? 1 : 0.3 }} />
+              <span title={d.tipo === 'folga' ? 'Folga programada' : d.tipo === 'protegido' ? 'Congelamento usado' : d.conta ? 'Estudou' : ''}
+                style={{ display: 'grid', placeItems: 'center', width: 30, height: 30, borderRadius: '50%', background: d.conta ? '#F97316' : d.tipo === 'protegido' ? 'var(--ice-100)' : 'var(--color-bg)', color: d.conta ? '#fff' : d.tipo === 'protegido' ? 'var(--ice)' : 'var(--color-muted)', boxShadow: d.hoje ? '0 0 0 2px var(--color-text)' : 'none' }}>
+                <Icon name={d.conta ? 'check' : d.tipo === 'protegido' ? 'snowflake' : d.tipo === 'folga' ? 'coffee' : 'circle'} size={14} style={{ opacity: d.conta || d.tipo !== 'normal' ? 1 : 0.3 }} />
               </span>
             </div>
           ))}
         </div>
-        <span className="text-muted" style={{ fontSize: 13, display: 'flex', gap: 6, alignItems: 'center' }}><Icon name="shield" size={14} />Protetores: {jogo.protetores}/2 · <Link href="/perfil?aba=loja">loja</Link></span>
+        <CongelamentoCartao dias={jogo.congelamento.dias} max={jogo.congelamento.max} usadoEm={jogo.congelamento.usadoEm} />
       </section>
       <section className="cartao">
         <h5>Missões</h5>
@@ -61,15 +66,7 @@ export default function HojePage() {
           </div>
         ))}
       </section>
-      <section className="cartao">
-        <h5>Liga da semana</h5>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Icon name="medal" size={32} style={{ color: { Bronze: '#b45309', Prata: '#94a3b8', Ouro: '#eab308', Diamante: '#22d3ee' }[jogo.liga.atual ?? ''] ?? 'var(--line)' }} />
-          <div><strong>{jogo.liga.atual ?? 'Sem liga ainda'}</strong> <span className="text-muted">({jogo.liga.dias} {jogo.liga.dias === 1 ? 'dia' : 'dias'} de meta)</span>
-            {jogo.liga.proxima && <div className="text-muted" style={{ fontSize: 13 }}>+{jogo.liga.proxima.faltam} dia{jogo.liga.proxima.faltam > 1 ? 's' : ''} para {jogo.liga.proxima.nome}</div>}</div>
-        </div>
-        <span className="text-muted" style={{ fontSize: 12 }}>A liga mede dias de meta cumprida, não XP: premia a constância.</span>
-      </section>
+      <CartaoLiga liga={jogo.liga} />
     </>
   );
 

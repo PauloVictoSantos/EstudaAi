@@ -8,7 +8,7 @@ import { Avatar, Selo } from '@/components/Social';
 
 interface Perfil {
   codigo: string; nome: string; foto: string | null; xpSemana: number; nivel: number; titulo: string; xpTotal: number; seq: number; seqMelhor: number; corChama: string; estudouHoje: boolean;
-  liga: string | null; diasMeta: number; moldura: string | null; eu: boolean; segue: boolean; meSegue: boolean; seguidores: number; seguindo: number;
+  liga: string | null; divisao: number; moldura: string | null; eu: boolean; segue: boolean; meSegue: boolean; seguidores: number; seguindo: number;
   conquistas: { id: string; nome: string; descricao: string; icone: string; em: string }[];
 }
 
@@ -62,7 +62,7 @@ export default function UsuarioPage({ params }: { params: Promise<{ codigo: stri
               <div className="cartao" style={{ gap: 4 }}>
                 <span className="text-muted" style={{ fontSize: 13 }}>Selo da semana</span>
                 <span style={{ fontSize: 18 }}><Selo liga={p.liga} size={28} comNome /></span>
-                <span className="text-muted" style={{ fontSize: 12 }}>{p.diasMeta} {p.diasMeta === 1 ? 'dia' : 'dias'} de meta</span>
+                <span className="text-muted" style={{ fontSize: 12 }}>divisão {p.divisao} de 10 · {p.xpSemana} XP na semana</span>
               </div>
               <div className="cartao" style={{ gap: 4 }}>
                 <span className="text-muted" style={{ fontSize: 13 }}>Pontos</span>

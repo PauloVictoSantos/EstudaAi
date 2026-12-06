@@ -8,6 +8,7 @@ import { motion } from 'motion/react';
 import { Icon } from './Icon';
 import { spring } from './motion';
 import { ChamaOfensiva, type EstadoChama } from './Ofensiva';
+import { AVISO_TEMPORADA } from '@/lib/gamificacao/economyConfig';
 
 const ABAS = [
   { href: '/hoje', label: 'Hoje', icon: 'house' },
@@ -185,6 +186,11 @@ export function AppShell({ children, extra }: { children: React.ReactNode; extra
           <span className="so-desktop" style={{ display: 'contents' }}><BarraStatus /></span>
           <span className="so-celular" style={{ display: 'contents' }}><ThemeButton /></span>
         </header>
+        {AVISO_TEMPORADA.ativo && (
+          <p role="status" style={{ margin: '0 16px 8px', padding: '10px 14px', borderRadius: 12, background: 'var(--ice-100)', fontSize: 14 }}>
+            <strong>Nova temporada{AVISO_TEMPORADA.data ? ` em ${AVISO_TEMPORADA.data}` : ''}.</strong> {AVISO_TEMPORADA.mensagem}
+          </p>
+        )}
         {!online && path !== '/offline' && (
           <Link href="/offline" role="status" style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '0 16px 8px', padding: '10px 14px', borderRadius: 12, background: 'var(--warn-100)', color: 'var(--warn)', fontSize: 14, fontWeight: 600, textDecoration: 'none' }}>
             <Icon name="wifi-off" size={16} />Sem internet. Toque para estudar no modo offline →

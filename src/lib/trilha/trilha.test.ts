@@ -128,7 +128,9 @@ describe('gamificação', () => {
   it('chefão e liga', () => {
     expect([10, 11, 13, 15].map(n => R.estrelasChefao(n, 15))).toEqual([0, 1, 2, 3]);
     expect(R.xpChefao(3)).toBe(125);
-    expect([2, 3, 4, 5, 6].map(R.liga)).toEqual([null, 'Bronze', 'Prata', 'Ouro', 'Diamante']);
+    expect(R.nomeLiga(1)).toBe('Bronze');
+    expect(R.nomeLiga(10)).toBe('Diamante');
+    expect(R.LIGAS).toHaveLength(10);
   });
 });
 

@@ -63,6 +63,15 @@ export const LIGA_FAIXAS = [1, 5, 10, 15] as const;
 // ---------- 3e. Temporada (seção 9) ----------
 /** Id da temporada atual. Trocar o valor NÃO zera nada sozinho: rode scripts/reset-temporada.ts. */
 export const TEMPORADA_ATUAL = '2026-T1';
+/**
+ * Aviso prévio do reset (banner no app). Ligue com a data combinada ANTES de rodar o script e desligue depois.
+ * Texto sugerido na seção 9.4 da estratégia.
+ */
+export const AVISO_TEMPORADA = {
+  ativo: false,
+  data: '',
+  mensagem: 'Estamos começando uma nova temporada com um sistema de pontos mais justo! Sua pontuação, nível e ofensiva voltam ao zero, mas você mantém suas conquistas, molduras e temas comprados. Vamos juntos nessa!',
+} as const;
 
 // ---------- outras fontes (já existiam; só vieram para cá) ----------
 /** XP fixo de atividades fora das lições da trilha (revisão, cartões, chefão, redação, ENEM…). */

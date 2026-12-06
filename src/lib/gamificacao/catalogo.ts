@@ -65,7 +65,7 @@ import { PRECOS_LOJA as P } from './economyConfig';
 
 export interface ItemLoja { id: string; nome: string; tipo: 'protetor' | 'tema' | 'moldura'; preco: number; descricao: string; cor?: string; nivel?: number }
 export const LOJA: ItemLoja[] = [
-  { id: 'protetor', nome: 'Protetor de sequência', tipo: 'protetor', preco: P.protetor, descricao: 'Usado sozinho se você faltar um dia. Guarde até 2.' },
+  { id: 'protetor', nome: 'Congelamento da ofensiva', tipo: 'protetor', preco: P.protetor, descricao: 'Protege sua ofensiva se você faltar um dia (usado sozinho). Guarde até 2.' },
   { id: 'moldura_neon', nome: 'Moldura neon', tipo: 'moldura', preco: P.moldura_neon, descricao: 'Moldura de avatar.', cor: '#22d3ee' },
   { id: 'moldura_floresta', nome: 'Moldura floresta', tipo: 'moldura', preco: P.moldura_floresta, descricao: 'Moldura de avatar.', cor: '#16a34a' },
   { id: 'tema_oceano', nome: 'Tema oceano', tipo: 'tema', preco: P.tema_oceano, descricao: 'Troca a cor de destaque do app.', cor: '#0369a1' },
