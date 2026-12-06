@@ -993,6 +993,15 @@ ingles:
         cenario: Entrevista sobre hábitos
         habilidades:
           ing.a1.do-does: do / does
+        licoes:
+          - Negative with don't (I, you, we, they)
+          - Negative with doesn't (he, she, it)
+          - Do you...? (questions and short answers)
+          - Does he...? Does she...? (questions and short answers)
+          - Wh- questions with do and does
+          - How often do you...?
+          - Am/is/are or do/does?
+          - An interview about habits
       - id: ing-1-06
         titulo: Possessives and family
         cefr: A1
