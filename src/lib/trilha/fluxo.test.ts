@@ -50,6 +50,7 @@ async function resposta(x: Ctx, execId: string, slot: number, certo: boolean): P
   if (tipo === 'numerica') { const v = Number(g ? g.resposta : ex.gabarito.resposta); return { valor: String(certo ? v : v + 1000) }; }
   if (tipo === 'lacuna') return { valor: certo ? ex.gabarito.respostas![0] : 'zzz' };
   if (tipo === 'ordenar') return { ordem: certo ? ex.gabarito.blocos! : [...ex.gabarito.blocos!].reverse() };
+  if (tipo === 'pares') { const dir = ex.gabarito.pares!.map(p => p[1]); return { pares: certo ? dir : [...dir].reverse() }; }
   if (tipo === 'codigo') return { codigo: '', resultado: { erro: null, testes: `${ex.publico.testes_visiveis}\n${ex.publico.testes_ocultos}`.split('\n').filter(Boolean).map(() => ({ ok: certo })) } };
   return { pular: true };
 }
@@ -72,18 +73,18 @@ describe('fluxo da trilha', () => {
   it('acertando tudo de primeira: XP por etapa com bônus de perfeição, cristais, nível, coroa e sequência', async () => {
     const x = await criarCtx(user, dia(0));
     const s = await iniciarExecucao(x, 'licao', 'mat-1-01-01');
-    expect(s.itens).toHaveLength(7);
+    expect(s.itens).toHaveLength(18);
     expect(JSON.stringify(s.itens)).not.toMatch(/"correta"|"gabarito"|"respostas"/); // gabarito nunca vai ao navegador
     const etapas = async () => (await estadoTrilha(x, 'mat'))[0].licoes[0].etapas;
     expect(await etapas()).toBe(1); // abriu a lição
     let xpEx = 0;
     const vistas: number[] = [];
     for (const it of s.itens) { xpEx += (await responder(x, s.execucaoId, it.slot, await resposta(x, s.execucaoId, it.slot, true), 0, novidades())).xp; vistas.push(await etapas()); }
-    expect(vistas).toEqual([1, 1, 1, 2, 2, 2, 2]); // metade dos exercícios respondida = 2º segmento do anel
+    expect(vistas).toEqual([...Array(8).fill(1), ...Array(10).fill(2)]); // metade dos exercícios respondida = 2º segmento do anel
     expect(xpEx).toBe(0); // na lição o XP vem por etapa, no fim (economia.ts)
     const nov = novidades();
     const r = await concluir(x, s.execucaoId, nov);
-    expect(r).toMatchObject({ concluida: true, acertos: 7, total: 7, coroas: { 'mat.nat.valor-posicional': 1 }, coroasLicao: { antes: 0, depois: 1, subiu: true } });
+    expect(r).toMatchObject({ concluida: true, acertos: 18, total: 18, coroas: { 'mat.nat.valor-posicional': 1 }, coroasLicao: { antes: 0, depois: 1, subiu: true } });
     // 3 etapas perfeitas × 20 × 1.2 = 72 XP; 3 cristais por etapa no nível 1
     expect(r).toMatchObject({ economia: { xp: 72, base: 60, bonusPerfeicao: 12, descErros: 0, descAjuda: 0, diamantes: 9, vezesAntes: 0, xpGanho: 72 } });
     const nivel = (r as Record<string, unknown>).nivel as { antes: { nivel: number }; depois: { nivel: number } };
@@ -131,9 +132,9 @@ describe('fluxo da trilha', () => {
     await expect(responder(x, s.execucaoId, 0, certa, 0, novidades(), undefined, 2)).rejects.toThrow(/repetição/);
     for (const it of s.itens.slice(1)) await responder(x, s.execucaoId, it.slot, await resposta(x, s.execucaoId, it.slot, true), 0, novidades());
     const fim = await concluir(x, s.execucaoId, novidades());
-    expect(fim).toMatchObject({ concluida: true, acertos: 6, total: 7 });
-    // 1 erro na 1ª etapa e a questão voltou à fila: etapa 1 = round(20 × 0.85 × (2 + 0.5)/3) = 14; as outras, 24
-    expect(fim).toMatchObject({ economia: { xp: 14 + 24 + 24, etapas: [{ erros: 1, voltaram: 1, xp: 14 }, { xp: 24 }, { xp: 24 }] } });
+    expect(fim).toMatchObject({ concluida: true, acertos: 17, total: 18 });
+    // 1 erro na 1ª etapa (6 questões) e a questão voltou à fila: etapa 1 = round(20 × 0.85 × (5 + 0.5)/6) = 16; as outras, 24
+    expect(fim).toMatchObject({ economia: { xp: 16 + 24 + 24, etapas: [{ erros: 1, voltaram: 1, xp: 16 }, { xp: 24 }, { xp: 24 }] } });
     const c = await tcols();
     expect(await c.revisao.findOne({ userId: user._id, tipo: 'exercicio', itemId: 'mat-1-01-02-e1' })).toMatchObject({ vence: '2026-11-25', sequencia: 0 });
   });
