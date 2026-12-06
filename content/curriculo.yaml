@@ -73,6 +73,15 @@ matematica:
         habilidades:
           mat.fracoes.soma: Adição e subtração de frações
           mat.fracoes.produto: Multiplicação e divisão de frações
+        licoes:
+          - Somar e subtrair com o mesmo denominador
+          - Somar e subtrair com denominadores diferentes
+          - Números mistos nas somas e subtrações
+          - Multiplicação de frações
+          - Fração de fração
+          - Divisão de frações
+          - Expressões com frações
+          - Problemas com frações
       - id: mat-1-05
         titulo: Decimais
         descricao: Leitura, operações e conversão entre fração e decimal.

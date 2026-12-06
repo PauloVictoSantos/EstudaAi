@@ -15,7 +15,7 @@ Ordem de produção: Linguagens (Inglês → Espanhol → Francês), Matemática
 | Matemática | mat-1-01 | Números naturais e operações | 16 | 288 | ✅ completo |
 | Matemática | mat-1-02 | Múltiplos e divisores | 8 | 144 | ✅ completo |
 | Matemática | mat-1-03 | Frações I | 8 | 144 | ✅ completo |
-| Matemática | mat-1-04 | Frações II | 0 | 0 | ⬜ vazio |
+| Matemática | mat-1-04 | Frações II | 8 | 144 | ✅ completo |
 | Matemática | mat-1-05 | Decimais | 0 | 0 | ⬜ vazio |
 | Português | por-1-01 | Ortografia | 6 | 42 | 🟡 incompleto |
 | Português | por-1-02 | Sílaba e tonicidade | 0 | 0 | ⬜ vazio |
