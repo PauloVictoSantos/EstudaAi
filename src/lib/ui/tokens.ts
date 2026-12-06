@@ -15,6 +15,8 @@ export const C = {
   pending: v('pending', '#FACC15'), onPending: v('on-pending', '#1F1500'), danger: v('danger', '#DC2626'),
   /** núcleo da chama e creme da moeda: tons de laranja muito claros (parte do 10%) */
   cream: v('cream', '#FFE3B8'), core: v('core', '#FFB347'),
+  /** preto e cinza-azulado fixos (não mudam com o tema): identidade das ligas Rubi, Obsidiana e Prata */
+  night: v('night', '#0B0F1A'), steel: v('steel', '#A9B4CC'),
 } as const;
 
 export type Cor = keyof typeof C;

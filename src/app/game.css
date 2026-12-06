@@ -18,7 +18,7 @@
   /* estados (nunca mudam com tema nem cor do usuário) */
   --g-success: #22C55E; --g-success-dark: #15803D; --g-on-success: #052E16;
   --g-pending: #FACC15; --g-on-pending: #1F1500; --g-danger: #DC2626;
-  --g-white: #FFFFFF; --g-ice: #3A4766; --g-cream: #FFE3B8; --g-core: #FFB347;
+  --g-white: #FFFFFF; --g-ice: #3A4766; --g-cream: #FFE3B8; --g-core: #FFB347; --g-night: #0B0F1A; --g-steel: #A9B4CC;
 }
 /* tema claro: só o 60% inverte; azul e laranja ficam */
 [data-theme=light] {
