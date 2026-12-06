@@ -1449,17 +1449,13 @@ frances:
           fra.a1.avoir: Verbo avoir e possessivos
         licoes:
           - Les articles
-          - Masculin et féminin
+          - Masculin, féminin et pluriel
           - La famille
           - Le verbe avoir
-          - Les adjectifs possessifs
+          - Les possessifs
           - Décrire une personne
-          - Les couleurs
-          - Le pluriel
-          - Il y a
-          - Le e muet
-          - Lire - ma famille
-          - Révision du module
+          - C'est ou il est ?
+          - Ma famille (révision)
       - id: fra-1-03
         titulo: Le quotidien
         descricao: Verbos em -er, horas, rotina, verbos pronominais e negação.
