@@ -4,6 +4,7 @@ import { Providers } from '@/components/Providers';
 import 'katex/dist/katex.min.css';
 import './globals.css';
 import './trilha.css';
+import './game.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 const grotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-grotesk', weight: ['500', '700'] });
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: '#ec3013', width: 'device-width', initialScale: 1, interactiveWidget: 'resizes-content' };
 
 // Aplica o tema e o tamanho de fonte salvos antes da pintura para não piscar.
-const themeScript = `try{var d=document.documentElement;d.dataset.theme=localStorage.getItem('estudaai.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');var f=localStorage.getItem('estudaai.fonte');if(f)d.style.setProperty('--escala',String(Number(f)/100));var a=localStorage.getItem('estudaai.tema');if(a)d.style.setProperty('--color-accent',a)}catch(e){}`;
+const themeScript = `try{var d=document.documentElement;d.dataset.theme=localStorage.getItem('estudaai.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');var f=localStorage.getItem('estudaai.fonte');if(f)d.style.setProperty('--escala',String(Number(f)/100));var a=localStorage.getItem('estudaai.tema');if(a){d.style.setProperty('--color-accent',a);d.style.setProperty('--g-user',a);d.dataset.corUsuario=''}}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

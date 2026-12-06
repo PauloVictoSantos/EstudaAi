@@ -83,7 +83,9 @@ export async function atualizarStatus() {
     if (!r.ok) return;
     cache = await r.json();
     const d = document.documentElement;
-    if (cache!.tema) d.style.setProperty('--color-accent', cache!.tema); else d.style.removeProperty('--color-accent');
+    // a cor do usuário substitui só o AZUL da biblioteca visual (verde, amarelo e vermelho nunca mudam)
+    if (cache!.tema) { d.style.setProperty('--color-accent', cache!.tema); d.style.setProperty('--g-user', cache!.tema); d.dataset.corUsuario = ''; }
+    else { d.style.removeProperty('--color-accent'); d.style.removeProperty('--g-user'); delete d.dataset.corUsuario; }
     d.style.setProperty('--escala', String(cache!.fonte / 100));
     if (cache!.reduzirAnimacoes) d.dataset.movimento = 'reduzido'; else delete d.dataset.movimento;
     novaTemporada(cache!);
