@@ -1432,16 +1432,12 @@ frances:
         licoes:
           - Bonjour et au revoir
           - Se présenter
-          - Le verbe être
-          - Les pronoms sujets
+          - Le verbe être et les pronoms
+          - Tu et vous
           - L'alphabet et les accents
           - Les nombres de 0 à 20
-          - Tu et vous
           - Pays et nationalités
-          - La liaison
-          - Les sons nasaux
-          - Écouter - faire connaissance
-          - Révision du module
+          - Liaison, sons nasaux et révision
       - id: fra-1-02
         titulo: La famille et la description
         descricao: Artigos, gênero, família, avoir, possessivos e descrição.
