@@ -23,22 +23,33 @@ export function celebrar(n?: Novidades | null) {
 }
 
 let audio: AudioContext | null = null;
-export function som(tipo: 'ok' | 'fim') {
+type Som = 'inicio' | 'ok' | 'erro' | 'fim';
+// notas (Hz), tempo entre notas (s), forma de onda e duração da última nota
+const SONS: Record<Som, { notas: number[]; passo: number; onda: OscillatorType; dur: number; fim: number; vol: number }> = {
+  inicio: { notas: [440, 554, 659], passo: 0.08, onda: 'sine', dur: 0.12, fim: 0.25, vol: 0.09 },   // começar: subida curta e leve
+  ok: { notas: [660, 880], passo: 0.09, onda: 'sine', dur: 0.14, fim: 0.14, vol: 0.12 },           // acerto: dois toques
+  erro: { notas: [330, 262], passo: 0.12, onda: 'triangle', dur: 0.16, fim: 0.22, vol: 0.1 },      // erro: dois tons descendo, suaves (sem buzina)
+  fim: { notas: [523, 659, 784, 1047, 784, 1047], passo: 0.12, onda: 'triangle', dur: 0.14, fim: 0.6, vol: 0.12 }, // lição concluída: arpejo
+};
+/** Vibração (ms): sempre curta; o erro tem um padrão diferente para ser reconhecido sem olhar a tela. */
+const VIBRACAO: Record<Som, number | number[]> = { inicio: 15, ok: 20, erro: [40, 60, 40], fim: [30, 60, 30, 60, 120] };
+
+/** Som + vibração de cada momento da lição. O som respeita a opção "Sons"; a vibração só acontece onde o aparelho tem. */
+export function som(tipo: Som) {
+  try { navigator.vibrate?.(VIBRACAO[tipo]); } catch { /* sem vibração */ }
   try {
     if (localStorage.getItem('estudaai.som') === '0') return;
     audio ??= new AudioContext();
-    // acerto: dois toques curtos · fim de lição: arpejo de dó maior até a oitava, com a última nota longa
-    const notas = tipo === 'ok' ? [660, 880] : [523, 659, 784, 1047, 784, 1047];
-    const passo = tipo === 'ok' ? 0.09 : 0.12;
-    notas.forEach((f, i) => {
-      const o = audio!.createOscillator(), g = audio!.createGain(), t = audio!.currentTime + i * passo;
-      const dur = tipo === 'fim' && i === notas.length - 1 ? 0.6 : 0.14;
-      o.frequency.value = f; o.type = tipo === 'fim' ? 'triangle' : 'sine';
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    if (audio.state === 'suspended') audio.resume().catch(() => {});
+    const c = SONS[tipo];
+    c.notas.forEach((f, i) => {
+      const o = audio!.createOscillator(), g = audio!.createGain(), t = audio!.currentTime + i * c.passo;
+      const dur = i === c.notas.length - 1 ? c.fim : c.dur;
+      o.frequency.value = f; o.type = c.onda;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(c.vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       o.connect(g).connect(audio!.destination); o.start(t); o.stop(t + dur + 0.01);
     });
   } catch { /* sem áudio */ }
-  try { if (tipo === 'ok') navigator.vibrate?.(20); } catch { /* sem vibração */ }
 }
 
 export function Confete({ n = 28 }: { n?: number }) {

@@ -92,6 +92,9 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
   const langItem = inglesItem ? idiomaItem : undefined;
   const repeticao = (entrada?.rodada ?? 1) > 1;
 
+  // entrou na lição: som curto de início e vibração leve (uma vez por sessão)
+  useEffect(() => { som('inicio'); }, []);
+
   // nova questão ou nova rodada da mesma questão: limpa o rascunho
   useEffect(() => {
     if (!it) return;
@@ -119,7 +122,7 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
       const r = await m.responder(entrada.slot, resposta, dicasVistas, entrada.rodada) as Correcao;
       setCorrecoes(cs => ({ ...cs, [k]: { ...r, marcada: resposta } as Correcao }));
       setCombo(r.combo);
-      if (r.correto) som('ok');
+      if (r.correto) som('ok'); else if (r.correto === false) som('erro');
       if (r.xp) { setXpFlut({ n: r.xp, k: Date.now() }); setTimeout(() => setXpFlut(null), 700); }
       celebrar(r.novidades);
       if (it.tipo === 'cartao') avancarCom(r);
@@ -138,10 +141,10 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
     const extra = { pulados: [...pulados.current] };
     // lição online: mostra o resultado na hora (prévia com a fórmula da economia) e salva em segundo plano
     const previa = m.previa?.(extra) as Resultado | null | undefined;
-    if (previa) { som('fim'); onFim(previa); }
+    if (previa) { som(previa.concluida === false ? 'erro' : 'fim'); onFim(previa); }
     try {
       const r = (await m.concluir(extra)) as Resultado;
-      if (!previa) som('fim');
+      if (!previa) som(r.concluida === false ? 'erro' : 'fim');
       celebrar(r.novidades); onFim(r);
     } catch (e) {
       if (previa) onFim({ ...previa, erroSalvar: (e as Error).message });
