@@ -381,6 +381,15 @@ portugues:
         descricao: Regras do Acordo Ortográfico de 1990.
         habilidades:
           por.acento.regras: Regras de acentuação
+        licoes:
+          - Os sinais gráficos
+          - Monossílabos tônicos
+          - A regra do hiato
+          - Ditongos abertos éi, éu e ói
+          - Acentos diferenciais
+          - O que mudou com o Acordo de 1990
+          - Ter, vir e seus derivados
+          - Revisão de acentuação
       - id: por-1-04
         titulo: Classes de palavras I
         descricao: Substantivo, adjetivo, artigo e numeral.
