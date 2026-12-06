@@ -3,7 +3,7 @@
 Andamento da Fase 3 (5 módulos completos por trilha). Atualizado ao fim de cada módulo com
 `npm run validate-content -- --status`, para o trabalho poder ser retomado de onde parou.
 
-Critério de **completo** (o mesmo do validador): ≥ 8 lições no módulo; cada lição com exatamente 3 etapas e
+Critério de **completo** (o mesmo do validador): ≥ 19 lições no módulo (+ o chefão); cada lição com exatamente 3 etapas e
 ≥ 6 questões por etapa (fácil → médio → difícil), todas com resposta certa, explicação e dica; mídia existente,
 com texto alternativo e listada no `CREDITS.md`; contas de Mat/Fís/Quím conferidas por script (`verificacao_python`).
 
@@ -12,36 +12,36 @@ Ordem de produção: Linguagens (Inglês → Espanhol → Francês), Matemática
 <!-- tabela:inicio -->
 | Trilha | Módulo | Título | Lições | Questões | Status |
 | --- | --- | --- | ---: | ---: | --- |
-| Matemática | mat-1-01 | Números naturais e operações | 16 | 288 | ✅ completo |
-| Matemática | mat-1-02 | Múltiplos e divisores | 8 | 144 | ✅ completo |
-| Matemática | mat-1-03 | Frações I | 8 | 144 | ✅ completo |
-| Matemática | mat-1-04 | Frações II | 8 | 144 | ✅ completo |
-| Matemática | mat-1-05 | Decimais | 8 | 144 | ✅ completo |
-| Português | por-1-01 | Ortografia | 8 | 144 | ✅ completo |
-| Português | por-1-02 | Sílaba e tonicidade | 8 | 144 | ✅ completo |
-| Português | por-1-03 | Acentuação gráfica | 8 | 144 | ✅ completo |
-| Português | por-1-04 | Classes de palavras I | 8 | 144 | ✅ completo |
-| Português | por-1-05 | Classes de palavras II | 8 | 144 | ✅ completo |
+| Matemática | mat-1-01 | Números naturais e operações | 19 | 342 | ✅ completo |
+| Matemática | mat-1-02 | Múltiplos e divisores | 8 | 144 | 🟡 incompleto |
+| Matemática | mat-1-03 | Frações I | 8 | 144 | 🟡 incompleto |
+| Matemática | mat-1-04 | Frações II | 8 | 144 | 🟡 incompleto |
+| Matemática | mat-1-05 | Decimais | 8 | 144 | 🟡 incompleto |
+| Português | por-1-01 | Ortografia | 8 | 144 | 🟡 incompleto |
+| Português | por-1-02 | Sílaba e tonicidade | 8 | 144 | 🟡 incompleto |
+| Português | por-1-03 | Acentuação gráfica | 8 | 144 | 🟡 incompleto |
+| Português | por-1-04 | Classes de palavras I | 8 | 144 | 🟡 incompleto |
+| Português | por-1-05 | Classes de palavras II | 8 | 144 | 🟡 incompleto |
 | Programação | prog-1-01 | Lógica e algoritmos | 5 | 35 | 🟡 incompleto |
 | Programação | prog-1-02 | Variáveis, tipos e input | 0 | 0 | ⬜ vazio |
 | Programação | prog-1-03 | Operadores, expressões e strings | 0 | 0 | ⬜ vazio |
 | Programação | prog-1-04 | Condições | 0 | 0 | ⬜ vazio |
 | Programação | prog-1-05 | Laços | 0 | 0 | ⬜ vazio |
-| Inglês | ing-1-01 | Greetings and to be | 8 | 144 | ✅ completo |
-| Inglês | ing-1-02 | To be (negative and questions) | 8 | 144 | ✅ completo |
-| Inglês | ing-1-03 | Numbers, time and there is/are | 8 | 144 | ✅ completo |
-| Inglês | ing-1-04 | Present simple (affirmative) | 8 | 144 | ✅ completo |
-| Inglês | ing-1-05 | Present simple (negative and questions) | 8 | 144 | ✅ completo |
-| Espanhol | esp-1-01 | Saludos y presentaciones | 8 | 144 | ✅ completo |
-| Espanhol | esp-1-02 | La familia y la descripción | 8 | 144 | ✅ completo |
-| Espanhol | esp-1-03 | La rutina y el tiempo | 8 | 144 | ✅ completo |
-| Espanhol | esp-1-04 | Comida y compras | 8 | 144 | ✅ completo |
-| Espanhol | esp-1-05 | La ciudad y los viajes | 8 | 144 | ✅ completo |
-| Francês | fra-1-01 | Salutations et présentations | 8 | 144 | ✅ completo |
-| Francês | fra-1-02 | La famille et la description | 8 | 144 | ✅ completo |
-| Francês | fra-1-03 | Le quotidien | 8 | 144 | ✅ completo |
-| Francês | fra-1-04 | Manger et acheter | 8 | 144 | ✅ completo |
-| Francês | fra-1-05 | En ville et en voyage | 8 | 144 | ✅ completo |
+| Inglês | ing-1-01 | Greetings and to be | 8 | 144 | 🟡 incompleto |
+| Inglês | ing-1-02 | To be (negative and questions) | 8 | 144 | 🟡 incompleto |
+| Inglês | ing-1-03 | Numbers, time and there is/are | 8 | 144 | 🟡 incompleto |
+| Inglês | ing-1-04 | Present simple (affirmative) | 8 | 144 | 🟡 incompleto |
+| Inglês | ing-1-05 | Present simple (negative and questions) | 8 | 144 | 🟡 incompleto |
+| Espanhol | esp-1-01 | Saludos y presentaciones | 8 | 144 | 🟡 incompleto |
+| Espanhol | esp-1-02 | La familia y la descripción | 8 | 144 | 🟡 incompleto |
+| Espanhol | esp-1-03 | La rutina y el tiempo | 8 | 144 | 🟡 incompleto |
+| Espanhol | esp-1-04 | Comida y compras | 8 | 144 | 🟡 incompleto |
+| Espanhol | esp-1-05 | La ciudad y los viajes | 8 | 144 | 🟡 incompleto |
+| Francês | fra-1-01 | Salutations et présentations | 8 | 144 | 🟡 incompleto |
+| Francês | fra-1-02 | La famille et la description | 8 | 144 | 🟡 incompleto |
+| Francês | fra-1-03 | Le quotidien | 8 | 144 | 🟡 incompleto |
+| Francês | fra-1-04 | Manger et acheter | 8 | 144 | 🟡 incompleto |
+| Francês | fra-1-05 | En ville et en voyage | 8 | 144 | 🟡 incompleto |
 | Biologia | bio-1-01 | A célula | 0 | 0 | ⬜ vazio |
 | Biologia | bio-1-02 | Classificação dos seres vivos | 0 | 0 | ⬜ vazio |
 | Biologia | bio-1-03 | O corpo humano | 0 | 0 | ⬜ vazio |

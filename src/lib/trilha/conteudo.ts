@@ -139,7 +139,7 @@ export const ModuloCurriculo = z.object({
   cenario: z.string().optional(), // inglês: cenário da conversa do módulo
   projeto: z.string().optional(), // programação: projeto do módulo
   habilidades: z.record(z.string()).default({}),
-  licoes: z.array(z.string()).max(16).default([]),
+  licoes: z.array(z.string()).max(30).default([]),
 });
 export const Curriculo = z.record(z.array(z.object({ ano: z.number().int().min(1).max(5), modulos: z.array(ModuloCurriculo) })));
 export type ModuloCurriculo = z.infer<typeof ModuloCurriculo>;

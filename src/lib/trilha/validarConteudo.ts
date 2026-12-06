@@ -6,7 +6,7 @@ import { imagensDosBlocos } from './explicacao';
 import type { LicaoCarregada, ModuloCarregado } from './conteudo';
 
 export const MIN_QUESTOES_POR_ETAPA = 6;
-export const MIN_LICOES_POR_MODULO = 8;
+export const MIN_LICOES_POR_MODULO = 19;
 
 export interface ProblemaConteudo { onde: string; msg: string }
 export interface LinhaStatus { trilha: Materia; modulo: string; titulo: string; licoes: number; questoes: number; status: 'completo' | 'incompleto' | 'vazio' }

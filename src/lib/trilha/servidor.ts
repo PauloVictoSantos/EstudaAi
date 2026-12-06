@@ -161,7 +161,7 @@ export async function iniciarExecucao(x: Ctx, tipo: ExecucaoDoc['tipo'], ref: st
     modulo = await c.modulos.findOne({ _id: ref! });
     if (!modulo) throw new ErroTrilha('NOT_FOUND', 'Módulo não encontrado.', 404);
     const md = (await estadoTrilha(x, modulo.materia)).find(m => m.id === modulo!._id)!;
-    if (md.chefao.status === 'bloqueado') throw new ErroTrilha('BLOQUEADO', 'O chefão libera quando as 16 lições do módulo estão concluídas.', 403);
+    if (md.chefao.status === 'bloqueado') throw new ErroTrilha('BLOQUEADO', `O chefão libera quando as ${md.licoes.length} lições do módulo estão concluídas.`, 403);
     if (md.chefao.status === 'amanha') throw new ErroTrilha('AMANHA', 'Faça a revisão de reforço hoje. Uma nova tentativa, com questões diferentes, libera amanhã.', 403);
     const doModulo = (await exerciciosDisponiveis(x, { moduloId: modulo._id })).filter(e => e.tipo !== 'dissertativa' && e.tipo !== 'falar');
     const anteriores = (await exerciciosDisponiveis(x, { materia: modulo.materia, moduloId: { $lt: modulo._id } })).filter(e => e.tipo !== 'dissertativa' && e.tipo !== 'codigo' && e.tipo !== 'falar');

@@ -219,7 +219,7 @@ describe('fluxo da trilha', () => {
 
   it('chefão só libera com o módulo inteiro concluído', async () => {
     const x = await criarCtx(user, dia(7));
-    await expect(iniciarExecucao(x, 'chefao', 'mat-1-01')).rejects.toThrow(/16 lições/);
+    await expect(iniciarExecucao(x, 'chefao', 'mat-1-01')).rejects.toThrow(/lições do módulo estão concluídas/);
   });
 
   it('refazer a lição: continua concluída (3/3); aprovado sobe o nível interno até 5', async () => {

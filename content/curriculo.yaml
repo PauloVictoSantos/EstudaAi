@@ -1,6 +1,6 @@
 # Árvore da trilha: matéria > ano > módulo > lições (seção 4.3 e 12 do documento v2).
 # IDs: mat-1-01 = matéria, ano, módulo. Lições: mat-1-01-03. Exercícios: mat-1-01-03-e4.
-# "licoes" lista os títulos do módulo (até 16), em ordem. Módulos sem títulos são planejados por
+# "licoes" lista os títulos do módulo (19 lições; o chefão vem depois delas), em ordem. Módulos sem títulos são planejados por
 #   npm run content:gerar -- --modulo=<id> --planejar
 # "habilidades" liga cada exercício a uma habilidade (coroas, revisão e pontos fracos).
 
@@ -31,6 +31,9 @@ matematica:
           - Problemas de adição e subtração
           - Problemas de multiplicação e divisão
           - Problemas com várias etapas
+          - Potenciação
+          - Potências de 10
+          - Sequências e regularidades
           - Revisão do módulo
       - id: mat-1-02
         titulo: Múltiplos e divisores

@@ -1,6 +1,6 @@
 // Validador do conteúdo das trilhas (Fase 3). Falha (código 1) com:
 //   ids repetidos · questão sem resposta certa, explicação ou dica · resposta fora das opções ·
-//   lição sem exatamente 3 etapas · etapa com < 6 questões · módulo com < 8 lições · trilha com < 5 módulos ·
+//   lição sem exatamente 3 etapas · etapa com < 6 questões · módulo com < 19 lições · trilha com < 5 módulos ·
 //   mídia que não existe · imagem sem alt · mídia sem entrada no CREDITS.md · numérica errada (Mat/Fís/Quím, via Python)
 //
 //   npm run validate-content                         todas as trilhas (os 5 primeiros módulos do ano 1 de cada)
