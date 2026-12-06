@@ -396,6 +396,15 @@ portugues:
         habilidades:
           por.classes.substantivo-plural: Substantivo e plural
           por.classes.adjetivo: Adjetivo
+        licoes:
+          - Substantivo
+          - Gênero do substantivo
+          - Plural dos substantivos
+          - Grau do substantivo
+          - Adjetivo
+          - Graus do adjetivo
+          - Artigo
+          - Numeral
       - id: por-1-05
         titulo: Classes de palavras II
         descricao: Pronome e verbo (tempos e modos básicos).
