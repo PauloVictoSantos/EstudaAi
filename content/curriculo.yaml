@@ -367,6 +367,15 @@ portugues:
         habilidades:
           por.silaba.separacao: Separação silábica
           por.silaba.tonicidade: Sílaba tônica
+        licoes:
+          - O que é sílaba
+          - Regras de separação silábica
+          - Separação em casos difíceis
+          - Sílaba tônica
+          - Oxítonas
+          - Paroxítonas
+          - Proparoxítonas
+          - Tonicidade muda o sentido
       - id: por-1-03
         titulo: Acentuação gráfica
         descricao: Regras do Acordo Ortográfico de 1990.
