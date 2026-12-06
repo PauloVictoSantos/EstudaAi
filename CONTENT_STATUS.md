@@ -13,7 +13,7 @@ Ordem de produção: Linguagens (Inglês → Espanhol → Francês), Matemática
 | Trilha | Módulo | Título | Lições | Questões | Status |
 | --- | --- | --- | ---: | ---: | --- |
 | Matemática | mat-1-01 | Números naturais e operações | 19 | 342 | ✅ completo |
-| Matemática | mat-1-02 | Múltiplos e divisores | 8 | 144 | 🟡 incompleto |
+| Matemática | mat-1-02 | Múltiplos e divisores | 19 | 342 | ✅ completo |
 | Matemática | mat-1-03 | Frações I | 8 | 144 | 🟡 incompleto |
 | Matemática | mat-1-04 | Frações II | 8 | 144 | 🟡 incompleto |
 | Matemática | mat-1-05 | Decimais | 8 | 144 | 🟡 incompleto |

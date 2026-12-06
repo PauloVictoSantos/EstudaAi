@@ -52,6 +52,17 @@ matematica:
           - Decomposição em fatores primos
           - Mínimo múltiplo comum (MMC)
           - Máximo divisor comum (MDC)
+          - Divisibilidade por 4 e 8
+          - Divisibilidade por 11 e por 25
+          - Critérios combinados
+          - Crivo de Eratóstenes
+          - Quantidade de divisores
+          - MMC pela decomposição simultânea
+          - MDC por divisões sucessivas
+          - Números primos entre si
+          - Problemas com MMC
+          - Problemas com MDC
+          - Revisão do módulo
       - id: mat-1-03
         titulo: Frações I
         descricao: Conceito, equivalência, comparação e simplificação.
