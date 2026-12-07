@@ -3,7 +3,12 @@
 // sensibilidade, rigor da comparação, modo padrão (falar ou digitar) e as métricas guardadas no aparelho.
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/Icon';
-import { Segmented } from '@/components/motion';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Linha, Opcoes, Secao } from '@/components/config/Linhas';
 import { speechConfig, type IdiomaFala, type Rigor, type SensMic } from '@/lib/speech/config';
 import { escutar, temReconhecimentoFala } from '@/lib/speech/escuta';
 import { abrirMicrofone, codigoDoErroMidia, escolherMicrofone, listarMicrofones, liberarMicrofone, MENSAGEM_ERRO, microfoneEscolhido, nivelMicrofone, type CodigoErroFala } from '@/lib/speech/microfone';
@@ -57,65 +62,65 @@ export function TestarMicrofone() {
   if (!prefs) return null;
   const barra = Math.min(100, Math.round(nivel * 400));
   return (
-    <div id="microfone" className="cartao" style={{ gap: 12 }}>
-      <strong style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 17 }}><Icon name="mic" size={20} style={{ color: 'var(--color-accent)' }} />Fala e microfone</strong>
-      {!temReconhecimentoFala() && <span style={{ fontSize: 13, padding: '8px 12px', borderRadius: 10, background: 'var(--warn-100)', color: 'var(--warn)' }}>{MENSAGEM_ERRO['sem-suporte'].titulo} {MENSAGEM_ERRO['sem-suporte'].acao}</span>}
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <span style={{ fontSize: 14, fontWeight: 600 }}>Testar microfone</span>
-        <div className="bar" style={{ height: 12 }} role="meter" aria-label="Volume do microfone" aria-valuenow={barra} aria-valuemin={0} aria-valuemax={100}>
-          <div style={{ width: `${barra}%`, background: barra > 85 ? 'var(--erro)' : 'var(--color-accent)', transition: 'width 60ms linear', height: '100%' }} />
+    <Secao titulo="Voz e microfone" descricao="Teste o microfone e ajuste como as atividades de fala ouvem você.">
+      <Linha titulo="Testar microfone" descricao="Veja o volume ao vivo e grave 3 segundos: o app repete o que entendeu." empilhar id="microfone">
+        {!temReconhecimentoFala() && (
+          <Alert><Icon name="circle-alert" size={16} /><AlertTitle>{MENSAGEM_ERRO['sem-suporte'].titulo}</AlertTitle><AlertDescription>{MENSAGEM_ERRO['sem-suporte'].acao}</AlertDescription></Alert>
+        )}
+        <Progress value={barra} aria-label="Volume do microfone" className={barra > 85 ? 'tw:[&>div]:bg-destructive' : undefined} />
+        <div className="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
+          {!medindo && <Button variant="outline" onClick={medir}><Icon name="activity" size={16} />Ver o volume</Button>}
+          <Select value={idioma} onValueChange={v => setIdioma(v as IdiomaFala)}>
+            <SelectTrigger className="tw:w-36" aria-label="Idioma do teste"><SelectValue /></SelectTrigger>
+            <SelectContent><SelectItem value="en">Inglês</SelectItem><SelectItem value="es">Espanhol</SelectItem><SelectItem value="fr">Francês</SelectItem></SelectContent>
+          </Select>
+          <Button onClick={gravar3s} disabled={teste === 'gravando' || !temReconhecimentoFala()}><Icon name="mic" size={16} />{teste === 'gravando' ? 'Gravando 3 s…' : 'Gravar 3 s'}</Button>
         </div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-          {!medindo && <button className="btn btn-secondary" onClick={medir}><Icon name="activity" size={16} />Ver o volume</button>}
-          <select className="input" value={idioma} onChange={e => setIdioma(e.target.value as IdiomaFala)} aria-label="Idioma do teste" style={{ maxWidth: 140 }}>
-            <option value="en">Inglês</option><option value="es">Espanhol</option><option value="fr">Francês</option>
-          </select>
-          <button className="btn btn-primary" onClick={gravar3s} disabled={teste === 'gravando' || !temReconhecimentoFala()}><Icon name="mic" size={16} />{teste === 'gravando' ? 'Gravando 3 s…' : 'Gravar 3 s'}</button>
-        </div>
-        {teste && <span aria-live="polite" style={{ fontSize: 14 }}>Entendi: <strong>{ouvido ? `“${ouvido}”` : '(nada)'}</strong></span>}
-        {dica && <span role="status" style={{ fontSize: 13 }}>{dica}</span>}
-        {erro && <span role="alert" style={{ fontSize: 13, color: 'var(--warn)' }}><strong>{MENSAGEM_ERRO[erro].titulo}</strong> {MENSAGEM_ERRO[erro].acao}</span>}
-      </div>
-
+        {teste && <p aria-live="polite" className="tw:text-sm">Entendi: <strong>{ouvido ? `“${ouvido}”` : '(nada)'}</strong></p>}
+        {dica && <p role="status" className="tw:text-sm tw:text-muted-foreground">{dica}</p>}
+        {erro && <Alert variant="destructive"><AlertTitle>{MENSAGEM_ERRO[erro].titulo}</AlertTitle><AlertDescription>{MENSAGEM_ERRO[erro].acao}</AlertDescription></Alert>}
+      </Linha>
       {mics.length > 1 && (
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14 }}>Microfone
-          <select className="input" value={mic} onChange={e => { setMic(e.target.value); escolherMicrofone(e.target.value || null); setMedindo(false); }}>
-            <option value="">Padrão do sistema</option>
-            {mics.map(m => <option key={m.id} value={m.id}>{m.nome}</option>)}
-          </select>
-        </label>
+        <Linha titulo="Microfone" htmlFor="mic-escolha">
+          <Select value={mic || 'padrao'} onValueChange={v => { const id = v === 'padrao' ? '' : v; setMic(id); escolherMicrofone(id || null); setMedindo(false); }}>
+            <SelectTrigger id="mic-escolha" className="tw:w-full tw:sm:w-64"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="padrao">Padrão do sistema</SelectItem>
+              {mics.filter(m => m.id).map(m => <SelectItem key={m.id} value={m.id}>{m.nome}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </Linha>
       )}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <span style={{ fontSize: 14 }}>Sensibilidade do microfone <span className="text-muted">(alta capta voz baixa; baixa ignora mais ruído)</span></span>
-        <Segmented label="Sensibilidade do microfone" value={prefs.sensMic} onChange={v => mudar({ sensMic: v as SensMic })} options={[{ v: 'baixa', label: 'Baixa' }, { v: 'normal', label: 'Normal' }, { v: 'alta', label: 'Alta' }]} />
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <span style={{ fontSize: 14 }}>Rigor do reconhecimento <span className="text-muted">(quanto a fala precisa bater com a frase)</span></span>
-        <Segmented label="Rigor do reconhecimento" value={prefs.rigor} onChange={v => mudar({ rigor: v as Rigor })} options={[{ v: 'tolerante', label: 'Tolerante' }, { v: 'normal', label: 'Normal' }, { v: 'rigido', label: 'Rígido' }]} />
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <span style={{ fontSize: 14 }}>Nas atividades de fala, prefiro</span>
-        <Segmented label="Modo padrão da fala" value={prefs.modo} onChange={v => mudar({ modo: v as 'falar' | 'digitar' })} options={[{ v: 'falar', label: 'Falar' }, { v: 'digitar', label: 'Digitar' }]} />
-      </div>
-
-      <details>
-        <summary style={{ cursor: 'pointer', fontSize: 14 }}>Não está me ouvindo?</summary>
-        <ChecklistMicrofone />
-      </details>
-      {metricas && metricas.tentativas > 0 && (
-        <details>
-          <summary style={{ cursor: 'pointer', fontSize: 14 }}>Estatísticas deste aparelho</summary>
-          <ul style={{ margin: '6px 0 0', paddingLeft: 18, fontSize: 13 }}>
-            <li>Tentativas: {metricas.tentativas}</li>
-            <li>Tempo até começar a ouvir (mediana): {metricas.inicioMedianoMs ?? '—'} ms</li>
-            <li>Tempo do fim da fala ao resultado (mediana): {metricas.resultadoMedianoMs ?? '—'} ms</li>
-            <li>&quot;Não ouvi&quot;: {metricas.naoOuviPct ?? 0}% · Permissão negada: {metricas.permissaoPct ?? 0}%</li>
-            <li>Aceite: inglês {metricas.aceitePct.en ?? '—'}% · espanhol {metricas.aceitePct.es ?? '—'}% · francês {metricas.aceitePct.fr ?? '—'}%</li>
-          </ul>
-          <button className="btn btn-ghost" style={{ fontSize: 13 }} onClick={() => { zerarMetricas(); setMetricas(resumoMetricas()); }}>Zerar estatísticas</button>
-        </details>
-      )}
-    </div>
+      <Linha titulo="Sensibilidade do microfone" descricao="Alta capta voz baixa; baixa ignora mais ruído.">
+        <Opcoes rotulo="Sensibilidade do microfone" valor={prefs.sensMic} onChange={v => mudar({ sensMic: v as SensMic })} opcoes={[{ v: 'baixa', label: 'Baixa' }, { v: 'normal', label: 'Normal' }, { v: 'alta', label: 'Alta' }]} />
+      </Linha>
+      <Linha titulo="Rigor do reconhecimento" descricao="Quanto a sua fala precisa bater com a frase.">
+        <Opcoes rotulo="Rigor do reconhecimento" valor={prefs.rigor} onChange={v => mudar({ rigor: v as Rigor })} opcoes={[{ v: 'tolerante', label: 'Tolerante' }, { v: 'normal', label: 'Normal' }, { v: 'rigido', label: 'Rígido' }]} />
+      </Linha>
+      <Linha titulo="Nas atividades de fala, prefiro">
+        <Opcoes rotulo="Modo padrão da fala" valor={prefs.modo} onChange={v => mudar({ modo: v as 'falar' | 'digitar' })} opcoes={[{ v: 'falar', label: 'Falar' }, { v: 'digitar', label: 'Digitar' }]} />
+      </Linha>
+      <Accordion type="multiple" className="tw:w-full">
+        <AccordionItem value="ajuda">
+          <AccordionTrigger>Não está me ouvindo?</AccordionTrigger>
+          <AccordionContent><ChecklistMicrofone /></AccordionContent>
+        </AccordionItem>
+        {metricas && metricas.tentativas > 0 && (
+          <AccordionItem value="estatisticas">
+            <AccordionTrigger>Estatísticas deste aparelho</AccordionTrigger>
+            <AccordionContent>
+              <ul className="tw:list-disc tw:pl-5 tw:text-sm tw:flex tw:flex-col tw:gap-1">
+                <li>Tentativas: {metricas.tentativas}</li>
+                <li>Tempo até começar a ouvir (mediana): {metricas.inicioMedianoMs ?? '—'} ms</li>
+                <li>Tempo do fim da fala ao resultado (mediana): {metricas.resultadoMedianoMs ?? '—'} ms</li>
+                <li>&quot;Não ouvi&quot;: {metricas.naoOuviPct ?? 0}% · Permissão negada: {metricas.permissaoPct ?? 0}%</li>
+                <li>Aceite: inglês {metricas.aceitePct.en ?? '—'}% · espanhol {metricas.aceitePct.es ?? '—'}% · francês {metricas.aceitePct.fr ?? '—'}%</li>
+              </ul>
+              <Button variant="ghost" size="sm" className="tw:mt-2" onClick={() => { zerarMetricas(); setMetricas(resumoMetricas()); }}>Zerar estatísticas</Button>
+            </AccordionContent>
+          </AccordionItem>
+        )}
+      </Accordion>
+    </Secao>
   );
 }

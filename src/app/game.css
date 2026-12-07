@@ -6,6 +6,43 @@
 @import "tailwindcss/utilities.css" prefix(tw);
 @source "../components";
 @source "../app";
+@import "tw-animate-css/prefix";
+
+/* ===================== shadcn/ui (src/components/ui) =====================
+   Os componentes usam as classes `tw:` e as variáveis abaixo, ligadas aos tokens do app (mudam com o tema e com a
+   cor do usuário). O modo escuro segue o data-theme do app. Sem preflight: o mini-reset vale só para os
+   elementos do shadcn (todos têm data-slot) e tem especificidade zero, para não vencer as classes do app. */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+:root {
+  --radius: 0.75rem;
+  --background: var(--color-bg); --foreground: var(--color-text);
+  --card: var(--color-surface); --card-foreground: var(--color-text);
+  --popover: var(--color-surface); --popover-foreground: var(--color-text);
+  --primary: var(--color-accent); --primary-foreground: #FFFFFF;
+  --secondary: color-mix(in srgb, var(--color-text) 6%, var(--color-surface)); --secondary-foreground: var(--color-text);
+  --muted: color-mix(in srgb, var(--color-text) 6%, var(--color-surface)); --muted-foreground: var(--color-muted);
+  --accent: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface)); --accent-foreground: var(--color-text);
+  --destructive: var(--erro, #DC2626);
+  --border: var(--line); --input: var(--line); --ring: var(--color-accent);
+}
+@theme inline {
+  --color-background: var(--background); --color-foreground: var(--foreground);
+  --color-card: var(--card); --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover); --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary); --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary); --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted); --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent); --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border); --color-input: var(--input); --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px); --radius-md: calc(var(--radius) - 2px); --radius-lg: var(--radius); --radius-xl: calc(var(--radius) + 4px);
+}
+:where([data-slot]), :where([data-slot]) *, :where([data-slot])::before, :where([data-slot])::after {
+  box-sizing: border-box; border: 0 solid var(--border);
+}
+:where([data-slot]) :where(button, input, select, textarea) { font: inherit; color: inherit; background: transparent; margin: 0; }
+:where([data-slot]) :where(h1, h2, h3, h4, p, ol, ul) { margin: 0; }
+:where([data-slot]) :where(button) { cursor: pointer; }
 
 :root {
   /* 30%: azul (a cor escolhida pelo usuário substitui esta escala) */

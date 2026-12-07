@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from './AppShell';
 import { Icon } from './Icon';
+import { Badge } from './ui/badge';
+import { Button } from './ui/button';
 
 type Estado = 'carregando' | 'sem-suporte' | 'sem-servidor' | 'bloqueado' | 'desligado' | 'ligado';
 
@@ -71,19 +73,22 @@ export function Notificacoes() {
     desligado: 'Desligadas neste aparelho.',
     ligado: 'Ligadas neste aparelho.',
   };
+  const selo: Record<Estado, string> = {
+    carregando: 'Verificando…', 'sem-suporte': 'Sem suporte', 'sem-servidor': 'Indisponível', bloqueado: 'Bloqueadas',
+    desligado: 'Desligadas neste aparelho', ligado: 'Ativas',
+  };
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-      <span className="text-muted" style={{ fontSize: 13, display: 'flex', alignItems: 'center', gap: 6 }}>
-        <Icon name={estado === 'ligado' ? 'circle-check' : 'info'} size={14} style={{ color: estado === 'ligado' ? 'var(--ok-forte)' : undefined }} />{texto[estado]}
-      </span>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        {estado === 'desligado' && <button className="btn btn-primary" onClick={ligar} disabled={busy}><Icon name="zap" size={14} />Ativar notificações</button>}
+    <div className="tw:flex tw:flex-col tw:gap-2">
+      <div className="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
+        <Badge variant={estado === 'ligado' ? 'default' : estado === 'bloqueado' ? 'destructive' : 'secondary'}>{selo[estado]}</Badge>
+        {estado === 'desligado' && <Button size="sm" onClick={ligar} disabled={busy}><Icon name="zap" size={14} />Ativar notificações</Button>}
         {estado === 'ligado' && <>
-          <button className="btn btn-secondary" onClick={testar} disabled={busy}><Icon name="send" size={14} />Enviar teste</button>
-          <button className="btn btn-secondary" onClick={desligar} disabled={busy}>Desligar</button>
+          <Button size="sm" variant="outline" onClick={testar} disabled={busy}><Icon name="send" size={14} />Enviar teste</Button>
+          <Button size="sm" variant="outline" onClick={desligar} disabled={busy}>Desligar</Button>
         </>}
       </div>
-      {msg && <span role="status" style={{ fontSize: 13 }}>{msg}</span>}
+      {estado !== 'ligado' && estado !== 'desligado' && estado !== 'carregando' && <p className="tw:text-sm tw:text-muted-foreground">{texto[estado]}</p>}
+      {msg && <p role="status" className="tw:text-sm">{msg}</p>}
     </div>
   );
 }
