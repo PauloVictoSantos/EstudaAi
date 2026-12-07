@@ -31,7 +31,8 @@
   --color-popover: var(--popover); --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary); --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary); --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted); --color-muted-foreground: var(--muted-foreground);
+  /* --color-muted já existe no tema do app (texto cinza, mais abaixo): o shadcn usa bg-secondary no lugar de bg-muted */
+  --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent); --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-border: var(--border); --color-input: var(--input); --color-ring: var(--ring);
@@ -81,3 +82,18 @@
   --color-success: var(--g-success); --color-success-dark: var(--g-success-dark); --color-on-success: var(--g-on-success);
   --color-pending: var(--g-pending); --color-on-pending: var(--g-on-pending); --color-danger: var(--g-danger);
 }
+
+/* Emblemas (components/emblemas): 3 tons por paleta. */
+:root {
+  --emb-roxo-1: #C9A6FF; --emb-roxo-2: #8B4DFF; --emb-roxo-3: #4A1FA8;
+  --emb-laranja-1: #FFC48A; --emb-laranja-2: #FF7A1F; --emb-laranja-3: #B53D08;
+  --emb-azul-1: #9FD0FF; --emb-azul-2: #2F80FF; --emb-azul-3: #1340A8;
+  --emb-verdeagua-1: #8FF0DC; --emb-verdeagua-2: #14B89A; --emb-verdeagua-3: #07655A;
+  --emb-amarelo-1: #FFE68A; --emb-amarelo-2: #FFB516; --emb-amarelo-3: #B86A00;
+  --emb-rosa-1: #FFB0DD; --emb-rosa-2: #F2399E; --emb-rosa-3: #97105A;
+  --emb-lima-1: #D6F57A; --emb-lima-2: #6CC21F; --emb-lima-3: #2F6E0A;
+  --emb-vermelho-1: #FFA3A3; --emb-vermelho-2: #EE3333; --emb-vermelho-3: #8C0F1D;
+  --emb-cinza-1: #EEF0F8; --emb-cinza-2: #B9BDD6; --emb-cinza-3: #7C81A6;
+}
+/* No escuro, o cinza-lavanda das bloqueadas fica mais fundo para não brilhar mais que as conquistadas. */
+[data-theme=dark] { --emb-cinza-1: #8E92B2; --emb-cinza-2: #5F6488; --emb-cinza-3: #3B3F5C; }

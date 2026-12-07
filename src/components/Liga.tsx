@@ -1,7 +1,7 @@
 'use client';
 // Ligas semanais (Estratégia de Pontuação, seção 7): emblema em escudo (cada divisão mais elaborada que a anterior,
 // só com a paleta do app), cartão da semana e tabela do grupo com setas de subida (verde) e descida (vermelha).
-import { LeagueBadge } from './art/LeagueBadge';
+import { EmblemaLiga as Emblema } from './emblemas/EmblemaLiga';
 import Link from 'next/link';
 import { Icon } from './Icon';
 
@@ -12,9 +12,9 @@ export interface ResumoLiga {
   xp: number; posicao: number | null; n: number; zona: Zona | null; sobem: number; descem: number;
 }
 
-/** Emblema da divisão (1–10): desenhado pela biblioteca visual (components/art/LeagueBadge). */
+/** Emblema da divisão (1–10): desenhado em components/emblemas/EmblemaLiga. */
 export function EmblemaLiga({ divisao, size = 40, bloqueada = false }: { divisao: number; size?: number; bloqueada?: boolean }) {
-  return <LeagueBadge tier={divisao} size={size} locked={bloqueada} />;
+  return <Emblema divisao={divisao} tamanho={size} bloqueada={bloqueada} />;
 }
 
 export function SetaZona({ zona }: { zona: Zona | null }) {
@@ -63,5 +63,27 @@ export function TabelaLiga({ linhas }: { linhas: LinhaLiga[] }) {
         </li>
       ))}
     </ol>
+  );
+}
+
+/** Topo da aba Liga: a divisão atual em 160 px e a escada das 10 divisões (a atual com anel; as de cima bloqueadas). */
+export function EscadaLigas({ divisao }: { divisao: number }) {
+  return (
+    <section className="cartao" style={{ alignItems: 'center', gap: 12 }}>
+      <EmblemaLiga divisao={divisao} size={160} />
+      <strong style={{ fontSize: 20 }}>{LIGAS[divisao - 1]}</strong>
+      <ol aria-label="Divisões da liga" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 6 }}>
+        {LIGAS.map((nome, i) => {
+          const d = i + 1, atual = d === divisao;
+          return (
+            <li key={nome} aria-current={atual ? 'step' : undefined} title={nome}
+              style={{ display: 'grid', placeItems: 'center', padding: 4, borderRadius: 14, transform: atual ? 'scale(1.12)' : undefined,
+                boxShadow: atual ? '0 0 0 3px var(--color-accent, #8B4DFF)' : undefined, opacity: d > divisao ? 0.8 : 1 }}>
+              <EmblemaLiga divisao={d} size={48} bloqueada={d > divisao} />
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 }

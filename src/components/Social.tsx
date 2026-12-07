@@ -3,7 +3,7 @@ import { Icon } from './Icon';
 import { EmblemaLiga, LIGAS } from './Liga';
 
 /** Selo da liga (divisão semanal, 1 Bronze … 10 Diamante): o emblema em escudo de Liga.tsx. */
-export function Selo({ liga, size = 22, comNome = false }: { liga: string | null; size?: number; comNome?: boolean }) {
+export function Selo({ liga, size = 32, comNome = false }: { liga: string | null; size?: number; comNome?: boolean }) {
   const d = liga ? LIGAS.indexOf(liga as (typeof LIGAS)[number]) + 1 : 0;
   return (
     <span title={liga ? `Liga ${liga}` : 'Sem liga'} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontWeight: 700, fontSize: 13 }}>

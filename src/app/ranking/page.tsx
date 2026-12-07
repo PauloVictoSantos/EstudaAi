@@ -7,7 +7,7 @@ import { AppShell, api, Chama } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
 import { spring, Tabs } from '@/components/motion';
 import { Avatar, Selo } from '@/components/Social';
-import { CartaoLiga, TabelaLiga, type LinhaLiga, type ResumoLiga } from '@/components/Liga';
+import { CartaoLiga, EscadaLigas, TabelaLiga, type LinhaLiga, type ResumoLiga } from '@/components/Liga';
 
 interface Linha { posicao: number; codigo: string; nome: string; foto: string | null; xpTotal: number; xpSemana: number; nivel: number; titulo: string; seq: number; seqMelhor: number; corChama: string; estudouHoje: boolean; liga: string | null; moldura: string | null; eu: boolean }
 interface Ranking { por: 'total' | 'semana'; meuCodigo: string; seguindo: number; ranking: Linha[] }
@@ -62,6 +62,7 @@ export default function RankingPage() {
         <Tabs label="Período" value={por} onChange={v => setPor(v as 'total' | 'semana' | 'liga')} tabs={[{ v: 'total', label: 'Pontos totais' }, { v: 'semana', label: 'Esta semana' }, { v: 'liga', label: 'Liga' }]} />
         {por === 'liga' ? (!liga ? <p className="text-muted">Carregando liga…</p> : (
           <>
+            <EscadaLigas divisao={liga.resumo.divisao} />
             <CartaoLiga liga={liga.resumo} />
             {liga.linhas.length > 0 && <section className="cartao"><TabelaLiga linhas={liga.linhas} /></section>}
           </>

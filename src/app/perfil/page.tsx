@@ -7,14 +7,14 @@ import { motion } from 'motion/react';
 import { AppShell, api, atualizarStatus } from '@/components/AppShell';
 import { MAX_PROTETORES } from '@/lib/gamificacao/economyConfig';
 import { Icon } from '@/components/Icon';
-import { spring, Tabs } from '@/components/motion';
+import { Tabs } from '@/components/motion';
 import { prepararFoto } from '@/components/Social';
-import { AchievementWithIcon, AvatarFrame, Diamond, Flame, MOLDURA_DO_ITEM, Seal, type Rarity } from '@/components/art';
+import { GradeConquistas } from '@/components/emblemas/GradeConquistas';
+import { AvatarFrame, Diamond, Flame, MOLDURA_DO_ITEM, Seal } from '@/components/art';
 import { ProgressBar } from '@/components/game/ProgressBar';
 import { C } from '@/lib/ui/tokens';
 
 /** Raridade da medalha pelo prêmio da conquista. */
-const raridade = (cristais: number): Rarity => cristais >= 50 ? 'legendary' : cristais >= 30 ? 'epic' : cristais >= 15 ? 'rare' : 'common';
 
 /** Ícone do item na loja: molduras e temas com o desenho da biblioteca; protetor = selo congelado. */
 function IconeItem({ i }: { i: { id: string; tipo: string; cor?: string } }) {
@@ -105,19 +105,7 @@ function Conteudo() {
               </div>
             )}
 
-            {aba === 'conquistas' && (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 10 }}>
-                {p.conquistas.map((c, i) => (
-                  <motion.div key={c.id} title={c.descricao} initial={{ opacity: 0, y: 8 }} animate={{ opacity: c.em ? 1 : 0.55, y: 0 }} transition={{ ...spring, delay: i * 0.02 }} className="cartao" style={{ gap: 6, padding: 12 }}>
-                    <AchievementWithIcon size={60} state={c.em ? 'unlocked' : 'locked'} raridade={raridade(c.cristais)} title={`${c.nome}${c.em ? '' : ' (bloqueada)'}`}><Icon name={c.icone} size={22} /></AchievementWithIcon>
-                    <strong style={{ fontSize: 14, lineHeight: 1.2 }}>{c.nome}</strong>
-                    <span className="text-muted" style={{ fontSize: 12 }}>{c.descricao}</span>
-                    <span style={{ fontSize: 11, color: 'var(--color-muted)' }}>{c.categoria}{c.em ? ` · ${new Date(c.em).toLocaleDateString('pt-BR')}` : c.cristais ? ` · +${c.cristais} cristais` : ''}</span>
-                  </motion.div>
-                ))}
-                {p.secretas > 0 && <div className="cartao" style={{ gap: 6, padding: 12, opacity: 0.55 }}><AchievementWithIcon size={60} state="locked" title="Conquista secreta"><Icon name="circle-help" size={22} /></AchievementWithIcon><strong style={{ fontSize: 14 }}>Secreta</strong><span className="text-muted" style={{ fontSize: 12 }}>Continue estudando…</span></div>}
-              </div>
-            )}
+            {aba === 'conquistas' && <GradeConquistas conquistas={p.conquistas} secretas={p.secretas} />}
 
             {aba === 'loja' && (
               <>

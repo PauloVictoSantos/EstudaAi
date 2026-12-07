@@ -8,7 +8,8 @@ import { fadeUp, staggerContainer, useMotionSafe } from '@/lib/ui/motion';
 import { Icon } from '@/components/Icon';
 import { MATERIAS, type Materia } from '@/lib/trilha/materias';
 import { AvatarFrame, type FrameVariant } from '@/components/art/AvatarFrame';
-import { LeagueBadge, leaguesConfig } from '@/components/art/LeagueBadge';
+import { leaguesConfig } from '@/components/art/LeagueBadge';
+import { EmblemaLiga } from '@/components/emblemas/EmblemaLiga';
 import { Flame } from '@/components/art/Flame';
 
 export function SubjectChip({ materia, ativo = false, onClick }: { materia: Materia; ativo?: boolean; onClick?: () => void }) {
@@ -41,7 +42,7 @@ export function ProfileHeader({ nome, foto, moldura = 'common', ofensiva, xpTota
   const celulas = [
     { rotulo: 'Ofensiva', valor: `${ofensiva}`, icone: <Flame size={28} state={ofensiva > 0 ? 'active' : 'off'} title="" /> },
     { rotulo: 'XP total', valor: xpTotal.toLocaleString('pt-BR'), icone: <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden><path d="M13 2L4 14h6l-2 8 10-13h-6l2-7Z" fill={C.orange500} /></svg> },
-    { rotulo: 'Liga', valor: leaguesConfig[Math.max(1, Math.min(10, divisao)) - 1].nome, icone: <LeagueBadge tier={divisao} size={30} title="" /> },
+    { rotulo: 'Liga', valor: leaguesConfig[Math.max(1, Math.min(10, divisao)) - 1].nome, icone: <EmblemaLiga divisao={divisao} tamanho={32} /> },
     { rotulo: 'Nota', valor: nota == null ? '—' : String(nota), icone: <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7Z" fill={C.blue400} /></svg> },
   ];
   return (

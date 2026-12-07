@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { AppShell, api, Chama } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
 import { Avatar, Selo } from '@/components/Social';
+import { BadgeConquista } from '@/components/emblemas/BadgeConquista';
+import { visualConquista } from '@/components/emblemas/config';
 
 interface Perfil {
   codigo: string; nome: string; foto: string | null; xpSemana: number; nivel: number; titulo: string; xpTotal: number; seq: number; seqMelhor: number; corChama: string; estudouHoje: boolean;
@@ -61,7 +63,7 @@ export default function UsuarioPage({ params }: { params: Promise<{ codigo: stri
               </div>
               <div className="cartao" style={{ gap: 4 }}>
                 <span className="text-muted" style={{ fontSize: 13 }}>Selo da semana</span>
-                <span style={{ fontSize: 18 }}><Selo liga={p.liga} size={28} comNome /></span>
+                <span style={{ fontSize: 18 }}><Selo liga={p.liga} size={32} comNome /></span>
                 <span className="text-muted" style={{ fontSize: 12 }}>divisão {p.divisao} de 10 · {p.xpSemana} XP na semana</span>
               </div>
               <div className="cartao" style={{ gap: 4 }}>
@@ -77,7 +79,7 @@ export default function UsuarioPage({ params }: { params: Promise<{ codigo: stri
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 10 }}>
                   {p.conquistas.map(c => (
                     <div key={c.id} title={c.descricao} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span style={{ display: 'grid', placeItems: 'center', width: 36, height: 36, borderRadius: 12, background: 'var(--xp)', color: '#1b1918', flex: 'none' }}><Icon name={c.icone} size={18} /></span>
+                      <BadgeConquista {...visualConquista(c.id)} tamanho={48} titulo={c.nome} />
                       <span style={{ fontSize: 13, lineHeight: 1.2 }}><strong>{c.nome}</strong><br /><span className="text-muted">{new Date(c.em).toLocaleDateString('pt-BR')}</span></span>
                     </div>
                   ))}

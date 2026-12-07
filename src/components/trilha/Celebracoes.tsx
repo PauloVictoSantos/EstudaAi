@@ -7,7 +7,9 @@ import { Icon } from '@/components/Icon';
 import { atualizarStatus } from '@/components/AppShell';
 import { Dialog, spring } from '@/components/motion';
 import { ChamaOfensiva, movimentoReduzido } from '@/components/Ofensiva';
-import { EmblemaLiga } from '@/components/Liga';
+import { EmblemaLiga } from '@/components/emblemas/EmblemaLiga';
+import { BadgeConquista } from '@/components/emblemas/BadgeConquista';
+import { visualConquista } from '@/components/emblemas/config';
 
 export interface Novidades {
   xp: number; cristais: number; subiuNivel: number | null; marco: number | null; recuperada: boolean;
@@ -42,7 +44,24 @@ export function Confete({ n = 28 }: { n?: number }) {
 }
 
 /** Telas curtas e puláveis, uma de cada vez, do evento maior para o menor (celebração proporcional). */
-type Tela = { tipo: 'modulo'; titulo: string; diamantes: number } | { tipo: 'nivel'; nivel: number } | { tipo: 'liga'; de: number; para: number; nome: string; subiu: boolean } | { tipo: 'marco'; dias: number };
+type Tela = { tipo: 'modulo'; titulo: string; diamantes: number } | { tipo: 'nivel'; nivel: number } | { tipo: 'liga'; de: number; para: number; nome: string; subiu: boolean } | { tipo: 'marco'; dias: number }
+  | { tipo: 'conquista'; id: string; nome: string; cristais: number };
+
+/** Troca de emblema na mudança de liga: o antigo encolhe e some, o novo entra girando. Sem movimento: só o novo. */
+function TrocaEmblema({ de, para }: { de: number; para: number }) {
+  const [fase, setFase] = useState<'antigo' | 'novo'>(movimentoReduzido() || de === para ? 'novo' : 'antigo');
+  useEffect(() => { if (fase === 'antigo') { const t = setTimeout(() => setFase('novo'), 700); return () => clearTimeout(t); } }, [fase]);
+  if (movimentoReduzido()) return <EmblemaLiga divisao={para} tamanho={96} />;
+  return (
+    <span style={{ display: 'grid', placeItems: 'center', minHeight: 96 }}>
+      <AnimatePresence mode="wait">
+        {fase === 'antigo'
+          ? <motion.span key="a" initial={{ scale: 1, opacity: 1 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.3, opacity: 0, rotate: 20 }} transition={{ duration: 0.3 }}><EmblemaLiga divisao={de} tamanho={96} /></motion.span>
+          : <motion.span key="n" initial={{ scale: 0.3, rotate: -20, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 14 }}><EmblemaLiga divisao={para} tamanho={96} /></motion.span>}
+      </AnimatePresence>
+    </span>
+  );
+}
 
 function ConteudoTela({ t }: { t: Tela }) {
   const pop = { initial: { scale: 0 }, animate: { scale: 1 }, transition: { type: 'spring' as const, stiffness: 300, damping: 12 } };
@@ -61,9 +80,14 @@ function ConteudoTela({ t }: { t: Tela }) {
   </>);
   if (t.tipo === 'liga') return (<>
     {t.subiu && <Confete n={24} />}
-    <motion.span initial={{ scale: 1.4, rotate: -20, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 14 }}><EmblemaLiga divisao={t.para} size={96} /></motion.span>
+    <TrocaEmblema de={t.de} para={t.para} />
     <h3 id="tela-titulo" style={{ margin: 0 }}>{t.subiu ? `Subiu para a liga ${t.nome}!` : `Nova semana na liga ${t.nome}`}</h3>
     <p className="text-muted" style={{ margin: 0 }}>{t.subiu ? 'Sua constância na semana passada fez a diferença.' : 'Semana nova, chance nova: cada lição conta.'}</p>
+  </>);
+  if (t.tipo === 'conquista') return (<>
+    <BadgeConquista {...visualConquista(t.id)} tamanho={128} titulo={t.nome} celebrar />
+    <h3 id="tela-titulo" style={{ margin: 0 }}>Conquista: {t.nome}</h3>
+    {t.cristais > 0 && <strong style={{ display: 'flex', gap: 6, alignItems: 'center', color: 'var(--cristal)' }}><Diamond size={22} title="" />+{t.cristais} cristais</strong>}
   </>);
   return (<>
     <Confete n={30} />
@@ -85,7 +109,6 @@ export function Celebracoes() {
     const f = (e: Event) => {
       const n = (e as CustomEvent<Novidades>).detail;
       const novos = [
-        ...n.conquistas.map(c => ({ id: ++seq, icone: c.icone, titulo: `Conquista: ${c.nome}`, sub: c.cristais ? `+${c.cristais} cristais` : '', cor: 'var(--xp)' })),
         ...n.missoes.map(m => ({ id: ++seq, icone: 'target', titulo: `Missão cumprida: ${m.titulo}`, sub: `+${m.xp} XP · +${m.cristais} cristais`, cor: 'var(--ok-forte)' })),
         ...(n.recuperada ? [{ id: ++seq, icone: 'rotate-cw', titulo: 'Sequência recuperada', sub: '3 dias de meta cumprida trouxeram sua sequência de volta.', cor: 'var(--ing)' }] : []),
       ];
@@ -98,6 +121,7 @@ export function Celebracoes() {
         ...(n.subiuNivel ? [{ tipo: 'nivel' as const, nivel: n.subiuNivel }] : []),
         ...(n.liga ? [{ tipo: 'liga' as const, ...n.liga }] : []),
         ...(n.marco ? [{ tipo: 'marco' as const, dias: n.marco }] : []),
+        ...n.conquistas.map(c => ({ tipo: 'conquista' as const, id: c.id, nome: c.nome, cristais: c.cristais })),
       ];
       if (novas.length) setTelas(t => [...t, ...novas]);
       // um som por lote, do mais importante para o menos (feedback.trigger: som + vibração + ganchos)
