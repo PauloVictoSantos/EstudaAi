@@ -24,10 +24,7 @@ const ABAS = [
 const LATERAL = [
   ...ABAS.slice(0, 5),
   { href: '/ranking', label: 'Ranking', icon: 'trophy' },
-  { href: '/progresso', label: 'Progresso', icon: 'chart-line' },
-  { href: '/offline', label: 'Downloads', icon: 'download' },
-  { href: '/perfil?aba=conquistas', label: 'Conquistas', icon: 'award' },
-  { href: '/perfil?aba=loja', label: 'Loja', icon: 'store' },
+  // Progresso, Downloads, Conquistas e Loja ficam dentro de Configurações
   { href: '/config', label: 'Configurações', icon: 'settings' },
 ];
 // Modo ENEM: fora da navegação por enquanto (as rotas continuam funcionando).

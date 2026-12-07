@@ -15,6 +15,12 @@ const Notificacoes = dynamic(() => import('@/components/Notificacoes').then(m =>
 type M = Materia;
 interface Prefs { fuso: string; virada: number; metaDiaria: number; orcamentoMin: number; folga: number | null; nivelIngles: string; ordem: M[]; favorita: M; lembrete: string; som: boolean; reduzirAnimacoes: boolean; fonte: number; livre: boolean; inglesIntenso: boolean; maratona: boolean }
 const NOME = Object.fromEntries(MATERIA_IDS.map(m => [m, MATERIAS[m].nome])) as Record<M, string>;
+const ATALHOS = [
+  { href: '/progresso', label: 'Progresso', icon: 'chart-line', desc: 'Seu histórico e evolução' },
+  { href: '/offline', label: 'Downloads', icon: 'download', desc: 'Lições para estudar offline' },
+  { href: '/perfil?aba=conquistas', label: 'Conquistas', icon: 'award', desc: 'Medalhas e marcos' },
+  { href: '/perfil?aba=loja', label: 'Loja', icon: 'store', desc: 'Molduras e itens' },
+];
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 
 function Linha({ titulo, desc, children }: { titulo: string; desc?: string; children: React.ReactNode }) {
@@ -46,6 +52,15 @@ export default function ConfigPage() {
     <AppShell extra={<span role="status" className="text-muted" style={{ fontSize: 13 }}>{salvo}</span>}>
       <main className="page" style={{ maxWidth: 960, width: '100%' }}>
         <h1 style={{ margin: '0 0 8px', fontSize: 28 }}>Configurações</h1>
+        <nav aria-label="Atalhos" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 10, margin: '8px 0 16px' }}>
+          {ATALHOS.map(a => (
+            <Link key={a.href} href={a.href} className="cartao" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'inherit', padding: '12px 14px' }}>
+              <Icon name={a.icon} size={22} style={{ color: 'var(--color-accent)' }} />
+              <span style={{ flex: 1 }}><strong style={{ display: 'block', fontSize: 15 }}>{a.label}</strong><span className="text-muted" style={{ fontSize: 12 }}>{a.desc}</span></span>
+              <Icon name="chevron-right" size={18} />
+            </Link>
+          ))}
+        </nav>
         {!p ? <p className="text-muted">Carregando…</p> : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 400px), 1fr))', gap: '0 32px' }}>
             <section>
