@@ -16,6 +16,7 @@ import { idiomaDoLang, speechConfig } from '@/lib/speech/config';
 import { desativarLocal, ehAndroid, escutar, marcarExclusivo, modoExclusivo, prepararLocal, temReconhecimentoFala, usaLocal, type AvisoVolume, type EstadoEscuta } from '@/lib/speech/escuta';
 import { abrirMicrofone, codigoDoErroMidia, estadoPermissao, liberarMicrofone, MENSAGEM_ERRO, microfoneAberto, nivelMicrofone, temMidia, type CodigoErroFala } from '@/lib/speech/microfone';
 import { registrarTentativa } from '@/lib/speech/metricas';
+import { escutarServidor, marcarServidor, modoServidor, temGravador } from '@/lib/speech/servidor';
 import { lerPrefsFala, salvarPrefsFala } from '@/lib/speech/prefs';
 
 export interface RespostaFala { valor: string; alternativas?: string[]; rigor?: 'tolerante' | 'normal' | 'rigido' }
@@ -37,7 +38,8 @@ export function Falar({ frase, aceitas, lang, dificuldade = 2, travado, onEnviar
 }) {
   const idioma = idiomaDoLang(lang);
   const prefs = useMemo(() => lerPrefsFala(), []);
-  const suporte = useMemo(() => temReconhecimentoFala() && temMidia(), []);
+  // sem SpeechRecognition (Firefox, iOS, alguns APKs) ainda dá para gravar e transcrever no servidor
+  const suporte = useMemo(() => temMidia() && (temReconhecimentoFala() || temGravador()), []);
   const respostas = useMemo(() => [frase, ...(aceitas ?? [])], [frase, aceitas]);
   // pré-calcula a forma normalizada (a comparação na hora fica instantânea; aqui também aquece o código)
   useMemo(() => respostas.map(r => normalizarFala(r, idioma)), [respostas, idioma]);
@@ -82,7 +84,9 @@ export function Falar({ frase, aceitas, lang, dificuldade = 2, travado, onEnviar
     setMensagem(''); setParcial(''); setResultado(null); setAviso(null); setCodigoErro(null);
 
     // modo exclusivo: o reconhecedor usa o microfone sozinho (sem medidor de volume); senão, pré-aquece o stream
-    const exclusivo = modoExclusivo();
+    // servidor: grava o áudio e transcreve em /api/fala/transcrever (quando o reconhecedor do navegador falha)
+    const servidor = modoServidor() || !temReconhecimentoFala();
+    const exclusivo = servidor || modoExclusivo();
     if (exclusivo) {
       if (microfoneAberto()) { liberarMicrofone(); await dormir(speechConfig.tempos.liberarMicMs); }
     } else {
@@ -93,13 +97,21 @@ export function Falar({ frase, aceitas, lang, dificuldade = 2, travado, onEnviar
         setCodigoErro(c); setFase('erro'); return;
       }
     }
-    setSemMedidor(exclusivo);
+    setSemMedidor(exclusivo && !servidor);
     feedback.trigger('mic-on');
     setFase('ouvindo');
 
     const debug = typeof location !== 'undefined' && location.search.includes('debugFala');
     let analisando: ReturnType<typeof setTimeout> | null = null, desistir: ReturnType<typeof setTimeout> | null = null;
-    const s = escutar({
+    const s = servidor ? escutarServidor({
+      lang, sensMic: prefs.sensMic, aoParcial: setParcial,
+      aoDebug: debug ? l => console.log('[fala]', l) : undefined,
+      aoNivel: (n, a) => { setNivel(n); setAviso(a); },
+      aoEstado: e => {
+        setEstado(e);
+        if (e === 'finalizando') { feedback.trigger('mic-off'); setFase('analisando'); }
+      },
+    }) : escutar({
       lang, sensMic: prefs.sensMic, local: usaLocal(lang), continuo: !ehAndroid(),
       nivel: exclusivo ? undefined : nivelMicrofone,
       aoDebug: debug ? l => console.log('[fala]', l) : undefined,
@@ -126,7 +138,8 @@ export function Falar({ frase, aceitas, lang, dificuldade = 2, travado, onEnviar
       surdos.current++;
       registrarTentativa({ tipo: 'nada', inicioMs: 0 }, idioma);
       if (usaLocal(lang)) desativarLocal(lang); else marcarExclusivo(true);
-      if (surdos.current <= 2) { setFase('pronto'); return gravar(true); }
+      if (surdos.current >= 2 && temGravador()) marcarServidor(true); // 2ª vez surdo: passa a transcrever no servidor
+      if (surdos.current <= 3) { setFase('pronto'); return gravar(true); }
       setCodigoErro('desconhecido'); setFase('erro'); return;
     }
     if (r.tipo === 'cancelado') { setMensagem('A análise demorou demais. Toque no microfone para tentar de novo.'); setFase('pronto'); return; }
@@ -134,8 +147,13 @@ export function Falar({ frase, aceitas, lang, dificuldade = 2, travado, onEnviar
       registrarTentativa(r, idioma);
       feedback.trigger('nao-ouvi');
       setNadas(x => x + 1);
+      // o reconhecedor do navegador não devolveu nada duas vezes seguidas: a próxima tentativa usa o servidor
+      // (que mede o volume e só diz "não ouvi" se não houve fala de verdade)
+      if (!servidor && nadas + 1 >= 2 && temGravador()) { marcarServidor(true); setMensagem('Não consegui transcrever pelo navegador. Toque de novo: agora vou usar outro método.'); setFase('pronto'); return; }
       setMensagem('Não ouvi nada. Tente de novo (isso não conta como erro).'); setFase('pronto'); return;
     }
+    // servidor sem IA ou fora do ar: volta para o reconhecedor do navegador na próxima
+    if (r.tipo === 'erro' && servidor && r.codigo === 'desconhecido' && temReconhecimentoFala()) marcarServidor(false);
     if (r.tipo === 'erro') { registrarTentativa(r, idioma); setCodigoErro(r.codigo); setFase('erro'); return; }
 
     setNadas(0);
