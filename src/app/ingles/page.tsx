@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AppShell, api } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
+import { Esqueleto, useProntoSemPiscar } from '@/components/skeletons';
+import { InglesSkeleton } from '@/components/skeletons/telas';
 
 interface Cenario { id: string; titulo: string; papel: string; objetivo: string; palavras: string[] }
 interface Info {
@@ -16,6 +18,7 @@ interface Info {
 export default function InglesPage() {
   const router = useRouter();
   const [i, setI] = useState<Info | null>(null), [erro, setErro] = useState(''), [abrindo, setAbrindo] = useState<string | null>(null);
+  const pronto = useProntoSemPiscar(!!i);
   useEffect(() => { api<Info>('/api/ingles').then(setI).catch(e => setErro(e.message)); }, []);
   const conversar = async (cenario: string) => {
     setAbrindo(cenario); setErro('');
@@ -28,10 +31,10 @@ export default function InglesPage() {
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
           <h1 style={{ margin: 0, fontSize: 28 }}>Inglês</h1>
           {i && <span className="pilula" style={{ background: 'var(--ing)', color: 'var(--texto-sobre-materia)' }}>nível {i.nivel}</span>}
-          <Link href="/config" className="text-muted" style={{ fontSize: 13 }}>mudar nível</Link>
+          <Link href="/config/ingles" className="text-muted" style={{ fontSize: 13 }}>mudar nível</Link>
         </div>
         {erro && <p role="alert" style={{ margin: 0, padding: '10px 14px', borderRadius: 12, background: 'var(--warn-100)', color: 'var(--warn)' }}>{erro}</p>}
-        {!i ? <p className="text-muted">Carregando…</p> : (
+        {!pronto || !i ? <Esqueleto rotulo="Carregando inglês…" erro={erro || null}><InglesSkeleton /></Esqueleto> : (
           <>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12 }}>
               <Link href="/ingles/vocabulario" className="cartao" style={{ textDecoration: 'none', color: 'inherit', borderColor: 'var(--ing)', borderWidth: 2 }}>

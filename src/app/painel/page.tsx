@@ -9,6 +9,8 @@ import { areaColor, type Area } from '@/lib/areas';
 import { isDue, review, type Card, type Grade } from '@/lib/fsrs';
 import type { Explanation } from '@/lib/db';
 import { OptionBody, OriginalToggle, QuestionBody, type QView } from '@/components/Question';
+import { Esqueleto, useProntoSemPiscar } from '@/components/skeletons';
+import { PainelSkeleton } from '@/components/skeletons/telas';
 
 interface Stats {
   total: number; lines: { code: Area; label: string; values: number[] }[]; subjects: { label: string; pct: number; n: number }[];
@@ -23,6 +25,7 @@ const DAY = 864e5;
 export default function PainelPage() {
   const [tab, setTab] = useState<Tab>('dash');
   const [stats, setStats] = useState<Stats | null>(null), [cards, setCards] = useState<CardRow[]>([]);
+  const prontoStats = useProntoSemPiscar(!!stats);
   const [hidden, setHidden] = useState<string[]>([]), [hover, setHover] = useState<number | null>(null);
   const [filter, setFilter] = useState<'due' | 'all'>('due'), [reviewing, setReviewing] = useState<string | null>(null), [revealed, setRevealed] = useState(false);
   const [toast, setToast] = useState(''), [original, setOriginal] = useState(false);
@@ -57,7 +60,7 @@ export default function PainelPage() {
       </div>
       <AnimatePresence mode="wait">
         <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.3, ease }} style={{ flex: 1, display: 'flex' }}>
-          {!stats ? <main className="page" style={{ maxWidth: 1100 }}><p className="text-muted">Carregando…</p></main>
+          {!prontoStats || !stats ? <main className="page" style={{ maxWidth: 1100, width: '100%' }}><Esqueleto rotulo="Carregando painel…"><PainelSkeleton /></Esqueleto></main>
             : tab === 'dash' ? <Dash s={stats} hidden={hidden} setHidden={setHidden} hover={hover} setHover={setHover} />
               : tab === 'report' ? <Report s={stats} />
                 : (

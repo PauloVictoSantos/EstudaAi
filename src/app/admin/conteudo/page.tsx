@@ -5,6 +5,8 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AppShell, api } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
+import { Esqueleto } from '@/components/skeletons';
+import { AdminSkeleton } from '@/components/skeletons/telas';
 
 interface Dados {
   relatos: { id: string; licaoId: string | null; exercicioId: string | null; mensagem: string; em: string }[];
@@ -25,6 +27,7 @@ export default function AdminConteudo() {
         <h1 style={{ margin: 0, fontSize: 28 }}>Admin de conteúdo</h1>
         <p className="so-celular cartao" style={{ margin: 0 }}>Esta tela foi pensada para o desktop.</p>
         {erro && <p role="alert">{erro}</p>}
+        {!d && <Esqueleto rotulo="Carregando relatórios…" erro={erro || null}><AdminSkeleton /></Esqueleto>}
         {d && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))', gap: 16 }}>
             <section className="cartao">

@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { api, FocoShell } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
 import { celebrar, type Novidades } from '@/components/trilha/Celebracoes';
+import { Esqueleto } from '@/components/skeletons';
+import { ConversaSkeleton } from '@/components/skeletons/telas';
 
 interface Turno { papel: 'user' | 'ai'; texto: string }
 interface Resumo { erros_frequentes: { disse: string; correto: string; por_que: string }[]; vocabulario_novo: { word: string; meaning_pt: string; example_en: string }[]; nota: number; ponto_forte: string; meta_proxima: string }
@@ -60,7 +62,7 @@ export default function ConversaPage({ params }: { params: Promise<{ id: string 
     rec.current = r; setOuvindo(true); r.start();
   };
 
-  if (!c) return <FocoShell sair="/ingles"><p className="text-muted">{erro || 'Abrindo a conversa…'}</p></FocoShell>;
+  if (!c) return <FocoShell sair="/ingles"><Esqueleto rotulo="Abrindo a conversa…" erro={erro || null}><ConversaSkeleton /></Esqueleto></FocoShell>;
   const min = Math.floor((agora - Date.parse(c.iniciadaEm)) / 60000), seg = Math.floor(((agora - Date.parse(c.iniciadaEm)) / 1000) % 60);
   const usadas = new Set(c.turnos.filter(t => t.papel === 'user').flatMap(t => c.cenario.palavras.filter(p => t.texto.toLowerCase().includes(p.toLowerCase()))));
 

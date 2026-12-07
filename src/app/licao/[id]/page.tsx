@@ -15,6 +15,8 @@ import { Tutor } from '@/components/trilha/Tutor';
 import { Explicacao, secoesDosBlocos } from '@/components/trilha/Explicacao';
 import { blocosDeCampos, type BlocoExplicacao } from '@/lib/trilha/explicacao';
 import { idiomaDe, MATERIAS } from '@/lib/trilha/materias';
+import { Esqueleto } from '@/components/skeletons';
+import { QuestaoTelaSkeleton } from '@/components/skeletons/telas';
 
 interface Licao { id: string; moduloId: string; materia: Materia; ano: number; posicao: number; titulo: string; objetivos: string[]; porQueImporta: string; explicacao: string; exemplo: string; resumo: string[]; minutos: number; fonte: string | null; licenca: string | null; blocos?: BlocoExplicacao[] }
 
@@ -55,7 +57,7 @@ export default function LicaoPage({ params }: { params: Promise<{ id: string }> 
   }, [fase, res, s]);
 
   if (erro) return <FocoShell sair="/trilha"><div className="cartao" role="alert"><strong>Não deu para abrir esta lição</strong><span>{erro}</span><Link className="btn btn-secondary" href="/trilha">Ver a trilha</Link></div></FocoShell>;
-  if (!s) return <FocoShell sair="/trilha"><p className="text-muted">Abrindo a lição…</p></FocoShell>;
+  if (!s) return <FocoShell sair="/trilha"><Esqueleto rotulo="Abrindo a lição…" erro={erro || null}><QuestaoTelaSkeleton figura /></Esqueleto></FocoShell>;
   const l = s.licao, cor = `var(--${l.materia})`, ingles = l.materia === 'ing', idioma = idiomaDe(l.materia);
   const blocos = l.blocos?.length ? l.blocos : blocosDeCampos(l), secoes = secoesDosBlocos(blocos);
 

@@ -6,6 +6,7 @@ import { Brand, ThemeButton, api } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
 import { ease, Segmented, spring, Stagger, item } from '@/components/motion';
 import { AREAS, type Area } from '@/lib/areas';
+import { Esqueleto, ListSkeleton } from '@/components/skeletons';
 
 interface Source { id: string; title: string; kind: string; status: 'PARSED' | 'NEEDS_KEY'; questionCount: number; keyedCount: number; files: string[]; areas: Record<string, number> }
 type ExamType = 'ENEM' | 'CONCURSO' | 'OUTRA';
@@ -118,7 +119,7 @@ export default function Onboarding() {
                 </>}
                 {step === 3 && <>
                   <h2 style={{ margin: 0 }}>Provas de referência</h2>
-                  {sources === null && <p className="text-muted">Carregando provas…</p>}
+                  {sources === null && <Esqueleto rotulo="Carregando provas…"><ListSkeleton itens={4} avatar={28} /></Esqueleto>}
                   {sources?.length === 0 && (
                     <div style={{ padding: 'var(--space-4)', borderRadius: 'var(--radius-md)', background: 'var(--warn-100)', color: 'var(--warn)', fontSize: 14, display: 'flex', flexDirection: 'column', gap: 6 }}>
                       <strong>Nenhuma prova importada ainda.</strong>

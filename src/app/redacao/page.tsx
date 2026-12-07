@@ -6,6 +6,8 @@ import { Icon } from '@/components/Icon';
 import { Counter, ease, item, spring, Stagger, Toast } from '@/components/motion';
 import { atualizarUsoIA, ContadorIA, restante, useUsoIA, type UsoIA } from '@/components/UsoIA';
 import { countWords, KINDS, mapSpans, MODES, TEMPLATES, THEMES, type Analysis, type Comps, type Span, type Theme } from '@/lib/essay';
+import { Carregando } from '@/components/skeletons';
+import { RespostaIASkeleton } from '@/components/skeletons/telas';
 
 interface Version { id: string; total: number; words: number; at: string; themeTitle: string; text: string; mode: string; theme?: Theme }
 type Status = 'idle' | 'typing' | 'analyzing' | 'ok' | 'error';
@@ -294,6 +296,7 @@ main.redacao-main{max-width:none;padding-inline:clamp(8px,2vw,32px)}
             </div>
           )}
           <div className="redacao-body" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+            {corrigindoIA && <div className="card"><Carregando rotulo="Corrigindo com IA…"><RespostaIASkeleton linhas={6} /></Carregando></div>}
             <div className="card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}><h5>Competências</h5>
                 <span className="tnum"><strong style={{ fontSize: 28, fontFamily: 'var(--font-heading)' }}><Counter value={total} /></strong><span className="text-muted" style={{ fontSize: 13 }}> / 1000</span></span></div>

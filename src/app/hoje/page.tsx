@@ -10,6 +10,8 @@ import { celebrar, type Novidades } from '@/components/trilha/Celebracoes';
 import { CongelamentoCartao, type EstadoChama } from '@/components/Ofensiva';
 import { CartaoLiga, type ResumoLiga } from '@/components/Liga';
 import { MATERIA_IDS, MATERIAS, type Materia } from '@/lib/trilha/materias';
+import { Esqueleto, useProntoSemPiscar } from '@/components/skeletons';
+import { HojeSkeleton } from '@/components/skeletons/telas';
 
 interface Cartao { id: string; tipo: string; materia: Materia | null; titulo: string; subtitulo: string; minutos: number; xp: number; href: string; feito: boolean; itens?: number }
 interface Missao { id: string; titulo: string; alvo: number; xp: number; cristais: number; progresso: number; feita: boolean; semanal: boolean }
@@ -30,7 +32,8 @@ export default function HojePage() {
   useEffect(() => { carregar(); }, [carregar]);
   const diaRuim = async (v: boolean) => { await api('/api/hoje', { method: 'POST', json: { diaRuim: v } }); carregar(); };
 
-  if (!h) return <AppShell><main className="page" style={{ maxWidth: 720 }}>{erro ? <p role="alert">{erro}</p> : <p className="text-muted">Montando seu plano…</p>}</main></AppShell>;
+  const pronto = useProntoSemPiscar(!!h);
+  if (!pronto || !h) return <AppShell><main className="page" style={{ maxWidth: 720, width: '100%' }}><Esqueleto rotulo="Montando seu plano…" erro={erro || null}><HojeSkeleton /></Esqueleto></main></AppShell>;
   const { plano, jogo } = h, prox = plano.proximo;
   const metaPct = Math.min(100, (jogo.meta.xp / jogo.meta.alvo) * 100);
   const semConteudo = Object.entries(h.folgaConteudo).filter(([, v]) => v < 2);

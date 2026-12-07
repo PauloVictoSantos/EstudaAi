@@ -97,3 +97,17 @@
 }
 /* No escuro, o cinza-lavanda das bloqueadas fica mais fundo para não brilhar mais que as conquistadas. */
 [data-theme=dark] { --emb-cinza-1: #8E92B2; --emb-cinza-2: #5F6488; --emb-cinza-3: #3B3F5C; }
+
+/* Skeleton (ui/skeleton.tsx): cor por tema e pulso que para com "Reduzir animações" ou prefers-reduced-motion. */
+:root { --sk-cor: #E3E3E8; }
+[data-theme=dark] { --sk-cor: #2C2C2E; }
+@keyframes sk-pulso { 50% { opacity: 0.5; } }
+.sk-pulso, .ios-sk { animation: sk-pulso 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+.ios-sk { background: var(--sk-cor); }
+html[data-movimento=reduzido] .sk-pulso, html[data-movimento=reduzido] .ios-sk { animation: none; }
+@media (prefers-reduced-motion: reduce) { .sk-pulso, .ios-sk { animation: none; } }
+
+/* figuras das questões: fade de 150 ms ao carregar (sem fade com "Reduzir animações") */
+.fig-fade { transition: opacity 0.15s ease-out; }
+html[data-movimento=reduzido] .fig-fade { transition: none; }
+@media (prefers-reduced-motion: reduce) { .fig-fade { transition: none; } }
