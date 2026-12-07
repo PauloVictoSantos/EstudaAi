@@ -1,7 +1,10 @@
 'use client';
-// Exercício de FALAR (inglês, espanhol, francês). Microfone pré-aquecido, detector de voz com fim automático,
-// texto ao vivo, várias alternativas do reconhecedor comparadas com todas as respostas aceitas (compareSpeech),
-// até 3 tentativas (só a última conta como erro), "não ouvi" nunca conta, e alternativa sem microfone.
+// Exercício de FALAR (inglês, espanhol, francês). Texto ao vivo, várias alternativas do reconhecedor comparadas com
+// todas as respostas aceitas (compareSpeech), até 3 tentativas (só a última conta como erro), "não ouvi" nunca
+// conta, e alternativa sem microfone.
+// Correções: modo exclusivo (solta o getUserMedia antes do reconhecimento, padrão no Android), recuperação
+// automática quando o reconhecedor fica "surdo", fallback aparelho → nuvem, barras de volume genéricas sem medidor
+// e depuração com ?debugFala=1.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Icon } from '@/components/Icon';
@@ -10,8 +13,8 @@ import { ouvir, VELOCIDADE_DEVAGAR } from '@/lib/fala';
 import { drawCheck, fadeUp, pop, shake, useMotionSafe } from '@/lib/ui/motion';
 import { compareSpeech, dicaPronuncia, normalizarFala, type ResultadoFala } from '@/lib/speech/compare';
 import { idiomaDoLang, speechConfig } from '@/lib/speech/config';
-import { escutar, prepararLocal, temReconhecimentoFala, usaLocal, type AvisoVolume, type EstadoEscuta } from '@/lib/speech/escuta';
-import { abrirMicrofone, codigoDoErroMidia, estadoPermissao, MENSAGEM_ERRO, nivelMicrofone, temMidia, type CodigoErroFala } from '@/lib/speech/microfone';
+import { desativarLocal, ehAndroid, escutar, marcarExclusivo, modoExclusivo, prepararLocal, temReconhecimentoFala, usaLocal, type AvisoVolume, type EstadoEscuta } from '@/lib/speech/escuta';
+import { abrirMicrofone, codigoDoErroMidia, estadoPermissao, liberarMicrofone, MENSAGEM_ERRO, microfoneAberto, nivelMicrofone, temMidia, type CodigoErroFala } from '@/lib/speech/microfone';
 import { registrarTentativa } from '@/lib/speech/metricas';
 import { lerPrefsFala, salvarPrefsFala } from '@/lib/speech/prefs';
 
@@ -22,6 +25,7 @@ const AZUL = 'var(--color-accent, #2563EB)', LARANJA = 'var(--xp)';
 const COR: Record<'ok' | 'quase' | 'falta', string> = { ok: 'var(--ok-forte)', quase: 'var(--warn)', falta: 'var(--erro)' };
 const MARCA: Record<'ok' | 'quase' | 'falta', string> = { ok: '✓', quase: '≈', falta: '✗' };
 const NOME_IDIOMA = { en: 'inglês', es: 'espanhol', fr: 'francês' } as const;
+const dormir = (ms: number) => new Promise<void>(res => setTimeout(res, ms));
 
 export function Falar({ frase, aceitas, lang, dificuldade = 2, travado, onEnviar, onSemNota, naoPossoDisponivel, onUsarNaoPosso }: {
   frase: string; aceitas?: string[]; lang: string; dificuldade?: number; travado: boolean;
@@ -40,21 +44,23 @@ export function Falar({ frase, aceitas, lang, dificuldade = 2, travado, onEnviar
 
   const [fase, setFase] = useState<Fase>(() => (!suporte || prefs.modo === 'digitar' ? 'digitar' : 'pronto'));
   const [parcial, setParcial] = useState(''), [estado, setEstado] = useState<EstadoEscuta | null>(null);
-  const [nivel, setNivel] = useState(0), [aviso, setAviso] = useState<AvisoVolume>(null);
+  const [nivel, setNivel] = useState(0), [aviso, setAviso] = useState<AvisoVolume>(null), [semMedidor, setSemMedidor] = useState(false);
   const [resultado, setResultado] = useState<ResultadoFala | null>(null), [tentativas, setTentativas] = useState(0), [errosSeguidos, setErrosSeguidos] = useState(0);
   const [mensagem, setMensagem] = useState(''), [codigoErro, setCodigoErro] = useState<CodigoErroFala | null>(null);
-  const [digitado, setDigitado] = useState(''), [ajuda, setAjuda] = useState(false);
+  const [digitado, setDigitado] = useState(''), [ajuda, setAjuda] = useState(false), [nadas, setNadas] = useState(0);
   const sessao = useRef<{ parar: () => void; cancelar: () => void } | null>(null);
+  const surdos = useRef(0);
   const { reduzido } = useMotionSafe();
 
   // primeira vez numa atividade de fala: explica antes de pedir a permissão; depois, pré-aquece o microfone
+  // (no modo exclusivo não deixa o microfone aberto: ele atrapalharia o reconhecedor)
   useEffect(() => {
     if (!suporte || fase === 'digitar') return;
     let vivo = true;
     prepararLocal(lang).catch(() => {});
     estadoPermissao().then(p => {
       if (!vivo) return;
-      if (p === 'granted') abrirMicrofone().catch(() => {});
+      if (p === 'granted') { if (!modoExclusivo()) abrirMicrofone().catch(() => {}); }
       else if (p === 'prompt' && !prefs.permissaoExplicada) setFase('explicar');
       else if (p === 'denied') { setCodigoErro('permissao'); setFase('erro'); }
     });
@@ -63,27 +69,40 @@ export function Falar({ frase, aceitas, lang, dificuldade = 2, travado, onEnviar
 
   const permitir = async () => {
     salvarPrefsFala({ permissaoExplicada: true });
-    try { await abrirMicrofone(); setFase('pronto'); }
+    try { await abrirMicrofone(); if (modoExclusivo()) liberarMicrofone(); setFase('pronto'); }
     catch (e) { setCodigoErro(codigoDoErroMidia(e)); setFase('erro'); registrarTentativa({ tipo: 'erro', codigo: codigoDoErroMidia(e) }, idioma); }
   };
 
   const avaliar = useCallback((alts: string[]) => compareSpeech(alts, respostas, { idioma, rigor: prefs.rigor, dificuldade }), [respostas, idioma, prefs.rigor, dificuldade]);
 
-  const gravar = async () => {
+  const gravar = async (repetindo = false): Promise<void> => {
     if (travado) return;
-    if (fase === 'ouvindo') { sessao.current?.parar(); return; }
+    if (!repetindo && fase === 'ouvindo') { sessao.current?.parar(); return; }
+    if (!repetindo) surdos.current = 0;
     setMensagem(''); setParcial(''); setResultado(null); setAviso(null); setCodigoErro(null);
-    try { await abrirMicrofone(); }
-    catch (e) {
-      const c = codigoDoErroMidia(e);
-      registrarTentativa({ tipo: 'erro', codigo: c }, idioma);
-      setCodigoErro(c); setFase('erro'); return;
+
+    // modo exclusivo: o reconhecedor usa o microfone sozinho (sem medidor de volume); senão, pré-aquece o stream
+    const exclusivo = modoExclusivo();
+    if (exclusivo) {
+      if (microfoneAberto()) { liberarMicrofone(); await dormir(speechConfig.tempos.liberarMicMs); }
+    } else {
+      try { await abrirMicrofone(); }
+      catch (e) {
+        const c = codigoDoErroMidia(e);
+        registrarTentativa({ tipo: 'erro', codigo: c }, idioma);
+        setCodigoErro(c); setFase('erro'); return;
+      }
     }
+    setSemMedidor(exclusivo);
     feedback.trigger('mic-on');
     setFase('ouvindo');
+
+    const debug = typeof location !== 'undefined' && location.search.includes('debugFala');
     let analisando: ReturnType<typeof setTimeout> | null = null, desistir: ReturnType<typeof setTimeout> | null = null;
     const s = escutar({
-      lang, sensMic: prefs.sensMic, local: usaLocal(lang), nivel: nivelMicrofone,
+      lang, sensMic: prefs.sensMic, local: usaLocal(lang), continuo: !ehAndroid(),
+      nivel: exclusivo ? undefined : nivelMicrofone,
+      aoDebug: debug ? l => console.log('[fala]', l) : undefined,
       aoParcial: setParcial,
       aoNivel: (n, a) => { setNivel(n); setAviso(a); },
       aoEstado: e => {
@@ -100,13 +119,26 @@ export function Falar({ frase, aceitas, lang, dificuldade = 2, travado, onEnviar
     if (analisando) clearTimeout(analisando);
     if (desistir) clearTimeout(desistir);
     sessao.current = null; setEstado(null); setNivel(0);
+
+    // reconhecedor "surdo" (o volume mostrou fala, mas ele não ouviu nada): tenta só na nuvem, depois o modo
+    // exclusivo, e refaz a gravação sem o aluno precisar tocar de novo. Nunca conta como erro.
+    if (r.tipo === 'surdo') {
+      surdos.current++;
+      registrarTentativa({ tipo: 'nada', inicioMs: 0 }, idioma);
+      if (usaLocal(lang)) desativarLocal(lang); else marcarExclusivo(true);
+      if (surdos.current <= 2) { setFase('pronto'); return gravar(true); }
+      setCodigoErro('desconhecido'); setFase('erro'); return;
+    }
     if (r.tipo === 'cancelado') { setMensagem('A análise demorou demais. Toque no microfone para tentar de novo.'); setFase('pronto'); return; }
     if (r.tipo === 'nada') {
       registrarTentativa(r, idioma);
       feedback.trigger('nao-ouvi');
+      setNadas(x => x + 1);
       setMensagem('Não ouvi nada. Tente de novo (isso não conta como erro).'); setFase('pronto'); return;
     }
     if (r.tipo === 'erro') { registrarTentativa(r, idioma); setCodigoErro(r.codigo); setFase('erro'); return; }
+
+    setNadas(0);
     const av = avaliar(r.alternativas);
     registrarTentativa(r, idioma, av.accepted);
     setParcial(av.bestAlternative); setResultado(av);
@@ -166,14 +198,14 @@ export function Falar({ frase, aceitas, lang, dificuldade = 2, travado, onEnviar
               <motion.span aria-hidden style={{ position: 'absolute', inset: 0, borderRadius: '50%', border: `3px solid ${AZUL}` }}
                 animate={{ scale: [1, 1.3], opacity: [0.6, 0] }} transition={{ duration: 1.4, repeat: Infinity, ease: 'easeOut' }} />
             )}
-            <button onClick={gravar} disabled={travado || fase === 'analisando' || (fase === 'tentativa' && (resultado?.accepted || restam <= 0))}
+            <button onClick={() => gravar()} disabled={travado || fase === 'analisando' || (fase === 'tentativa' && (resultado?.accepted || restam <= 0))}
               aria-pressed={ouvindo} aria-label={ouvindo ? 'Parar de gravar' : 'Falar no microfone'}
               style={{ width: 84, height: 84, borderRadius: '50%', border: 0, cursor: 'pointer', display: 'grid', placeItems: 'center', color: '#fff',
                 background: ouvindo ? AZUL : LARANJA, boxShadow: ouvindo ? `0 0 0 ${Math.round(4 + nivel * 60)}px color-mix(in srgb, ${AZUL} 25%, transparent)` : 'var(--shadow-md)', transition: 'box-shadow 80ms linear' }}>
               <Icon name={ouvindo ? 'square' : 'mic'} size={34} />
             </button>
           </div>
-          {ouvindo && <OndaVolume nivel={nivel} reduzido={reduzido} />}
+          {ouvindo && <OndaVolume nivel={nivel} reduzido={reduzido} generica={semMedidor} falando={estado === 'falando'} />}
           <div aria-live="polite" style={{ minHeight: 26, fontSize: 16 }}>
             <AnimatePresence mode="wait">
               {fase === 'analisando' ? (
@@ -207,6 +239,11 @@ export function Falar({ frase, aceitas, lang, dificuldade = 2, travado, onEnviar
 
       {mensagem && <p role="status" style={{ margin: 0, fontSize: 14, color: 'var(--warn)' }}>{mensagem}</p>}
 
+      {/* depois de 2 "não ouvi" seguidos, oferece digitar sem o aluno ficar preso */}
+      {nadas >= 2 && fase === 'pronto' && (
+        <button className="btn btn-secondary" onClick={() => setFase('digitar')}><Icon name="keyboard" size={16} />Digitar a resposta</button>
+      )}
+
       {fase === 'erro' && codigoErro && (
         <div role="alert" className="cartao" style={{ background: 'var(--warn-100)', borderColor: 'transparent', gap: 6, textAlign: 'left' }}>
           <strong style={{ display: 'flex', gap: 6, alignItems: 'center' }}><Icon name="mic-off" size={16} />{MENSAGEM_ERRO[codigoErro].titulo}</strong>
@@ -227,7 +264,7 @@ export function Falar({ frase, aceitas, lang, dificuldade = 2, travado, onEnviar
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
             <button className="btn-principal" style={{ ['--cor' as string]: LARANJA, flex: 1 }} onClick={enviarDigitado} disabled={travado || !digitado.trim()}>VERIFICAR</button>
             <button className="btn btn-ghost" onClick={onSemNota} disabled={travado}>Ouvir e repetir sem nota</button>
-            {suporte && <button className="btn btn-ghost" onClick={() => setFase('pronto')} disabled={travado}><Icon name="mic" size={16} />Usar o microfone</button>}
+            {suporte && <button className="btn btn-ghost" onClick={() => { setNadas(0); setFase('pronto'); }} disabled={travado}><Icon name="mic" size={16} />Usar o microfone</button>}
           </div>
         </div>
       )}
@@ -251,13 +288,21 @@ export function Falar({ frase, aceitas, lang, dificuldade = 2, travado, onEnviar
   );
 }
 
-/** Barras de volume ao vivo (o aluno vê que o app está ouvindo). */
-function OndaVolume({ nivel, reduzido }: { nivel: number; reduzido: boolean }) {
+/** Barras de volume ao vivo. Sem medidor (modo exclusivo), mostra uma animação genérica que reage a "falando". */
+function OndaVolume({ nivel, reduzido, generica, falando }: { nivel: number; reduzido: boolean; generica: boolean; falando: boolean }) {
   const barras = 9, alt = Math.min(1, nivel * 8);
   return (
     <div aria-hidden style={{ display: 'flex', gap: 3, alignItems: 'center', height: 28 }}>
       {Array.from({ length: barras }, (_, i) => {
         const f = 1 - Math.abs(i - (barras - 1) / 2) / barras;
+        if (generica) {
+          const topo = falando ? 26 : 10;
+          return reduzido
+            ? <span key={i} style={{ width: 4, height: 4 + (topo - 4) * 0.6 * f, borderRadius: 2, background: AZUL }} />
+            : <motion.span key={i} style={{ width: 4, borderRadius: 2, background: AZUL, height: 6 }}
+                animate={{ height: [6, 4 + (topo - 4) * f, 8, 4 + (topo - 4) * f * 0.7, 6] }}
+                transition={{ duration: falando ? 0.9 : 1.6, repeat: Infinity, ease: 'easeInOut', delay: i * 0.07 }} />;
+        }
         const h = 4 + alt * 24 * f;
         return <span key={i} style={{ width: 4, height: reduzido ? 4 + alt * 24 * 0.6 : h, borderRadius: 2, background: AZUL, transition: 'height 70ms linear' }} />;
       })}
@@ -273,12 +318,14 @@ export function ChecklistMicrofone() {
     'O volume do sistema e do microfone não está no mudo.',
     'O ambiente está silencioso e você está perto do microfone.',
     'Você usa o Chrome ou o Edge (o Firefox e alguns iPhones não reconhecem fala).',
-    'Nenhuma outra aba ou chamada está usando o microfone.',
+    'Nenhuma outra aba ou chamada (telefone, WhatsApp, Meet) está usando o microfone.',
   ];
   return (
     <ul style={{ margin: 0, paddingLeft: 18, textAlign: 'left', fontSize: 13, display: 'flex', flexDirection: 'column', gap: 4 }}>
       {itens.map(t => <li key={t}>{t}</li>)}
-      <li><a href="/config#microfone">Testar o microfone agora</a></li>
+      <li>
+        <a href="/config#microfone">Testar o microfone agora</a>
+      </li>
     </ul>
   );
 }
