@@ -15,7 +15,7 @@ Next.js 15 (App Router) + React 19 + TypeScript, MongoDB (`src/lib/db.ts`), auth
 - Regras de negócio: `docs/tecnico/ARCHITECTURE/BUSINESS-RULES.md`; economia: `docs/tecnico/GAMIFICATION/`.
 
 ## Regras
-- O código manda em stack; os docs mandam em regras de produto. Não trocar banco nem auth sem decisão do Claudio.
+- O código manda em stack; os docs mandam em regras de produto. Banco e auth decididos: MongoDB + JWT próprio (não migrar para Supabase).
 - Nada de migrações destrutivas; preservar funcionalidades existentes (ENEM, redação, ligas, offline, Android).
 - Regras puras de jogo ficam em `src/lib/gamificacao/regras.ts`; efeitos no servidor em `motor.ts` (idempotente).
 - Nunca push direto na main: branch + PR.
