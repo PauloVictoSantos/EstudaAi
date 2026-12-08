@@ -1,3 +1,5 @@
+> **Nota de alinhamento (2026-12-08):** o projeto usa MongoDB + autenticação JWT própria, não Supabase/Postgres. Leia este arquivo como modelo lógico (entidades, campos, regras de acesso); a implementação segue `src/lib/db.ts` e `src/lib/auth.ts`. Ver `../ALINHAMENTO-CODIGO.md`.
+
 # DB-002 — Modelo de dados (fonte única de schema)
 
 ## 1. Objetivo
