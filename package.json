@@ -19,6 +19,7 @@
     "content:importar": "tsx --env-file-if-exists=.env.local scripts/content.ts importar",
     "curriculo:gerar": "tsx --env-file-if-exists=.env.local scripts/curriculo-1000.ts gerar",
     "curriculo:revisar": "tsx --env-file-if-exists=.env.local scripts/curriculo-1000.ts revisar",
+    "curriculo:objetivos": "tsx --env-file-if-exists=.env.local scripts/curriculo-1000.ts objetivos",
     "validate-content": "tsx scripts/validate-content.ts",
     "temporada:reset": "tsx --env-file-if-exists=.env.local scripts/reset-temporada.ts"
   },
