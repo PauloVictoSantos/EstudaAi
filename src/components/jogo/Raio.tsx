@@ -8,25 +8,14 @@ import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
 import { useMotionSafe } from '@/lib/ui/motion';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { GameIcon, type EstadoGameIcon } from './GameIcon';
+import { Gota } from './Gota';
 
-const RAIO = 'M13.6 2.8 5.6 13.2h6l-1.2 8 8-10.4h-6z';
-const CORES = {
-  cheio: { main: '#1CB0F6', shade: '#1899D6', hi: '#CBEEFD' },
-  vazio: { main: '#E5E5E5', shade: '#CECECE', hi: '#F7F7F7' },
-};
-export type EstadoRaio = 'preenchido' | 'vazio' | 'ativo' | 'desabilitado';
+export type EstadoRaio = EstadoGameIcon;
 
+/** Raio do DS: o GameIcon de energia. */
 export function IconeRaio({ size = 24, estado = 'preenchido', title }: { size?: number; estado?: EstadoRaio; title?: string }) {
-  const c = estado === 'vazio' ? CORES.vazio : CORES.cheio;
-  const rotulo = title ?? `Energia${estado === 'vazio' ? ' vazia' : estado === 'desabilitado' ? ' indisponível' : ''}`;
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" role="img" aria-label={rotulo} style={{ opacity: estado === 'desabilitado' ? 0.45 : 1, overflow: 'visible', flexShrink: 0 }}>
-      <title>{rotulo}</title>
-      <path transform="translate(0 1.6)" d={RAIO} fill={c.shade} stroke={c.shade} strokeWidth="2.2" strokeLinejoin="round" />
-      <path d={RAIO} fill={c.main} stroke={c.main} strokeWidth="2.2" strokeLinejoin="round" />
-      <path d="M12.4 5.6 8.6 10.6" stroke={estado === 'vazio' ? c.hi : '#FFFFFF'} strokeWidth="1.4" strokeLinecap="round" opacity="0.7" />
-    </svg>
-  );
+  return <GameIcon tipo="bolt" size={size} estado={estado} title={title} />;
 }
 
 export interface EnergiaStatus { valor: number; max: number; proximaRecarga: number | null }
@@ -101,7 +90,7 @@ export function AvisoSemEnergia({ mensagem, proximaRecarga, voltar }: { mensagem
   const hora = proximaRecarga ? new Date(proximaRecarga).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : null;
   return (
     <div className="cartao" role="alert" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 12 }}>
-      <IconeRaio size={64} estado="vazio" title="Sem energia" />
+      <Gota humor="triste" size={120} />
       <strong style={{ fontSize: 20 }}>Sua energia acabou por agora</strong>
       <span>{mensagem}</span>
       {hora && <span className="text-muted">O próximo raio chega às {hora}. Bater a meta do dia enche tudo.</span>}

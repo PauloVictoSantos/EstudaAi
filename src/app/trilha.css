@@ -24,11 +24,17 @@ body { min-height: 100dvh; }
 .shell-main { flex: 1; min-width: 0; display: flex; flex-direction: column; padding-bottom: calc(var(--bottom-h) + env(safe-area-inset-bottom)); }
 .shell-top { position: sticky; top: 0; z-index: 20; min-height: var(--top-h); display: flex; align-items: center; gap: 8px; padding: 0 16px; background: color-mix(in srgb, var(--color-bg) 88%, transparent); backdrop-filter: blur(10px); flex-wrap: wrap; }
 .shell-bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; display: grid; grid-template-columns: repeat(6, 1fr); height: calc(var(--bottom-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--color-surface); border-top: 1px solid var(--line); }
-.shell-bottom a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 600; color: var(--color-muted); text-decoration: none; min-height: 44px; }
-.shell-bottom a[aria-current=page] { color: var(--color-accent); }
-.side-link { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 12px; color: inherit; text-decoration: none; font-size: 14px; font-weight: 500; }
+/* DS 2 · TabBar: ativo = pílula verde 100 atrás do ícone, ícone e rótulo verdes 800 */
+.shell-bottom a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 700; color: var(--text-secondary); text-decoration: none; min-height: 44px; }
+.shell-bottom a > svg:first-child { box-sizing: content-box; padding: 4px 16px; border-radius: 99px; transition: background-color var(--duration-base); }
+.shell-bottom a[aria-current=page] { color: var(--green-800); font-weight: 800; }
+.shell-bottom a[aria-current=page] > svg:first-child { background: var(--green-100); color: var(--green-700); }
+[data-theme=dark] .shell-bottom a[aria-current=page] { color: var(--green-300); }
+[data-theme=dark] .shell-bottom a[aria-current=page] > svg:first-child { background: #1C3312; color: var(--green-300); }
+/* DS 2 · Sidebar/Rail: item ativo com borda azul 2 px e fundo azul 50, como uma opção selecionada */
+.side-link { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: var(--radius-md); border: 2px solid transparent; color: inherit; text-decoration: none; font-size: 14px; font-weight: 700; }
 .side-link:hover { background: color-mix(in srgb, currentColor 7%, transparent); color: inherit; }
-.side-link[aria-current=page] { background: var(--color-accent-100); color: var(--color-accent-800); font-weight: 700; }
+.side-link[aria-current=page] { background: var(--color-info-surface); border-color: var(--color-secondary); color: var(--color-info-text); font-weight: 800; }
 .side-group { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--color-muted); padding: 16px 12px 4px; }
 @media (min-width: 768px) {
   .shell-bottom { display: none; }
@@ -60,7 +66,7 @@ body { min-height: 100dvh; }
 .btn-principal:disabled { opacity: .45; cursor: not-allowed; transform: none; }
 @media (min-width: 1024px) { .btn-principal { min-height: 48px; } }
 
-.cartao { background: var(--color-surface); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.cartao { background: var(--color-surface); border: 2px solid var(--border-default); border-radius: var(--radius-card); padding: 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .cartao h3, .cartao h4, .cartao h5 { margin: 0; }
 .pilula { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; font-size: 13px; font-weight: 700; white-space: nowrap; }
 
@@ -112,8 +118,9 @@ body { min-height: 100dvh; }
 
 /* nó de lição com anel de etapas e coroas (components/trilha/LessonNode.tsx) */
 .no-licao {
-  /* concluída = âmbar (mesmo tom do XP); texto escuro sobre ele para contraste forte (~9:1) */
-  --concluida: var(--xp); --concluida-escura: #b45309; --sobre-concluida: #3b1d00;
+  /* DS 2 · PathMap: cada estado tem topo, lateral (base 3D), núcleo e tinta do ícone */
+  --concluida: var(--green-500); --concluida-escura: var(--green-600); --sobre-concluida: var(--green-800);
+  --no-topo: var(--green-100); --no-lado: var(--green-300); --no-nucleo: #FFFFFF; --no-tinta: var(--green-800);
   --anel-trilho: color-mix(in srgb, var(--color-text) 16%, transparent);
   position: relative; display: grid; place-items: center; flex: none; padding: 0; border: 0; background: none; cursor: pointer; text-decoration: none; color: inherit; -webkit-tap-highlight-color: transparent;
 }
@@ -121,26 +128,31 @@ body { min-height: 100dvh; }
 .no-licao > .anel-licao { position: absolute; inset: 0; overflow: visible; }
 .anel-trilho { stroke: var(--anel-trilho); }
 .anel-cheio { stroke: var(--concluida); }
-.no-licao-miolo { position: relative; display: grid; place-items: center; border-radius: 50%; color: var(--texto-sobre-materia); background: var(--cor); box-shadow: 0 5px 0 color-mix(in srgb, var(--cor) 60%, #000); transition: transform .1s, background-color .4s, box-shadow .4s; }
-.no-licao[data-compacto=true] .no-licao-miolo { box-shadow: 0 3px 0 color-mix(in srgb, var(--cor) 60%, #000); }
-.no-licao:active .no-licao-miolo { transform: translateY(3px); box-shadow: 0 2px 0 color-mix(in srgb, var(--cor) 60%, #000); }
+.no-licao-miolo { position: relative; display: grid; place-items: center; border-radius: 50%; color: var(--no-tinta); background: var(--no-topo); box-shadow: 0 6px 0 var(--no-lado); transition: transform .1s, background-color .4s, box-shadow .4s; }
+.no-licao-nucleo { display: grid; place-items: center; width: 64%; height: 64%; border-radius: 50%; background: var(--no-nucleo); }
+.no-licao[data-estado=current], .no-licao[data-estado=completed] { --no-topo: var(--green-500); --no-lado: var(--green-600); }
+.no-licao[data-revisar=true] { --no-topo: var(--yellow-500); --no-lado: var(--yellow-600); --no-tinta: var(--yellow-800); }
+.no-licao[data-estado=locked], .no-licao[data-estado=soon] { --no-topo: var(--neutral-200); --no-lado: var(--neutral-400); --no-nucleo: var(--neutral-100); --no-tinta: var(--neutral-600); }
+[data-theme=dark] .no-licao { --no-nucleo: var(--surface-card); }
+[data-theme=dark] .no-licao[data-estado=available] { --no-topo: #1C3312; --no-lado: var(--green-700); --no-tinta: var(--green-300); }
+[data-theme=dark] .no-licao[data-estado=locked], [data-theme=dark] .no-licao[data-estado=soon] { --no-topo: var(--border-default); --no-lado: var(--border-strong); --no-nucleo: var(--surface-sunken); --no-tinta: var(--text-secondary); }
+.no-licao[data-compacto=true] .no-licao-miolo { box-shadow: 0 3px 0 var(--no-lado); }
+.no-licao:active .no-licao-miolo { transform: translateY(4px); box-shadow: 0 2px 0 var(--no-lado); }
 /* bloqueada / em produção: botão cinza, ícone esmaecido, anel apagado, não abre */
 .no-licao[data-estado=locked], .no-licao[data-estado=soon] { cursor: not-allowed; }
-.no-licao[data-estado=locked] .no-licao-miolo, .no-licao[data-estado=soon] .no-licao-miolo { background: var(--line); color: var(--color-muted); box-shadow: 0 5px 0 color-mix(in srgb, var(--line) 70%, #000); }
-.no-licao[data-estado=locked] .no-licao-miolo svg, .no-licao[data-estado=soon] .no-licao-miolo svg { opacity: .45; }
 .no-licao[data-estado=locked] .anel-licao, .no-licao[data-estado=soon] .anel-licao { opacity: .35; }
 .no-licao[data-estado=locked]:active .no-licao-miolo, .no-licao[data-estado=soon]:active .no-licao-miolo { transform: none; }
 /* atual: quica de leve */
-.no-licao[data-estado=current] .no-licao-miolo { animation: no-quica 2.2s ease-in-out infinite; }
+/* DS: a lição atual brilha (pmGlow) em vez de quicar */
+.no-licao[data-estado=current] .no-licao-miolo { animation: no-brilho 2.4s ease-in-out infinite; }
+@keyframes no-brilho { 0%,100% { box-shadow: 0 6px 0 var(--no-lado), 0 0 0 8px rgba(88,204,2,.16), 0 0 28px rgba(88,204,2,.35) } 50% { box-shadow: 0 6px 0 var(--no-lado), 0 0 0 12px rgba(88,204,2,.22), 0 0 40px rgba(88,204,2,.5) } }
 /* concluída: botão âmbar, ícone escuro, anel completo e brilho */
-.no-licao[data-estado=completed] .no-licao-miolo { color: var(--sobre-concluida); box-shadow: 0 5px 0 var(--concluida-escura), 0 0 18px 2px color-mix(in srgb, var(--concluida) 45%, transparent); }
-.no-licao[data-compacto=true][data-estado=completed] .no-licao-miolo { box-shadow: 0 3px 0 var(--concluida-escura), 0 0 10px 1px color-mix(in srgb, var(--concluida) 45%, transparent); }
-.no-licao[data-estado=completed] .anel-licao { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--concluida) 60%, transparent)); }
+.no-licao[data-estado=completed] .no-licao-miolo { color: var(--no-tinta); }
 .no-licao-selo { position: absolute; right: 0; bottom: 0; display: inline-flex; align-items: center; justify-content: center; gap: 2px; min-width: 24px; height: 24px; padding: 0 5px; border-radius: 99px; font: 800 12px/1 var(--font-heading); color: #fff; border: 2px solid var(--color-surface, #fff); box-shadow: 0 2px 4px rgb(0 0 0 / .25); }
 .no-licao[data-compacto=true] .no-licao-selo { min-width: 16px; height: 16px; padding: 0 2px; right: -2px; bottom: -2px; }
 .no-licao-cadeado { background: var(--color-neutral-400); }
 .no-licao-check { background: var(--concluida-escura); }
-.no-licao-rachada { position: absolute; right: 0; top: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--warn); color: #fff; display: grid; place-items: center; }
+.no-licao-rachada { position: absolute; right: 0; top: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--yellow-500); color: var(--yellow-900); display: grid; place-items: center; }
 @keyframes no-quica { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-4px) } }
 @media (prefers-reduced-motion: reduce) { .no-licao * { animation: none !important; transition: none !important; } }
 @keyframes subir { from { opacity: 1; transform: translateY(0) } to { opacity: 0; transform: translateY(-36px) } }

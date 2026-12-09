@@ -10,6 +10,7 @@ import { spring } from './motion';
 import { type EstadoChama } from './Ofensiva';
 import { Diamond } from './art/Diamond';
 import { ContadorEnergia, type EnergiaStatus } from './jogo/Raio';
+import { GameIcon } from './jogo/GameIcon';
 import { Flame } from './art/Flame';
 import { ProgressBar } from './game/ProgressBar';
 import { AVISO_TEMPORADA } from '@/lib/gamificacao/economyConfig';
@@ -132,7 +133,7 @@ export function BarraStatus() {
   if (!s) return <div style={{ flex: 1 }} />;
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontWeight: 800, fontSize: 15 }} className="tnum">
-      <Link href="/progresso" title={`Ofensiva de ${s.seq} dias`} style={{ display: 'flex', gap: 4, alignItems: 'center', color: 'inherit', textDecoration: 'none', minHeight: 44 }}><Chama seq={s.seq} estado={s.chama} marco={s.marco} /><span>{s.seq}</span><span className="sr-only"> dias de ofensiva{s.chama === 'em_risco' ? ', em risco hoje' : s.chama === 'garantida' ? ', garantida hoje' : ''}</span></Link>
+      <Link href="/progresso" title={`Ofensiva de ${s.seq} dias`} style={{ display: 'flex', gap: 4, alignItems: 'center', color: 'inherit', textDecoration: 'none', minHeight: 44 }}><GameIcon tipo="flame" size={22} decorativo estado={s.chama === 'apagada' ? 'vazio' : s.chama === 'em_risco' ? 'ativo' : 'preenchido'} /><span>{s.seq}</span><span className="sr-only"> dias de ofensiva{s.chama === 'em_risco' ? ', em risco hoje' : s.chama === 'garantida' ? ', garantida hoje' : ''}</span></Link>
       {s.energia && <ContadorEnergia e={s.energia} />}
       <Link href="/perfil?aba=loja" title={`${s.cristais} diamantes`} style={{ display: 'flex', gap: 4, alignItems: 'center', color: 'inherit', textDecoration: 'none', minHeight: 44 }}><span data-wallet="diamante" style={{ display: 'flex', gap: 4, alignItems: 'center' }}><Diamond size={22} title="Diamantes" /><span>{s.cristais}</span></span><span className="sr-only"> diamantes</span></Link>
       <Link href="/perfil" title={`Nível ${s.nivel} · ${s.titulo}`} style={{ display: 'flex', gap: 6, alignItems: 'center', color: 'inherit', textDecoration: 'none', minHeight: 44 }}>
