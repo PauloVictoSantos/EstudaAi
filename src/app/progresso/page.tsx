@@ -96,8 +96,9 @@ export default function ProgressoPage() {
         style={{ display: 'flex', gap: 6, alignItems: 'center', padding: '6px 12px', borderRadius: 99, fontSize: 12, fontWeight: 600 }}>
         <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'currentColor' }} />{online ? 'Online' : 'Offline'}
       </motion.span>}>
-      <div style={{ width: '100%', maxWidth: 960, margin: '0 auto', padding: '0 var(--space-4) var(--space-4)' }}>
-        <h1 style={{ margin: 0, fontSize: 28 }}>Progresso</h1>
+      <div style={{ width: '100%', maxWidth: 720, margin: '0 auto', padding: '0 var(--space-4)', height: 56, display: 'flex', alignItems: 'center', gap: 4 }}>
+        <Link href="/perfil" className="btn btn-ghost btn-icon" aria-label="Voltar para Perfil" style={{ marginLeft: -10 }}><Icon name="chevron-left" size={22} /></Link>
+        <h1 style={{ margin: 0, fontSize: 22, lineHeight: '28px', fontWeight: 900, color: 'var(--text-heading)' }}>Estatísticas</h1>
       </div>
       <AnimatePresence mode="wait">
         {tab === 'game' && <motion.div key="game" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ display: 'flex', width: '100%' }}><PainelProgresso /></motion.div>}

@@ -157,7 +157,7 @@ function Conteudo() {
               </div>
             )}
 
-            {aba === 'conquistas' && <GradeConquistas conquistas={p.conquistas} secretas={p.secretas} />}
+            {aba === 'conquistas' && <GradeConquistas conquistas={p.conquistas} secretas={p.secretas} nivel={p.jogo.nivel} />}
 
             {aba === 'loja' && (
               <>
