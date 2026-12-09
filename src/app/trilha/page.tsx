@@ -24,6 +24,8 @@ type Avisar = (msg: string) => void;
 
 
 function Caminho({ mods, m, aoEscolher, avisar }: { mods: Modulo[]; m: M; aoEscolher?: (id: string) => void; avisar: Avisar }) {
+  // só uma lição é a atual na trilha toda (a Gota fica nela): a primeira marcada como atual, na ordem dos módulos
+  const modAtual = mods.find(md => md.licoes.some(l => l.atual))?.id;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24, ['--cor-materia' as string]: cor(m) }}>
       {mods.map((md, i) => (<div key={md.id} style={{ display: 'contents' }}>
@@ -43,7 +45,8 @@ function Caminho({ mods, m, aoEscolher, avisar }: { mods: Modulo[]; m: M; aoEsco
           </header>
           {md.liberado || md.concluidas ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 36, padding: '28px 0', alignItems: 'center' }}>
-              {md.licoes.map((l, i) => {
+              {md.licoes.map((l0, i) => {
+                const l = { ...l0, atual: l0.atual && md.id === modAtual };
                 // DS PathMap: o nó desliza numa onda de um lado ao outro; o texto fica do lado com mais espaço,
                 // colado no nó (gap 16, até 170 px). A Gota fica sentada em cima da lição atual (dentro do nó).
                 const off = Math.round(Math.sin(i * 0.85) * 80), st = statusDaLicao(l), noEsquerda = off < 0;
