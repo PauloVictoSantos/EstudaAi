@@ -286,12 +286,6 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
         <div className="bar" style={{ flex: 1, height: 12, borderRadius: 999, background: 'var(--border-default)' }} role="progressbar" aria-valuenow={Math.round(progresso * 100)} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso da sessão">
           <motion.div animate={{ width: `${progresso * 100}%` }} transition={{ duration: 0.4 }} style={{ background: 'var(--color-primary)', borderRadius: 999 }} />
         </div>
-        <span className="tnum" style={{ display: 'flex', gap: 10, fontSize: 13, fontWeight: 700 }} aria-label={`${restantes} restantes, ${fila.acertos} acertos, ${fila.erros} erros, ${fila.puladas} puladas`}>
-          <span className="text-muted" title="Restantes">{restantes} rest.</span>
-          <span title="Acertos" style={{ color: 'var(--ok-forte)', display: 'inline-flex', alignItems: 'center', gap: 2 }}><Icon name="check" size={14} />{fila.acertos}</span>
-          <span title="Erros" style={{ color: 'var(--erro)', display: 'inline-flex', alignItems: 'center', gap: 2 }}><Icon name="x" size={14} />{fila.erros}</span>
-          <span title="Puladas" className="text-muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}><Icon name="skip-forward" size={14} />{fila.puladas}</span>
-        </span>
         <AnimatePresence>{combo >= 3 && <motion.span key={combo} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: [1.15, 1], opacity: 1 }} exit={{ opacity: 0 }} className="pilula" style={{ background: 'color-mix(in srgb, var(--xp) 22%, transparent)', color: 'var(--xp-texto)' }}>combo ×{combo}</motion.span>}</AnimatePresence>
       </>}>
       {titulo && <p className="text-muted" style={{ margin: 0, fontSize: 13, fontWeight: 600 }}>{titulo}</p>}
@@ -312,7 +306,6 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
               {repeticao && <span className="pilula" style={{ background: 'color-mix(in srgb, var(--erro) 14%, transparent)', color: 'var(--erro)' }}><Icon name="rotate-ccw" size={13} />De novo</span>}
               {it.revisao && <span className="pilula" style={{ background: 'var(--ice-100)', color: 'var(--ice)' }}><Icon name="rotate-ccw" size={13} />Revisão</span>}
               {it.gerado && <span className="pilula" style={{ background: 'var(--color-bg)' }} title="Números sorteados: cada tentativa traz números novos"><Icon name="shuffle" size={13} />Gerado</span>}
-              <span className="pilula" style={{ background: 'var(--color-bg)' }}>{'●'.repeat(Math.min(5, it.dificuldade))}<span className="sr-only">dificuldade {it.dificuldade}</span></span>
             </div>
 
             {it.tipo === 'cartao' && it.palavra ? (

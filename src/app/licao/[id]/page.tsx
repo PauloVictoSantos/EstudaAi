@@ -64,7 +64,7 @@ export default function LicaoPage({ params }: { params: Promise<{ id: string }> 
   const l = s.licao, cor = `var(--${l.materia})`, ingles = l.materia === 'ing', idioma = idiomaDe(l.materia);
   const blocos = l.blocos?.length ? l.blocos : blocosDeCampos(l), secoes = secoesDosBlocos(blocos);
 
-  if (fase === 'exercicios') return <Player sessao={s} sair={`/trilha?m=${l.materia}`} titulo={`L${l.posicao} · ${l.titulo}`} onFim={r => {
+  if (fase === 'exercicios') return <Player sessao={s} sair={`/trilha?m=${l.materia}`} onFim={r => {
     // chega duas vezes numa lição online: a prévia (na hora) e o resultado salvo pelo servidor
     const previa = !!r.previa;
     setRes(r);
