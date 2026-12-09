@@ -9,6 +9,7 @@ import { Icon } from './Icon';
 import { spring } from './motion';
 import { type EstadoChama } from './Ofensiva';
 import { Diamond } from './art/Diamond';
+import { ContadorEnergia, type EnergiaStatus } from './jogo/Raio';
 import { Flame } from './art/Flame';
 import { ProgressBar } from './game/ProgressBar';
 import { AVISO_TEMPORADA } from '@/lib/gamificacao/economyConfig';
@@ -73,6 +74,8 @@ export function Brand({ compacto = false }: { compacto?: boolean }) {
 export interface Status {
   seq: number; cristais: number; protetores: number; corChama: string; nivel: number; titulo: string; pct: number; xpHoje: number; meta: number; tema: string | null; moldura: string | null;
   fonte: number; som: boolean; reduzirAnimacoes: boolean; email: string; chama: EstadoChama; marco: number; temporada: string; temporadaInicioEm: number | null;
+  /** Energia (GAM-001); null com a flag ENERGIA_ATIVA desligada. */
+  energia?: EnergiaStatus | null;
 }
 let cache: Status | null = null;
 const ouvintes = new Set<(s: Status) => void>();
@@ -130,6 +133,7 @@ export function BarraStatus() {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontWeight: 800, fontSize: 15 }} className="tnum">
       <Link href="/progresso" title={`Ofensiva de ${s.seq} dias`} style={{ display: 'flex', gap: 4, alignItems: 'center', color: 'inherit', textDecoration: 'none', minHeight: 44 }}><Chama seq={s.seq} estado={s.chama} marco={s.marco} /><span>{s.seq}</span><span className="sr-only"> dias de ofensiva{s.chama === 'em_risco' ? ', em risco hoje' : s.chama === 'garantida' ? ', garantida hoje' : ''}</span></Link>
+      {s.energia && <ContadorEnergia e={s.energia} />}
       <Link href="/perfil?aba=loja" title={`${s.cristais} diamantes`} style={{ display: 'flex', gap: 4, alignItems: 'center', color: 'inherit', textDecoration: 'none', minHeight: 44 }}><span data-wallet="diamante" style={{ display: 'flex', gap: 4, alignItems: 'center' }}><Diamond size={22} title="Diamantes" /><span>{s.cristais}</span></span><span className="sr-only"> diamantes</span></Link>
       <Link href="/perfil" title={`Nível ${s.nivel} · ${s.titulo}`} style={{ display: 'flex', gap: 6, alignItems: 'center', color: 'inherit', textDecoration: 'none', minHeight: 44 }}>
         <span>Nv {s.nivel}</span>
@@ -242,6 +246,6 @@ export async function api<T>(url: string, init?: RequestInit & { json?: unknown 
   const res = await fetch(url, { ...init, headers: { ...(init?.json !== undefined ? { 'content-type': 'application/json' } : {}), ...init?.headers }, body: init?.json !== undefined ? JSON.stringify(init.json) : init?.body });
   if (res.status === 401) { location.href = '/login'; throw new Error('UNAUTHORIZED'); }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw Object.assign(new Error(data.message || data.error || `HTTP ${res.status}`), { code: data.error, status: res.status });
+  if (!res.ok) throw Object.assign(new Error(data.message || data.error || `HTTP ${res.status}`), { code: data.error, status: res.status, details: data.details });
   return data as T;
 }

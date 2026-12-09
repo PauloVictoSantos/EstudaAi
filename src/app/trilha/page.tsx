@@ -4,7 +4,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { AppShell, api } from '@/components/AppShell';
+import { AppShell, api, useStatus } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
 import { isMateria, MATERIA_IDS, MATERIAS, type Materia } from '@/lib/trilha/materias';
 import { Toast } from '@/components/motion';
@@ -34,11 +34,12 @@ function No({ l, m, compacto = false, avisar }: { l: Licao; m: M; compacto?: boo
 
 function Chefao({ md, m }: { md: Modulo; m: M }) {
   const ok = md.chefao.status === 'disponivel' || md.chefao.status === 'vencido';
+  const raios = useStatus()?.energia ? ' · usa 3 raios' : ''; // DS: custo da avaliação do módulo
   const corpo = (
     <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
       <Icon name="swords" size={22} />
       <span style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}><strong>Chefão · {md.titulo}</strong>
-        <span style={{ fontSize: 12, opacity: 0.85 }}>{md.chefao.status === 'vencido' ? `${'★'.repeat(md.chefao.estrelas)}${'☆'.repeat(3 - md.chefao.estrelas)} · refazer` : md.chefao.status === 'amanha' ? 'nova tentativa amanhã' : md.chefao.status === 'disponivel' ? '15 questões' : `libera com as ${md.total} lições`}</span></span>
+        <span style={{ fontSize: 12, opacity: 0.85 }}>{md.chefao.status === 'vencido' ? `${'★'.repeat(md.chefao.estrelas)}${'☆'.repeat(3 - md.chefao.estrelas)} · refazer` : md.chefao.status === 'amanha' ? 'nova tentativa amanhã' : md.chefao.status === 'disponivel' ? `15 questões${raios}` : `libera com as ${md.total} lições`}</span></span>
     </span>
   );
   return ok ? <Link href={`/chefao/${md.id}`} className="btn-principal" style={{ ['--cor' as string]: `var(--${m})`, width: 'auto', paddingInline: 18 }}>{corpo}</Link>

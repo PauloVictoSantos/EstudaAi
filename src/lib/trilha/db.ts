@@ -83,8 +83,12 @@ export interface StatsDoc {
   temporada?: string; temporadaInicioEm?: Date | null; temporadaDia?: string | null;
   /** Divisão da liga semanal (1 = Bronze … 10 = Diamante) e módulos que já pagaram o bônus de 100 diamantes (moduleBonusPaid). */
   divisao?: number; modulosBonusPagos?: string[];
+  /** Energia (GAM-001 §7): valor gravado e referência da recarga. Ausentes = cheio (25); nenhuma migração necessária. */
+  energia?: number; energiaEm?: Date;
   contadores: Record<string, number>;
 }
+/** Livro de energia: gasto (delta < 0, uma vez por motivo+refId), estorno e recarga pela meta. */
+export interface EnergiaEventoDoc { userId: ObjectId; delta: number; motivo: string; refId: string; criadoEm: Date; estornadoEm?: Date | null }
 /** Participação semanal na liga: grupo de até 30 alunos da mesma divisão e faixa de nível. `resultado` é gravado depois que a semana acaba. */
 export interface LigaMembroDoc { userId: ObjectId; semana: string; divisao: number; faixa: number; grupo: string; xp: number; entrouEm: Date; resultado: 'sobe' | 'fica' | 'desce' | 'reset' | null }
 export interface LigaGrupoDoc { _id: string; semana: string; divisao: number; faixa: number; n: number; criadoEm: Date }
@@ -123,6 +127,7 @@ export async function tcols() {
     dominio: d.collection<DominioDoc>('dominio_habilidades'),
     xp: d.collection<EventoXPDoc>('xp_eventos'),
     cristais: d.collection<EventoCristalDoc>('cristal_eventos'),
+    energia: d.collection<EnergiaEventoDoc>('energia_eventos'),
     atividade: d.collection<AtividadeDoc>('atividade_diaria'),
     stats: d.collection<StatsDoc>('user_stats'),
     conquistas: d.collection<ConquistaUsuarioDoc>('user_conquistas'),
@@ -163,6 +168,7 @@ async function indices(d: Db) {
     c('xp_eventos').createIndex({ userId: 1, motivo: 1, fonteTipo: 1, fonteId: 1 }, { unique: true }),
     c('xp_eventos').createIndex({ userId: 1, dia: 1 }),
     c('cristal_eventos').createIndex({ userId: 1, motivo: 1, fonteId: 1 }, { unique: true }),
+    c('energia_eventos').createIndex({ userId: 1, motivo: 1, refId: 1 }, { unique: true, partialFilterExpression: { delta: { $lt: 0 } } }),
     c('atividade_diaria').createIndex({ userId: 1, dia: 1 }, { unique: true }),
     c('user_conquistas').createIndex({ userId: 1, conquistaId: 1 }, { unique: true }),
     c('user_missoes').createIndex({ userId: 1, missaoId: 1, periodo: 1 }, { unique: true }),

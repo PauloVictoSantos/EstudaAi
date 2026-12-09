@@ -2,7 +2,8 @@
 // Página de sessão genérica: introdução → Player → resumo. Usada por revisão, chefão, treino e vocabulário.
 import { useState } from 'react';
 import Link from 'next/link';
-import { api, AppShell, FocoShell } from '@/components/AppShell';
+import { api, AppShell, atualizarStatus, FocoShell } from '@/components/AppShell';
+import { AvisoSemEnergia } from '@/components/jogo/Raio';
 import { Icon } from '@/components/Icon';
 import { Player, type Resultado, type Sessao } from './Player';
 import { Resumo } from './Resumo';
@@ -15,10 +16,15 @@ export function SessaoPagina({ tipo, refId, diaRuim, sair, cor, intro, tituloFim
 }) {
   const [s, setS] = useState<Sessao | null>(null), [r, setR] = useState<Resultado | null>(null);
   const [erro, setErro] = useState(''), [carregando, setCarregando] = useState(false);
+  const [semEnergia, setSemEnergia] = useState<{ mensagem: string; proximaRecarga: string | null } | null>(null);
   const comecar = async () => {
     setCarregando(true); setErro('');
-    try { setS(await api<Sessao>('/api/trilha/execucao', { method: 'POST', json: { tipo, ref: refId ?? null, diaRuim } })); }
-    catch (e) { setErro((e as Error).message); }
+    try { setS(await api<Sessao>('/api/trilha/execucao', { method: 'POST', json: { tipo, ref: refId ?? null, diaRuim } })); atualizarStatus(); }
+    catch (e) {
+      const x = e as Error & { code?: string; details?: { proximaRecarga?: string | null } };
+      if (x.code === 'ENERGIA_INSUFICIENTE') { setSemEnergia({ mensagem: x.message, proximaRecarga: x.details?.proximaRecarga ?? null }); atualizarStatus(); }
+      else setErro(x.message);
+    }
     setCarregando(false);
   };
   if (r) return (
@@ -29,6 +35,7 @@ export function SessaoPagina({ tipo, refId, diaRuim, sair, cor, intro, tituloFim
       </>} />
     </FocoShell>
   );
+  if (semEnergia) return <FocoShell sair={sair}><AvisoSemEnergia mensagem={semEnergia.mensagem} proximaRecarga={semEnergia.proximaRecarga} voltar={sair} /></FocoShell>;
   if (s) return <Player sessao={s} sair={sair} titulo={titulo} onFim={x => { setR(x); scrollTo(0, 0); }} />;
   const botao = podeComecar && <button className="btn-principal" style={{ ['--cor' as string]: cor }} onClick={comecar} disabled={carregando} autoFocus>{carregando ? 'Preparando…' : rotulo}</button>;
   if (casca) return (

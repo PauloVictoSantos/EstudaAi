@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { api, atualizarStatus, FocoShell } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
+import { AvisoSemEnergia } from '@/components/jogo/Raio';
 import type { Materia } from '@/lib/trilha/materias';
 import { Markdown } from '@/components/trilha/Markdown';
 import { Player, type Resultado, type Sessao } from '@/components/trilha/Player';
@@ -21,6 +22,7 @@ interface Licao { id: string; moduloId: string; materia: Materia; ano: number; p
 export default function LicaoPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const [s, setS] = useState<(Sessao & { licao: Licao }) | null>(null), [erro, setErro] = useState('');
+  const [semEnergia, setSemEnergia] = useState<{ mensagem: string; proximaRecarga: string | null } | null>(null);
   const [fase, setFase] = useState<'leitura' | 'exercicios' | 'fim'>('leitura');
   const [res, setRes] = useState<Resultado | null>(null), [tutor, setTutor] = useState(false), [lido, setLido] = useState(0);
   const router = useRouter(), jaTerminou = useRef(false);
@@ -28,10 +30,11 @@ export default function LicaoPage({ params }: { params: Promise<{ id: string }> 
   const [prox, setProx] = useState<{ licao: { id: string; titulo: string; posicao: number } | null; chefao: { moduloId: string; titulo: string } | null } | null>(null);
 
   const iniciar = useCallback(() => {
-    setS(null); setRes(null); setFase('leitura'); setErro(''); setProx(null); jaTerminou.current = false;
-    api<Sessao & { licao: Licao }>('/api/trilha/execucao', { method: 'POST', json: { tipo: 'licao', ref: id } }).then(setS).catch((e: Error & { code?: string }) => {
+    setS(null); setRes(null); setFase('leitura'); setErro(''); setSemEnergia(null); setProx(null); jaTerminou.current = false;
+    api<Sessao & { licao: Licao }>('/api/trilha/execucao', { method: 'POST', json: { tipo: 'licao', ref: id } }).then(s => { setS(s); atualizarStatus(); }).catch((e: Error & { code?: string; details?: { proximaRecarga?: string | null } }) => {
       // aberta pela URL sem ter concluído a anterior: volta para a trilha, que mostra o aviso
       if (e.code === 'BLOQUEADA') { router.replace(`/trilha?m=${id.split('-')[0]}&bloqueada=1`); return; }
+      if (e.code === 'ENERGIA_INSUFICIENTE') { setSemEnergia({ mensagem: e.message, proximaRecarga: e.details?.proximaRecarga ?? null }); atualizarStatus(); return; }
       setErro(e.message);
     });
   }, [id, router]);
@@ -54,6 +57,7 @@ export default function LicaoPage({ params }: { params: Promise<{ id: string }> 
     api<NonNullable<typeof prox>>(`/api/trilha/proxima?m=${s.licao.materia}`).then(setProx).catch(() => {});
   }, [fase, res, s]);
 
+  if (semEnergia) return <FocoShell sair="/trilha"><AvisoSemEnergia mensagem={semEnergia.mensagem} proximaRecarga={semEnergia.proximaRecarga} voltar={`/trilha?m=${id.split('-')[0]}`} /></FocoShell>;
   if (erro) return <FocoShell sair="/trilha"><div className="cartao" role="alert"><strong>Não deu para abrir esta lição</strong><span>{erro}</span><Link className="btn btn-secondary" href="/trilha">Ver a trilha</Link></div></FocoShell>;
   if (!s) return <FocoShell sair="/trilha"><p className="text-muted">Abrindo a lição…</p></FocoShell>;
   const l = s.licao, cor = `var(--${l.materia})`, ingles = l.materia === 'ing', idioma = idiomaDe(l.materia);

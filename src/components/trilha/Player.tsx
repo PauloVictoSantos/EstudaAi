@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { AnimatePresence, motion } from 'motion/react';
-import { api, FocoShell } from '@/components/AppShell';
+import { api, FocoShell, useStatus } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
 import { spring } from '@/components/motion';
 import { Markdown } from './Markdown';
@@ -234,6 +234,7 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
           : 'pares' in marcada && it.pares ? it.pares.esquerda.map((e, i) => `${e} = ${(marcada.pares as string[])[i]}`).join(' · ')
           : null;
   const errou = c?.correto === false;
+  const energiaAtiva = !!useStatus()?.energia; // DS: "Errar não custa energia."
 
   const rodape = !it ? null : mostrarFeedback ? (
     <motion.div role="status" aria-live="polite" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.2 }} className={errou ? 'folha tremer' : 'folha'} data-tipo={c!.correto ? 'ok' : 'erro'}
@@ -249,6 +250,7 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
       {errou && it.tipo === 'escolha' && suaResposta && <p style={{ margin: 0, fontSize: 15, display: 'flex', gap: 6, alignItems: 'baseline' }}>Você marcou: <span style={{ color: 'var(--erro)', fontWeight: 700 }}><Markdown>{suaResposta}</Markdown></span></p>}
       {errou && c!.certa && <p style={{ margin: 0, fontSize: 15, display: 'flex', gap: 6, alignItems: 'baseline', flexWrap: 'wrap' }}>Resposta correta: <span style={{ color: 'var(--ok-forte)', fontWeight: 800 }}><Markdown>{c!.certa}</Markdown></span></p>}
       {errou && c!.erroComum && <p style={{ margin: 0, fontSize: 14 }}>Parece que você {c!.erroComum}.</p>}
+      {errou && energiaAtiva && <p style={{ margin: 0, fontSize: 14 }}>Errar não custa energia.</p>}
       {it.audio && <p style={{ margin: 0, fontSize: 14 }} lang={langItem}><strong lang="pt-BR">Transcrição:</strong> “{it.audio}” <button className="btn btn-ghost" style={{ minHeight: 32, paddingInline: 6 }} onClick={() => ouvir(it.audio!, vozItem)}><Icon name="volume" size={14} />Ouvir de novo</button></p>}
       {it.tipo === 'falar' && fala && <p style={{ margin: 0, fontSize: 14 }}><strong>Você disse:</strong> <span lang={langItem}>“{fala}”</span></p>}
       {c!.explicacao && it.tipo !== 'cartao' && <div><strong style={{ fontSize: 14 }}>Por quê:</strong><Markdown className="md-feedback" ingles={false}>{c!.explicacao}</Markdown></div>}

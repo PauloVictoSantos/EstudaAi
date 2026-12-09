@@ -92,6 +92,85 @@ export async function concederCristais(x: Ctx, quantia: number, motivo: string, 
   return true;
 }
 
+// ---------- energia / raio (GAM-001 §7) ----------
+/** Feature flag (ADR-020): desligada, ninguém gasta energia e nada muda para o aluno. */
+export const energiaAtiva = () => ['1', 'true', 'sim'].includes((process.env.ENERGIA_ATIVA ?? '').toLowerCase());
+
+export interface EnergiaPublica { valor: number; max: number; proximaRecarga: string | null; ativa: boolean }
+export class SemEnergia extends Error {
+  constructor(public tem: number, public custo: number, public proximaRecarga: Date | null) { super('Sem energia suficiente.'); }
+}
+
+/** Energia agora (cálculo preguiçoso, sem gravar). */
+export async function lerEnergia(x: Ctx): Promise<EnergiaPublica> {
+  const st = await x.c.stats.findOne({ _id: x.user._id }, { projection: { energia: 1, energiaEm: 1 } });
+  const e = R.energiaAgora(st, x.agora);
+  return { valor: e.valor, max: R.ENERGIA_MAX, proximaRecarga: e.proximaRecarga?.toISOString() ?? null, ativa: energiaAtiva() };
+}
+
+/**
+ * Troca a energia gravada de forma otimista: lê, calcula e grava só se ninguém mexeu entre a leitura e a escrita.
+ * `fn` devolve o estado novo ou null para não gravar.
+ */
+async function ajustarEnergia(x: Ctx, fn: (atual: R.EnergiaCalculada) => { energia: number; energiaEm: Date } | null) {
+  await garantirStats(x);
+  for (let i = 0; i < 8; i++) {
+    const st = (await x.c.stats.findOne({ _id: x.user._id }, { projection: { energia: 1, energiaEm: 1 } }))!;
+    const novo = fn(R.energiaAgora(st, x.agora));
+    if (!novo) return false;
+    const filtro = { _id: x.user._id, energia: st.energia ?? { $exists: false }, energiaEm: st.energiaEm ?? { $exists: false } };
+    const r = await x.c.stats.updateOne(filtro as never, { $set: novo });
+    if (r.matchedCount) return true;
+  }
+  throw new Error('Energia: muitas alterações ao mesmo tempo; tente de novo.');
+}
+
+/**
+ * Gasta energia uma única vez por (motivo, refId) (BR-GAM-002). Já cobrado → não cobra de novo.
+ * Sem saldo → SemEnergia (nada é gravado). Devolve quanto foi gasto agora.
+ */
+export async function gastarEnergia(x: Ctx, custo: number, motivo: string, refId: string): Promise<number> {
+  if (custo <= 0 || !energiaAtiva()) return 0;
+  const chave = { userId: x.user._id, motivo, refId, delta: { $lt: 0 } };
+  if (await x.c.energia.findOne({ ...chave, estornadoEm: null })) return 0;
+  // um estorno anterior libera a chave para cobrar de novo
+  await x.c.energia.deleteMany({ ...chave, estornadoEm: { $ne: null } });
+  try { await x.c.energia.insertOne({ userId: x.user._id, delta: -custo, motivo, refId, criadoEm: x.agora, estornadoEm: null }); }
+  catch (e) { if (duplicado(e)) return 0; throw e; }
+  let falta: R.EnergiaCalculada | null = null;
+  try {
+    await ajustarEnergia(x, atual => {
+      if (atual.valor < custo) { falta = atual; return null; }
+      return R.energiaDepoisDeGastar(atual, custo, x.agora);
+    });
+  } catch (e) { await x.c.energia.deleteOne({ userId: x.user._id, motivo, refId, delta: -custo }); throw e; }
+  if (falta) {
+    await x.c.energia.deleteOne({ userId: x.user._id, motivo, refId, delta: -custo });
+    const f = falta as R.EnergiaCalculada;
+    throw new SemEnergia(f.valor, custo, f.proximaRecarga);
+  }
+  return custo;
+}
+
+/** Devolve a energia de um gasto (BR-GAM-022: sessão que falhou por erro do sistema). Idempotente. */
+export async function estornarEnergia(x: Ctx, motivo: string, refId: string): Promise<number> {
+  const ev = await x.c.energia.findOneAndUpdate({ userId: x.user._id, motivo, refId, delta: { $lt: 0 }, estornadoEm: null }, { $set: { estornadoEm: x.agora } });
+  if (!ev) return 0;
+  await ajustarEnergia(x, atual => {
+    const valor = Math.min(R.ENERGIA_MAX, atual.valor - ev.delta);
+    return { energia: valor, energiaEm: valor >= R.ENERGIA_MAX ? x.agora : atual.em };
+  });
+  return -ev.delta;
+}
+
+/** Bateu a meta diária: energia cheia (BR-GAM-004). */
+export async function encherEnergia(x: Ctx, motivo: string, refId: string) {
+  if (!energiaAtiva()) return;
+  let antes = R.ENERGIA_MAX;
+  await ajustarEnergia(x, atual => { antes = atual.valor; return atual.valor >= R.ENERGIA_MAX ? null : { energia: R.ENERGIA_MAX, energiaEm: x.agora }; });
+  if (antes < R.ENERGIA_MAX) await x.c.energia.insertOne({ userId: x.user._id, delta: R.ENERGIA_MAX - antes, motivo, refId, criadoEm: x.agora });
+}
+
 // ---------- XP ----------
 export interface EventoXP { quantia: number; motivo: string; fonteTipo: string; fonteId: string; materia?: Materia | null }
 
@@ -116,6 +195,7 @@ export async function concederXP(x: Ctx, e: EventoXP, nov: Novidades): Promise<n
     await c.atividade.updateOne({ userId: user._id, dia }, { $set: { metaCumprida: true } });
     await concederCristais(x, E.CRISTAIS_META_DIARIA, 'meta', dia, nov);
     await progredirMissao(x, 'semana_meta_5', 1, 'inc', nov);
+    await encherEnergia(x, 'meta', dia);
   }
 
   const st = (await c.stats.findOneAndUpdate({ _id: user._id }, { $inc: { xpTotal: quantia }, $set: { ultimoDiaAtivo: dia, atualizadoEm: x.agora } }, { returnDocument: 'after' }))!;
@@ -265,6 +345,7 @@ export async function estadoJogo(x: Ctx) {
     await c.atividade.updateOne({ userId: user._id, dia }, { $set: { metaCumprida: true } });
     await concederCristais(x, E.CRISTAIS_META_DIARIA, 'meta', dia, nov);
     await progredirMissao(x, 'semana_meta_5', 1, 'inc', nov);
+    await encherEnergia(x, 'meta', dia);
   }
   await atualizarSequencia(x, nov);
   const st = (await c.stats.findOne({ _id: user._id }))!;
@@ -290,6 +371,7 @@ export async function estadoJogo(x: Ctx) {
     liga: await resumoLiga(x, nivel.nivel),
     temporada: st.temporada ?? E.TEMPORADA_ATUAL,
     missoes, novidades: nov, contadores: st.contadores,
+    energia: await lerEnergia(x),
   };
 }
 export type EstadoJogo = Awaited<ReturnType<typeof estadoJogo>>;

@@ -4,7 +4,9 @@
 Definir a economia do jogo: fontes e valores de XP, curva de nível, sequência, energia (raio), meta diária, desafios diários e recompensas. Passo 6 de ARCH-004.
 
 ## 2. Status atual
-PROPOSTA DE ARQUITETURA, com regras do DS ("Gamificação e raio", Tela de exercício, Início, Configurações): BR-GAM-001..008, 013, 014. Corações: não adotados (ADR-008, PEND-001).
+**Energia (§7): IMPLEMENTADA** atrás da flag `ENERGIA_ATIVA` (padrão desligada, ADR-020). Na stack atual: campos `energia`/`energiaEm` em `user_stats` (ausentes = 25), livro `energia_eventos` (gasto único por `motivo+refId`), regras puras em `src/lib/gamificacao/regras.ts` (`energiaAgora`, `custoEnergia`), efeitos em `motor.ts` (`gastarEnergia`, `estornarEnergia`, `encherEnergia`), cobrança em `iniciarExecucao` (`src/lib/trilha/servidor.ts`). Aula nova cobra 1× por lição e dia de estudo (reabrir não cobra de novo); chefão 1× por módulo e dia. Lições offline não gastam energia. Erro: `ENERGIA_INSUFICIENTE` (409, `details.proximaRecarga`), equivalente a `ERR-ENERGY-INSUFFICIENT`. Pendente: estorno por falha do corretor/IA no meio da sessão (BR-GAM-022 cobre hoje só falha ao criar a sessão). Testes: `energia.test.ts`, `energia.fluxo.test.ts`.
+
+Resto do doc: PROPOSTA DE ARQUITETURA, com regras do DS ("Gamificação e raio", Tela de exercício, Início, Configurações): BR-GAM-001..008, 013, 014. Corações: não adotados (ADR-008, PEND-001).
 
 ## 3. Princípios (DS)
 Recompensar entender, não repetir. Errar não custa nada. Contadores discretos no topo (XP, sequência, energia), destaque só quando mudam.
