@@ -343,6 +343,7 @@ export async function responder(x: Ctx, execucaoId: string, slot: number, respos
   if (exec.tipo === 'licao' && exec.refId) await avancarEtapa(x, exec._id, exec.refId, exec.itens.length);
   await progredirMissao(x, 'acerte_5_seguidos', combo, 'max', nov);
   if (correto !== null) {
+    if (correto && tentativa === 1) { await incrementar(x, 'acertos'); if (ex.materia === 'prog') await incrementar(x, 'acertosProg'); }
     if (correto && tentativa === 1 && dicas === 0) { await incrementar(x, 'semDicaSeguidos'); const st = await c.stats.findOne({ _id: user._id }); await incrementar(x, 'semDicaRecorde', st?.contadores.semDicaSeguidos ?? 0, 'max'); }
     else await incrementar(x, 'semDicaSeguidos', 0, 'set');
     await avaliarConquistas(x, 'exercicio', nov);

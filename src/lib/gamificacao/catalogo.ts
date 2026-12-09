@@ -4,7 +4,9 @@
 export type Contador =
   | 'licoes' | 'licoesPerfeitas' | 'licoesSemDica' | 'semDicaSeguidos' | 'semDicaRecorde' | 'revisaoZeradaSeguidos' | 'revisaoZeradaRecorde'
   | 'diasAntes7' | 'diasDepois22' | 'chefoes' | 'chefaoPerfeito' | 'redacoes' | 'maiorRedacao' | 'codigoCorrigido' | 'projetos'
-  | 'conversas' | 'audios' | 'palavrasEstudadas' | 'palavras3' | 'habilidades5' | 'retornos' | 'nivel' | 'seq' | 'fracoesDominadas' | 'ano1Concluido';
+  | 'conversas' | 'audios' | 'palavrasEstudadas' | 'palavras3' | 'habilidades5' | 'retornos' | 'nivel' | 'seq' | 'fracoesDominadas' | 'ano1Concluido'
+  // medalhas (GAM-002): acertos na 1ª tentativa, de programação, módulos concluídos e semanas com a meta em 5 dias
+  | 'acertos' | 'acertosProg' | 'modulos' | 'semanasMeta';
 
 export type Gatilho = 'licao' | 'exercicio' | 'dia' | 'revisao' | 'chefao' | 'redacao' | 'codigo' | 'conversa' | 'palavra' | 'coroas' | 'nivel' | 'retorno';
 

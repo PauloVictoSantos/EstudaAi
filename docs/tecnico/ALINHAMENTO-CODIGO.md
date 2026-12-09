@@ -13,10 +13,11 @@ A documentação em `docs/tecnico/` foi escrita a partir do design system, sem o
 | Editor | CodeMirror 6 | CodeMirror 6 (`EditorCodigo.tsx`) | Alinhado. |
 | Revisão espaçada | FSRS | FSRS (`src/lib/fsrs.ts`, `src/lib/trilha/srs.ts`) | Alinhado. |
 | Domínio | Elo de maestria | `dominio_habilidades` + TRI/TCT (`src/lib/tri.ts`) | Comparar fórmulas antes de mudar. |
-| Gamificação | XP + energia (raio), 23 medalhas × 7 tiers, sem corações | XP, níveis, ofensiva, ligas, cristais/diamantes, loja, energia atrás da flag `ENERGIA_ATIVA` (`src/lib/gamificacao/`) | Ligas e loja continuam. Energia implementada (GAM-001 §7, ver §2 do doc). Catálogo de medalhas do DS a implementar. |
+| Gamificação | XP + energia (raio), 23 medalhas × 7 tiers, sem corações | XP, níveis, ofensiva, ligas, cristais/diamantes, loja, energia atrás da flag `ENERGIA_ATIVA` (`src/lib/gamificacao/`) | Ligas e loja continuam. Energia implementada (GAM-001 §7, ver §2 do doc). Medalhas evolutivas (GAM-002) implementadas: 23 medalhas × 7 tiers em `src/lib/gamificacao/medalhas.ts`, coleções `user_medalhas` e `medalha_eventos`, `GET /api/medalhas` e `PATCH /api/medalhas/:id/visto`; 12 medalhas ativas e 11 "em breve" (métrica ainda não medida). O XP por tier (25–2500) fica atrás da flag `MEDALHAS_XP` (desligada): com ela, a 1ª lição de um aluno novo rende ~100 XP só de medalhas e sobe 3 níveis; decisão de produto antes de ligar. As 44 conquistas antigas continuam como "marcos". |
 | Busca semântica (RAG) | pgvector | Não existe | Usar MongoDB Atlas Vector Search. |
 | Redação, ENEM, PDFs, inglês por voz, offline/PWA, Android, push | Parcial ou ausente nos docs | Existem | Preservar. Docs devem ser estendidos, não o código removido. |
 
 ## Próximos passos
 1. Banco e auth decididos (2026-12-08): MongoDB + JWT próprio. Supabase/Postgres fora do plano.
-2. Implementar o que falta segundo os docs, na stack escolhida: ~~energia~~ (feito, flag `ENERGIA_ATIVA`), catálogo de medalhas, estados de erro/vazio, modo escuro.
+2. Implementar o que falta segundo os docs, na stack escolhida: ~~energia~~ (feito, flag `ENERGIA_ATIVA`), ~~catálogo de medalhas~~ (feito; ver nota abaixo), ~~estados de erro/vazio~~, ~~modo escuro~~ (Claro/Escuro/Sistema).
+3. GAM-002 §15 diz "49 corretas → a 50ª sobe `questoes.mestre` 3→4", mas pelos limiares do §5 (1, 10, 50…) a 50ª sobe 2→3. O código segue a tabela de limiares; corrigir o critério no doc.

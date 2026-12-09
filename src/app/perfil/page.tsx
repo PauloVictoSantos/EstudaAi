@@ -10,6 +10,7 @@ import { Icon } from '@/components/Icon';
 import { Tabs } from '@/components/motion';
 import { prepararFoto } from '@/components/Social';
 import { GradeConquistas } from '@/components/emblemas/GradeConquistas';
+import { MedalhasEvolutivas } from '@/components/emblemas/MedalhasEvolutivas';
 import { AvatarFrame, Diamond, Flame, MOLDURA_DO_ITEM, Seal } from '@/components/art';
 import { ProgressBar } from '@/components/game/ProgressBar';
 import { C } from '@/lib/ui/tokens';
@@ -161,7 +162,12 @@ function Conteudo() {
               </div>
             )}
 
-            {aba === 'conquistas' && <GradeConquistas conquistas={p.conquistas} secretas={p.secretas} nivel={p.jogo.nivel} />}
+            {aba === 'conquistas' && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+                <GradeConquistas conquistas={p.conquistas} secretas={p.secretas} nivel={p.jogo.nivel} />
+                <MedalhasEvolutivas />
+              </div>
+            )}
 
             {aba === 'loja' && (
               <>
