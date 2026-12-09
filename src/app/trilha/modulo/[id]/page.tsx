@@ -30,7 +30,7 @@ function Linha({ l }: { l: Licao }) {
         {v.icone && <Icon name={v.icone} size={15} />}
       </span>
       <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: v.peso, color: l.status === 'em_producao' ? 'var(--text-secondary)' : 'var(--text-heading)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{l.posicao}. {l.titulo}</span>
-      {l.coroas > 0 && !l.atual ? <Coroas n={l.coroas} /> : <span style={{ fontSize: 13, fontWeight: 700, color: st.cor, whiteSpace: 'nowrap' }}>{l.atual ? st.texto : l.status === 'disponivel' ? `${l.minutos} min` : st.texto}</span>}
+      {l.coroas > 0 && !l.atual ? <Coroas n={l.coroas} /> : <span style={{ fontSize: 13, fontWeight: 700, color: st.cor, whiteSpace: 'nowrap' }}>{l.atual ? st.texto : st.texto}</span>}
     </>
   );
   const estilo: React.CSSProperties = { minHeight: 48, padding: '0 12px', borderRadius: 14, border: `2px solid ${v.borda}`, background: v.fundo, display: 'flex', alignItems: 'center', gap: 12, textDecoration: 'none', color: 'inherit' };
