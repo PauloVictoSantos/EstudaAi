@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { api, atualizarStatus, FocoShell } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
+import { Gota } from '@/components/jogo/Gota';
 import { AvisoSemEnergia } from '@/components/jogo/Raio';
 import type { Materia } from '@/lib/trilha/materias';
 import { Markdown } from '@/components/trilha/Markdown';
@@ -88,8 +89,8 @@ export default function LicaoPage({ params }: { params: Promise<{ id: string }> 
   const nQ = s.itens.length;
   return (
     <FocoShell sair={`/trilha?m=${l.materia}`}
-      topo={<><div className="bar" style={{ flex: 1, height: 6 }} aria-hidden><div style={{ width: `${lido * 100}%`, background: cor, transition: 'width .2s' }} /></div><span className="text-muted" style={{ fontSize: 13, fontWeight: 700 }}>{l.minutos} min</span></>}
-      rodape={<button className="btn-principal" style={{ ['--cor' as string]: cor }} onClick={irParaExercicios}>{nQ ? `COMEÇAR ETAPA 1 · ${nQ} QUESTÕES` : 'CONCLUIR LIÇÃO'}</button>}>
+      topo={<><div className="bar" style={{ flex: 1, height: 12, borderRadius: 999, background: 'var(--border-default)' }} aria-hidden><div style={{ width: `${lido * 100}%`, borderRadius: 999, background: 'var(--color-primary)', transition: 'width .2s' }} /></div><span className="text-muted" style={{ fontSize: 13, fontWeight: 800 }}>{l.minutos} min</span></>}
+      rodape={<button className="btn-principal" onClick={irParaExercicios}>{nQ ? `COMEÇAR ETAPA 1 · ${nQ} QUESTÕES` : 'CONCLUIR LIÇÃO'}</button>}>
       <style>{`@media(min-width:1024px){.foco-corpo:has(.licao-grade){max-width:980px}.licao-grade{display:grid!important;grid-template-columns:180px minmax(0,68ch);gap:32px;justify-content:center}}`}</style>
       <div className="licao-grade" style={{ display: 'block', ['--cor' as string]: cor }}>
         <nav aria-label="Seções da lição" className="so-desktop" style={{ position: 'sticky', top: 72, alignSelf: 'start', display: 'flex', flexDirection: 'column', gap: 2, fontSize: 14 }}>
@@ -97,9 +98,10 @@ export default function LicaoPage({ params }: { params: Promise<{ id: string }> 
           <button className="btn btn-secondary" onClick={() => setTutor(true)} style={{ marginTop: 12 }}><Icon name="lightbulb" size={16} />Não entendi</button>
         </nav>
         <article style={{ display: 'flex', flexDirection: 'column', gap: 18 }} lang="pt-BR">
-          <header>
-            <span className="pilula" style={{ background: cor, color: 'var(--texto-sobre-materia)' }}>{'bandeira' in MATERIAS[l.materia] ? `${(MATERIAS[l.materia] as { bandeira: string }).bandeira} ` : ''}{MATERIAS[l.materia].nome} · Ano {l.ano} · Lição {l.posicao}</span>
-            <h1 style={{ margin: '10px 0 0', fontSize: 'clamp(26px, 4vw, 32px)' }} lang={idioma === 'pt' ? undefined : idioma}>{l.titulo}</h1>
+          {/* DS Tela de aula: rótulo azul em caixa alta, título 22/900 */}
+          <header style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--color-info-text)' }}>{'bandeira' in MATERIAS[l.materia] ? `${(MATERIAS[l.materia] as { bandeira: string }).bandeira} ` : ''}{MATERIAS[l.materia].nome} · Ano {l.ano} · Aula {l.posicao} · Explicação</span>
+            <h1 style={{ margin: 0, fontSize: 'clamp(22px, 3.4vw, 28px)', lineHeight: 1.25, fontWeight: 900, color: 'var(--text-heading)' }} lang={idioma === 'pt' ? undefined : idioma}>{l.titulo}</h1>
           </header>
           {secoes.length > 2 && (
             <nav aria-label="Seções da lição" className="so-celular exp-nav-chips">
@@ -114,6 +116,14 @@ export default function LicaoPage({ params }: { params: Promise<{ id: string }> 
               <Link href={`/ingles/audio?tarefa=${encodeURIComponent(`Use what you learned in the lesson "${l.titulo}". Speak for about 30 seconds.`)}`} className="btn btn-secondary"><Icon name="mic" size={16} />Gravar minha fala</Link>
             </section>
           )}
+          {/* DS: a Gota fecha a explicação com um balão de dica */}
+          <div style={{ display: 'flex', gap: 10, alignItems: 'flex-end' }}>
+            <Gota humor="explicando" size={60} decorativa />
+            <p style={{ flex: 1, margin: 0, padding: '12px 14px', borderRadius: '16px 16px 16px 4px', background: 'var(--color-info-surface)', fontSize: 15, lineHeight: '21px', fontWeight: 700, color: 'var(--color-info-text)' }}>
+              {nQ ? `Agora é com você: ${nQ} ${nQ === 1 ? 'questão' : 'questões'} para praticar. Errar não custa nada.` : 'Pronto! Conclua a lição quando quiser.'}{' '}
+              <button type="button" onClick={() => setTutor(true)} style={{ all: 'unset', cursor: 'pointer', textDecoration: 'underline', fontWeight: 800 }}>Ficou alguma dúvida?</button>
+            </p>
+          </div>
           {l.fonte && <p className="text-muted" style={{ margin: 0, fontSize: 12 }}>Fonte: {l.fonte}{l.licenca ? ` · ${l.licenca}` : ''}</p>}
         </article>
       </div>

@@ -221,6 +221,13 @@ export function AppShell({ children, extra }: { children: React.ReactNode; extra
 }
 
 /** Tela de foco (lição, exercício, chefão, conversa): esconde a navegação. ✕ sai, pedindo confirmação se houver progresso. */
+/** Energia no topo da aula (DS LessonBar): só leitura; some com a flag desligada. */
+function EnergiaFoco() {
+  const e = useStatus()?.energia;
+  if (!e) return null;
+  return <span aria-label={`${e.valor} de energia`} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 16, fontWeight: 900, color: 'var(--color-info-text)', flexShrink: 0 }}><GameIcon tipo="bolt" size={24} decorativo estado={e.valor > 0 ? 'preenchido' : 'vazio'} />{e.valor}</span>;
+}
+
 export function FocoShell({ children, topo, sair = '/hoje', confirmarSaida = false, rodape }: { children: React.ReactNode; topo?: React.ReactNode; sair?: string; confirmarSaida?: boolean; rodape?: React.ReactNode }) {
   const router = useRouter();
   const fechar = useCallback(() => {
@@ -236,6 +243,7 @@ export function FocoShell({ children, topo, sair = '/hoje', confirmarSaida = fal
       <header className="foco-top">
         <button className="btn btn-ghost btn-icon" onClick={fechar} aria-label="Sair (Esc)" title="Sair (Esc)"><Icon name="x" size={22} /></button>
         <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 12 }}>{topo}</div>
+        <EnergiaFoco />
       </header>
       <main className="foco-corpo">{children}</main>
       {rodape && <div className="foco-rodape">{rodape}</div>}
