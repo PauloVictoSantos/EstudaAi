@@ -1,10 +1,11 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Brand, ThemeButton, api } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
 import { Gota } from '@/components/jogo/Gota';
 import { ease } from '@/components/motion';
+import { BoasVindas, CHAVE_BOAS_VINDAS } from '@/components/BoasVindas';
 
 type Modo = 'entrar' | 'criar' | 'esqueci';
 
@@ -26,6 +27,10 @@ export default function LoginPage() {
   const [verSenha, setVerSenha] = useState(false);
   const [errs, setErrs] = useState<{ email?: string; pw?: string; form?: string }>({});
   const [busy, setBusy] = useState(false), [enviado, setEnviado] = useState(false);
+  // boas-vindas só na primeira visita (null = ainda não sabemos; evita piscar no carregamento)
+  const [boasVindas, setBoasVindas] = useState<boolean | null>(null);
+  useEffect(() => { try { setBoasVindas(!localStorage.getItem(CHAVE_BOAS_VINDAS)); } catch { setBoasVindas(false); } }, []);
+  const fimBoasVindas = (m: 'criar' | 'entrar') => { try { localStorage.setItem(CHAVE_BOAS_VINDAS, '1'); } catch {} setModo(m); setBoasVindas(false); };
 
   // sem resposta em 25 s, desiste e avisa (em vez de ficar em "Entrando…" para sempre)
   const comPrazo = { signal: AbortSignal.timeout(25_000) };
@@ -62,6 +67,14 @@ export default function LoginPage() {
 
   const f = forca(pw);
   const rotuloForca = pw.length < 8 ? `Mínimo de 8 caracteres (${pw.length}/8)` : ['', 'Senha ok', 'Senha boa', 'Senha forte', 'Senha muito forte'][f];
+
+  if (boasVindas === null) return null;
+  if (boasVindas) return (
+    <>
+      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 'var(--space-4) var(--space-4) 0' }}><Brand /><ThemeButton /></header>
+      <BoasVindas onFim={fimBoasVindas} />
+    </>
+  );
 
   return (
     <>
