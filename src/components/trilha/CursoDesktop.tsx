@@ -34,7 +34,7 @@ export function CabecalhoCurso({ m, mods, resumo }: { m: Materia; mods: Modulo[]
         <span aria-current="page" style={{ color: 'var(--text-heading)', fontWeight: 800 }}>{MATERIAS[m].nome}</span>
       </nav>
       <header style={{ padding: 28, borderRadius: 28, background: 'var(--surface-card)', border: '2px solid var(--border-default)', display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'center' }}>
-        <span aria-hidden style={{ width: 96, height: 96, flexShrink: 0, borderRadius: 24, background: 'var(--green-100, #DDF6C4)', display: 'grid', placeItems: 'center', color: 'var(--green-900, #1E4000)' }}>
+        <span aria-hidden style={{ width: 96, height: 96, flexShrink: 0, borderRadius: 24, background: 'var(--green-100, #DDF6C4)', display: 'grid', placeItems: 'center', color: 'var(--color-success-text)' }}>
           <Icon name={MATERIAS[m].icone} size={44} />
         </span>
         <div style={{ flex: '1 1 260px', display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -80,11 +80,11 @@ export function LateralCurso({ children }: { children?: React.ReactNode }) {
     <aside style={{ display: 'flex', flexDirection: 'column', gap: 16, position: 'sticky', top: 'calc(var(--top-h) + 8px)' }}>
       {s && (
         <div style={{ ...cartao, padding: '16px 20px', display: 'flex', justifyContent: 'space-around', alignItems: 'center' }}>
-          <Link href="/progresso" aria-label={`Sequência de ${s.seq} dias`} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 18, fontWeight: 900, color: 'var(--yellow-800, #7A5900)', textDecoration: 'none' }}>
+          <Link href="/progresso" aria-label={`Sequência de ${s.seq} dias`} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 18, fontWeight: 900, color: 'var(--color-warning-text)', textDecoration: 'none' }}>
             <GameIcon tipo="flame" size={28} decorativo estado={s.chama === 'apagada' ? 'vazio' : 'preenchido'} />{s.seq}
           </Link>
           {s.energia && (
-            <span aria-label={`${s.energia.valor} de energia`} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 18, fontWeight: 900, color: 'var(--blue-800)' }}>
+            <span aria-label={`${s.energia.valor} de energia`} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 18, fontWeight: 900, color: 'var(--color-info-text)' }}>
               <GameIcon tipo="bolt" size={28} decorativo />{s.energia.valor}
             </span>
           )}

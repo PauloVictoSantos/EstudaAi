@@ -57,7 +57,7 @@ export default function ConfigPage() {
   const [p, setP] = useState<Prefs | null>(null), [nome, setNome] = useState('');
   const nomeSalvo = useRef('');
   const [secao, setSecao] = useState<IdSecao>('perfil');
-  const status = useStatus(), { theme, toggle } = useTheme();
+  const status = useStatus(), { modo: modoTema, escolher: escolherTema } = useTheme();
   const sair = async () => { await fetch('/api/auth/logout', { method: 'POST' }); navigator.serviceWorker?.controller?.postMessage('sair'); location.assign('/login'); };
   useEffect(() => { api<{ prefs: Prefs; nome: string }>('/api/config').then(d => { setP(d.prefs); setNome(d.nome); nomeSalvo.current = d.nome; }); }, []);
   // links antigos (#microfone etc.) rolam até o grupo certo; o índice do desktop marca o grupo visível
@@ -101,7 +101,7 @@ export default function ConfigPage() {
             {SECOES.map(s => (
               <a key={s.id} href={`#${s.id}`} aria-current={secao === s.id ? 'true' : undefined}
                 className="tw:flex tw:min-h-10 tw:items-center tw:gap-2.5 tw:rounded-xl tw:px-3 tw:text-sm tw:font-extrabold tw:no-underline"
-                style={secao === s.id ? { background: 'var(--blue-50)', color: 'var(--blue-800)', border: '2px solid var(--blue-200)' } : { color: 'var(--text-secondary)', border: '2px solid transparent' }}>
+                style={secao === s.id ? { background: 'var(--blue-50)', color: 'var(--color-info-text)', border: '2px solid var(--blue-200)' } : { color: 'var(--text-secondary)', border: '2px solid transparent' }}>
                 <Icon name={s.icon} size={16} />{s.label}
               </a>
             ))}
@@ -209,12 +209,12 @@ export default function ConfigPage() {
 
               <Secao id="aparencia" titulo="Acessibilidade e aparência">
                 <Linha titulo="Tema" empilhar>
-                  <div role="radiogroup" aria-label="Tema" className="tw:grid tw:grid-cols-2 tw:gap-1 tw:rounded-[14px] tw:p-1" style={{ background: 'var(--surface-sunken)' }}>
-                    {(['light', 'dark'] as const).map(t => (
-                      <button key={t} type="button" role="radio" aria-checked={theme === t} onClick={() => { if (theme !== t) toggle(); }}
+                  <div role="radiogroup" aria-label="Tema" className="tw:grid tw:grid-cols-3 tw:gap-1 tw:rounded-[14px] tw:p-1" style={{ background: 'var(--surface-sunken)' }}>
+                    {(['light', 'dark', 'sistema'] as const).map(t => (
+                      <button key={t} type="button" role="radio" aria-checked={modoTema === t} onClick={() => escolherTema(t)}
                         className="tw:h-10 tw:cursor-pointer tw:rounded-[10px] tw:border-0 tw:text-sm tw:font-extrabold"
-                        style={{ background: theme === t ? 'var(--surface-card)' : 'transparent', boxShadow: theme === t ? '0 2px 0 var(--border-default)' : 'none', color: theme === t ? 'var(--text-heading)' : 'var(--text-secondary)', fontFamily: 'inherit' }}>
-                        {t === 'light' ? 'Claro' : 'Escuro'}
+                        style={{ background: modoTema === t ? 'var(--surface-card)' : 'transparent', boxShadow: modoTema === t ? '0 2px 0 var(--border-default)' : 'none', color: modoTema === t ? 'var(--text-heading)' : 'var(--text-secondary)', fontFamily: 'inherit' }}>
+                        {t === 'light' ? 'Claro' : t === 'dark' ? 'Escuro' : 'Sistema'}
                       </button>
                     ))}
                   </div>

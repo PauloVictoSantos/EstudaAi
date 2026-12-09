@@ -11,6 +11,7 @@ import { type EstadoChama } from './Ofensiva';
 import { Diamond } from './art/Diamond';
 import { ContadorEnergia, type EnergiaStatus } from './jogo/Raio';
 import { GameIcon } from './jogo/GameIcon';
+import { AvisoOffline } from './Estados';
 import { Flame } from './art/Flame';
 import { ProgressBar } from './game/ProgressBar';
 import { AVISO_TEMPORADA } from '@/lib/gamificacao/economyConfig';
@@ -37,18 +38,31 @@ export const ENEM = [
   { href: '/analise', label: 'Análise', icon: 'activity' },
 ];
 
+export type ModoTema = 'light' | 'dark' | 'sistema';
+const doSistema = () => (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 export function useTheme() {
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
-  useEffect(() => { setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'); }, []);
-  const toggle = () => {
-    const t = theme === 'light' ? 'dark' : 'light';
+  const [theme, setTheme] = useState<'light' | 'dark'>('light'), [modo, setModo] = useState<ModoTema>('sistema');
+  useEffect(() => {
+    setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+    let salvo: string | null = null; try { salvo = localStorage.getItem('estudaai.theme'); } catch { /* modo privado */ }
+    setModo(salvo === 'light' || salvo === 'dark' ? salvo : 'sistema');
+  }, []);
+  // no modo "sistema", acompanha a troca de tema do aparelho
+  useEffect(() => {
+    if (modo !== 'sistema') return;
+    const mq = matchMedia('(prefers-color-scheme: dark)');
+    const f = () => { const t = doSistema(); document.documentElement.dataset.theme = t; setTheme(t); };
+    mq.addEventListener('change', f); return () => mq.removeEventListener('change', f);
+  }, [modo]);
+  const escolher = (m: ModoTema) => {
+    const t = m === 'sistema' ? doSistema() : m;
     document.documentElement.dataset.theme = t;
-    try { localStorage.setItem('estudaai.theme', t); } catch { /* modo privado */ }
-    setTheme(t);
+    try { if (m === 'sistema') localStorage.removeItem('estudaai.theme'); else localStorage.setItem('estudaai.theme', m); } catch { /* modo privado */ }
+    setModo(m); setTheme(t);
   };
-  return { theme, toggle };
+  const toggle = () => escolher(theme === 'light' ? 'dark' : 'light');
+  return { theme, modo, toggle, escolher };
 }
-
 export function ThemeButton() {
   const { theme, toggle } = useTheme();
   return (
@@ -197,6 +211,7 @@ export function AppShell({ children, extra }: { children: React.ReactNode; extra
           <span className="so-desktop" style={{ display: 'contents' }}><BarraStatus /></span>
           <span className="so-celular" style={{ display: 'contents' }}><ThemeButton /></span>
         </header>
+        <AvisoOffline />
         {AVISO_TEMPORADA.ativo && (
           <p role="status" style={{ margin: '0 16px 8px', padding: '10px 14px', borderRadius: 12, background: 'var(--ice-100)', fontSize: 14 }}>
             <strong>Nova temporada{AVISO_TEMPORADA.data ? ` em ${AVISO_TEMPORADA.data}` : ''}.</strong> {AVISO_TEMPORADA.mensagem}

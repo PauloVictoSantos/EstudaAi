@@ -8,6 +8,7 @@ import { Icon } from '@/components/Icon';
 import { spring, Tabs } from '@/components/motion';
 import { Avatar, Selo } from '@/components/Social';
 import { CartaoLiga, EscadaLigas, TabelaLiga, type LinhaLiga, type ResumoLiga } from '@/components/Liga';
+import { EstadoCarregando, EstadoErro } from '@/components/Estados';
 
 interface Linha { posicao: number; codigo: string; nome: string; foto: string | null; xpTotal: number; xpSemana: number; nivel: number; titulo: string; seq: number; seqMelhor: number; corChama: string; estudouHoje: boolean; liga: string | null; moldura: string | null; eu: boolean }
 interface Ranking { por: 'total' | 'semana'; meuCodigo: string; seguindo: number; ranking: Linha[] }
@@ -60,13 +61,13 @@ export default function RankingPage() {
         </section>
 
         <Tabs label="Período" value={por} onChange={v => setPor(v as 'total' | 'semana' | 'liga')} tabs={[{ v: 'total', label: 'Pontos totais' }, { v: 'semana', label: 'Esta semana' }, { v: 'liga', label: 'Liga' }]} />
-        {por === 'liga' ? (!liga ? <p className="text-muted">Carregando liga…</p> : (
+        {por === 'liga' ? (!liga ? <EstadoCarregando rotulo="Carregando liga" itens={5} /> : (
           <>
             <EscadaLigas divisao={liga.resumo.divisao} />
             <CartaoLiga liga={liga.resumo} />
             {liga.linhas.length > 0 && <section className="cartao"><TabelaLiga linhas={liga.linhas} /></section>}
           </>
-        )) : erro ? <p role="alert">{erro}</p> : !r ? <p className="text-muted">Carregando ranking…</p> : (
+        )) : erro ? <EstadoErro titulo="Não consegui carregar o ranking" detalhe={erro} onTentar={() => location.reload()} /> : !r ? <EstadoCarregando rotulo="Carregando ranking" itens={5} /> : (
           <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
             {r.ranking.map((u, i) => (
               <motion.li key={u.codigo} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring, delay: i * 0.03 }}>

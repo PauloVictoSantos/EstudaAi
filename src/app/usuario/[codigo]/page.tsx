@@ -7,6 +7,7 @@ import { Icon } from '@/components/Icon';
 import { Avatar, Selo } from '@/components/Social';
 import { BadgeConquista } from '@/components/emblemas/BadgeConquista';
 import { visualConquista } from '@/components/emblemas/config';
+import { EstadoCarregando, EstadoVazio } from '@/components/Estados';
 
 interface Perfil {
   codigo: string; nome: string; foto: string | null; xpSemana: number; nivel: number; titulo: string; xpTotal: number; seq: number; seqMelhor: number; corChama: string; estudouHoje: boolean;
@@ -32,7 +33,7 @@ export default function UsuarioPage({ params }: { params: Promise<{ codigo: stri
     <AppShell>
       <main className="page" style={{ maxWidth: 720, width: '100%', display: 'flex', flexDirection: 'column', gap: 16 }}>
         <Link href="/ranking" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 14 }}><Icon name="chevron-left" size={16} />Ranking</Link>
-        {erro ? <p role="alert">{erro}</p> : !p ? <p className="text-muted">Carregando…</p> : (
+        {erro ? <EstadoVazio titulo="Perfil não encontrado" texto={erro} acao={{ rotulo: 'Ver ranking', href: '/ranking' }} /> : !p ? <EstadoCarregando rotulo="Carregando perfil" forma="painel" /> : (
           <>
             <section className="cartao" style={{ flexDirection: 'row', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
               <Avatar nome={p.nome} moldura={p.moldura} foto={p.foto} size={72} />

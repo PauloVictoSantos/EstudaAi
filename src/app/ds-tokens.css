@@ -32,6 +32,7 @@
   --surface-card: var(--neutral-0); --surface-sunken: var(--neutral-100);
   --border-default: var(--neutral-200); --border-strong: var(--neutral-300); --border-focus: var(--blue-300);
   --text-heading: var(--neutral-800); --text-primary: var(--neutral-700);
+  --color-medal-text: var(--purple-800); --color-medal-strong: var(--purple-900);
   --text-secondary: var(--neutral-600); --text-disabled: var(--neutral-400); --text-link: var(--blue-700);
 
   /* ícones de jogo (DS 2 · GameIcon): main / shade / hi */
@@ -80,6 +81,13 @@
   --border-default: #2E3F48; --border-strong: #3D505B;
   --text-heading: #FFFFFF; --text-primary: #F2F6F7;
   --text-secondary: #A7B4BA; --text-link: var(--blue-300);
+  /* Tons claros usados só como fundo de cartão (50–200) viram tons escuros no tema escuro. As tintas por cima usam
+     as cores semânticas (*-text, medal-*), que também mudam aqui. */
+  --green-50: #1C3312; --green-100: #22401A; --green-200: #2F5A1C;
+  --blue-50: #0E2A3A; --blue-100: #123448; --blue-200: #1A4660;
+  --yellow-50: #33290A; --yellow-200: #5A4710;
+  --purple-50: #2A1838; --purple-100: #3A2150;
+  --color-medal-text: #E3BBFF; --color-medal-strong: #F0DCFF;
 }
 
 @media (prefers-reduced-motion: reduce) {

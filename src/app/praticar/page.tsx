@@ -10,6 +10,7 @@ import { isMateria, MATERIA_IDS, MATERIAS, type Materia } from '@/lib/trilha/mat
 import { Segmented, Tabs } from '@/components/motion';
 import { Player, type Resultado, type Sessao } from '@/components/trilha/Player';
 import { Coroas, Resumo } from '@/components/trilha/Resumo';
+import { EstadoCarregando } from '@/components/Estados';
 
 type M = Materia;
 interface Hab { id: string; nome: string; exercicios: number; infinitos: boolean; coroas: number; precisao: number | null }
@@ -75,7 +76,7 @@ function Conteudo() {
 
         <Tabs label="Matéria" value={m} onChange={v => router.replace(`/praticar?m=${v}`)} tabs={MATERIA_IDS.map(x => ({ v: x, label: MATERIAS[x].curto, icon: <Icon name={ICONE[x]} size={15} style={{ color: `var(--${x})` }} /> }))} />
 
-        {!cat ? <p className="text-muted">Carregando…</p> : !dados?.total ? (
+        {!cat ? <EstadoCarregando rotulo="Carregando exercícios" itens={4} /> : !dados?.total ? (
           <div className="cartao"><strong>Ainda não há exercícios de {NOME[m]}.</strong><span className="text-muted">Rode <code>npm run content:sync</code>, ou gere mais lições com <code>npm run content:gerar</code>.</span></div>
         ) : (
           <>

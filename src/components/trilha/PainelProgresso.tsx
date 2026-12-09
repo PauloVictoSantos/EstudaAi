@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { motion } from 'motion/react';
 import { api } from '@/components/AppShell';
 import { MATERIA_IDS, MATERIAS, type Materia } from '@/lib/trilha/materias';
+import { EstadoCarregando, EstadoErro } from '@/components/Estados';
 
 interface Dados {
   semanas: { semana: string; xp: number }[]; calor: { dia: string; xp: number; futuro: boolean }[];
@@ -50,7 +51,7 @@ export function PainelProgresso() {
   const maxDia = Math.max(1, ...mapa.map(c => c?.xp ?? 0));
   const tom = (xp: number) => xp <= 0 ? TONS[0] : TONS[Math.min(3, 1 + Math.floor((xp / maxDia) * 3))];
 
-  if (!d) return <main className="page" style={{ maxWidth: 720 }}><p className="text-muted">{erro || 'Carregando…'}</p></main>;
+  if (!d) return <main className="page" style={{ maxWidth: 720, width: '100%' }}>{erro ? <EstadoErro titulo="Não consegui carregar as estatísticas" detalhe={erro} onTentar={() => { setErro(''); api<Dados>('/api/progresso').then(setD).catch(e => setErro(e.message)); }} /> : <EstadoCarregando rotulo="Carregando estatísticas" forma="painel" />}</main>;
   const max = Math.max(1, ...d.semanas.map(s => s.xp));
   const horas = d.totais.horas, h = Math.floor(horas), min = Math.round((horas - h) * 60);
 
@@ -60,7 +61,7 @@ export function PainelProgresso() {
         {PERIODOS.map(p => (
           <button key={p.v} type="button" role="radio" aria-checked={periodo === p.v} onClick={() => setPeriodo(p.v)}
             style={{ height: 40, border: 'none', borderRadius: 10, cursor: 'pointer', fontFamily: 'inherit', fontSize: 14, fontWeight: 800,
-              background: periodo === p.v ? 'var(--surface-card)' : 'transparent', boxShadow: periodo === p.v ? '0 2px 0 var(--border-default)' : 'none', color: periodo === p.v ? 'var(--blue-800)' : 'var(--text-secondary)' }}>
+              background: periodo === p.v ? 'var(--surface-card)' : 'transparent', boxShadow: periodo === p.v ? '0 2px 0 var(--border-default)' : 'none', color: periodo === p.v ? 'var(--color-info-text)' : 'var(--text-secondary)' }}>
             {p.label}
           </button>
         ))}
@@ -68,8 +69,8 @@ export function PainelProgresso() {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
         <Numero v={xpPeriodo.toLocaleString('pt-BR')} rotulo="XP ganhos" fundo="var(--color-success-surface)" tinta="var(--color-success-text)" />
-        <Numero v={d.totais.acerto == null ? '—' : `${Math.round(d.totais.acerto * 100)}%`} rotulo="Precisão" fundo="var(--blue-50)" tinta="var(--blue-800)" />
-        <Numero v={h ? `${h} h${min ? ` ${String(min).padStart(2, '0')}` : ''}` : `${min} min`} rotulo="Tempo de estudo" fundo="var(--yellow-50, #FFF9E0)" tinta="var(--yellow-800, #7A5900)" />
+        <Numero v={d.totais.acerto == null ? '—' : `${Math.round(d.totais.acerto * 100)}%`} rotulo="Precisão" fundo="var(--blue-50)" tinta="var(--color-info-text)" />
+        <Numero v={h ? `${h} h${min ? ` ${String(min).padStart(2, '0')}` : ''}` : `${min} min`} rotulo="Tempo de estudo" fundo="var(--yellow-50, #FFF9E0)" tinta="var(--color-warning-text)" />
       </div>
 
       <section style={cartao}>
@@ -112,7 +113,7 @@ export function PainelProgresso() {
             <Link key={m.materia} href={`/trilha?m=${m.materia}`} style={{ display: 'flex', flexDirection: 'column', gap: 6, textDecoration: 'none' }}>
               <span style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, fontWeight: 800 }}>
                 <span style={{ color: 'var(--text-heading)' }}>{NOME[m.materia]}</span>
-                <span className="tnum" style={{ color: 'var(--blue-800)' }}>{p}% · {m.feitas}/{m.total}</span>
+                <span className="tnum" style={{ color: 'var(--color-info-text)' }}>{p}% · {m.feitas}/{m.total}</span>
               </span>
               <span style={{ height: 10, borderRadius: 999, background: 'var(--blue-50)', overflow: 'hidden' }}>
                 <motion.span initial={{ width: 0 }} animate={{ width: `${p}%` }} transition={{ duration: 0.8 }} style={{ display: 'block', height: '100%', borderRadius: 999, background: 'var(--color-secondary)' }} />
@@ -128,7 +129,7 @@ export function PainelProgresso() {
           ? <span style={sub}>Nada por enquanto. Aparecem aqui as habilidades com acerto abaixo de 60% ou com 3+ lapsos na revisão.</span>
           : d.fracos.slice(0, 8).map(f => (
             <Link key={f.habilidade} href={`/treino/${encodeURIComponent(f.habilidade)}`} title={`Treinar · acerto ${Math.round(f.precisao * 100)}%${f.lapsos ? ` · ${f.lapsos} lapsos` : ''}`}
-              style={{ height: 32, padding: '0 12px', borderRadius: 999, background: 'var(--yellow-50, #FFF9E0)', display: 'flex', alignItems: 'center', fontSize: 13, fontWeight: 800, color: 'var(--yellow-800, #7A5900)', textDecoration: 'none' }}>
+              style={{ height: 32, padding: '0 12px', borderRadius: 999, background: 'var(--yellow-50, #FFF9E0)', display: 'flex', alignItems: 'center', fontSize: 13, fontWeight: 800, color: 'var(--color-warning-text)', textDecoration: 'none' }}>
               {f.nome}
             </Link>
           ))}

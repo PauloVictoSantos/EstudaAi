@@ -9,6 +9,7 @@ import { GameIcon } from '@/components/jogo/GameIcon';
 import { Coroas } from '@/components/trilha/Resumo';
 import { Chefao, statusDaLicao, type Licao, type Modulo } from '@/components/trilha/partesModulo';
 import { isMateria, MATERIAS, type Materia } from '@/lib/trilha/materias';
+import { EstadoCarregando, EstadoErro, EstadoVazio } from '@/components/Estados';
 
 const chip: React.CSSProperties = { height: 30, padding: '0 10px', borderRadius: 8, background: 'var(--surface-sunken)', display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 800, color: 'var(--text-primary, var(--color-text))' };
 
@@ -48,9 +49,9 @@ function ModuloConteudo({ id }: { id: string }) {
   }, [id, m]);
 
   const voltar = `/trilha?m=${m}`;
-  if (erro) return <main className="page"><div className="card" role="alert"><strong>Não consegui carregar o módulo.</strong><span className="text-muted">{erro}</span><Link href={voltar} className="btn btn-secondary">Voltar para a trilha</Link></div></main>;
-  if (md === undefined) return <main className="page"><p className="text-muted" aria-live="polite">Carregando módulo…</p></main>;
-  if (md === null) return <main className="page"><div className="card"><strong>Módulo não encontrado.</strong><Link href={voltar} className="btn btn-secondary">Voltar para a trilha</Link></div></main>;
+  if (erro) return <main className="page" style={{ maxWidth: 640, width: '100%' }}><EstadoErro titulo="Não consegui carregar o módulo" detalhe={erro} onTentar={() => location.reload()} voltar={{ rotulo: 'Voltar para a trilha', href: voltar }} /></main>;
+  if (md === undefined) return <main className="page" style={{ maxWidth: 640, width: '100%' }}><EstadoCarregando rotulo="Carregando módulo" itens={6} /></main>;
+  if (md === null) return <main className="page" style={{ maxWidth: 640, width: '100%' }}><EstadoVazio titulo="Módulo não encontrado" texto="Ele pode ter saído desta trilha ou o link está incompleto." acao={{ rotulo: 'Voltar para a trilha', href: voltar }} /></main>;
 
   const proxima = md.licoes.find(l => l.atual) ?? md.licoes.find(l => l.id && l.status === 'disponivel' && l.coroas === 0);
   const tudo = md.total > 0 && md.concluidas >= md.total;
@@ -66,7 +67,7 @@ function ModuloConteudo({ id }: { id: string }) {
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <header style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <span style={{ alignSelf: 'flex-start', padding: '4px 10px', borderRadius: 999, background: tudo ? 'var(--color-success-surface)' : 'var(--blue-50)', color: tudo ? 'var(--color-success-text)' : 'var(--blue-800)', fontSize: 12, fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase' }}>Módulo {md.posicao} · {estado}</span>
+          <span style={{ alignSelf: 'flex-start', padding: '4px 10px', borderRadius: 999, background: tudo ? 'var(--color-success-surface)' : 'var(--blue-50)', color: tudo ? 'var(--color-success-text)' : 'var(--color-info-text)', fontSize: 12, fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase' }}>Módulo {md.posicao} · {estado}</span>
           <h1 style={{ margin: 0, fontSize: 28, lineHeight: '34px', fontWeight: 900, color: 'var(--text-heading)' }}>{md.titulo}</h1>
           {md.descricao && <p style={{ margin: 0, fontSize: 16, lineHeight: '24px', fontWeight: 500 }}>{md.descricao}</p>}
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
@@ -74,7 +75,7 @@ function ModuloConteudo({ id }: { id: string }) {
             {minutos > 0 && <span style={chip}>{minutos} min</span>}
             {md.projeto && <span style={chip}><Icon name="code" size={14} />{md.projeto}</span>}
             {md.cenario && <span style={chip}><Icon name="message-circle" size={14} />{md.cenario}</span>}
-            <span style={{ ...chip, background: 'var(--purple-50, #F8EEFF)', color: 'var(--purple-800, #6A2F94)', fontWeight: 900 }}>
+            <span style={{ ...chip, background: 'var(--purple-50, #F8EEFF)', color: 'var(--color-medal-text)', fontWeight: 900 }}>
               <GameIcon tipo="medal" size={18} decorativo />{md.chefao.status === 'vencido' ? `${md.chefao.estrelas}/3 estrelas` : 'Chefão'}
             </span>
           </div>

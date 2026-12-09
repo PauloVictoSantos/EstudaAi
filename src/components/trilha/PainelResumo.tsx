@@ -7,6 +7,7 @@ import { motion } from 'motion/react';
 import { api, useStatus } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
 import { GameIcon } from '@/components/jogo/GameIcon';
+import { EstadoCarregando, EstadoErro } from '@/components/Estados';
 
 interface Dados {
   calor: { dia: string; xp: number; futuro: boolean }[];
@@ -36,7 +37,7 @@ export function PainelResumo() {
           {(['semana', 'mes'] as const).map(p => (
             <button key={p} type="button" role="radio" aria-checked={periodo === p} onClick={() => setPeriodo(p)}
               style={{ height: 36, padding: '0 12px', border: 'none', borderRadius: 9, cursor: 'pointer', fontFamily: 'inherit', fontSize: 13, fontWeight: 800,
-                background: periodo === p ? 'var(--surface-card)' : 'transparent', boxShadow: periodo === p ? '0 2px 0 var(--border-default)' : 'none', color: periodo === p ? 'var(--blue-800)' : 'var(--text-secondary)' }}>
+                background: periodo === p ? 'var(--surface-card)' : 'transparent', boxShadow: periodo === p ? '0 2px 0 var(--border-default)' : 'none', color: periodo === p ? 'var(--color-info-text)' : 'var(--text-secondary)' }}>
               {p === 'semana' ? 'Semana' : 'Mês'}
             </button>
           ))}
@@ -45,13 +46,13 @@ export function PainelResumo() {
 
       {s && (
         <section style={{ padding: 16, borderRadius: 20, background: 'var(--purple-50)', display: 'flex', gap: 14, alignItems: 'center' }}>
-          <span style={{ width: 56, height: 56, flexShrink: 0, borderRadius: 999, display: 'grid', placeItems: 'center', background: 'var(--purple-100)', border: '3px solid var(--purple-500)', fontSize: 20, fontWeight: 900, color: 'var(--purple-900)' }}>{s.nivel}</span>
+          <span style={{ width: 56, height: 56, flexShrink: 0, borderRadius: 999, display: 'grid', placeItems: 'center', background: 'var(--purple-100)', border: '3px solid var(--purple-500)', fontSize: 20, fontWeight: 900, color: 'var(--color-medal-strong)' }}>{s.nivel}</span>
           <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <span style={{ fontSize: 17, fontWeight: 900, color: 'var(--purple-900)' }}>Nível {s.nivel} · {s.titulo}</span>
+            <span style={{ fontSize: 17, fontWeight: 900, color: 'var(--color-medal-strong)' }}>Nível {s.nivel} · {s.titulo}</span>
             <span style={{ height: 10, borderRadius: 999, background: 'var(--purple-100)', overflow: 'hidden' }}>
               <motion.span initial={{ width: 0 }} animate={{ width: `${Math.round(s.pct * 100)}%` }} transition={{ duration: 0.8 }} style={{ display: 'block', height: '100%', borderRadius: 999, background: 'var(--purple-500)' }} />
             </span>
-            <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--purple-800)' }}>{Math.round(s.pct * 100)}% do caminho até o nível {s.nivel + 1}</span>
+            <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--color-medal-text)' }}>{Math.round(s.pct * 100)}% do caminho até o nível {s.nivel + 1}</span>
           </span>
         </section>
       )}
@@ -61,7 +62,7 @@ export function PainelResumo() {
           <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: 'var(--text-heading)' }}>{periodo === 'semana' ? 'XP desta semana' : 'XP dos últimos 30 dias'}</h2>
           <span className="tnum" style={{ fontSize: 20, fontWeight: 900, color: 'var(--color-success-text)' }}>{xp.toLocaleString('pt-BR')} XP</span>
         </div>
-        {!d ? <p className="text-muted" style={{ margin: 0 }}>{erro || 'Carregando…'}</p> : <>
+        {!d ? (erro ? <EstadoErro titulo="Não consegui carregar seu progresso" detalhe={erro} onTentar={() => { setErro(''); api<Dados>('/api/progresso').then(setD).catch(e => setErro(e.message)); }} /> : <EstadoCarregando rotulo="Carregando progresso" forma="painel" />) : <>
           <div role="img" aria-label={`XP por dia: ${dias.map(c => c.xp).join(', ')}. Meta diária de ${meta} XP, batida em ${batidas} dias.`}
             style={{ position: 'relative', height: 140, display: 'grid', gridTemplateColumns: `repeat(${dias.length}, minmax(0, 1fr))`, gap: periodo === 'semana' ? 10 : 3, alignItems: 'end' }}>
             <span aria-hidden style={{ position: 'absolute', left: 0, right: 0, bottom: `${(meta / topo) * 100}%`, borderTop: '2px dashed var(--border-strong, #CECECE)' }} />
@@ -78,7 +79,7 @@ export function PainelResumo() {
           </div>
           {periodo === 'semana' && (
             <div aria-hidden style={{ display: 'grid', gridTemplateColumns: `repeat(${dias.length}, minmax(0, 1fr))`, gap: 10, textAlign: 'center', fontSize: 12, fontWeight: 800 }}>
-              {dias.map(c => <span key={c.dia} style={{ color: c.dia === hoje ? 'var(--blue-800)' : 'var(--text-secondary)' }}>{DIA[new Date(c.dia + 'T12:00').getDay()]}</span>)}
+              {dias.map(c => <span key={c.dia} style={{ color: c.dia === hoje ? 'var(--color-info-text)' : 'var(--text-secondary)' }}>{DIA[new Date(c.dia + 'T12:00').getDay()]}</span>)}
             </div>
           )}
         </>}

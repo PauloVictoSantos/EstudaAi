@@ -15,6 +15,7 @@ import { Coroas } from '@/components/trilha/Resumo';
 import { Gota } from '@/components/jogo/Gota';
 import { CabecalhoCurso, LateralCurso } from '@/components/trilha/CursoDesktop';
 import { Chefao, statusDaLicao, type Licao, type Modulo } from '@/components/trilha/partesModulo';
+import { EstadoCarregando, EstadoErro } from '@/components/Estados';
 
 type M = Materia;
 const NOME = Object.fromEntries(MATERIA_IDS.map(m => [m, MATERIAS[m].nome])) as Record<M, string>;
@@ -182,8 +183,8 @@ function TrilhaConteudo() {
             <Icon name={livre ? 'lock' : 'zap'} size={16} />{livre ? 'Voltar à ordem da trilha' : 'Liberar todas as lições'}
           </button>
         </div>
-        {erro ? <div className="card" role="alert"><strong>Não consegui carregar a trilha.</strong><span className="text-muted">{erro}</span><button className="btn btn-secondary" onClick={() => carregar(m)}>Tentar de novo</button></div>
-          : !mods ? <p className="text-muted" aria-live="polite">Carregando {NOME[m]}…</p> : (
+        {erro ? <EstadoErro titulo="Não consegui carregar a trilha" detalhe={erro} onTentar={() => carregar(m)} />
+          : !mods ? <EstadoCarregando rotulo={`Carregando ${NOME[m]}`} forma="caminho" itens={6} /> : (
           <>
             <CabecalhoCurso m={m} mods={mods} resumo={resumos?.[m]} />
             <div className="trilha-grade">

@@ -13,6 +13,7 @@ import { CartaoLiga, type ResumoLiga } from '@/components/Liga';
 import { GameIcon } from '@/components/jogo/GameIcon';
 import { Gota } from '@/components/jogo/Gota';
 import { MATERIA_IDS, MATERIAS, type Materia } from '@/lib/trilha/materias';
+import { EstadoCarregando, EstadoErro } from '@/components/Estados';
 
 interface Cartao { id: string; tipo: string; materia: Materia | null; titulo: string; subtitulo: string; minutos: number; xp: number; href: string; feito: boolean; itens?: number }
 interface Missao { id: string; titulo: string; alvo: number; xp: number; cristais: number; progresso: number; feita: boolean; semanal: boolean }
@@ -59,7 +60,7 @@ export default function HojePage() {
   useEffect(() => { carregar(); }, [carregar]);
   const diaRuim = async (v: boolean) => { await api('/api/hoje', { method: 'POST', json: { diaRuim: v } }); carregar(); };
 
-  if (!h) return <AppShell><main className="page" style={{ maxWidth: 720 }}>{erro ? <p role="alert">{erro}</p> : <p className="text-muted">Montando seu plano…</p>}</main></AppShell>;
+  if (!h) return <AppShell><main className="page" style={{ maxWidth: 720 }}>{erro ? <EstadoErro titulo="Não consegui montar seu plano" detalhe={erro} onTentar={() => { setErro(''); carregar(); }} /> : <EstadoCarregando rotulo="Montando seu plano" forma="painel" />}</main></AppShell>;
   const { plano, jogo } = h, prox = plano.proximo;
   const semConteudo = Object.entries(h.folgaConteudo).filter(([, v]) => v < 2);
   const diarias = jogo.missoes.filter(m => !m.semanal), semanais = jogo.missoes.filter(m => m.semanal);

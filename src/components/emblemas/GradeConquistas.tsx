@@ -25,16 +25,16 @@ export function GradeConquistas({ conquistas, secretas = 0, nivel }: {
   return (
     <div className="tw:flex tw:flex-col tw:gap-3.5">
       <div className="tw:flex tw:items-center tw:justify-between">
-        <span className="tw:text-sm tw:font-extrabold" style={{ color: 'var(--purple-800, #6A2F94)' }}>{ganhas} de {total} medalhas</span>
+        <span className="tw:text-sm tw:font-extrabold" style={{ color: 'var(--color-medal-text)' }}>{ganhas} de {total} medalhas</span>
       </div>
 
       {nivel && (
         <section className="tw:flex tw:items-center tw:gap-3.5 tw:rounded-[20px] tw:px-4 tw:py-3.5" style={{ background: 'var(--purple-50, #F8EEFF)' }}>
-          <span className="tw:grid tw:size-[52px] tw:shrink-0 tw:place-items-center tw:rounded-full tw:text-[19px] tw:font-black" style={{ background: 'var(--purple-100, #F0DCFF)', border: '3px solid var(--purple-500)', color: 'var(--purple-900, #431D5E)' }}>{nivel.nivel}</span>
+          <span className="tw:grid tw:size-[52px] tw:shrink-0 tw:place-items-center tw:rounded-full tw:text-[19px] tw:font-black" style={{ background: 'var(--purple-100, #F0DCFF)', border: '3px solid var(--purple-500)', color: 'var(--color-medal-strong)' }}>{nivel.nivel}</span>
           <span className="tw:flex tw:flex-1 tw:flex-col tw:gap-1.5">
-            <span className="tw:flex tw:justify-between tw:text-[15px] tw:font-black" style={{ color: 'var(--purple-900, #431D5E)' }}><span>Nível {nivel.nivel} · {nivel.titulo}</span><span>{pct}%</span></span>
+            <span className="tw:flex tw:justify-between tw:text-[15px] tw:font-black" style={{ color: 'var(--color-medal-strong)' }}><span>Nível {nivel.nivel} · {nivel.titulo}</span><span>{pct}%</span></span>
             <span className="tw:h-2.5 tw:overflow-hidden tw:rounded-full" style={{ background: 'var(--purple-100, #F0DCFF)' }}><span className="tw:block tw:h-full tw:rounded-full" style={{ width: `${pct}%`, background: 'var(--purple-500)' }} /></span>
-            <span className="tw:text-[13px] tw:font-bold" style={{ color: 'var(--purple-800, #6A2F94)' }}>{ganhas} de {total} conquistas desbloqueadas</span>
+            <span className="tw:text-[13px] tw:font-bold" style={{ color: 'var(--color-medal-text)' }}>{ganhas} de {total} conquistas desbloqueadas</span>
           </span>
         </section>
       )}
@@ -44,7 +44,7 @@ export function GradeConquistas({ conquistas, secretas = 0, nivel }: {
           style={{ border: '2px solid var(--yellow-500, #FFC800)', boxShadow: '0 4px 0 var(--yellow-600, #E5A800)', background: 'var(--yellow-50, #FFF9E0)', fontFamily: 'inherit', color: 'inherit' }}>
           <BadgeConquista {...visualConquista(recente.id)} estado="acesa" tamanho={64} titulo={recente.nome} />
           <span className="tw:flex tw:flex-1 tw:flex-col tw:gap-0.5">
-            <span className="tw:text-xs tw:font-extrabold tw:uppercase tw:tracking-[0.08em]" style={{ color: 'var(--yellow-800, #7A5900)' }}>Em destaque · mais recente</span>
+            <span className="tw:text-xs tw:font-extrabold tw:uppercase tw:tracking-[0.08em]" style={{ color: 'var(--color-warning-text)' }}>Em destaque · mais recente</span>
             <span className="tw:text-lg tw:font-black" style={{ color: 'var(--text-heading)' }}>{recente.nome}</span>
             <span className="tw:text-[13px] tw:font-bold">{recente.descricao}{recente.cristais ? ` · +${recente.cristais} cristais` : ''}</span>
           </span>
@@ -58,7 +58,7 @@ export function GradeConquistas({ conquistas, secretas = 0, nivel }: {
             return (
               <button key={c} type="button" role="tab" aria-selected={on} onClick={() => setCat(c)}
                 className="tw:h-9 tw:shrink-0 tw:cursor-pointer tw:rounded-full tw:px-3.5 tw:text-[13px] tw:font-extrabold"
-                style={{ border: `2px solid ${on ? 'var(--color-secondary)' : 'var(--border-default)'}`, background: on ? 'var(--blue-50)' : 'var(--surface-card)', color: on ? 'var(--blue-800)' : 'var(--text-secondary)', fontFamily: 'inherit' }}>
+                style={{ border: `2px solid ${on ? 'var(--color-secondary)' : 'var(--border-default)'}`, background: on ? 'var(--blue-50)' : 'var(--surface-card)', color: on ? 'var(--color-info-text)' : 'var(--text-secondary)', fontFamily: 'inherit' }}>
                 {c}
               </button>
             );

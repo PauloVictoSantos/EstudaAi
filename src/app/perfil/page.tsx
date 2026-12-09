@@ -16,6 +16,7 @@ import { C } from '@/lib/ui/tokens';
 import { GameIcon } from '@/components/jogo/GameIcon';
 import { MATERIAS } from '@/lib/trilha/materias';
 import type { ResumoTrilha } from '@/lib/trilha/resumoTrilhas';
+import { EstadoCarregando, EstadoVazio } from '@/components/Estados';
 
 /** Raridade da medalha pelo prêmio da conquista. */
 
@@ -69,12 +70,12 @@ function Conteudo() {
   const avatar = p?.foto
     // eslint-disable-next-line @next/next/no-img-element -- foto servida pela API, já pequena
     ? <img src={p.foto} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-    : <span style={{ width: '100%', height: '100%', display: 'grid', placeItems: 'center', background: 'var(--blue-100)', color: 'var(--blue-800)', font: '900 28px/1 var(--font-heading)' }}>{nome.slice(0, 2).toUpperCase()}</span>;
+    : <span style={{ width: '100%', height: '100%', display: 'grid', placeItems: 'center', background: 'var(--blue-100)', color: 'var(--color-info-text)', font: '900 28px/1 var(--font-heading)' }}>{nome.slice(0, 2).toUpperCase()}</span>;
 
   return (
     <AppShell>
       <main className="page" style={{ maxWidth: 720, width: '100%', display: 'flex', flexDirection: 'column', gap: 20 }}>
-        {!p ? <p className="text-muted">Carregando…</p> : (
+        {!p ? <EstadoCarregando rotulo="Carregando perfil" forma="painel" /> : (
           <>
             <div style={{ height: 48, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <h1 style={{ margin: 0, fontSize: 26, lineHeight: '32px', fontWeight: 900, color: 'var(--text-heading)' }}>Perfil</h1>
@@ -118,6 +119,9 @@ function Conteudo() {
 
             {aba === 'geral' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+                {cursos && cursos.length === 0 && (
+                  <EstadoVazio humor="incentivando" titulo="Nenhum curso em andamento" texto="Escolha uma matéria na trilha e faça a primeira lição. Ela aparece aqui com o seu progresso." acao={{ rotulo: 'Abrir a trilha', href: '/trilha' }} />
+                )}
                 {cursos && cursos.length > 0 && (
                   <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                     <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: 'var(--text-heading)' }}>Cursos em andamento</h2>
