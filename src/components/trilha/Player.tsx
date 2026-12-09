@@ -222,7 +222,6 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
 
   const progresso = progressoFila(fila);
   const vida = chefao ? 1 - fila.acertos / Math.max(1, itens.length) : 0;
-  const restantes = new Set(fila.pendentes.map(p => p.slot)).size;
   const ultimaDaFila = !!c && (c.correto !== false || chefao) && fila.pendentes.length === 1;
   const corItem = it ? cor(it.materia) : 'var(--color-accent)';
 
