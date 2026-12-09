@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AppShell, api, useStatus } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
-import { isMateria, MATERIA_IDS, MATERIAS, type Materia } from '@/lib/trilha/materias';
+import { cor, isMateria, MATERIA_IDS, MATERIAS, type Materia } from '@/lib/trilha/materias';
 import { Toast } from '@/components/motion';
 import { lembrarMateria, materiaLembrada, SeletorMateria } from '@/components/trilha/SeletorMateria';
 import type { ResumoTrilha } from '@/lib/trilha/resumoTrilhas';
@@ -25,16 +25,16 @@ type Avisar = (msg: string) => void;
 
 function Caminho({ mods, m, aoEscolher, avisar }: { mods: Modulo[]; m: M; aoEscolher?: (id: string) => void; avisar: Avisar }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24, ['--cor-materia' as string]: cor(m) }}>
       {mods.map((md, i) => (<div key={md.id} style={{ display: 'contents' }}>
         <section aria-labelledby={`t-${md.id}`}>
           {/* DS: cabeçalho da unidade = cartão branco com borda e base verdes, texto centralizado */}
           <header style={{ position: 'sticky', top: 'var(--top-h)', zIndex: 5, padding: '12px 16px', borderRadius: 20, background: 'var(--surface-card)',
-            border: `2px solid ${md.liberado ? 'var(--color-primary)' : 'var(--border-default)'}`, boxShadow: `0 4px 0 ${md.liberado ? 'var(--color-primary-edge)' : 'var(--border-default)'}`,
+            border: `2px solid ${md.liberado ? 'var(--cor-materia)' : 'var(--border-default)'}`, boxShadow: `0 4px 0 ${md.liberado ? 'color-mix(in srgb, var(--cor-materia) 78%, #000)' : 'var(--border-default)'}`,
             display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ width: 40, flexShrink: 0 }} aria-hidden />
             <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 2 }}>
-              <span style={{ fontSize: 13, fontWeight: 900, letterSpacing: '0.08em', textTransform: 'uppercase', color: md.liberado ? 'var(--color-success-text)' : 'var(--text-secondary)' }}>Módulo {md.posicao} · {md.concluidas}/{md.total}</span>
+              <span style={{ fontSize: 13, fontWeight: 900, letterSpacing: '0.08em', textTransform: 'uppercase', color: md.liberado ? 'var(--cor-materia)' : 'var(--text-secondary)' }}>Módulo {md.posicao} · {md.concluidas}/{md.total}</span>
               <Link href={`/trilha/modulo/${md.id}?m=${m}`} id={`t-${md.id}`} style={{ fontSize: 18, lineHeight: '24px', fontWeight: 800, color: md.liberado ? 'var(--text-heading)' : 'var(--text-secondary)', textDecoration: 'none' }}>{md.titulo} <Icon name="chevron-right" size={16} style={{ verticalAlign: '-2px' }} /></Link>
             </span>
             <span style={{ display: 'flex', flexShrink: 0, minWidth: 40, justifyContent: 'flex-end' }}>

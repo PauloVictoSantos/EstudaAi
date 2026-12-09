@@ -282,13 +282,13 @@ body { min-height: 100dvh; }
 /* Gota sentada em cima do nó atual */
 .no-caminho-gota { position: absolute; left: 50%; bottom: 30px; margin-left: -38px; display: flex; pointer-events: none; z-index: 2; }
 
-.no-caminho[data-estado=feita]     { --nc-topo: var(--green-500); --nc-lado: var(--green-600); --nc-miolo: #FFFFFF; --nc-tinta: var(--green-800); }
-.no-caminho[data-estado=atual]     { --nc-topo: var(--green-500); --nc-lado: var(--green-600); --nc-miolo: #FFFFFF; --nc-tinta: var(--green-800); }
-.no-caminho[data-estado=aberta]    { --nc-topo: #DDF6C4; --nc-lado: #97E04F; --nc-miolo: #FFFFFF; --nc-tinta: var(--green-800); }
+.no-caminho[data-estado=feita]     { --nc-topo: var(--cor-materia, var(--green-500)); --nc-lado: color-mix(in srgb, var(--cor-materia, var(--green-500)) 78%, #000); --nc-miolo: #FFFFFF; --nc-tinta: color-mix(in srgb, var(--cor-materia, var(--green-500)) 55%, #000); }
+.no-caminho[data-estado=atual]     { --nc-topo: var(--cor-materia, var(--green-500)); --nc-lado: color-mix(in srgb, var(--cor-materia, var(--green-500)) 78%, #000); --nc-miolo: #FFFFFF; --nc-tinta: color-mix(in srgb, var(--cor-materia, var(--green-500)) 55%, #000); }
+.no-caminho[data-estado=aberta]    { --nc-topo: color-mix(in srgb, var(--cor-materia, var(--green-500)) 22%, #fff); --nc-lado: color-mix(in srgb, var(--cor-materia, var(--green-500)) 60%, #fff); --nc-miolo: #FFFFFF; --nc-tinta: color-mix(in srgb, var(--cor-materia, var(--green-500)) 55%, #000); }
 .no-caminho[data-estado=revisar]   { --nc-topo: var(--yellow-500, #FFC800); --nc-lado: var(--yellow-600, #E5A800); --nc-miolo: #FFFFFF; --nc-tinta: #7A5900; }
 .no-caminho[data-estado=bloqueada],
 .no-caminho[data-estado=embreve]   { --nc-topo: #E5E5E5; --nc-lado: #AFAFAF; --nc-miolo: #F0F0F0; --nc-tinta: #6B6B6B; }
-[data-theme=dark] .no-caminho[data-estado=aberta]    { --nc-topo: #2F5A1C; --nc-lado: #1F3E12; --nc-miolo: #17242B; --nc-tinta: var(--green-300); }
+[data-theme=dark] .no-caminho[data-estado=aberta]    { --nc-topo: color-mix(in srgb, var(--cor-materia, var(--green-500)) 40%, #131F24); --nc-lado: color-mix(in srgb, var(--cor-materia, var(--green-500)) 25%, #0b1216); --nc-miolo: #17242B; --nc-tinta: var(--cor-materia, var(--green-500)); }
 [data-theme=dark] .no-caminho[data-estado=bloqueada],
 [data-theme=dark] .no-caminho[data-estado=embreve]   { --nc-topo: #2E3F48; --nc-lado: #1D2A31; --nc-miolo: #17242B; --nc-tinta: #A7B4BA; }
 
@@ -296,3 +296,7 @@ body { min-height: 100dvh; }
 .no-caminho[data-estado=atual] .no-caminho-topo { animation: no-brilho 2.4s ease-in-out infinite; }
 @keyframes no-brilho { 0%, 100% { box-shadow: 0 0 0 8px rgba(88,204,2,.16), 0 0 28px rgba(88,204,2,.35); } 50% { box-shadow: 0 0 0 12px rgba(88,204,2,.22), 0 0 40px rgba(88,204,2,.5); } }
 @media (prefers-reduced-motion: reduce) { .no-caminho[data-estado=atual] .no-caminho-topo { animation: none; box-shadow: 0 0 0 8px rgba(88,204,2,.16); } }
+
+/* Caminho na cor da matéria: o brilho da lição atual acompanha --cor-materia */
+@keyframes no-brilho-materia { 0%,100% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--cor-materia, var(--green-500)) 16%, transparent), 0 0 28px color-mix(in srgb, var(--cor-materia, var(--green-500)) 35%, transparent) } 50% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--cor-materia, var(--green-500)) 22%, transparent), 0 0 40px color-mix(in srgb, var(--cor-materia, var(--green-500)) 50%, transparent) } }
+.no-caminho[data-estado=atual] .no-caminho-topo { animation-name: no-brilho-materia; }
