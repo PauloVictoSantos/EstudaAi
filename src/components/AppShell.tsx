@@ -167,7 +167,6 @@ function ativo(path: string, href: string) {
 export function AppShell({ children, extra }: { children: React.ReactNode; extra?: React.ReactNode }) {
   const path = usePathname();
   const s = useStatus();
-  const logout = useCallback(async () => { await fetch('/api/auth/logout', { method: 'POST' }); navigator.serviceWorker?.controller?.postMessage('sair'); location.assign('/login'); }, []);
   const [online, setOnline] = useState(true);
   useEffect(() => {
     // envia o que foi estudado offline assim que houver internet (o módulo só é baixado quando precisa)
@@ -197,10 +196,6 @@ export function AppShell({ children, extra }: { children: React.ReactNode; extra
               <span className="side-foot-text text-muted" style={{ fontSize: 12 }}>{Math.round(s.pct * 100)}% para o nível {s.nivel + 1}</span>
             </Link>
           )}
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
-            <ThemeButton />
-            <button className="btn btn-ghost btn-icon" onClick={logout} aria-label="Sair" title="Sair"><Icon name="log-out" size={18} /></button>
-          </div>
         </div>
       </aside>
       <div className="shell-main">
@@ -209,7 +204,6 @@ export function AppShell({ children, extra }: { children: React.ReactNode; extra
           <div style={{ flex: 1 }} />
           {extra}
           <span className="so-desktop" style={{ display: 'contents' }}><BarraStatus /></span>
-          <span className="so-celular" style={{ display: 'contents' }}><ThemeButton /></span>
         </header>
         <AvisoOffline />
         {AVISO_TEMPORADA.ativo && (
