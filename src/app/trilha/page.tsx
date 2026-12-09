@@ -19,7 +19,8 @@ import { EstadoCarregando, EstadoErro } from '@/components/Estados';
 type M = Materia;
 const NOME = Object.fromEntries(MATERIA_IDS.map(m => [m, MATERIAS[m].nome])) as Record<M, string>;
 
-const MSG_BLOQUEADA = 'Conclua a lição anterior para desbloquear';
+const MSG_BLOQUEADA = 'Termine a lição anterior primeiro';
+const MSG_MODULO = 'Vença o chefão do módulo anterior primeiro';
 type Avisar = (msg: string) => void;
 
 
@@ -32,18 +33,17 @@ function Caminho({ mods, m, aoEscolher, avisar }: { mods: Modulo[]; m: M; aoEsco
         <section aria-labelledby={`t-${md.id}`}>
           {/* DS: cabeçalho da unidade = cartão branco com borda e base verdes, texto centralizado */}
           <header style={{ position: 'sticky', top: 'var(--top-h)', zIndex: 5, padding: '12px 16px', borderRadius: 20, background: 'var(--surface-card)',
-            border: `2px solid ${md.liberado ? 'var(--cor-materia)' : 'var(--border-default)'}`, boxShadow: `0 4px 0 ${md.liberado ? 'color-mix(in srgb, var(--cor-materia) 78%, #000)' : 'var(--border-default)'}`,
+            border: `2px solid ${'var(--cor-materia)'}`, boxShadow: `0 4px 0 ${'color-mix(in srgb, var(--cor-materia) 78%, #000)'}`,
             display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ width: 40, flexShrink: 0 }} aria-hidden />
             <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 2 }}>
-              <span style={{ fontSize: 13, fontWeight: 900, letterSpacing: '0.08em', textTransform: 'uppercase', color: md.liberado ? 'var(--cor-materia)' : 'var(--text-secondary)' }}>Módulo {md.posicao} · {md.concluidas}/{md.total}</span>
-              <Link href={`/trilha/modulo/${md.id}?m=${m}`} id={`t-${md.id}`} style={{ fontSize: 18, lineHeight: '24px', fontWeight: 800, color: md.liberado ? 'var(--text-heading)' : 'var(--text-secondary)', textDecoration: 'none' }}>{md.titulo} <Icon name="chevron-right" size={16} style={{ verticalAlign: '-2px' }} /></Link>
+              <span style={{ fontSize: 13, fontWeight: 900, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--cor-materia)' }}>Módulo {md.posicao} · {md.concluidas}/{md.total}</span>
+              <Link href={`/trilha/modulo/${md.id}?m=${m}`} id={`t-${md.id}`} style={{ fontSize: 18, lineHeight: '24px', fontWeight: 800, color: 'var(--text-heading)', textDecoration: 'none' }}>{md.titulo} <Icon name="chevron-right" size={16} style={{ verticalAlign: '-2px' }} /></Link>
             </span>
             <span style={{ display: 'flex', flexShrink: 0, minWidth: 40, justifyContent: 'flex-end' }}>
               {aoEscolher && <button className="btn btn-ghost btn-sm btn-icon so-desktop" onClick={() => aoEscolher(md.id)} aria-label={`Detalhes de ${md.titulo}`}><Icon name="info" size={18} /></button>}
             </span>
           </header>
-          {md.liberado || md.concluidas ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 36, padding: '28px 0', alignItems: 'center' }}>
               {md.licoes.map((l0, i) => {
                 const l = { ...l0, atual: l0.atual && md.id === modAtual };
@@ -51,13 +51,14 @@ function Caminho({ mods, m, aoEscolher, avisar }: { mods: Modulo[]; m: M; aoEsco
                 // colado no nó (gap 16, até 170 px). A Gota fica sentada em cima da lição atual (dentro do nó).
                 const off = Math.round(Math.sin(i * 0.85) * 80), st = statusDaLicao(l), noEsquerda = off < 0;
                 const recuo = `max(8px, calc(50% - 52px - ${Math.abs(off)}px))`;
-                const estado: EstadoNo = l.status === 'em_producao' ? 'embreve' : l.status === 'bloqueada' ? 'bloqueada' : l.rachada ? 'revisar' : l.atual ? 'atual' : l.coroas > 0 ? 'feita' : 'aberta';
-                const fechado = estado === 'bloqueada' || estado === 'embreve';
+                const estado: EstadoNo = l.status === 'em_producao' ? 'embreve' : l.status === 'bloqueada' ? 'aberta' : l.rachada ? 'revisar' : l.atual ? 'atual' : l.coroas > 0 ? 'feita' : 'aberta';
+                // a que espera a anterior parece aberta (sem cadeado), mas só avisa ao tocar
+                const fechado = estado === 'embreve' || l.status === 'bloqueada';
                 return (
                   <div key={l.posicao} style={{ width: '100%', maxWidth: 460, marginTop: l.atual ? 64 : 0, display: 'flex', flexDirection: noEsquerda ? 'row' : 'row-reverse', alignItems: 'center', gap: 16,
                     paddingLeft: noEsquerda ? recuo : 8, paddingRight: noEsquerda ? 8 : recuo, boxSizing: 'border-box' }}>
                     <NoCaminho estado={estado} href={l.id && !fechado ? `/licao/${l.id}` : undefined} label={`Lição ${l.posicao}: ${l.titulo} (${st.texto})`}
-                      onPress={fechado ? () => avisar(estado === 'embreve' ? 'Esta lição ainda está sendo preparada' : MSG_BLOQUEADA) : undefined} />
+                      onPress={fechado ? () => avisar(estado === 'embreve' ? 'Esta lição ainda está sendo preparada' : md.liberado ? MSG_BLOQUEADA : MSG_MODULO) : undefined} />
                     <span style={{ maxWidth: 170, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2, textAlign: noEsquerda ? 'left' : 'right' }}>
                       <span style={{ fontSize: 16, lineHeight: '21px', fontWeight: 800, color: fechado ? 'var(--text-secondary)' : 'var(--text-heading)', textWrap: 'balance' }}>{l.titulo}</span>
                       <span style={{ fontSize: 13, lineHeight: '18px', fontWeight: 700, color: st.cor }}>{st.texto}</span>
@@ -68,7 +69,6 @@ function Caminho({ mods, m, aoEscolher, avisar }: { mods: Modulo[]; m: M; aoEsco
               })}
               <Chefao md={md} />
             </div>
-          ) : <p className="text-muted" style={{ fontSize: 14, fontWeight: 600, padding: '12px 4px' }}><Icon name="lock" size={14} /> Libera com pelo menos 1 estrela no chefão do módulo anterior.</p>}
         </section>
       </div>))}
     </div>

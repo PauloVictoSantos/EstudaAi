@@ -15,10 +15,10 @@ const chip: React.CSSProperties = { height: 30, padding: '0 10px', borderRadius:
 
 /** Visual de cada linha da lista, por estado (DS: concluída verde, atual azul, bloqueada cinza). */
 function visual(l: Licao) {
-  const feita = l.coroas > 0 && !l.atual, bloq = l.status === 'bloqueada' || l.status === 'em_producao';
+  const feita = l.coroas > 0 && !l.atual, bloq = l.status === 'em_producao'; // a que espera a anterior não tem cadeado: só não abre
   if (l.atual) return { borda: 'var(--color-secondary)', fundo: 'var(--blue-50)', bola: 'var(--color-secondary)', icone: 'play', corIcone: '#fff', peso: 800 };
   if (feita) return { borda: 'var(--border-default)', fundo: 'var(--surface-card)', bola: 'var(--color-primary)', icone: 'check', corIcone: 'var(--color-on-primary)', peso: 700 };
-  if (bloq) return { borda: 'var(--surface-sunken)', fundo: 'var(--bg-subtle)', bola: 'var(--surface-sunken)', icone: l.status === 'em_producao' ? 'hourglass' : 'lock', corIcone: 'var(--text-secondary)', peso: 600 };
+  if (bloq) return { borda: 'var(--surface-sunken)', fundo: 'var(--bg-subtle)', bola: 'var(--surface-sunken)', icone: 'hourglass', corIcone: 'var(--text-secondary)', peso: 600 };
   return { borda: 'var(--border-default)', fundo: 'var(--surface-card)', bola: 'transparent', icone: '', corIcone: '', peso: 700 };
 }
 
@@ -29,7 +29,7 @@ function Linha({ l }: { l: Licao }) {
       <span aria-hidden style={{ width: 28, height: 28, flexShrink: 0, borderRadius: 999, background: v.bola, border: v.icone ? 'none' : '2px solid var(--border-strong, #CECECE)', display: 'grid', placeItems: 'center', color: v.corIcone }}>
         {v.icone && <Icon name={v.icone} size={15} />}
       </span>
-      <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: v.peso, color: abre ? 'var(--text-heading)' : 'var(--text-secondary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{l.posicao}. {l.titulo}</span>
+      <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: v.peso, color: l.status === 'em_producao' ? 'var(--text-secondary)' : 'var(--text-heading)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{l.posicao}. {l.titulo}</span>
       {l.coroas > 0 && !l.atual ? <Coroas n={l.coroas} /> : <span style={{ fontSize: 13, fontWeight: 700, color: st.cor, whiteSpace: 'nowrap' }}>{l.atual ? st.texto : l.status === 'disponivel' ? `${l.minutos} min` : st.texto}</span>}
     </>
   );
