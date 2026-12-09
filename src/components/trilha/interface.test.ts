@@ -25,7 +25,7 @@ describe('seletor de matéria', () => {
     expect(h).toContain('aria-haspopup="dialog"');
     expect(h).toContain('aria-expanded="false"');
     expect(h).toContain('Matéria: Espanhol. Trocar matéria');
-    expect(h).toContain('🇪🇸');
+    expect(h).toContain('bd-es');
     expect(h).not.toContain('role="dialog"'); // fechado
   });
 
@@ -34,7 +34,7 @@ describe('seletor de matéria', () => {
     for (const m of MATERIA_IDS) expect(h).toContain(`data-materia="${m}"`);
     expect(h).toContain('id="sm-area-ling"');
     expect(h.match(/data-sub="true"/g)).toHaveLength(3); // só as 3 línguas são sub-cartões
-    for (const b of ['🇺🇸', '🇪🇸', '🇫🇷']) expect(h).toContain(b);
+    for (const b of ['bd-us', 'bd-es', 'bd-fr', 'bd-br']) expect(h).toContain(b);
     // só a atual está destacada
     expect(h.match(/aria-current="true"/g)).toHaveLength(1);
     expect(h).toMatch(/aria-current="true"[^>]*data-materia="fra"/);
