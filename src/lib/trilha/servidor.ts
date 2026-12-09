@@ -48,11 +48,12 @@ export async function estadoTrilha(x: Ctx, materia: Materia): Promise<ModuloNaTr
   for (const m of mods) {
     const doModulo = licoes.filter(l => l.moduloId === m._id);
     const total = Math.max(m.titulos.length, doModulo.length) || 16;
-    const liberado: boolean = prefs.livre || anteriorOk;
+    // ordem obrigatória: o modo livre foi desligado; a preferência antiga fica salva, mas não abre nada
+    const liberado: boolean = anteriorOk;
     const docs = Array.from({ length: total }, (_, i) => doModulo.find(d => d.posicao === i + 1) ?? null);
     const entradas = docs.map(l => ({ publicada: !!l, coroas: l ? coroasDe(progresso.get(l._id)) : 0 }));
     // desbloqueio sequencial: lição anterior com ≥1 coroa (regra pura em coroas.ts, testada)
-    const estados = estadosDoModulo(entradas, { liberado, livre: prefs.livre });
+    const estados = estadosDoModulo(entradas, { liberado, livre: false });
     const lista: LicaoNaTrilha[] = docs.map((l, i) => {
       const titulo = l?.titulo ?? m.titulos[i] ?? `Lição ${i + 1}`;
       if (!l) return { id: null, posicao: i + 1, titulo, icone: iconeDaLicao(titulo, materia, null, i + 1), status: 'em_producao', atual: false, rachada: false, coroas: 0, etapas: 0, minutos: 12, precisao: null };

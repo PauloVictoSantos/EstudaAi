@@ -146,9 +146,6 @@ export default function ConfigPage() {
                     <SelectContent><SelectItem value="sem">Sem folga</SelectItem>{DIAS.map((d, i) => <SelectItem key={i} value={String(i)}>{d}</SelectItem>)}</SelectContent>
                   </Select>
                 </Linha>
-                <Linha titulo="Modo livre da trilha" htmlFor="cfg-livre" descricao="Desliga o bloqueio entre lições e módulos, para pular o que você já domina.">
-                  <Switch id="cfg-livre" checked={p.livre} onCheckedChange={v => salvar({ livre: v })} />
-                </Linha>
                 <Linha titulo="Modo maratona" htmlFor="cfg-maratona" descricao="Várias lições da mesma matéria no mesmo dia: o plano já mostra a próxima e não corta lições pelo tempo.">
                   <Switch id="cfg-maratona" checked={p.maratona} onCheckedChange={v => salvar({ maratona: v })} />
                 </Linha>
