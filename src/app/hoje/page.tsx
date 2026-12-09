@@ -62,7 +62,6 @@ export default function HojePage() {
 
   if (!h) return <AppShell><main className="page" style={{ maxWidth: 720 }}>{erro ? <EstadoErro titulo="Não consegui montar seu plano" detalhe={erro} onTentar={() => { setErro(''); carregar(); }} /> : <EstadoCarregando rotulo="Montando seu plano" forma="painel" />}</main></AppShell>;
   const { plano, jogo } = h, prox = plano.proximo;
-  const semConteudo = Object.entries(h.folgaConteudo).filter(([, v]) => v < 2);
   const diarias = jogo.missoes.filter(m => !m.semanal), semanais = jogo.missoes.filter(m => m.semanal);
   const subSequencia = jogo.chama.estado === 'garantida' ? 'Sequência garantida hoje' : jogo.chama.estado === 'em_risco' ? 'Uma aula hoje mantém a sequência' : 'Conclua uma aula para acender';
 
@@ -188,11 +187,6 @@ export default function HojePage() {
             </Link>
           </motion.div>
 
-          {semConteudo.length > 0 && (
-            <motion.p variants={item} style={{ margin: 0, padding: '10px 14px', borderRadius: 12, background: 'var(--color-warning-surface)', color: 'var(--color-warning-text)', fontSize: 14, fontWeight: 600 }}>
-              <Icon name="circle-alert" size={16} /> Pouco conteúdo pronto à frente em {semConteudo.map(([m, v]) => `${NOMES[m]} (${Math.max(0, v)} sem.)`).join(', ')}. Gere o próximo lote: <code>npm run content:gerar -- --modulo=…</code>
-            </motion.p>
-          )}
 
           <motion.div variants={item} style={{ display: 'flex', justifyContent: 'center' }}>
             {h.diaRuim

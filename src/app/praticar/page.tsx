@@ -78,7 +78,7 @@ function Conteudo() {
         <Tabs label="Matéria" value={m} onChange={v => router.replace(`/praticar?m=${v}`)} tabs={MATERIA_IDS.map(x => ({ v: x, label: MATERIAS[x].curto, icon: <span style={{ display: 'inline-flex', color: `var(--${x})` }}><SimboloMateria m={x} size={15} /></span> }))} />
 
         {!cat ? <EstadoCarregando rotulo="Carregando exercícios" itens={4} /> : !dados?.total ? (
-          <div className="cartao"><strong>Ainda não há exercícios de {NOME[m]}.</strong><span className="text-muted">Rode <code>npm run content:sync</code>, ou gere mais lições com <code>npm run content:gerar</code>.</span></div>
+          <div className="cartao"><strong>Ainda não há exercícios de {NOME[m]}.</strong><span className="text-muted">Os exercícios desta matéria estão sendo preparados.</span></div>
         ) : (
           <>
             <div className="cartao" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
