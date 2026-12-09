@@ -82,8 +82,10 @@ export async function estadoTrilha(x: Ctx, materia: Materia): Promise<ModuloNaTr
 export async function proximasLicoes(x: Ctx, materias: readonly Materia[] = MATERIA_IDS) {
   const out: Partial<Record<Materia, { id: string; titulo: string; minutos: number } | null>> = {};
   const chefoes: { moduloId: string; titulo: string; materia: Materia }[] = [];
-  for (const m of materias) {
-    const mods = await estadoTrilha(x, m);
+  // as matérias carregam em paralelo (cada uma faz várias consultas)
+  const todas = await Promise.all(materias.map(m => estadoTrilha(x, m)));
+  for (const [i, m] of materias.entries()) {
+    const mods = todas[i];
     const l = mods.flatMap(md => md.licoes).find(li => li.atual && li.id);
     out[m] = l ? { id: l.id!, titulo: l.titulo, minutos: l.minutos } : null;
     for (const md of mods) if (md.chefao.status === 'disponivel') chefoes.push({ moduloId: md.id, titulo: md.titulo, materia: m });

@@ -47,21 +47,21 @@ function Caminho({ mods, m, aoEscolher, avisar }: { mods: Modulo[]; m: M; aoEsco
             <div style={{ display: 'flex', flexDirection: 'column', gap: 36, padding: '28px 0', alignItems: 'center' }}>
               {md.licoes.map((l0, i) => {
                 const l = { ...l0, atual: l0.atual && md.id === modAtual };
-                // DS PathMap: o nó desliza numa onda de um lado ao outro; o texto fica do lado com mais espaço,
-                // colado no nó (gap 16, até 170 px). A Gota fica sentada em cima da lição atual (dentro do nó).
+                // DS PathMap: o nó desliza numa onda (deslocado do centro por `off`); o texto fica no lado com mais
+                // espaço, preso ao nó e ocupando até a borda, sem empurrar o nó (assim a onda não quebra no desktop).
+                // A Gota fica sentada em cima da lição atual (dentro do nó).
                 const off = Math.round(Math.sin(i * 0.85) * 80), st = statusDaLicao(l), noEsquerda = off < 0;
-                const recuo = `max(8px, calc(50% - 52px - ${Math.abs(off)}px))`;
                 const estado: EstadoNo = l.status === 'em_producao' ? 'embreve' : l.status === 'bloqueada' ? 'aberta' : l.rachada ? 'revisar' : l.atual ? 'atual' : l.coroas > 0 ? 'feita' : 'aberta';
                 // a que espera a anterior parece aberta (sem cadeado), mas só avisa ao tocar
                 const fechado = estado === 'embreve' || l.status === 'bloqueada';
                 return (
-                  <div key={l.posicao} style={{ width: '100%', maxWidth: 460, marginTop: l.atual ? 64 : 0, display: 'flex', flexDirection: noEsquerda ? 'row' : 'row-reverse', alignItems: 'center', gap: 16,
-                    paddingLeft: noEsquerda ? recuo : 8, paddingRight: noEsquerda ? 8 : recuo, boxSizing: 'border-box' }}>
-                    <NoCaminho estado={estado} href={l.id && !fechado ? `/licao/${l.id}` : undefined} label={`Lição ${l.posicao}: ${l.titulo} (${st.texto})`}
-                      onPress={fechado ? () => avisar(estado === 'embreve' ? 'Esta lição ainda está sendo preparada' : md.liberado ? MSG_BLOQUEADA : MSG_MODULO) : undefined} />
-                    <span style={{ maxWidth: 170, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2, textAlign: noEsquerda ? 'left' : 'right' }}>
+                  <div key={l.posicao} style={{ position: 'relative', width: '100%', maxWidth: 520, minHeight: 72, marginTop: l.atual ? 64 : 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <span style={{ display: 'flex', transform: `translateX(${off}px)` }}><NoCaminho estado={estado} href={l.id && !fechado ? `/licao/${l.id}` : undefined} label={`Lição ${l.posicao}: ${l.titulo} (${st.texto})`}
+                      onPress={fechado ? () => avisar(estado === 'embreve' ? 'Esta lição ainda está sendo preparada' : md.liberado ? MSG_BLOQUEADA : MSG_MODULO) : undefined} /></span>
+                    <span style={{ position: 'absolute', top: '50%', transform: 'translateY(-50%)', ...(noEsquerda ? { left: `calc(50% + ${off}px + 68px)`, right: 8 } : { right: `calc(50% - ${off}px + 68px)`, left: 8 }),
+                      display: 'flex', flexDirection: 'column', gap: 2, textAlign: noEsquerda ? 'left' : 'right', overflowWrap: 'anywhere' }}>
                       <span style={{ fontSize: 16, lineHeight: '21px', fontWeight: 800, color: fechado ? 'var(--text-secondary)' : 'var(--text-heading)', textWrap: 'balance' }}>{l.titulo}</span>
-                      <span style={{ fontSize: 13, lineHeight: '18px', fontWeight: 700, color: st.cor }}>{st.texto}</span>
+                      {st.texto && <span style={{ fontSize: 13, lineHeight: '18px', fontWeight: 700, color: st.cor }}>{st.texto}</span>}
                       {l.coroas > 0 && !l.atual && <span style={{ display: 'flex', justifyContent: noEsquerda ? 'flex-start' : 'flex-end' }}><Coroas n={l.coroas} size={12} /></span>}
                     </span>
                   </div>
@@ -78,7 +78,6 @@ function Caminho({ mods, m, aoEscolher, avisar }: { mods: Modulo[]; m: M; aoEsco
 function Detalhe({ md, m }: { md: Modulo; m: M }) {
   return (
     <div className="card">
-      <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>{NOME[m]} · Módulo {md.posicao}</span>
       <h3 style={{ margin: 0, font: 'var(--text-h4)', color: 'var(--text-heading)' }}>{md.titulo}</h3>
       <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <span style={{ flex: 1, height: 8, borderRadius: 999, background: 'var(--border-default)', overflow: 'hidden' }}><span style={{ display: 'block', height: '100%', width: `${md.total ? (md.concluidas / md.total) * 100 : 0}%`, background: 'var(--color-primary)', borderRadius: 999 }} /></span>
@@ -91,7 +90,7 @@ function Detalhe({ md, m }: { md: Modulo; m: M }) {
       <ol style={{ margin: 0, paddingLeft: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 340, overflow: 'auto' }}>
         {md.licoes.map(l => (
           <li key={l.posicao} style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}>
-            <Icon name={l.status === 'dominada' || l.status === 'concluida' ? 'circle-check' : l.status === 'em_producao' ? 'hourglass' : l.status === 'bloqueada' ? 'lock' : 'circle'} size={16} style={{ color: l.status === 'concluida' || l.status === 'dominada' ? 'var(--ok-forte)' : 'var(--color-muted)' }} />
+            <Icon name={l.status === 'dominada' || l.status === 'concluida' ? 'circle-check' : l.status === 'em_producao' ? 'hourglass' : 'circle'} size={16} style={{ color: l.status === 'concluida' || l.status === 'dominada' ? 'var(--ok-forte)' : 'var(--color-muted)' }} />
             {l.id && l.status !== 'bloqueada' ? <Link href={`/licao/${l.id}`} style={{ flex: 1 }}>{l.posicao}. {l.titulo}</Link> : <span style={{ flex: 1 }} className={l.status === 'em_producao' ? 'text-muted' : ''}>{l.posicao}. {l.titulo}</span>}
             {l.precisao != null && <span className="text-muted tnum" style={{ fontSize: 12 }}>{Math.round(l.precisao * 100)}%</span>}
           </li>

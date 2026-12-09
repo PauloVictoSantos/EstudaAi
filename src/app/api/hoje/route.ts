@@ -4,17 +4,21 @@ import { estadoJogo, novidades, progredirMissao } from '@/lib/gamificacao/motor'
 import { diffDias, segundaDe, somaDias } from '@/lib/gamificacao/regras';
 import { montarPlano } from '@/lib/trilha/plano';
 import { palavrasNovasHoje, proximasLicoes, revisaoPendente } from '@/lib/trilha/servidor';
-import { MATERIA_IDS, type Materia } from '@/lib/trilha/materias';
+import { type Materia } from '@/lib/trilha/materias';
 import { TETO_DIA_RUIM, TETO_REVISAO } from '@/lib/trilha/srs';
 
 /** Tela "Hoje": plano do dia + estado do jogo (seção 6.5.1 e 11.3). */
 export const GET = rota(async x => {
   const { c, user, dia, prefs } = x;
+  // estado do jogo e a trilha são independentes: correm juntos (antes, ~100 idas ao banco em fila)
+  const materias = [...new Set([...x.prefs.ordem, x.prefs.favorita])];
+  const trilhas = proximasLicoes(x, materias);
+  trilhas.catch(() => {}); // evita rejeição solta se estadoJogo falhar antes
   const jogo = await estadoJogo(x);
   const st = await c.stats.findOne({ _id: user._id });
   const diaRuim = st?.diaRuimEm === dia;
   const [{ proximas, chefoes }, hoje, pend, palavras, semanaProg] = await Promise.all([
-    proximasLicoes(x, [...new Set([...x.prefs.ordem, x.prefs.favorita])]),
+    trilhas,
     c.atividade.findOne({ userId: user._id, dia }),
     revisaoPendente(x, diaRuim ? TETO_DIA_RUIM : TETO_REVISAO),
     palavrasNovasHoje(x),
@@ -32,16 +36,10 @@ export const GET = rota(async x => {
   if (plano.concluido) await progredirMissao(x, 'termine_plano', 1, 'inc', nov);
   // volta depois de ausência (≥ 3 dias): boas-vindas, sem sermão
   const ausente = st?.ultimoDiaAtivo ? diffDias(dia, st.ultimoDiaAtivo) : 0;
-  // semanas de conteúdo pronto à frente, por matéria (regra das 4 semanas, seção 4.9)
-  const folgaConteudo: Partial<Record<Materia, number>> = {};
-  for (const m of MATERIA_IDS) {
-    const [pub, feitas] = await Promise.all([c.licoes.countDocuments({ materia: m, status: 'publicado' }), c.progresso.countDocuments({ userId: user._id, materia: m, status: 'concluida' })]);
-    folgaConteudo[m] = Math.round(((pub - feitas) / 4) * 10) / 10;
-  }
   const hora = Number(new Intl.DateTimeFormat('en-GB', { timeZone: prefs.fuso, hour: '2-digit', hourCycle: 'h23' }).format(x.agora));
   return {
     saudacao: hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite',
-    nome: user.nome ?? null, dia, diaRuim, plano, jogo: { ...jogo, novidades: nov }, ausente: ausente >= 3 ? ausente : 0, folgaConteudo,
+    nome: user.nome ?? null, dia, diaRuim, plano, jogo: { ...jogo, novidades: nov }, ausente: ausente >= 3 ? ausente : 0,
     semana: { xp: hoje?.xp ?? 0 },
   };
 });

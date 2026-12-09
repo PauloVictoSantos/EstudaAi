@@ -10,11 +10,11 @@ export interface Modulo { id: string; ano: number; posicao: number; titulo: stri
 /** Status curto ao lado do nó (DS PathMap): texto e cor por estado. */
 export function statusDaLicao(l: Licao): { texto: string; cor: string } {
   if (l.status === 'em_producao') return { texto: 'Em produção', cor: 'var(--text-secondary)' };
-  if (l.status === 'bloqueada') return { texto: `${l.minutos} min`, cor: 'var(--text-secondary)' };
-  if (l.rachada) return { texto: `Revisar · ${l.minutos} min`, cor: 'var(--color-warning-text)' };
+  if (l.status === 'bloqueada') return { texto: '', cor: 'var(--text-secondary)' };
+  if (l.rachada) return { texto: 'Revisar', cor: 'var(--color-warning-text)' };
   if (l.atual) return { texto: `Em andamento · ${l.etapas}/3`, cor: 'var(--color-info-text)' };
   if (l.coroas > 0) return { texto: l.status === 'dominada' ? 'Dominada' : 'Concluída', cor: 'var(--color-success-text)' };
-  return { texto: 'Disponível', cor: 'var(--color-success-text)' };
+  return { texto: '', cor: 'var(--color-success-text)' };
 }
 
 /** Avaliação do módulo (chefão), no fim do caminho: cartão no estilo do DS ("Avaliação da unidade"). */
