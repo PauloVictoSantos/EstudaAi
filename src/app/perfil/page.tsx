@@ -13,6 +13,9 @@ import { GradeConquistas } from '@/components/emblemas/GradeConquistas';
 import { AvatarFrame, Diamond, Flame, MOLDURA_DO_ITEM, Seal } from '@/components/art';
 import { ProgressBar } from '@/components/game/ProgressBar';
 import { C } from '@/lib/ui/tokens';
+import { GameIcon } from '@/components/jogo/GameIcon';
+import { MATERIAS } from '@/lib/trilha/materias';
+import type { ResumoTrilha } from '@/lib/trilha/resumoTrilhas';
 
 /** Raridade da medalha pelo prêmio da conquista. */
 
@@ -56,52 +59,101 @@ function Conteudo() {
     setEnviando(false);
   };
   const tirarFoto = async () => { setMsg(''); try { await api('/api/avatar', { method: 'DELETE' }); await carregar(); setMsg('Foto removida.'); } catch (e) { setMsg((e as Error).message); } };
+  const [cursos, setCursos] = useState<ResumoTrilha[] | null>(null), [podeCompartilhar, setPodeCompartilhar] = useState(false);
+  useEffect(() => {
+    setPodeCompartilhar(typeof navigator !== 'undefined' && !!navigator.share);
+    api<{ trilhas: Record<string, ResumoTrilha> }>('/api/trilha/resumo').then(r => setCursos(Object.values(r.trilhas).filter(t => t.pct > 0 && t.pct < 100).sort((a, b) => b.pct - a.pct))).catch(() => setCursos([]));
+  }, []);
   const molduraId = p?.loja.find(i => i.tipo === 'moldura' && i.equipado)?.id;
   const nome = p?.nome || p?.email.split('@')[0] || '';
+  const avatar = p?.foto
+    // eslint-disable-next-line @next/next/no-img-element -- foto servida pela API, já pequena
+    ? <img src={p.foto} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+    : <span style={{ width: '100%', height: '100%', display: 'grid', placeItems: 'center', background: 'var(--blue-100)', color: 'var(--blue-800)', font: '900 28px/1 var(--font-heading)' }}>{nome.slice(0, 2).toUpperCase()}</span>;
 
   return (
     <AppShell>
-      <main className="page" style={{ maxWidth: 960, width: '100%', display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <main className="page" style={{ maxWidth: 720, width: '100%', display: 'flex', flexDirection: 'column', gap: 20 }}>
         {!p ? <p className="text-muted">Carregando…</p> : (
           <>
-            <section className="cartao" style={{ flexDirection: 'row', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+            <div style={{ height: 48, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <h1 style={{ margin: 0, fontSize: 26, lineHeight: '32px', fontWeight: 900, color: 'var(--text-heading)' }}>Perfil</h1>
+              <Link href="/config" className="btn btn-ghost btn-icon" aria-label="Configurações"><Icon name="settings" size={22} /></Link>
+            </div>
+
+            <section style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
                 <label title="Trocar foto" style={{ position: 'relative', cursor: enviando ? 'wait' : 'pointer', opacity: enviando ? 0.6 : 1 }}>
-                  <AvatarFrame variant={molduraId ? MOLDURA_DO_ITEM[molduraId] ?? 'common' : 'common'} size={104}>
-                    {p.foto
-                      // eslint-disable-next-line @next/next/no-img-element -- foto servida pela API, já pequena
-                      ? <img src={p.foto} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                      : <span style={{ width: '100%', height: '100%', display: 'grid', placeItems: 'center', background: C.blue500, color: C.white, font: '700 30px/1 var(--font-heading)' }}>{nome.slice(0, 1).toUpperCase()}</span>}
-                  </AvatarFrame>
-                  <span style={{ position: 'absolute', right: 8, bottom: 8, display: 'grid', placeItems: 'center', width: 26, height: 26, borderRadius: '50%', background: 'var(--color-accent)', color: '#fff', border: '2px solid var(--color-surface)' }}><Icon name="camera" size={14} /></span>
+                  {molduraId
+                    ? <AvatarFrame variant={MOLDURA_DO_ITEM[molduraId] ?? 'common'} size={96}>{avatar}</AvatarFrame>
+                    : <span style={{ width: 80, height: 80, borderRadius: 999, border: '3px solid var(--color-secondary)', overflow: 'hidden', display: 'block' }}>{avatar}</span>}
+                  <span style={{ position: 'absolute', right: 0, bottom: 0, display: 'grid', placeItems: 'center', width: 28, height: 28, borderRadius: '50%', background: 'var(--color-secondary)', color: '#fff', border: '2px solid var(--surface-card)' }}><Icon name="camera" size={14} /></span>
                   <input type="file" accept="image/*" className="sr-only" disabled={enviando} onChange={e => { trocarFoto(e.target.files?.[0]); e.target.value = ''; }} aria-label="Escolher foto de perfil" />
                 </label>
-                {p.foto && <button className="btn btn-ghost" onClick={tirarFoto} style={{ fontSize: 12, minHeight: 28, padding: '2px 8px' }}>Remover foto</button>}
+                {p.foto && <button className="btn btn-ghost btn-sm" onClick={tirarFoto} style={{ fontSize: 12 }}>Remover foto</button>}
               </div>
-              <div style={{ flex: '1 1 200px', minWidth: 0 }}>
-                <h1 style={{ margin: 0, fontSize: 26 }}>{nome}</h1>
-                <span className="text-muted">Nível {p.jogo.nivel.nivel} · {p.jogo.nivel.titulo}</span>
-                <ProgressBar value={Math.round(p.jogo.nivel.pct * 100)} max={100} height={12} mostrarContador={false} label={`Progresso para o nível ${p.jogo.nivel.nivel + 1}`} className="tw:mt-2 tw:mb-1" />
-                <span className="text-muted tnum" style={{ fontSize: 12 }}>{p.jogo.xpTotal.toLocaleString('pt-BR')} XP · faltam {p.jogo.nivel.falta.toLocaleString('pt-BR')} para o nível {p.jogo.nivel.nivel + 1}</span>
-              </div>
-              <div style={{ display: 'flex', gap: 16, fontWeight: 800 }} className="tnum">
-                <span style={{ display: 'flex', gap: 4, alignItems: 'center' }} title="Sequência atual"><Flame size={28} state={p.jogo.seq > 0 ? 'active' : 'off'} />{p.jogo.seq}</span>
-                <span style={{ display: 'flex', gap: 4, alignItems: 'center' }} title="Diamantes" data-wallet="diamante"><Diamond size={26} />{p.jogo.cristais}</span>
-                <span style={{ display: 'flex', gap: 4, alignItems: 'center' }} title="Congelamentos da ofensiva"><Seal variant="frozen" size={26} title="Congelamentos" />{p.jogo.protetores}</span>
-              </div>
+              <span style={{ flex: '1 1 200px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <span style={{ fontSize: 22, lineHeight: '28px', fontWeight: 900, color: 'var(--text-heading)' }}>{nome}</span>
+                <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-secondary)' }}>Nível {p.jogo.nivel.nivel} · {p.jogo.nivel.titulo}</span>
+                <span style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+                  <Link href="/config#perfil" className="btn btn-secondary btn-sm" style={{ color: 'var(--text-link)' }}>Editar perfil</Link>
+                  {podeCompartilhar && <button type="button" className="btn btn-secondary btn-sm btn-icon" aria-label="Compartilhar perfil" style={{ color: 'var(--text-link)' }}
+                    onClick={() => navigator.share({ title: 'EstudaAI', text: `Estou no nível ${p.jogo.nivel.nivel} no EstudaAI, com ${p.jogo.seq} dias de sequência!`, url: location.origin }).catch(() => {})}><Icon name="send" size={16} /></button>}
+                </span>
+              </span>
             </section>
+
+            <section aria-label="Resumo" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
+              {([['flame', p.jogo.seq, 'dias de sequência'], ['xp', p.jogo.xpTotal.toLocaleString('pt-BR'), 'XP total'], ['medal', p.conquistas.filter(c => c.em).length, 'conquistas']] as const).map(([k, v, l]) => (
+                <div key={k} style={{ padding: '14px 10px', borderRadius: 18, border: '2px solid var(--border-default)', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <GameIcon tipo={k} size={26} decorativo />
+                  <span className="tnum" style={{ fontSize: 20, lineHeight: '26px', fontWeight: 900, color: 'var(--text-heading)' }}>{v}</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>{l}</span>
+                </div>
+              ))}
+            </section>
+
             <Tabs label="Seções do perfil" value={aba} onChange={v => router.replace(`/perfil?aba=${v}`)} tabs={[{ v: 'geral', label: 'Geral' }, { v: 'conquistas', label: `Conquistas ${p.conquistas.filter(c => c.em).length}/${p.conquistas.length + p.secretas}` }, { v: 'loja', label: 'Loja' }]} />
-            {msg && <p role="status" style={{ margin: 0, padding: '8px 12px', borderRadius: 10, background: 'var(--color-surface)' }}>{msg}</p>}
+            {msg && <p role="status" style={{ margin: 0, padding: '8px 12px', borderRadius: 12, background: 'var(--surface-sunken)', fontWeight: 700 }}>{msg}</p>}
 
             {aba === 'geral' && (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12 }}>
-                {[['/ranking', 'trophy', 'Ranking', 'Seu fogo contra o de quem você segue'], ['/progresso', 'chart-line', 'Progresso', 'XP por semana, mapa de calor, pontos fracos'], ['/config', 'settings', 'Configurações', 'Meta, folga, lembrete, nível de inglês, fonte'], ['/praticar', 'target', 'Praticar', 'Só exercícios, do que você quiser'], ['/offline', 'download', 'Downloads (offline)', 'Baixar lições para estudar sem internet'],
-                  ['/admin/conteudo', 'wrench', 'Admin de conteúdo', 'Relatos de erro e custos de IA']].map(([href, ic, t, d]) => (
-                  <Link key={href} href={href} className="cartao" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, textDecoration: 'none', color: 'inherit' }}>
-                    <Icon name={ic} size={22} style={{ color: 'var(--color-accent)' }} /><span style={{ flex: 1 }}><strong>{t}</strong><br /><span className="text-muted" style={{ fontSize: 13 }}>{d}</span></span><Icon name="chevron-right" />
-                  </Link>
-                ))}
-                <div className="cartao"><strong>Títulos</strong>{p.titulos.map(t => <span key={t.nivel} style={{ fontSize: 14, fontWeight: p.jogo.nivel.titulo === t.titulo ? 800 : 400, opacity: p.jogo.nivel.nivel >= t.nivel ? 1 : 0.5 }}>Nv {t.nivel}+ · {t.titulo}</span>)}<span className="text-muted" style={{ fontSize: 12 }}>Recorde de sequência: {p.jogo.seqMelhor} dias</span></div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+                {cursos && cursos.length > 0 && (
+                  <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: 'var(--text-heading)' }}>Cursos em andamento</h2>
+                    {cursos.map(c => (
+                      <Link key={c.materia} href={`/trilha?m=${c.materia}`} className="card card-acao" style={{ flexDirection: 'row', padding: 12, gap: 12, alignItems: 'center', borderRadius: 18 }}>
+                        <span aria-hidden style={{ width: 44, height: 44, flexShrink: 0, borderRadius: 14, background: `color-mix(in srgb, var(--${c.materia}) 18%, transparent)`, color: `var(--${c.materia})`, display: 'grid', placeItems: 'center' }}><Icon name={MATERIAS[c.materia].icone} size={22} /></span>
+                        <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                          <span style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-heading)' }}>{MATERIAS[c.materia].nome}</span>
+                          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <span style={{ flex: 1, height: 8, borderRadius: 999, background: 'var(--border-default)', overflow: 'hidden' }}><span style={{ display: 'block', width: `${Math.round(c.pct)}%`, height: '100%', background: 'var(--color-primary)' }} /></span>
+                            <span className="tnum" style={{ fontSize: 13, fontWeight: 900, color: 'var(--color-success-text)' }}>{Math.round(c.pct)}%</span>
+                          </span>
+                        </span>
+                      </Link>
+                    ))}
+                  </section>
+                )}
+
+                <div className="card" style={{ gap: 8 }}>
+                  <span style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, fontWeight: 800 }}><span style={{ color: 'var(--text-heading)' }}>Nível {p.jogo.nivel.nivel}</span><span style={{ color: 'var(--text-secondary)' }}>Nível {p.jogo.nivel.nivel + 1}</span></span>
+                  <ProgressBar value={Math.round(p.jogo.nivel.pct * 100)} max={100} height={12} mostrarContador={false} label={`Progresso para o nível ${p.jogo.nivel.nivel + 1}`} />
+                  <span className="tnum" style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)' }}>Faltam {p.jogo.nivel.falta.toLocaleString('pt-BR')} XP · recorde de sequência: {p.jogo.seqMelhor} dias · {p.jogo.cristais} diamantes · {p.jogo.protetores} congelamentos</span>
+                </div>
+
+                <nav aria-label="Mais" style={{ display: 'flex', flexDirection: 'column', borderRadius: 18, border: '2px solid var(--border-default)', overflow: 'hidden', background: 'var(--surface-card)' }}>
+                  {([['/progresso', 'chart-line', 'Estatísticas'], ['/ranking', 'trophy', 'Ranking'], ['/praticar', 'target', 'Praticar'], ['/offline', 'download', 'Downloads'], ['/config', 'settings', 'Configurações'], ['/admin/conteudo', 'wrench', 'Admin de conteúdo']] as const).map(([href, ic, t], i) => (
+                    <Link key={href} href={href} style={{ minHeight: 52, padding: '0 16px', borderTop: i ? '2px solid var(--surface-sunken)' : undefined, display: 'flex', alignItems: 'center', gap: 12, textDecoration: 'none', fontSize: 16, fontWeight: 800, color: 'var(--text-heading)' }}>
+                      <Icon name={ic} size={20} style={{ color: 'var(--text-secondary)' }} /><span style={{ flex: 1 }}>{t}</span><Icon name="chevron-right" size={18} style={{ color: 'var(--text-disabled)' }} />
+                    </Link>
+                  ))}
+                </nav>
+
+                <div className="card" style={{ gap: 6 }}>
+                  <strong style={{ fontSize: 16, color: 'var(--text-heading)' }}>Títulos</strong>
+                  {p.titulos.map(t => <span key={t.nivel} style={{ fontSize: 14, fontWeight: p.jogo.nivel.titulo === t.titulo ? 800 : 600, opacity: p.jogo.nivel.nivel >= t.nivel ? 1 : 0.5 }}>Nv {t.nivel}+ · {t.titulo}</span>)}
+                </div>
               </div>
             )}
 
@@ -112,7 +164,7 @@ function Conteudo() {
                 <p className="text-muted" style={{ margin: 0, fontSize: 14 }}>Você tem <strong style={{ color: 'var(--cristal)', display: 'inline-flex', alignItems: 'center', gap: 4, verticalAlign: 'middle' }}><Diamond size={18} />{p.jogo.cristais} diamantes</strong>. Nada na loja compra XP nem desbloqueia conteúdo: os diamantes protegem a sequência e personalizam o app.</p>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 10 }}>
                   {p.loja.filter(i => i.preco > 0 || i.tenho || i.nivel).map(i => (
-                    <div key={i.id} className="cartao" style={{ gap: 8 }}>
+                    <div key={i.id} className="card" style={{ gap: 8 }}>
                       <span style={{ display: 'grid', placeItems: 'center', height: 76 }}><IconeItem i={i} /></span>
                       <strong>{i.nome}</strong><span className="text-muted" style={{ fontSize: 13 }}>{i.descricao}</span>
                       {i.tipo === 'protetor' ? <button className="btn btn-primary" onClick={() => loja(i, 'comprar')} disabled={p.jogo.cristais < i.preco || p.jogo.protetores >= MAX_PROTETORES}>{p.jogo.protetores >= MAX_PROTETORES ? `Máximo: ${MAX_PROTETORES}` : `Comprar · ${i.preco}`}<Diamond size={18} title="diamantes" /></button>
