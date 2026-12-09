@@ -13,6 +13,7 @@ import type { ResumoTrilha } from '@/lib/trilha/resumoTrilhas';
 import { LessonNode, type EstadoNoLicao } from '@/components/trilha/LessonNode';
 import { Coroas } from '@/components/trilha/Resumo';
 import { Gota } from '@/components/jogo/Gota';
+import { CabecalhoCurso, LateralCurso } from '@/components/trilha/CursoDesktop';
 import { Chefao, statusDaLicao, type Licao, type Modulo } from '@/components/trilha/partesModulo';
 
 type M = Materia;
@@ -87,7 +88,7 @@ function Caminho({ mods, m, aoEscolher, avisar }: { mods: Modulo[]; m: M; aoEsco
 
 function Detalhe({ md, m }: { md: Modulo; m: M }) {
   return (
-    <div className="card" style={{ position: 'sticky', top: 'calc(var(--top-h) + 8px)' }}>
+    <div className="card">
       <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>{NOME[m]} · Ano {md.ano} · Módulo {md.posicao}</span>
       <h3 style={{ margin: 0, font: 'var(--text-h4)', color: 'var(--text-heading)' }}>{md.titulo}</h3>
       <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -183,10 +184,13 @@ function TrilhaConteudo() {
         </div>
         {erro ? <div className="card" role="alert"><strong>Não consegui carregar a trilha.</strong><span className="text-muted">{erro}</span><button className="btn btn-secondary" onClick={() => carregar(m)}>Tentar de novo</button></div>
           : !mods ? <p className="text-muted" aria-live="polite">Carregando {NOME[m]}…</p> : (
-          <div className="trilha-grade">
-            <Caminho key={m} mods={mods} m={m} avisar={avisar} aoEscolher={setSel} />
-            <div className="so-desktop">{modSel && <Detalhe md={modSel} m={m} />}</div>
-          </div>
+          <>
+            <CabecalhoCurso m={m} mods={mods} resumo={resumos?.[m]} />
+            <div className="trilha-grade">
+              <section className="trilha-caminho" aria-label={`Caminho de ${NOME[m]}`}><Caminho key={m} mods={mods} m={m} avisar={avisar} aoEscolher={setSel} /></section>
+              <div className="so-desktop"><LateralCurso>{modSel && <Detalhe md={modSel} m={m} />}</LateralCurso></div>
+            </div>
+          </>
         )}
       </main>
       <Toast message={aviso} />

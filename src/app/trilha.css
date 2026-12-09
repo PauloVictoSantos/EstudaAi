@@ -237,7 +237,11 @@ body { min-height: 100dvh; }
 @keyframes sm-sumir { to { opacity: 0; transform: translateY(8px) scale(.97); } }
 @media (prefers-reduced-motion: reduce) { .sm-fundo, .sm-painel, .sm-fundo[data-saindo], .sm-fundo[data-saindo] .sm-painel { animation: none !important; } }
 .trilha-grade { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
-@media (min-width: 1024px) { .trilha-grade { grid-template-columns: minmax(0, 1fr) 340px; } }
+@media (min-width: 1024px) {
+  .trilha-grade { grid-template-columns: minmax(0, 1fr) 340px; gap: 32px; }
+  /* DS · Curso desktop: o caminho fica num painel branco arredondado */
+  .trilha-caminho { padding: 24px 20px; border-radius: 28px; background: var(--surface-card); border: 2px solid var(--border-default); }
+}
 
 /* destaque de sintaxe (src/lib/destaque.ts) */
 .md pre code .tk-kw { color: #7c3aed; font-weight: 600; } .md pre code .tk-str { color: #b45309; } .md pre code .tk-num { color: #0369a1; }
