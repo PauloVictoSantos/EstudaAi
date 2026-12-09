@@ -10,29 +10,18 @@ import { isMateria, MATERIA_IDS, MATERIAS, type Materia } from '@/lib/trilha/mat
 import { Toast } from '@/components/motion';
 import { lembrarMateria, materiaLembrada, SeletorMateria } from '@/components/trilha/SeletorMateria';
 import type { ResumoTrilha } from '@/lib/trilha/resumoTrilhas';
-import { LessonNode, type EstadoNoLicao } from '@/components/trilha/LessonNode';
 import { Coroas } from '@/components/trilha/Resumo';
-import { Gota } from '@/components/jogo/Gota';
+import { NoCaminho, type EstadoNo } from '@/components/trilha/NoCaminho';
 import { CabecalhoCurso, LateralCurso } from '@/components/trilha/CursoDesktop';
 import { Chefao, statusDaLicao, type Licao, type Modulo } from '@/components/trilha/partesModulo';
 import { EstadoCarregando, EstadoErro } from '@/components/Estados';
 
 type M = Materia;
 const NOME = Object.fromEntries(MATERIA_IDS.map(m => [m, MATERIAS[m].nome])) as Record<M, string>;
-const DESC: Record<Licao['status'], string> = { bloqueada: 'bloqueada', disponivel: 'disponível', concluida: 'concluída', dominada: 'dominada', em_producao: 'em produção' };
 
 const MSG_BLOQUEADA = 'Conclua a lição anterior para desbloquear';
 type Avisar = (msg: string) => void;
-const estadoDoNo = (l: Licao): EstadoNoLicao => l.status === 'em_producao' ? 'soon' : l.status === 'bloqueada' ? 'locked' : l.atual ? 'current' : l.coroas > 0 ? 'completed' : 'available';
 
-function No({ l, m, compacto = false, avisar }: { l: Licao; m: M; compacto?: boolean; avisar: Avisar }) {
-  const estado = estadoDoNo(l);
-  return (
-    <LessonNode icon={l.icone} completedSteps={l.etapas} crowns={l.coroas} state={estado} href={l.id ? `/licao/${l.id}` : undefined} cor={`var(--${m})`}
-      label={`Lição ${l.posicao}: ${l.titulo} (${DESC[l.status]})`} title={l.titulo} compacto={compacto} memoria={l.id ?? undefined} rachada={l.rachada}
-      onPress={estado === 'locked' ? () => avisar(MSG_BLOQUEADA) : estado === 'soon' ? () => avisar('Esta lição ainda está sendo preparada') : undefined} />
-  );
-}
 
 function Caminho({ mods, m, aoEscolher, avisar }: { mods: Modulo[]; m: M; aoEscolher?: (id: string) => void; avisar: Avisar }) {
   return (
@@ -55,25 +44,23 @@ function Caminho({ mods, m, aoEscolher, avisar }: { mods: Modulo[]; m: M; aoEsco
             </span>
           </header>
           {md.liberado || md.concluidas ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 18, padding: '24px 0', alignItems: 'center' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 36, padding: '28px 0', alignItems: 'center' }}>
               {md.licoes.map((l, i) => {
-                // DS PathMap: zigue-zague em onda (o nó desliza de um lado ao outro do centro) e o nome do lado oposto.
-                // A Gota fica em cima da lição atual.
-                const off = Math.round(Math.sin(i * 0.85) * 90), st = statusDaLicao(l), dir = off >= 0;
-                const rotulo: React.CSSProperties = dir
-                  ? { right: `calc(50% - ${off}px + 58px)`, left: 4, textAlign: 'right', alignItems: 'flex-end' }
-                  : { left: `calc(50% + ${off}px + 58px)`, right: 4, textAlign: 'left', alignItems: 'flex-start' };
+                // DS PathMap: o nó desliza numa onda de um lado ao outro; o texto fica do lado com mais espaço,
+                // colado no nó (gap 16, até 170 px). A Gota fica sentada em cima da lição atual (dentro do nó).
+                const off = Math.round(Math.sin(i * 0.85) * 80), st = statusDaLicao(l), noEsquerda = off < 0;
+                const recuo = `max(8px, calc(50% - 52px - ${Math.abs(off)}px))`;
+                const estado: EstadoNo = l.status === 'em_producao' ? 'embreve' : l.status === 'bloqueada' ? 'bloqueada' : l.rachada ? 'revisar' : l.atual ? 'atual' : l.coroas > 0 ? 'feita' : 'aberta';
+                const fechado = estado === 'bloqueada' || estado === 'embreve';
                 return (
-                  <div key={l.posicao} style={{ position: 'relative', width: '100%', maxWidth: 420, minHeight: 96, marginTop: l.atual ? 64 : 0, display: 'flex', justifyContent: 'center' }}>
-                    {l.atual && (
-                      <span aria-hidden style={{ position: 'absolute', left: `calc(50% + ${off}px - 38px)`, top: -70, zIndex: 3, pointerEvents: 'none' }}>
-                        <Gota humor="incentivando" size={76} decorativa />
-                      </span>
-                    )}
-                    <span style={{ transform: `translateX(${off}px)` }}><No l={l} m={m} avisar={avisar} /></span>
-                    <span style={{ position: 'absolute', top: 0, bottom: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 2, ...rotulo }}>
-                      <span style={{ fontSize: 15, lineHeight: '20px', fontWeight: 800, color: l.status === 'bloqueada' ? 'var(--text-secondary)' : 'var(--text-heading)' }}>{l.titulo}</span>
-                      <span style={{ fontSize: 13, fontWeight: 700, color: st.cor }}>{st.texto}</span>
+                  <div key={l.posicao} style={{ width: '100%', maxWidth: 460, marginTop: l.atual ? 64 : 0, display: 'flex', flexDirection: noEsquerda ? 'row' : 'row-reverse', alignItems: 'center', gap: 16,
+                    paddingLeft: noEsquerda ? recuo : 8, paddingRight: noEsquerda ? 8 : recuo, boxSizing: 'border-box' }}>
+                    <NoCaminho estado={estado} href={l.id && !fechado ? `/licao/${l.id}` : undefined} label={`Lição ${l.posicao}: ${l.titulo} (${st.texto})`}
+                      onPress={fechado ? () => avisar(estado === 'embreve' ? 'Esta lição ainda está sendo preparada' : MSG_BLOQUEADA) : undefined} />
+                    <span style={{ maxWidth: 170, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2, textAlign: noEsquerda ? 'left' : 'right' }}>
+                      <span style={{ fontSize: 16, lineHeight: '21px', fontWeight: 800, color: fechado ? 'var(--text-secondary)' : 'var(--text-heading)', textWrap: 'balance' }}>{l.titulo}</span>
+                      <span style={{ fontSize: 13, lineHeight: '18px', fontWeight: 700, color: st.cor }}>{st.texto}</span>
+                      {l.coroas > 0 && !l.atual && <span style={{ display: 'flex', justifyContent: noEsquerda ? 'flex-start' : 'flex-end' }}><Coroas n={l.coroas} size={12} /></span>}
                     </span>
                   </div>
                 );

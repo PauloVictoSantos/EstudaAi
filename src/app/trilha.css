@@ -271,3 +271,28 @@ body { min-height: 100dvh; }
 /* associar pares (Player.tsx) */
 .pares { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
 .pares-marca { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 12px; font-weight: 800; color: #fff; flex: none; }
+
+/* ===== Nó do caminho (DS · PathMap): oval 3D, cor por estado ===== */
+.no-caminho { position: relative; display: block; flex-shrink: 0; width: 104px; height: 64px; padding: 0; border: 0; background: none; cursor: pointer; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.no-caminho-lado { position: absolute; left: 0; right: 0; top: 14px; height: 50px; border-radius: 50%; background: var(--nc-lado); }
+.no-caminho-topo { position: absolute; left: 0; right: 0; top: 0; height: 50px; border-radius: 50%; background: var(--nc-topo); display: grid; place-items: center; transition: transform 90ms var(--ease-standard, ease); }
+.no-caminho-miolo { width: 58px; height: 30px; border-radius: 50%; background: var(--nc-miolo); box-shadow: inset 0 3px 0 rgba(0,0,0,.06); display: grid; place-items: center; color: var(--nc-tinta); }
+.no-caminho:active .no-caminho-topo { transform: translateY(8px); }
+.no-caminho:focus-visible { outline: 3px solid var(--color-secondary); outline-offset: 6px; border-radius: 50%; }
+/* Gota sentada em cima do nó atual */
+.no-caminho-gota { position: absolute; left: 50%; bottom: 30px; margin-left: -38px; display: flex; pointer-events: none; z-index: 2; }
+
+.no-caminho[data-estado=feita]     { --nc-topo: var(--green-500); --nc-lado: var(--green-600); --nc-miolo: #FFFFFF; --nc-tinta: var(--green-800); }
+.no-caminho[data-estado=atual]     { --nc-topo: var(--green-500); --nc-lado: var(--green-600); --nc-miolo: #FFFFFF; --nc-tinta: var(--green-800); }
+.no-caminho[data-estado=aberta]    { --nc-topo: #DDF6C4; --nc-lado: #97E04F; --nc-miolo: #FFFFFF; --nc-tinta: var(--green-800); }
+.no-caminho[data-estado=revisar]   { --nc-topo: var(--yellow-500, #FFC800); --nc-lado: var(--yellow-600, #E5A800); --nc-miolo: #FFFFFF; --nc-tinta: #7A5900; }
+.no-caminho[data-estado=bloqueada],
+.no-caminho[data-estado=embreve]   { --nc-topo: #E5E5E5; --nc-lado: #AFAFAF; --nc-miolo: #F0F0F0; --nc-tinta: #6B6B6B; }
+[data-theme=dark] .no-caminho[data-estado=aberta]    { --nc-topo: #2F5A1C; --nc-lado: #1F3E12; --nc-miolo: #17242B; --nc-tinta: var(--green-300); }
+[data-theme=dark] .no-caminho[data-estado=bloqueada],
+[data-theme=dark] .no-caminho[data-estado=embreve]   { --nc-topo: #2E3F48; --nc-lado: #1D2A31; --nc-miolo: #17242B; --nc-tinta: #A7B4BA; }
+
+/* brilho pulsante da lição atual (DS pmGlow) */
+.no-caminho[data-estado=atual] .no-caminho-topo { animation: no-brilho 2.4s ease-in-out infinite; }
+@keyframes no-brilho { 0%, 100% { box-shadow: 0 0 0 8px rgba(88,204,2,.16), 0 0 28px rgba(88,204,2,.35); } 50% { box-shadow: 0 0 0 12px rgba(88,204,2,.22), 0 0 40px rgba(88,204,2,.5); } }
+@media (prefers-reduced-motion: reduce) { .no-caminho[data-estado=atual] .no-caminho-topo { animation: none; box-shadow: 0 0 0 8px rgba(88,204,2,.16); } }
