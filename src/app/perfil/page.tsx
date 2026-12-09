@@ -1,5 +1,6 @@
 'use client';
 // Perfil (seção 6.5.7): avatar, nível, título, conquistas (grade de medalhas), loja e atalhos.
+import { SimboloMateria } from '@/components/trilha/SimboloMateria';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -128,7 +129,7 @@ function Conteudo() {
                     <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: 'var(--text-heading)' }}>Cursos em andamento</h2>
                     {cursos.map(c => (
                       <Link key={c.materia} href={`/trilha?m=${c.materia}`} className="card card-acao" style={{ flexDirection: 'row', padding: 12, gap: 12, alignItems: 'center', borderRadius: 18 }}>
-                        <span aria-hidden style={{ width: 44, height: 44, flexShrink: 0, borderRadius: 14, background: `color-mix(in srgb, var(--${c.materia}) 18%, transparent)`, color: `var(--${c.materia})`, display: 'grid', placeItems: 'center' }}><Icon name={MATERIAS[c.materia].icone} size={22} /></span>
+                        <span aria-hidden style={{ width: 44, height: 44, flexShrink: 0, borderRadius: 14, background: `color-mix(in srgb, var(--${c.materia}) 18%, transparent)`, color: `var(--${c.materia})`, display: 'grid', placeItems: 'center' }}><SimboloMateria m={c.materia} size={22} selo={32} /></span>
                         <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
                           <span style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-heading)' }}>{MATERIAS[c.materia].nome}</span>
                           <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

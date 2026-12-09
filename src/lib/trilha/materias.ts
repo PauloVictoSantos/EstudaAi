@@ -2,13 +2,13 @@
 // Linguagens é uma área com 3 trilhas (Inglês, Espanhol, Francês). O Inglês mantém o id "ing" de antes:
 // todo progresso salvo (lições "ing-…", XP, coroas) continua valendo sem migração de dados.
 export const MATERIAS = {
-  mat: { slug: 'matematica', nome: 'Matemática', curto: 'Mat', icone: 'sigma', area: 'mat', idioma: 'pt' },
+  mat: { slug: 'matematica', nome: 'Matemática', curto: 'Mat', icone: 'pi', area: 'mat', idioma: 'pt' },
   por: { slug: 'portugues', nome: 'Português', curto: 'Por', icone: 'book-open', area: 'por', idioma: 'pt' },
   prog: { slug: 'programacao', nome: 'Programação', curto: 'Prog', icone: 'code', area: 'prog', idioma: 'pt' },
   ing: { slug: 'ingles', nome: 'Inglês', curto: 'EN', icone: 'languages', area: 'ling', idioma: 'en', ttsLang: 'en-US', bandeira: '🇺🇸' },
   esp: { slug: 'espanhol', nome: 'Espanhol', curto: 'ES', icone: 'languages', area: 'ling', idioma: 'es', ttsLang: 'es-ES', bandeira: '🇪🇸' },
   fra: { slug: 'frances', nome: 'Francês', curto: 'FR', icone: 'languages', area: 'ling', idioma: 'fr', ttsLang: 'fr-FR', bandeira: '🇫🇷' },
-  bio: { slug: 'biologia', nome: 'Biologia', curto: 'Bio', icone: 'leaf', area: 'bio', idioma: 'pt' },
+  bio: { slug: 'biologia', nome: 'Biologia', curto: 'Bio', icone: 'dna', area: 'bio', idioma: 'pt' },
   fis: { slug: 'fisica', nome: 'Física', curto: 'Fís', icone: 'atom', area: 'fis', idioma: 'pt' },
   qui: { slug: 'quimica', nome: 'Química', curto: 'Quím', icone: 'flask-conical', area: 'qui', idioma: 'pt' },
 } as const satisfies Record<string, { slug: string; nome: string; curto: string; icone: string; area: string; idioma: 'pt' | 'en' | 'es' | 'fr'; ttsLang?: string; bandeira?: string }>;
@@ -18,11 +18,11 @@ export type Idioma = (typeof MATERIAS)[Materia]['idioma'];
 
 /** Áreas mostradas no seletor (7). Cor em CSS: var(--<id>) para áreas e trilhas. */
 export const AREAS = [
-  { id: 'mat', nome: 'Matemática', curto: 'Mat', icone: 'sigma', trilhas: ['mat'] },
+  { id: 'mat', nome: 'Matemática', curto: 'Mat', icone: 'pi', trilhas: ['mat'] },
   { id: 'por', nome: 'Português', curto: 'Por', icone: 'book-open', trilhas: ['por'] },
   { id: 'prog', nome: 'Programação', curto: 'Prog', icone: 'code', trilhas: ['prog'] },
-  { id: 'ling', nome: 'Linguagens', curto: 'Ling', icone: 'languages', trilhas: ['ing', 'esp', 'fra'] },
-  { id: 'bio', nome: 'Biologia', curto: 'Bio', icone: 'leaf', trilhas: ['bio'] },
+  { id: 'ling', nome: 'Linguagens', curto: 'Ling', icone: 'globe', trilhas: ['ing', 'esp', 'fra'] },
+  { id: 'bio', nome: 'Biologia', curto: 'Bio', icone: 'dna', trilhas: ['bio'] },
   { id: 'fis', nome: 'Física', curto: 'Fís', icone: 'atom', trilhas: ['fis'] },
   { id: 'qui', nome: 'Química', curto: 'Quím', icone: 'flask-conical', trilhas: ['qui'] },
 ] as const satisfies readonly { id: string; nome: string; curto: string; icone: string; trilhas: readonly Materia[] }[];

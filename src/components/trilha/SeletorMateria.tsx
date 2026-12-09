@@ -3,6 +3,7 @@
 // modal centralizado no desktop) com as 7 áreas; Linguagens mostra Inglês, Espanhol e Francês com progresso próprio.
 // Acessível: role=dialog, foco preso dentro, Esc, clique fora, botão X e o "voltar" do celular fecham; o foco
 // volta para o botão. A escolha é salva no aparelho (ver lembrarMateria).
+import { SimboloMateria } from '@/components/trilha/SimboloMateria';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '@/components/Icon';
@@ -21,13 +22,11 @@ export function lembrarMateria(m: Materia) { try { localStorage.setItem(CHAVE, m
 type Resumos = Partial<Record<Materia, ResumoTrilha>> | null;
 const pctTxt = (r?: ResumoTrilha) => (r ? `${Math.round(r.pct * 100)}%` : '…');
 
-/** Bolinha colorida com o ícone da matéria (ou a bandeira, nas línguas). */
+/** Bolinha colorida com o símbolo da matéria (ou a bandeira, nas línguas). */
 export function SeloMateria({ m, size = 36 }: { m: Materia; size?: number }) {
-  const t = MATERIAS[m];
   return (
     <span aria-hidden style={{ position: 'relative', display: 'grid', placeItems: 'center', width: size, height: size, borderRadius: '50%', flex: 'none', background: `var(--${m})`, color: 'var(--texto-sobre-materia)' }}>
-      <Icon name={t.icone} size={Math.round(size * 0.5)} />
-      {'bandeira' in t && <span style={{ position: 'absolute', right: -4, bottom: -4, fontSize: Math.round(size * 0.42), lineHeight: 1 }}>{t.bandeira}</span>}
+      <SimboloMateria m={m} size={Math.round(size * 0.5)} selo={size} />
     </span>
   );
 }

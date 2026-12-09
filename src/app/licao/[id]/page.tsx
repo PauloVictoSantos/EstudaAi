@@ -100,7 +100,7 @@ export default function LicaoPage({ params }: { params: Promise<{ id: string }> 
         <article style={{ display: 'flex', flexDirection: 'column', gap: 18 }} lang="pt-BR">
           {/* DS Tela de aula: rótulo azul em caixa alta, título 22/900 */}
           <header style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--color-info-text)' }}>{'bandeira' in MATERIAS[l.materia] ? `${(MATERIAS[l.materia] as { bandeira: string }).bandeira} ` : ''}{MATERIAS[l.materia].nome} · Ano {l.ano} · Aula {l.posicao} · Explicação</span>
+            <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--color-info-text)' }}>{MATERIAS[l.materia].nome} · Aula {l.posicao} · Explicação</span>
             <h1 style={{ margin: 0, fontSize: 'clamp(22px, 3.4vw, 28px)', lineHeight: 1.25, fontWeight: 900, color: 'var(--text-heading)' }} lang={idioma === 'pt' ? undefined : idioma}>{l.titulo}</h1>
           </header>
           {secoes.length > 2 && (

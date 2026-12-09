@@ -1,6 +1,7 @@
 'use client';
 // Curso no desktop (DS · 10): cabeçalho do curso com progresso e "Continuar", e coluna lateral com
 // sequência/energia, meta diária, desafios de hoje e o detalhe do módulo.
+import { SimboloMateria } from '@/components/trilha/SimboloMateria';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { api, useStatus } from '@/components/AppShell';
@@ -34,7 +35,7 @@ export function CabecalhoCurso({ m, mods, resumo }: { m: Materia; mods: Modulo[]
       </nav>
       <header style={{ padding: 28, borderRadius: 28, background: 'var(--surface-card)', border: '2px solid var(--border-default)', display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'center' }}>
         <span aria-hidden style={{ width: 96, height: 96, flexShrink: 0, borderRadius: 24, background: 'var(--green-100, #DDF6C4)', display: 'grid', placeItems: 'center', color: 'var(--color-success-text)' }}>
-          <Icon name={MATERIAS[m].icone} size={44} />
+          <SimboloMateria m={m} size={44} selo={72} />
         </span>
         <div style={{ flex: '1 1 260px', display: 'flex', flexDirection: 'column', gap: 8 }}>
           <h2 style={{ margin: 0, fontSize: 40, lineHeight: '48px', fontWeight: 900, letterSpacing: '-0.015em', color: 'var(--text-heading)' }}>{MATERIAS[m].nome}</h2>

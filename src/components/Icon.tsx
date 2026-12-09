@@ -5,7 +5,7 @@ import {
   ListChecks, Lock, LogOut, Map, Medal, Menu, MessageCircle, Mic, MicOff, Moon, NotebookPen, PartyPopper, Pause, PenLine, Pencil, Play, Plus, RefreshCw,
   RotateCcw, RotateCw, Route, Save, School, Send, Settings, Shield, Shuffle, Sigma, SkipForward, Snowflake, Sparkles, Square, Star, Store, Sun, Swords,
   ChartPie, Percent, Triangle, Ruler, Equal, ChartColumn, Radical, Divide, Calculator, Variable, GitBranch, Repeat, List, Braces, Database, Box, Binary, Clock, Users, Utensils, Plane, ShoppingCart, Ear, BookText, SpellCheck, Quote, Feather, Text, Puzzle,
-  Leaf, Dna, Atom, FlaskConical, Microscope, Magnet, Globe, Beaker, Sprout, HeartPulse, Thermometer, Orbit, Gauge, Waves, TestTube, Bone, Rocket, MessageSquareText, Volume1, Turtle,
+  Leaf, Pi, Dna, Atom, FlaskConical, Microscope, Magnet, Globe, Beaker, Sprout, HeartPulse, Thermometer, Orbit, Gauge, Waves, TestTube, Bone, Rocket, MessageSquareText, Volume1, Turtle,
   Target, Terminal, ThumbsDown, ThumbsUp, Timer, Trophy, Type, Upload, User, Volume2, WandSparkles, Wifi, WifiOff, Wrench, X, Zap, type LucideIcon,
 } from 'lucide-react';
 
@@ -22,7 +22,7 @@ const ICONS: Record<string, LucideIcon> = {
   shuffle: Shuffle, sigma: Sigma, 'skip-forward': SkipForward, snowflake: Snowflake, sparkles: Sparkles, square: Square, star: Star, store: Store, sun: Sun,
   swords: Swords, target: Target, terminal: Terminal, 'thumbs-down': ThumbsDown, 'thumbs-up': ThumbsUp, timer: Timer, trophy: Trophy, type: Type, upload: Upload,
   'chart-pie': ChartPie, 'percent': Percent, 'triangle': Triangle, 'ruler': Ruler, 'equal': Equal, 'chart-column': ChartColumn, 'radical': Radical, 'divide': Divide, 'calculator': Calculator, 'variable': Variable, 'git-branch': GitBranch, 'repeat': Repeat, 'list': List, 'braces': Braces, 'database': Database, 'box': Box, 'binary': Binary, 'clock': Clock, 'users': Users, 'utensils': Utensils, 'plane': Plane, 'shopping-cart': ShoppingCart, 'ear': Ear, 'book-text': BookText, 'spell-check': SpellCheck, 'quote': Quote, 'feather': Feather, 'text': Text, 'puzzle': Puzzle,
-  leaf: Leaf, dna: Dna, atom: Atom, 'flask-conical': FlaskConical, microscope: Microscope, magnet: Magnet, globe: Globe, beaker: Beaker, sprout: Sprout, 'heart-pulse': HeartPulse,
+  leaf: Leaf, pi: Pi, dna: Dna, atom: Atom, 'flask-conical': FlaskConical, microscope: Microscope, magnet: Magnet, globe: Globe, beaker: Beaker, sprout: Sprout, 'heart-pulse': HeartPulse,
   thermometer: Thermometer, orbit: Orbit, gauge: Gauge, waves: Waves, 'test-tube': TestTube, bone: Bone, rocket: Rocket, 'message-square-text': MessageSquareText, 'volume-1': Volume1, turtle: Turtle,
   user: User, volume: Volume2, 'wand-sparkles': WandSparkles, wifi: Wifi, 'wifi-off': WifiOff, wrench: Wrench, x: X, zap: Zap,
 };

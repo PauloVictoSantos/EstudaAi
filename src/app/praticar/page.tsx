@@ -1,6 +1,7 @@
 'use client';
 // Praticar: só exercícios, do que você quiser, sem bloqueio da trilha. Escolha matéria, módulo, habilidade ou lição
 // e a quantidade; vai direto para os exercícios (sem a leitura da lição).
+import { SimboloMateria } from '@/components/trilha/SimboloMateria';
 import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -74,7 +75,7 @@ function Conteudo() {
           <Segmented label="Quantidade" value={qtd} onChange={setQtd} options={[{ v: '5', label: '5' }, { v: '10', label: '10' }, { v: '20', label: '20' }]} />
         </div>
 
-        <Tabs label="Matéria" value={m} onChange={v => router.replace(`/praticar?m=${v}`)} tabs={MATERIA_IDS.map(x => ({ v: x, label: MATERIAS[x].curto, icon: <Icon name={ICONE[x]} size={15} style={{ color: `var(--${x})` }} /> }))} />
+        <Tabs label="Matéria" value={m} onChange={v => router.replace(`/praticar?m=${v}`)} tabs={MATERIA_IDS.map(x => ({ v: x, label: MATERIAS[x].curto, icon: <span style={{ display: 'inline-flex', color: `var(--${x})` }}><SimboloMateria m={x} size={15} /></span> }))} />
 
         {!cat ? <EstadoCarregando rotulo="Carregando exercícios" itens={4} /> : !dados?.total ? (
           <div className="cartao"><strong>Ainda não há exercícios de {NOME[m]}.</strong><span className="text-muted">Rode <code>npm run content:sync</code>, ou gere mais lições com <code>npm run content:gerar</code>.</span></div>
