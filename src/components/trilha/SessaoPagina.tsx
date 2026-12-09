@@ -29,7 +29,7 @@ export function SessaoPagina({ tipo, refId, diaRuim, sair, cor, intro, tituloFim
   };
   if (r) return (
     <FocoShell sair="/hoje">
-      <Resumo r={r} cor={cor} titulo={tituloFim(r)} acoes={<>
+      <Resumo r={r} cor={cor} titulo={tituloFim(r)} subtitulo={titulo} acoes={<>
         <Link href="/hoje" className="btn-principal" style={{ ['--cor' as string]: cor }}>CONTINUAR O PLANO</Link>
         <button className="btn btn-secondary" style={{ minHeight: 48, justifyContent: 'center' }} onClick={() => { setR(null); setS(null); }}><Icon name="rotate-ccw" size={16} />De novo</button>
       </>} />

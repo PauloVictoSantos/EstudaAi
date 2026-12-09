@@ -75,7 +75,7 @@ export default function LicaoPage({ params }: { params: Promise<{ id: string }> 
   }} />;
   if (fase === 'fim' && res) return (
     <FocoShell sair="/hoje">
-      <Resumo r={res} cor={cor} titulo={res.concluida === false ? 'Quase lá!' : 'Lição concluída!'} acoes={<>
+      <Resumo r={res} cor={cor} titulo={res.concluida === false ? 'Quase lá!' : 'Lição concluída!'} subtitulo={`${l.titulo} · ${MATERIAS[l.materia].nome}`} acoes={<>
         {prox?.licao && prox.licao.id !== l.id
           ? <Link href={`/licao/${prox.licao.id}`} className="btn-principal" style={{ ['--cor' as string]: cor }}>PRÓXIMA LIÇÃO · L{prox.licao.posicao} {prox.licao.titulo}</Link>
           : prox?.chefao && <Link href={`/chefao/${prox.chefao.moduloId}`} className="btn-principal" style={{ ['--cor' as string]: cor }}>ENFRENTAR O CHEFÃO</Link>}
