@@ -1,5 +1,5 @@
 'use client';
-// Trilha (seção 6.5.2): Matéria > Ano > Módulo > Lição. Um seletor (SeletorMateria) troca a matéria; a trilha
+// Trilha (seção 6.5.2): Matéria > Módulo > Lição. Um seletor (SeletorMateria) troca a matéria; a trilha
 // escolhida é carregada sob demanda. Celular: caminho em zigue-zague. Desktop: caminho + detalhe do módulo à direita.
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -27,7 +27,6 @@ function Caminho({ mods, m, aoEscolher, avisar }: { mods: Modulo[]; m: M; aoEsco
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       {mods.map((md, i) => (<div key={md.id} style={{ display: 'contents' }}>
-        {(i === 0 || mods[i - 1].ano !== md.ano) && <h2 style={{ margin: i ? '16px 0 0' : 0, font: 'var(--text-h4)', color: 'var(--text-heading)' }}>Ano {md.ano}</h2>}
         <section aria-labelledby={`t-${md.id}`}>
           {/* DS: cabeçalho da unidade = cartão branco com borda e base verdes, texto centralizado */}
           <header style={{ position: 'sticky', top: 'var(--top-h)', zIndex: 5, padding: '12px 16px', borderRadius: 20, background: 'var(--surface-card)',
@@ -39,7 +38,6 @@ function Caminho({ mods, m, aoEscolher, avisar }: { mods: Modulo[]; m: M; aoEsco
               <Link href={`/trilha/modulo/${md.id}?m=${m}`} id={`t-${md.id}`} style={{ fontSize: 18, lineHeight: '24px', fontWeight: 800, color: md.liberado ? 'var(--text-heading)' : 'var(--text-secondary)', textDecoration: 'none' }}>{md.titulo} <Icon name="chevron-right" size={16} style={{ verticalAlign: '-2px' }} /></Link>
             </span>
             <span style={{ display: 'flex', flexShrink: 0, minWidth: 40, justifyContent: 'flex-end' }}>
-              {md.publicadas > 0 && <Link href={`/praticar?ref=mod:${md.id}&rotulo=${encodeURIComponent(md.titulo)}`} className="btn btn-ghost btn-sm btn-icon" aria-label={`Só exercícios de ${md.titulo}`} title="Só exercícios"><Icon name="target" size={18} /></Link>}
               {aoEscolher && <button className="btn btn-ghost btn-sm btn-icon so-desktop" onClick={() => aoEscolher(md.id)} aria-label={`Detalhes de ${md.titulo}`}><Icon name="info" size={18} /></button>}
             </span>
           </header>
@@ -67,7 +65,7 @@ function Caminho({ mods, m, aoEscolher, avisar }: { mods: Modulo[]; m: M; aoEsco
               })}
               <Chefao md={md} />
             </div>
-          ) : <p className="text-muted" style={{ fontSize: 14, fontWeight: 600, padding: '12px 4px' }}><Icon name="lock" size={14} /> Libera com pelo menos 1 estrela no chefão do módulo anterior, ou use &quot;Liberar todas as lições&quot; lá em cima.</p>}
+          ) : <p className="text-muted" style={{ fontSize: 14, fontWeight: 600, padding: '12px 4px' }}><Icon name="lock" size={14} /> Libera com pelo menos 1 estrela no chefão do módulo anterior.</p>}
         </section>
       </div>))}
     </div>
@@ -77,7 +75,7 @@ function Caminho({ mods, m, aoEscolher, avisar }: { mods: Modulo[]; m: M; aoEsco
 function Detalhe({ md, m }: { md: Modulo; m: M }) {
   return (
     <div className="card">
-      <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>{NOME[m]} · Ano {md.ano} · Módulo {md.posicao}</span>
+      <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>{NOME[m]} · Módulo {md.posicao}</span>
       <h3 style={{ margin: 0, font: 'var(--text-h4)', color: 'var(--text-heading)' }}>{md.titulo}</h3>
       <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <span style={{ flex: 1, height: 8, borderRadius: 999, background: 'var(--border-default)', overflow: 'hidden' }}><span style={{ display: 'block', height: '100%', width: `${md.total ? (md.concluidas / md.total) * 100 : 0}%`, background: 'var(--color-primary)', borderRadius: 999 }} /></span>
@@ -114,7 +112,7 @@ function TrilhaConteudo() {
   const daUrl = busca.get('m');
   const m = (isMateria(daUrl) ? daUrl : 'mat') as M;
   // cada trilha é carregada só quando aberta (cache por matéria)
-  const [dados, setDados] = useState<Partial<Record<M, Modulo[]>>>({}), [livre, setLivre] = useState(false), [maratona, setMaratona] = useState(false);
+  const [dados, setDados] = useState<Partial<Record<M, Modulo[]>>>({});
   const [resumos, setResumos] = useState<Partial<Record<M, ResumoTrilha>> | null>(null);
   const [erro, setErro] = useState('');
   const [sel, setSel] = useState<string | null>(null);
@@ -137,8 +135,8 @@ function TrilhaConteudo() {
   const carregar = useCallback(async (mat: M) => {
     setErro('');
     try {
-      const d = await api<{ materias: Record<M, Modulo[]>; livre: boolean; maratona: boolean }>(`/api/trilha?m=${mat}`);
-      setDados(old => ({ ...old, [mat]: d.materias[mat] })); setLivre(d.livre); setMaratona(d.maratona);
+      const d = await api<{ materias: Record<M, Modulo[]>}>(`/api/trilha?m=${mat}`);
+      setDados(old => ({ ...old, [mat]: d.materias[mat] }));
     } catch (e) { setErro((e as Error).message || 'Não consegui carregar a trilha.'); }
   }, []);
   useEffect(() => { if (!dados[m]) carregar(m); }, [m, dados, carregar]);
@@ -160,15 +158,6 @@ function TrilhaConteudo() {
             <h1 style={{ margin: 0, fontSize: 26, lineHeight: '32px', fontWeight: 900, color: 'var(--text-heading)' }}>Trilhas</h1>
             <SeletorMateria atual={m} resumos={resumos} onEscolher={escolher} onAbrir={atualizarResumos} />
           </span>
-          <Link href={`/praticar?m=${m}`} className="btn btn-secondary btn-sm"><Icon name="target" size={16} />Só exercícios</Link>
-          <button className="btn btn-secondary btn-sm" aria-pressed={maratona} onClick={async () => { await api('/api/config', { method: 'PUT', json: { prefs: { maratona: !maratona } } }); setMaratona(!maratona); }}
-            title="Maratona: várias lições da mesma matéria no mesmo dia; ao terminar uma, a próxima já aparece" style={maratona ? { ['--btn-borda' as string]: 'var(--yellow-500)', ['--btn-edge' as string]: 'var(--yellow-600)', ['--btn-ink' as string]: 'var(--yellow-800)' } : undefined}>
-            <Icon name="flame" size={16} fill={maratona ? 'var(--yellow-500)' : 'none'} />{maratona ? 'Maratona ligada' : 'Modo maratona'}
-          </button>
-          <button className="btn btn-secondary btn-sm" aria-pressed={livre} onClick={async () => { await api('/api/config', { method: 'PUT', json: { prefs: { livre: !livre } } }); setDados({}); await carregar(m); atualizarResumos(); }}
-            title="Livre: abre qualquer lição, sem precisar concluir a anterior" style={livre ? { ['--btn-borda' as string]: 'var(--yellow-500)', ['--btn-edge' as string]: 'var(--yellow-600)', ['--btn-ink' as string]: 'var(--color-warning-text)' } : undefined}>
-            <Icon name={livre ? 'lock' : 'zap'} size={16} />{livre ? 'Voltar à ordem da trilha' : 'Liberar todas as lições'}
-          </button>
         </div>
         {erro ? <EstadoErro titulo="Não consegui carregar a trilha" detalhe={erro} onTentar={() => carregar(m)} />
           : !mods ? <EstadoCarregando rotulo={`Carregando ${NOME[m]}`} forma="caminho" itens={6} /> : (

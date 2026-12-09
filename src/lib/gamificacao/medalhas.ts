@@ -43,7 +43,7 @@ const m = (id: string, categoria: CategoriaMedalha, nome: string, criterio: stri
 export const MEDALHAS: MedalhaDef[] = [
   m('aprendizagem.estudioso', 'aprendizagem', 'Estudioso', 'Concluir lições', [1, 10, 50, 100, 250, 500, 1000], 'licoes'),
   m('aprendizagem.construtor', 'aprendizagem', 'Construtor', 'Concluir módulos inteiros', [1, 3, 10, 25, 50, 100, 200], 'modulos'),
-  m('aprendizagem.formado', 'aprendizagem', 'Formado', 'Concluir um ano inteiro de uma matéria', [1, 2, 3, 5, 8, 12, 20], 'ano1Concluido'),
+  m('aprendizagem.formado', 'aprendizagem', 'Formado', 'Concluir uma trilha inteira de uma matéria', [1, 2, 3, 5, 8, 12, 20], 'ano1Concluido'),
   m('questoes.mestre', 'questoes', 'Mestre das Questões', 'Acertar exercícios na primeira tentativa', [1, 10, 50, 100, 500, 1000, 5000], 'acertos'),
   m('consistencia.constancia', 'consistencia', 'Constância', 'Dias seguidos de estudo (recorde)', [1, 3, 7, 15, 30, 100, 365], 'seqMelhor'),
   m('conhecimento.dominio', 'conhecimento', 'Domínio', 'Habilidades dominadas (5 coroas)', [1, 10, 25, 50, 100, 150, 200], 'habilidades5'),

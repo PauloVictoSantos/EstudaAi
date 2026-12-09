@@ -88,7 +88,7 @@ function Conteudo() {
             {dados.modulos.map(md => (
               <section key={md.id} className="cartao" style={{ gap: 14 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                  <span style={{ flex: 1, minWidth: 200 }}><span className="text-muted" style={{ fontSize: 12, fontWeight: 700 }}>Ano {md.ano} · Módulo {md.posicao}</span><br /><strong style={{ fontSize: 17 }}>{md.titulo}</strong></span>
+                  <span style={{ flex: 1, minWidth: 200 }}><span className="text-muted" style={{ fontSize: 12, fontWeight: 700 }}>Módulo {md.posicao}</span><br /><strong style={{ fontSize: 17 }}>{md.titulo}</strong></span>
                   {botao(`mod:${md.id}`, md.titulo, `Módulo inteiro (${md.exercicios})`)}
                 </div>
                 <div>

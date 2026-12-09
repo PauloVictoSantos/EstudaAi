@@ -62,7 +62,7 @@ function ModuloConteudo({ id }: { id: string }) {
     <main className="page" style={{ maxWidth: 640, width: '100%', paddingBottom: 0 }}>
       <div style={{ height: 48, display: 'flex', alignItems: 'center', gap: 4, marginLeft: -10 }}>
         <Link href={voltar} className="btn btn-ghost btn-icon" aria-label={`Voltar para ${MATERIAS[m].nome}`}><Icon name="chevron-left" size={22} /></Link>
-        <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-secondary)' }}>{MATERIAS[m].nome} · Ano {md.ano}</span>
+        <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-secondary)' }}>{MATERIAS[m].nome}</span>
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>

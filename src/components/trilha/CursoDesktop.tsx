@@ -24,7 +24,6 @@ export function CabecalhoCurso({ m, mods, resumo }: { m: Materia; mods: Modulo[]
   const total = resumo?.licoes ?? mods.reduce((n, md) => n + md.total, 0);
   const feitas = resumo?.concluidas ?? mods.reduce((n, md) => n + md.concluidas, 0);
   const pct = resumo ? Math.round(resumo.pct) : total ? Math.round((feitas / total) * 100) : 0;
-  const anos = new Set(mods.map(md => md.ano)).size;
   const prox = proximaLicao(mods);
   return (
     <div className="so-desktop" style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 24 }}>
@@ -39,7 +38,7 @@ export function CabecalhoCurso({ m, mods, resumo }: { m: Materia; mods: Modulo[]
         </span>
         <div style={{ flex: '1 1 260px', display: 'flex', flexDirection: 'column', gap: 8 }}>
           <h2 style={{ margin: 0, fontSize: 40, lineHeight: '48px', fontWeight: 900, letterSpacing: '-0.015em', color: 'var(--text-heading)' }}>{MATERIAS[m].nome}</h2>
-          <p style={{ margin: 0, fontSize: 17, lineHeight: '26px', fontWeight: 500 }}>{anos} {anos === 1 ? 'ano' : 'anos'} · {mods.length} módulos · {total} lições</p>
+          <p style={{ margin: 0, fontSize: 17, lineHeight: '26px', fontWeight: 500 }}>{mods.length} módulos · {total} lições</p>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, maxWidth: 420 }}>
             <span role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso no curso" style={{ flex: 1, height: 12, borderRadius: 999, background: 'var(--border-default)', overflow: 'hidden' }}>
               <span style={{ display: 'block', width: `${pct}%`, height: '100%', borderRadius: 999, background: 'var(--color-primary)' }} />
