@@ -115,6 +115,9 @@ export default function ConfigPage() {
                     maxLength={60} placeholder="Como quer ser chamado" className="tw:w-full tw:sm:w-64" />
                 </Linha>
                 {status?.email && <Linha titulo="E-mail"><span className="tw:text-sm tw:font-semibold" style={{ color: 'var(--text-secondary)' }}>{status.email}</span></Linha>}
+                <Linha titulo="Seus dados" descricao="Baixe uma cópia de tudo o que o EstudaAI guarda sobre você (LGPD), em JSON. Senhas e chaves de acesso não entram.">
+                  <a href="/api/me/exportar" download className="btn btn-secondary btn-sm"><Icon name="download" size={16} />Baixar meus dados</a>
+                </Linha>
                 <Linha titulo="Fuso horário" htmlFor="cfg-fuso" descricao="O dia de estudo vira às 03:00 no seu fuso: estudar à 00:30 conta para o dia anterior.">
                   <Select value={p.fuso} onValueChange={v => salvar({ fuso: v })}>
                     <SelectTrigger id="cfg-fuso" className="tw:w-full tw:sm:w-64"><SelectValue /></SelectTrigger>
