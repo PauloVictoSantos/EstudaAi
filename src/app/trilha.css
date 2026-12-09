@@ -3,16 +3,16 @@
   /* cores por matéria: contraste ≥ 4,5:1 com texto branco no modo claro */
   --mat: #2563eb; --por: #e11d48; --prog: #7c3aed; --ing: #0f766e;
   --esp: #b45309; --fra: #4338ca; --bio: #4d7c0f; --fis: #0369a1; --qui: #be185d; --ling: #0f766e;
-  --ok-forte: #15803D; --erro: #DC2626; --xp: #FF8A1F; --xp-texto: #B85400; --fogo: #FF8A1F; --fogo-texto: #B85400; --cristal: #2F6BFF;
+  /* estados e contadores pelo DS: acerto verde, erro vermelho, XP verde, sequência amarela, cristal azul */
+  --ok-forte: var(--green-700); --erro: var(--red-600); --xp: var(--xp-main); --xp-texto: var(--green-700); --fogo: var(--flame-main); --fogo-texto: var(--yellow-800); --cristal: var(--blue-500);
   --texto-sobre-materia: #ffffff;
-  --radius-card: 16px; --radius-btn: 12px;
+  --radius-card: var(--radius-xl); --radius-btn: var(--radius-md);
   --top-h: 56px; --bottom-h: 64px;
-  --font-mono: ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
 }
 [data-theme=dark] {
   --mat: #60a5fa; --por: #fb7185; --prog: #a78bfa; --ing: #2dd4bf;
   --esp: #fbbf24; --fra: #818cf8; --bio: #a3e635; --fis: #38bdf8; --qui: #f472b6; --ling: #2dd4bf;
-  --ok-forte: #22C55E; --erro: #F87171; --xp-texto: #FFA94D; --fogo-texto: #FFA94D; --cristal: #5B8DFF;
+  --ok-forte: var(--green-300); --erro: var(--red-300); --xp-texto: var(--green-300); --fogo-texto: var(--yellow-300); --cristal: var(--blue-300);
   --texto-sobre-materia: #0b1020;
 }
 html { font-size: calc(16px * var(--escala, 1)); }

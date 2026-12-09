@@ -18,11 +18,11 @@
   --background: var(--color-bg); --foreground: var(--color-text);
   --card: var(--color-surface); --card-foreground: var(--color-text);
   --popover: var(--color-surface); --popover-foreground: var(--color-text);
-  --primary: var(--color-accent); --primary-foreground: #FFFFFF;
+  --primary: var(--color-accent); --primary-foreground: var(--color-on-primary);
   --secondary: color-mix(in srgb, var(--color-text) 6%, var(--color-surface)); --secondary-foreground: var(--color-text);
   --muted: color-mix(in srgb, var(--color-text) 6%, var(--color-surface)); --muted-foreground: var(--color-muted);
   --accent: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface)); --accent-foreground: var(--color-text);
-  --destructive: var(--erro, #DC2626);
+  --destructive: var(--color-destructive);
   --border: var(--line); --input: var(--line); --ring: var(--color-accent);
 }
 @theme inline {
@@ -46,24 +46,24 @@
 :where([data-slot]) :where(button) { cursor: pointer; }
 
 :root {
-  /* 30%: azul (a cor escolhida pelo usuário substitui esta escala) */
-  --g-blue-200: #BFD4FF; --g-blue-400: #5B8DFF; --g-blue-500: #2F6BFF; --g-blue-700: #1F4BD1; --g-blue-900: #12275E;
-  /* 10%: laranja */
-  --g-orange-200: #FFD9A8; --g-orange-300: #FFC27A; --g-orange-400: #FFA94D; --g-orange-500: #FF8A1F; --g-orange-600: #E56F00; --g-orange-700: #B85400;
+  /* Paleta da arte pelo DS (ds-tokens.css). 30%: azul (a cor escolhida pelo usuário substitui esta escala) */
+  --g-blue-200: var(--blue-200); --g-blue-400: var(--blue-400); --g-blue-500: var(--blue-500); --g-blue-700: var(--blue-700); --g-blue-900: var(--blue-900);
+  /* destaque quente: no DS a sequência (chama) é amarela */
+  --g-orange-200: var(--yellow-100); --g-orange-300: var(--yellow-200); --g-orange-400: var(--yellow-400); --g-orange-500: var(--yellow-500); --g-orange-600: var(--yellow-600); --g-orange-700: var(--yellow-700);
   /* estados (nunca mudam com tema nem cor do usuário) */
-  --g-success: #22C55E; --g-success-dark: #15803D; --g-on-success: #052E16;
-  --g-pending: #FACC15; --g-on-pending: #1F1500; --g-danger: #DC2626;
-  --g-white: #FFFFFF; --g-ice: #3A4766; --g-cream: #FFE3B8; --g-core: #FFB347; --g-night: #0B0F1A; --g-steel: #A9B4CC;
+  --g-success: var(--green-500); --g-success-dark: var(--green-600); --g-on-success: var(--green-900);
+  --g-pending: var(--yellow-500); --g-on-pending: var(--yellow-900); --g-danger: var(--red-500);
+  --g-white: #FFFFFF; --g-ice: #3A4766; --g-cream: var(--yellow-50); --g-core: var(--yellow-300); --g-night: #0B0F1A; --g-steel: #A9B4CC;
 }
 /* 60%: preto-azulado (padrão). Repetido em [data-theme=dark] para valer também dentro de um bloco claro (página /dev/components). */
 :root, [data-theme=dark] {
-  --g-bg: #0B0F1A; --g-surface: #121A2B; --g-surface2: #1A2540; --g-line: #2A3550; --g-muted: #A9B4CC; --g-locked: #5A6A8F;
-  --g-text: #FFFFFF; --g-sombra: #12275E; --g-ice: #3A4766;
+  --g-bg: #0F1A1F; --g-surface: #17242B; --g-surface2: #1E2E36; --g-line: #2E3F48; --g-muted: #A7B4BA; --g-locked: #5E6F78;
+  --g-text: #FFFFFF; --g-sombra: #0B1418; --g-ice: #3D505B;
 }
 /* tema claro: só o 60% inverte; azul e laranja ficam */
 [data-theme=light] {
-  --g-bg: #F7F9FF; --g-surface: #FFFFFF; --g-surface2: #EAF0FF; --g-line: #D3DCF0; --g-muted: #4A587A; --g-locked: #7D8BAA;
-  --g-text: #0B0F1A; --g-sombra: #BFD4FF; --g-ice: #C9D3E8;
+  --g-bg: var(--neutral-0); --g-surface: var(--neutral-0); --g-surface2: var(--neutral-100); --g-line: var(--neutral-200); --g-muted: var(--neutral-600); --g-locked: var(--neutral-400);
+  --g-text: var(--neutral-800); --g-sombra: var(--neutral-300); --g-ice: var(--neutral-200);
 }
 /* cor do usuário (definida em AppShell/layout como --g-user): gera a escala azul a partir dela */
 [data-cor-usuario] {

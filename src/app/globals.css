@@ -1,33 +1,31 @@
 :root {
-  --color-bg: #F7F9FF;
-  --color-surface: #ffffff;
-  --color-text: #0B0F1A;
-  --color-muted: color-mix(in srgb, var(--color-text) 60%, transparent);
-  --color-divider: color-mix(in srgb, var(--color-text) 18%, transparent);
-  --color-accent: #2F6BFF;
-  --color-accent-100: #E3ECFF;
-  --color-accent-600: #1F4BD1;
-  --color-accent-700: #1F4BD1;
-  --color-accent-800: #12275E;
-  --color-neutral-300: #D3DCF0;
-  --color-neutral-400: #A9B4CC;
-  --line: var(--color-neutral-300);
-  --ok: #15803D; --ok-100: #E3F7EA;
-  --warn: #a86b00; --warn-100: #fcf1d8;
-  --ice: #2F6BFF; --ice-100: #E3ECFF;
-  --hl-red: rgba(220, 38, 38, .2); --hl-yellow: rgba(240, 181, 40, .34); --hl-green: rgba(29, 138, 78, .22);
-  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 20px;
-  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px;
-  --shadow-sm: 0 1px 2px rgba(0,0,0,.08); --shadow-md: 0 6px 20px rgba(0,0,0,.12); --shadow-lg: 0 16px 40px rgba(0,0,0,.18);
-  --font-body: var(--font-inter), system-ui, sans-serif;
-  --font-heading: var(--font-grotesk), var(--font-body);
+  /* Variáveis do app apontando para os tokens do DS (ds-tokens.css). A cor de ação é o verde primário do DS;
+     a cor escolhida pelo usuário na loja continua substituindo --color-accent (layout.tsx/AppShell). */
+  --color-bg: var(--bg-canvas);
+  --color-surface: var(--surface-card);
+  --color-text: var(--text-primary);
+  --color-muted: var(--text-secondary);
+  --color-divider: var(--border-default);
+  --color-accent: var(--color-primary);
+  --color-accent-100: var(--green-100);
+  --color-accent-600: var(--green-600);
+  --color-accent-700: var(--green-700);
+  --color-accent-800: var(--green-800);
+  --color-neutral-300: var(--neutral-300);
+  --color-neutral-400: var(--neutral-400);
+  --line: var(--border-default);
+  --ok: var(--color-success-text); --ok-100: var(--color-success-surface);
+  --warn: var(--color-warning-text); --warn-100: var(--color-warning-surface);
+  --ice: var(--color-secondary); --ice-100: var(--color-info-surface);
+  --hl-red: rgba(255, 75, 75, .2); --hl-yellow: rgba(255, 200, 0, .34); --hl-green: rgba(88, 204, 2, .22);
+  --font-body: var(--font-base);
+  --font-heading: var(--font-base);
   color-scheme: light;
 }
 [data-theme=dark] {
-  --line: #2A3550; --ok: #22C55E; --ok-100: #0F2A1B; --warn: #FACC15; --warn-100: #2E2608; --ice: #5B8DFF; --ice-100: #12275E;
-  --hl-red: rgba(220,38,38,.3); --hl-yellow: rgba(240,181,74,.3); --hl-green: rgba(76,201,133,.25);
-  --color-bg: #0B0F1A; --color-surface: #121A2B; --color-text: #FFFFFF; --color-divider: color-mix(in srgb, #FFFFFF 22%, transparent);
-  --color-accent-700: #5B8DFF; --color-accent-100: #12275E; --color-accent-800: #BFD4FF; --color-neutral-400: #5A6A8F;
+  --color-accent-100: #1C3312; --color-accent-700: var(--green-300); --color-accent-800: var(--green-200);
+  --color-neutral-300: var(--border-strong); --color-neutral-400: #5E6F78;
+  --hl-red: rgba(255,75,75,.3); --hl-yellow: rgba(255,200,0,.3); --hl-green: rgba(120,214,36,.25);
   color-scheme: dark;
 }
 
@@ -44,8 +42,8 @@ button { font: inherit; color: inherit; }
 
 .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 99px; border: 1.5px solid transparent; cursor: pointer; font-weight: 600; font-size: 14px; text-decoration: none; transition: background .15s, border-color .15s, opacity .15s; white-space: nowrap; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
-.btn-primary { background: var(--color-accent); color: #fff; }
-.btn-primary:hover:not(:disabled) { background: var(--color-accent-600); color: #fff; }
+.btn-primary { background: var(--color-accent); color: var(--color-on-primary); }
+.btn-primary:hover:not(:disabled) { background: var(--color-primary-hover); color: var(--color-on-primary); }
 .btn-secondary { background: var(--color-surface); border-color: var(--line); color: var(--color-text); }
 .btn-secondary:hover:not(:disabled) { border-color: var(--color-neutral-400); color: var(--color-text); }
 .btn-ghost { background: transparent; color: inherit; padding: 0 10px; }
@@ -66,14 +64,14 @@ button { font: inherit; color: inherit; }
 .seg-pill { position: absolute; inset: 0; border-radius: 99px; background: var(--color-text); z-index: -1; }
 .seg-opt[aria-checked=true] { color: var(--color-bg); }
 
-.card { background: var(--color-surface); border-radius: var(--radius-lg); padding: var(--space-4) var(--space-6); display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.card { background: var(--color-surface); border-radius: var(--radius-xl); padding: var(--space-4) var(--space-6); display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 .card h5 { margin: 0; }
 .chip { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; min-height: 40px; padding: 8px 14px; border-radius: 99px; font-size: 13px; border: 1.5px solid var(--line); transition: border-color .15s, background .15s, color .15s; }
 .chip:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .chip[aria-pressed=true] { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
 
 .dialog-backdrop { position: fixed; inset: 0; display: grid; place-items: center; padding: var(--space-3); background: rgba(0,0,0,.4); backdrop-filter: blur(6px); z-index: 30; }
-.dialog { width: min(560px, 100%); max-height: calc(100vh - 24px); overflow: auto; background: var(--color-surface); border-radius: var(--radius-lg); padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); box-shadow: var(--shadow-lg); }
+.dialog { width: min(560px, 100%); max-height: calc(100vh - 24px); overflow: auto; background: var(--color-surface); border-radius: var(--radius-xl); padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); box-shadow: var(--shadow-lg); }
 
 .page { flex: 1; width: 100%; margin: 0 auto; padding: var(--space-2) var(--space-4) var(--space-8); }
 .grid-flow { display: flex; flex-wrap: wrap; gap: var(--space-4); align-content: flex-start; }
