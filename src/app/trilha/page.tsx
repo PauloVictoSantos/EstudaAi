@@ -12,10 +12,9 @@ import { lembrarMateria, materiaLembrada, SeletorMateria } from '@/components/tr
 import type { ResumoTrilha } from '@/lib/trilha/resumoTrilhas';
 import { LessonNode, type EstadoNoLicao } from '@/components/trilha/LessonNode';
 import { Coroas } from '@/components/trilha/Resumo';
+import { Chefao, statusDaLicao, type Licao, type Modulo } from '@/components/trilha/partesModulo';
 
 type M = Materia;
-interface Licao { id: string | null; posicao: number; titulo: string; icone: string; etapas: number; status: 'bloqueada' | 'disponivel' | 'concluida' | 'dominada' | 'em_producao'; atual: boolean; rachada: boolean; coroas: number; minutos: number; precisao: number | null }
-interface Modulo { id: string; ano: number; posicao: number; titulo: string; descricao: string | null; projeto: string | null; cenario: string | null; liberado: boolean; licoes: Licao[]; concluidas: number; total: number; publicadas: number; chefao: { status: 'bloqueado' | 'disponivel' | 'vencido' | 'amanha'; estrelas: number }; habilidades: { id: string; nome: string; coroas: number }[] }
 const NOME = Object.fromEntries(MATERIA_IDS.map(m => [m, MATERIAS[m].nome])) as Record<M, string>;
 const DESC: Record<Licao['status'], string> = { bloqueada: 'bloqueada', disponivel: 'disponível', concluida: 'concluída', dominada: 'dominada', em_producao: 'em produção' };
 
@@ -32,40 +31,6 @@ function No({ l, m, compacto = false, avisar }: { l: Licao; m: M; compacto?: boo
   );
 }
 
-/** Status curto ao lado do nó (DS PathMap): texto e cor por estado. */
-function statusDaLicao(l: Licao): { texto: string; cor: string } {
-  if (l.status === 'em_producao') return { texto: 'Em produção', cor: 'var(--text-secondary)' };
-  if (l.status === 'bloqueada') return { texto: 'Bloqueada', cor: 'var(--text-secondary)' };
-  if (l.rachada) return { texto: `Revisar · ${l.minutos} min`, cor: 'var(--color-warning-text)' };
-  if (l.atual) return { texto: `Em andamento · ${l.etapas}/3`, cor: 'var(--color-info-text)' };
-  if (l.coroas > 0) return { texto: l.status === 'dominada' ? 'Dominada' : 'Concluída', cor: 'var(--color-success-text)' };
-  return { texto: 'Disponível', cor: 'var(--color-success-text)' };
-}
-
-/** Avaliação do módulo (chefão), no fim do caminho: cartão no estilo do DS ("Avaliação da unidade"). */
-function Chefao({ md }: { md: Modulo; m: M }) {
-  const ok = md.chefao.status === 'disponivel' || md.chefao.status === 'vencido';
-  const raios = useStatus()?.energia ? ' · usa 3 raios' : ''; // DS: custo da avaliação do módulo
-  const sub = md.chefao.status === 'vencido' ? `${'★'.repeat(md.chefao.estrelas)}${'☆'.repeat(3 - md.chefao.estrelas)} · refazer`
-    : md.chefao.status === 'amanha' ? 'Nova tentativa amanhã' : md.chefao.status === 'disponivel' ? `15 questões${raios}` : `Libera com as ${md.total} lições`;
-  const corpo = (
-    <>
-      <span style={{ width: 48, height: 48, flexShrink: 0, borderRadius: 16, display: 'grid', placeItems: 'center', background: ok ? 'var(--yellow-50)' : 'var(--surface-sunken)', color: ok ? 'var(--yellow-800)' : 'var(--text-secondary)' }}>
-        <Icon name={ok ? 'swords' : 'lock'} size={24} />
-      </span>
-      <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2, textAlign: 'left' }}>
-        <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: ok ? 'var(--color-warning-text)' : 'var(--text-secondary)' }}>Avaliação do módulo</span>
-        <strong style={{ fontSize: 16, color: ok ? 'var(--text-heading)' : 'var(--text-secondary)' }}>Chefão · {md.titulo}</strong>
-        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-secondary)' }}>{sub}</span>
-      </span>
-      {ok && <Icon name="chevron-right" />}
-    </>
-  );
-  const estilo = { flexDirection: 'row' as const, alignItems: 'center', gap: 14, padding: 14, width: '100%', maxWidth: 420 };
-  return ok ? <Link href={`/chefao/${md.id}`} className="card card-acao" style={{ ...estilo, borderColor: 'var(--yellow-500)', boxShadow: '0 4px 0 var(--yellow-600)' }}>{corpo}</Link>
-    : <div className="card" style={{ ...estilo, background: 'var(--bg-subtle)' }} aria-disabled>{corpo}</div>;
-}
-
 function Caminho({ mods, m, aoEscolher, avisar }: { mods: Modulo[]; m: M; aoEscolher?: (id: string) => void; avisar: Avisar }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
@@ -79,7 +44,7 @@ function Caminho({ mods, m, aoEscolher, avisar }: { mods: Modulo[]; m: M; aoEsco
             <span style={{ width: 40, flexShrink: 0 }} aria-hidden />
             <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 2 }}>
               <span style={{ fontSize: 13, fontWeight: 900, letterSpacing: '0.08em', textTransform: 'uppercase', color: md.liberado ? 'var(--color-success-text)' : 'var(--text-secondary)' }}>Módulo {md.posicao} · {md.concluidas}/{md.total}</span>
-              <strong id={`t-${md.id}`} style={{ fontSize: 18, lineHeight: '24px', fontWeight: 800, color: md.liberado ? 'var(--text-heading)' : 'var(--text-secondary)' }}>{md.titulo}</strong>
+              <Link href={`/trilha/modulo/${md.id}?m=${m}`} id={`t-${md.id}`} style={{ fontSize: 18, lineHeight: '24px', fontWeight: 800, color: md.liberado ? 'var(--text-heading)' : 'var(--text-secondary)', textDecoration: 'none' }}>{md.titulo} <Icon name="chevron-right" size={16} style={{ verticalAlign: '-2px' }} /></Link>
             </span>
             <span style={{ display: 'flex', flexShrink: 0, minWidth: 40, justifyContent: 'flex-end' }}>
               {md.publicadas > 0 && <Link href={`/praticar?ref=mod:${md.id}&rotulo=${encodeURIComponent(md.titulo)}`} className="btn btn-ghost btn-sm btn-icon" aria-label={`Só exercícios de ${md.titulo}`} title="Só exercícios"><Icon name="target" size={18} /></Link>}
@@ -102,7 +67,7 @@ function Caminho({ mods, m, aoEscolher, avisar }: { mods: Modulo[]; m: M; aoEsco
                   </div>
                 );
               })}
-              <Chefao md={md} m={m} />
+              <Chefao md={md} />
             </div>
           ) : <p className="text-muted" style={{ fontSize: 14, fontWeight: 600, padding: '12px 4px' }}><Icon name="lock" size={14} /> Libera com pelo menos 1 estrela no chefão do módulo anterior, ou use &quot;Liberar todas as lições&quot; lá em cima.</p>}
         </section>
@@ -139,8 +104,9 @@ function Detalhe({ md, m }: { md: Modulo; m: M }) {
           <span>{h.nome}</span><span style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Coroas n={h.coroas} /><Link href={`/treino/${encodeURIComponent(h.id)}`} aria-label={`Treinar ${h.nome}`} title="Treinar"><Icon name="target" size={16} /></Link></span>
         </div>
       ))}
+      <Link href={`/trilha/modulo/${md.id}?m=${m}`} className="btn btn-secondary">Ver módulo</Link>
       <Link href={`/praticar?ref=mod:${md.id}&rotulo=${encodeURIComponent(md.titulo)}`} className="btn btn-outline"><Icon name="target" size={16} />Treinar este módulo</Link>
-      <Chefao md={md} m={m} />
+      <Chefao md={md} />
     </div>
   );
 }
