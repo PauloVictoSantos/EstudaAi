@@ -99,7 +99,8 @@ export function LessonNode({ icon, completedSteps, crowns, state, onPress, href,
     <>
       <Anel tam={tam} espessura={esp} espaco={espaco} cheios={bloqueado ? 0 : mostra} />
       <span className="no-licao-miolo" style={{ width: no, height: no, ['--cor' as string]: concluida ? 'var(--concluida)' : cor }}>
-        <Icon name={icone} size={compacto ? 18 : 28} />
+        {/* DS PathMap: disco colorido com núcleo claro e o ícone na cor de tinta do estado */}
+        <span className="no-licao-nucleo"><Icon name={icone} size={compacto ? 16 : 26} /></span>
       </span>
       {state === 'locked' && <span className="no-licao-selo no-licao-cadeado" aria-hidden><Icon name="lock" size={sel} /></span>}
       {concluida && <span className="no-licao-selo no-licao-check" aria-hidden><Icon name="check" size={sel} style={{ strokeWidth: 3.5 }} /></span>}
@@ -107,7 +108,7 @@ export function LessonNode({ icon, completedSteps, crowns, state, onPress, href,
     </>
   );
   const props = {
-    className: 'no-licao', 'data-estado': state, 'data-compacto': compacto, title: title ?? label,
+    className: 'no-licao', 'data-estado': state, 'data-revisar': rachada || undefined, 'data-compacto': compacto, title: title ?? label,
     'aria-label': `${label}${concluida ? ', concluída' : bloqueado ? (state === 'soon' ? ', em produção' : ', bloqueada') : `. Etapa ${completedSteps} de ${STEPS_PER_LESSON}`}${rachada ? ', revisão vencida' : ''}`,
     style: { width: tam, height: tam },
   };

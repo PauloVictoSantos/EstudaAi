@@ -28,7 +28,7 @@ export function nivelDe(xp: number) {
 }
 export const TITULOS: [number, string, string | null][] = [
   [1, 'Iniciante', null], [5, 'Aprendiz', 'moldura_bronze'], [10, 'Estudante', 'moldura_prata'],
-  [20, 'Dedicado', 'moldura_ouro'], [30, 'Veterano', 'tema_veterano'], [40, 'Mestre', 'moldura_animada'], [50, 'Lenda dos 5 Anos', null],
+  [20, 'Dedicado', 'moldura_ouro'], [30, 'Veterano', 'tema_veterano'], [40, 'Mestre', 'moldura_animada'], [50, 'Lenda', null],
 ];
 export const tituloDo = (n: number) => [...TITULOS].reverse().find(([min]) => n >= min)![1];
 
@@ -163,3 +163,47 @@ export const coroas = (sequencia: number) => Math.max(0, Math.min(5, sequencia))
 
 /** Lição concluída: ≥ 70% de acerto contando o que foi resolvido em até 2 tentativas. */
 export const LIMIAR_LICAO = 0.7;
+
+// ---------- energia / raio (GAM-001 §7) ----------
+export const ENERGIA_MAX = E.ENERGIA_MAX;
+const RECARGA_MS = E.ENERGIA_RECARGA_MIN * 60e3;
+
+/** Energia gravada: valor e o instante de referência da recarga. Campos ausentes = aluno novo (cheio). */
+export interface EnergiaGravada { energia?: number | null; energiaEm?: Date | null }
+export interface EnergiaCalculada {
+  valor: number;
+  /** Novo instante de referência: guarda os minutos já acumulados para o próximo +1. */
+  em: Date;
+  /** Quando ganha o próximo +1; null se está cheio. */
+  proximaRecarga: Date | null;
+}
+
+/**
+ * Cálculo preguiçoso (BR-GAM-021): energia_agora = min(25, energia + floor((agora − em) / 20 min)).
+ * A referência avança só pelos +1 inteiros, para não perder os minutos parciais.
+ */
+export function energiaAgora(g: EnergiaGravada | null | undefined, agora: Date): EnergiaCalculada {
+  const base = g?.energia, em = g?.energiaEm;
+  if (base == null || em == null) return { valor: ENERGIA_MAX, em: agora, proximaRecarga: null };
+  const inicio = Math.max(0, Math.min(ENERGIA_MAX, Math.floor(base)));
+  if (inicio >= ENERGIA_MAX) return { valor: ENERGIA_MAX, em: agora, proximaRecarga: null };
+  const passou = Math.max(0, agora.getTime() - em.getTime()); // relógio que volta não tira energia
+  const ganhos = Math.floor(passou / RECARGA_MS);
+  const valor = Math.min(ENERGIA_MAX, inicio + ganhos);
+  if (valor >= ENERGIA_MAX) return { valor, em: agora, proximaRecarga: null };
+  const ref = new Date(em.getTime() + ganhos * RECARGA_MS);
+  return { valor, em: ref, proximaRecarga: new Date(ref.getTime() + RECARGA_MS) };
+}
+
+/** Depois de gastar `custo` (o chamador já conferiu que dá): estado a gravar. Estando cheio, a recarga começa agora. */
+export function energiaDepoisDeGastar(atual: EnergiaCalculada, custo: number, agora: Date): { energia: number; energiaEm: Date } {
+  return { energia: atual.valor - custo, energiaEm: atual.valor >= ENERGIA_MAX ? agora : atual.em };
+}
+
+export type TipoSessao = 'licao' | 'revisao' | 'chefao' | 'treino' | 'vocabulario';
+/** Custo de iniciar a sessão (BR-GAM-002). Refazer lição já concluída não custa. */
+export function custoEnergia(tipo: TipoSessao, licaoJaConcluida = false): number {
+  if (tipo === 'licao') return licaoJaConcluida ? 0 : E.ENERGIA_CUSTO_LICAO_NOVA;
+  if (tipo === 'chefao') return E.ENERGIA_CUSTO_CHEFAO;
+  return 0;
+}

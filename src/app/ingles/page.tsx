@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AppShell, api } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
+import { EstadoCarregando } from '@/components/Estados';
 
 interface Cenario { id: string; titulo: string; papel: string; objetivo: string; palavras: string[] }
 interface Info {
@@ -31,7 +32,7 @@ export default function InglesPage() {
           <Link href="/config" className="text-muted" style={{ fontSize: 13 }}>mudar nível</Link>
         </div>
         {erro && <p role="alert" style={{ margin: 0, padding: '10px 14px', borderRadius: 12, background: 'var(--warn-100)', color: 'var(--warn)' }}>{erro}</p>}
-        {!i ? <p className="text-muted">Carregando…</p> : (
+        {!i ? <EstadoCarregando rotulo="Carregando inglês" itens={4} /> : (
           <>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12 }}>
               <Link href="/ingles/vocabulario" className="cartao" style={{ textDecoration: 'none', color: 'inherit', borderColor: 'var(--ing)', borderWidth: 2 }}>

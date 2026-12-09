@@ -83,14 +83,24 @@ export interface StatsDoc {
   temporada?: string; temporadaInicioEm?: Date | null; temporadaDia?: string | null;
   /** Divisão da liga semanal (1 = Bronze … 10 = Diamante) e módulos que já pagaram o bônus de 100 diamantes (moduleBonusPaid). */
   divisao?: number; modulosBonusPagos?: string[];
+  /** Desde quando as medalhas evolutivas valem para este perfil. Ausente = perfil anterior às medalhas (1ª avaliação é retroativa, sem XP). */
+  medalhasEm?: Date;
+  /** Energia (GAM-001 §7): valor gravado e referência da recarga. Ausentes = cheio (25); nenhuma migração necessária. */
+  energia?: number; energiaEm?: Date;
   contadores: Record<string, number>;
 }
+/** Livro de energia: gasto (delta < 0, uma vez por motivo+refId), estorno e recarga pela meta. */
+export interface EnergiaEventoDoc { userId: ObjectId; delta: number; motivo: string; refId: string; criadoEm: Date; estornadoEm?: Date | null }
 /** Participação semanal na liga: grupo de até 30 alunos da mesma divisão e faixa de nível. `resultado` é gravado depois que a semana acaba. */
 export interface LigaMembroDoc { userId: ObjectId; semana: string; divisao: number; faixa: number; grupo: string; xp: number; entrouEm: Date; resultado: 'sobe' | 'fica' | 'desce' | 'reset' | null }
 export interface LigaGrupoDoc { _id: string; semana: string; divisao: number; faixa: number; n: number; criadoEm: Date }
 /** Registro de auditoria das operações de administração (reset de temporada). */
 export interface AuditoriaDoc { acao: string; temporada: string; por: string; em: Date; dryRun: boolean; resumo: Record<string, unknown> }
 export interface ConquistaUsuarioDoc { userId: ObjectId; conquistaId: string; em: Date }
+/** Medalha evolutiva do aluno (GAM-002 = user_achievements): maior tier atingido e maior tier já visto. */
+export interface MedalhaUsuarioDoc { userId: ObjectId; medalhaId: string; tier: number; vistoTier: number; atualizadaEm: Date }
+/** Histórico de tiers (achievement_events); único por (aluno, medalha, tier) = avaliação idempotente (BR-GAM-029). */
+export interface MedalhaEventoDoc { userId: ObjectId; medalhaId: string; tier: number; xp: number; valor: number; retroativo: boolean; em: Date }
 export interface MissaoUsuarioDoc { userId: ObjectId; missaoId: string; periodo: string; progresso: number; alvo: number; concluidaEm: Date | null }
 export interface ItemUsuarioDoc { userId: ObjectId; itemId: string; em: Date; equipado: boolean }
 export interface ChefaoTentativaDoc { _id: ObjectId; userId: ObjectId; moduloId: string; execucaoId: ObjectId; acertos: number; total: number; estrelas: number; dia: string; iniciadaEm: Date; terminadaEm: Date | null }
@@ -123,9 +133,12 @@ export async function tcols() {
     dominio: d.collection<DominioDoc>('dominio_habilidades'),
     xp: d.collection<EventoXPDoc>('xp_eventos'),
     cristais: d.collection<EventoCristalDoc>('cristal_eventos'),
+    energia: d.collection<EnergiaEventoDoc>('energia_eventos'),
     atividade: d.collection<AtividadeDoc>('atividade_diaria'),
     stats: d.collection<StatsDoc>('user_stats'),
     conquistas: d.collection<ConquistaUsuarioDoc>('user_conquistas'),
+    medalhas: d.collection<MedalhaUsuarioDoc>('user_medalhas'),
+    medalhaEventos: d.collection<MedalhaEventoDoc>('medalha_eventos'),
     missoes: d.collection<MissaoUsuarioDoc>('user_missoes'),
     itens: d.collection<ItemUsuarioDoc>('user_itens'),
     chefoes: d.collection<ChefaoTentativaDoc>('chefao_tentativas'),
@@ -163,8 +176,11 @@ async function indices(d: Db) {
     c('xp_eventos').createIndex({ userId: 1, motivo: 1, fonteTipo: 1, fonteId: 1 }, { unique: true }),
     c('xp_eventos').createIndex({ userId: 1, dia: 1 }),
     c('cristal_eventos').createIndex({ userId: 1, motivo: 1, fonteId: 1 }, { unique: true }),
+    c('energia_eventos').createIndex({ userId: 1, motivo: 1, refId: 1 }, { unique: true, partialFilterExpression: { delta: { $lt: 0 } } }),
     c('atividade_diaria').createIndex({ userId: 1, dia: 1 }, { unique: true }),
     c('user_conquistas').createIndex({ userId: 1, conquistaId: 1 }, { unique: true }),
+    c('user_medalhas').createIndex({ userId: 1, medalhaId: 1 }, { unique: true }),
+    c('medalha_eventos').createIndex({ userId: 1, medalhaId: 1, tier: 1 }, { unique: true }),
     c('user_missoes').createIndex({ userId: 1, missaoId: 1, periodo: 1 }, { unique: true }),
     c('user_itens').createIndex({ userId: 1, itemId: 1 }, { unique: true }),
     c('chefao_tentativas').createIndex({ userId: 1, moduloId: 1, dia: 1 }),

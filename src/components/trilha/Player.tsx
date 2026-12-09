@@ -5,7 +5,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { AnimatePresence, motion } from 'motion/react';
-import { api, FocoShell } from '@/components/AppShell';
+import { api, FocoShell, useStatus } from '@/components/AppShell';
+import { GameIcon } from '@/components/jogo/GameIcon';
 import { Icon } from '@/components/Icon';
 import { spring } from '@/components/motion';
 import { Markdown } from './Markdown';
@@ -221,7 +222,6 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
 
   const progresso = progressoFila(fila);
   const vida = chefao ? 1 - fila.acertos / Math.max(1, itens.length) : 0;
-  const restantes = new Set(fila.pendentes.map(p => p.slot)).size;
   const ultimaDaFila = !!c && (c.correto !== false || chefao) && fila.pendentes.length === 1;
   const corItem = it ? cor(it.materia) : 'var(--color-accent)';
 
@@ -234,21 +234,22 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
           : 'pares' in marcada && it.pares ? it.pares.esquerda.map((e, i) => `${e} = ${(marcada.pares as string[])[i]}`).join(' · ')
           : null;
   const errou = c?.correto === false;
+  const energiaAtiva = !!useStatus()?.energia; // DS: "Errar não custa energia."
 
   const rodape = !it ? null : mostrarFeedback ? (
-    <motion.div role="status" aria-live="polite" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.2 }} className={errou ? 'folha tremer' : 'folha'} data-tipo={c!.correto ? 'ok' : 'erro'}
-      style={{ borderTop: `4px solid ${c!.correto ? 'var(--ok-forte)' : c!.correto === false ? 'var(--erro)' : 'var(--line)'}` }}>
+    <motion.div role="status" aria-live="polite" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.2 }} className={errou ? 'folha tremer' : 'folha'} data-tipo={c!.correto ? 'ok' : c!.correto === false ? 'erro' : undefined}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <span style={{ display: 'grid', placeItems: 'center', width: 36, height: 36, borderRadius: '50%', background: c!.correto ? 'var(--ok-forte)' : c!.correto === false ? 'var(--erro)' : 'var(--color-muted)', color: '#fff', flex: 'none' }}><Icon name={c!.correto ? 'check' : c!.correto === false ? 'x' : 'skip-forward'} size={20} /></span>
-        <strong style={{ fontSize: 20, flex: 1, color: c!.correto ? 'var(--ok-forte)' : c!.correto === false ? 'var(--erro)' : undefined }}>
-          {c!.correto ? (combo >= 3 && !repeticao ? `Correto! Combo ×${combo}` : 'Correto!') : c!.correto === false ? 'Quase! Veja a resposta certa' : 'Dispensada'}
+        <span style={{ display: 'grid', placeItems: 'center', width: 36, height: 36, borderRadius: '50%', background: c!.correto ? 'var(--color-primary)' : c!.correto === false ? 'var(--color-error)' : 'var(--text-secondary)', color: '#fff', flex: 'none' }}><Icon name={c!.correto ? 'check' : c!.correto === false ? 'x' : 'skip-forward'} size={20} /></span>
+        <strong style={{ fontSize: 22, fontWeight: 900, flex: 1 }}>
+          {c!.correto ? (combo >= 3 && !repeticao ? `Isso aí! Combo ×${combo}` : 'Isso aí!') : c!.correto === false ? 'Quase' : 'Dispensada'}
         </strong>
-        {c!.xp > 0 && <span className="pilula" style={{ background: 'color-mix(in srgb, var(--xp) 20%, transparent)', color: 'var(--xp-texto)' }}>+{c!.xp} XP</span>}
+        {c!.xp > 0 && <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 16, fontWeight: 900 }}><GameIcon tipo="xp" size={22} decorativo />+{c!.xp} XP</span>}
       </div>
       {errou && suaResposta && it.tipo !== 'escolha' && <p style={{ margin: 0, fontSize: 15 }}>Você respondeu: <strong style={{ color: 'var(--erro)', textDecoration: 'line-through' }}>{suaResposta}</strong></p>}
       {errou && it.tipo === 'escolha' && suaResposta && <p style={{ margin: 0, fontSize: 15, display: 'flex', gap: 6, alignItems: 'baseline' }}>Você marcou: <span style={{ color: 'var(--erro)', fontWeight: 700 }}><Markdown>{suaResposta}</Markdown></span></p>}
-      {errou && c!.certa && <p style={{ margin: 0, fontSize: 15, display: 'flex', gap: 6, alignItems: 'baseline', flexWrap: 'wrap' }}>Resposta correta: <span style={{ color: 'var(--ok-forte)', fontWeight: 800 }}><Markdown>{c!.certa}</Markdown></span></p>}
+      {errou && c!.certa && <p style={{ margin: 0, fontSize: 15, display: 'flex', gap: 6, alignItems: 'baseline', flexWrap: 'wrap' }}>Resposta correta: <span style={{ color: 'var(--text-heading)', fontWeight: 800 }}><Markdown>{c!.certa}</Markdown></span></p>}
       {errou && c!.erroComum && <p style={{ margin: 0, fontSize: 14 }}>Parece que você {c!.erroComum}.</p>}
+      {errou && energiaAtiva && <p style={{ margin: 0, fontSize: 14 }}>Errar não custa energia.</p>}
       {it.audio && <p style={{ margin: 0, fontSize: 14 }} lang={langItem}><strong lang="pt-BR">Transcrição:</strong> “{it.audio}” <button className="btn btn-ghost" style={{ minHeight: 32, paddingInline: 6 }} onClick={() => ouvir(it.audio!, vozItem)}><Icon name="volume" size={14} />Ouvir de novo</button></p>}
       {it.tipo === 'falar' && fala && <p style={{ margin: 0, fontSize: 14 }}><strong>Você disse:</strong> <span lang={langItem}>“{fala}”</span></p>}
       {c!.explicacao && it.tipo !== 'cartao' && <div><strong style={{ fontSize: 14 }}>Por quê:</strong><Markdown className="md-feedback" ingles={false}>{c!.explicacao}</Markdown></div>}
@@ -258,7 +259,7 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
         {!chefao && !offline && <button className="btn btn-ghost" onClick={() => setTutor(true)} style={{ paddingInline: 4 }}><Icon name="lightbulb" size={14} />Não entendi</button>}
         {!offline && <button className="btn btn-ghost" onClick={reportar} style={{ paddingInline: 4 }}><Icon name="flag" size={14} />Reportar erro</button>}
       </div>
-      <button className="btn-principal" style={{ ['--cor' as string]: c!.correto ? 'var(--ok-forte)' : corItem }} onClick={avancar} disabled={concluindo} autoFocus>
+      <button className="btn-principal" data-tom={errou ? 'erro' : undefined} onClick={avancar} disabled={concluindo} autoFocus>
         {concluindo ? 'Fechando…' : ultimaDaFila ? 'VER RESULTADO' : 'PRÓXIMA'}
       </button>
     </motion.div>
@@ -270,8 +271,8 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
   ) : it.tipo === 'cartao' ? (
     virado ? (
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-        <button className="btn-principal" style={{ ['--cor' as string]: 'var(--erro)' }} onClick={() => enviar({ lembrou: false })} disabled={enviando}><span className="tecla so-desktop" style={{ color: 'inherit', borderColor: 'currentColor' }}>1</span>NÃO LEMBREI</button>
-        <button className="btn-principal" style={{ ['--cor' as string]: 'var(--ok-forte)' }} onClick={() => enviar({ lembrou: true })} disabled={enviando}><span className="tecla so-desktop" style={{ color: 'inherit', borderColor: 'currentColor' }}>2</span>LEMBREI</button>
+        <button className="btn-principal" data-tom="erro" onClick={() => enviar({ lembrou: false })} disabled={enviando}><span className="tecla so-desktop" style={{ color: 'inherit', borderColor: 'currentColor' }}>1</span>NÃO LEMBREI</button>
+        <button className="btn-principal" data-tom="ok" onClick={() => enviar({ lembrou: true })} disabled={enviando}><span className="tecla so-desktop" style={{ color: 'inherit', borderColor: 'currentColor' }}>2</span>LEMBREI</button>
       </div>
     ) : <button className="btn-principal" style={{ ['--cor' as string]: corItem }} onClick={() => setVirado(true)}>MOSTRAR SIGNIFICADO</button>
   ) : it.tipo === 'falar' ? null : (
@@ -281,15 +282,9 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
   return (
     <FocoShell sair={sair} confirmarSaida={Object.keys(correcoes).length > 0 && !concluindo} rodape={rodape}
       topo={<>
-        <div className="bar" style={{ flex: 1, height: 10 }} role="progressbar" aria-valuenow={Math.round(progresso * 100)} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso da sessão">
-          <motion.div animate={{ width: `${progresso * 100}%` }} transition={{ duration: 0.4 }} style={{ background: corItem }} />
+        <div className="bar" style={{ flex: 1, height: 12, borderRadius: 999, background: 'var(--border-default)' }} role="progressbar" aria-valuenow={Math.round(progresso * 100)} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso da sessão">
+          <motion.div animate={{ width: `${progresso * 100}%` }} transition={{ duration: 0.4 }} style={{ background: 'var(--color-primary)', borderRadius: 999 }} />
         </div>
-        <span className="tnum" style={{ display: 'flex', gap: 10, fontSize: 13, fontWeight: 700 }} aria-label={`${restantes} restantes, ${fila.acertos} acertos, ${fila.erros} erros, ${fila.puladas} puladas`}>
-          <span className="text-muted" title="Restantes">{restantes} rest.</span>
-          <span title="Acertos" style={{ color: 'var(--ok-forte)', display: 'inline-flex', alignItems: 'center', gap: 2 }}><Icon name="check" size={14} />{fila.acertos}</span>
-          <span title="Erros" style={{ color: 'var(--erro)', display: 'inline-flex', alignItems: 'center', gap: 2 }}><Icon name="x" size={14} />{fila.erros}</span>
-          <span title="Puladas" className="text-muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}><Icon name="skip-forward" size={14} />{fila.puladas}</span>
-        </span>
         <AnimatePresence>{combo >= 3 && <motion.span key={combo} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: [1.15, 1], opacity: 1 }} exit={{ opacity: 0 }} className="pilula" style={{ background: 'color-mix(in srgb, var(--xp) 22%, transparent)', color: 'var(--xp-texto)' }}>combo ×{combo}</motion.span>}</AnimatePresence>
       </>}>
       {titulo && <p className="text-muted" style={{ margin: 0, fontSize: 13, fontWeight: 600 }}>{titulo}</p>}
@@ -310,7 +305,6 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
               {repeticao && <span className="pilula" style={{ background: 'color-mix(in srgb, var(--erro) 14%, transparent)', color: 'var(--erro)' }}><Icon name="rotate-ccw" size={13} />De novo</span>}
               {it.revisao && <span className="pilula" style={{ background: 'var(--ice-100)', color: 'var(--ice)' }}><Icon name="rotate-ccw" size={13} />Revisão</span>}
               {it.gerado && <span className="pilula" style={{ background: 'var(--color-bg)' }} title="Números sorteados: cada tentativa traz números novos"><Icon name="shuffle" size={13} />Gerado</span>}
-              <span className="pilula" style={{ background: 'var(--color-bg)' }}>{'●'.repeat(Math.min(5, it.dificuldade))}<span className="sr-only">dificuldade {it.dificuldade}</span></span>
             </div>
 
             {it.tipo === 'cartao' && it.palavra ? (
@@ -380,7 +374,7 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
             )}
             {respondendo && it.tipo !== 'cartao' && (
               <div style={{ display: 'flex', gap: 16, fontSize: 14 }}>
-                {permiteDica && dicasVistas < it.dicas.length && <button className="btn btn-ghost" style={{ paddingInline: 0 }} onClick={() => setDicas(d => d + 1)}><Icon name="lightbulb" size={16} />Dica <span className="tecla so-desktop">H</span></button>}
+                {permiteDica && dicasVistas < it.dicas.length && <button className="btn btn-ghost" style={{ paddingInline: 0 }} onClick={() => setDicas(d => d + 1)}><Icon name="lightbulb" size={16} />Ver dica <span className="tecla so-desktop">H</span></button>}
                 {!chefao && !offline && <button className="btn btn-ghost" style={{ paddingInline: 0 }} onClick={() => setTutor(true)}><Icon name="circle-help" size={16} />Não entendi <span className="tecla so-desktop">N</span></button>}
                 {fila.pendentes.length > 1 && <button className="btn btn-ghost" style={{ paddingInline: 0, marginLeft: 'auto' }} onClick={pular} title="Vai para o fim da fila, sem contar como erro"><Icon name="skip-forward" size={16} />Pular <span className="tecla so-desktop">P</span></button>}
               </div>

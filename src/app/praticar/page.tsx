@@ -1,6 +1,7 @@
 'use client';
 // Praticar: só exercícios, do que você quiser, sem bloqueio da trilha. Escolha matéria, módulo, habilidade ou lição
 // e a quantidade; vai direto para os exercícios (sem a leitura da lição).
+import { SimboloMateria } from '@/components/trilha/SimboloMateria';
 import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -10,6 +11,7 @@ import { isMateria, MATERIA_IDS, MATERIAS, type Materia } from '@/lib/trilha/mat
 import { Segmented, Tabs } from '@/components/motion';
 import { Player, type Resultado, type Sessao } from '@/components/trilha/Player';
 import { Coroas, Resumo } from '@/components/trilha/Resumo';
+import { EstadoCarregando } from '@/components/Estados';
 
 type M = Materia;
 interface Hab { id: string; nome: string; exercicios: number; infinitos: boolean; coroas: number; precisao: number | null }
@@ -73,10 +75,10 @@ function Conteudo() {
           <Segmented label="Quantidade" value={qtd} onChange={setQtd} options={[{ v: '5', label: '5' }, { v: '10', label: '10' }, { v: '20', label: '20' }]} />
         </div>
 
-        <Tabs label="Matéria" value={m} onChange={v => router.replace(`/praticar?m=${v}`)} tabs={MATERIA_IDS.map(x => ({ v: x, label: MATERIAS[x].curto, icon: <Icon name={ICONE[x]} size={15} style={{ color: `var(--${x})` }} /> }))} />
+        <Tabs label="Matéria" value={m} onChange={v => router.replace(`/praticar?m=${v}`)} tabs={MATERIA_IDS.map(x => ({ v: x, label: MATERIAS[x].curto, icon: <span style={{ display: 'inline-flex', color: `var(--${x})` }}><SimboloMateria m={x} size={15} /></span> }))} />
 
-        {!cat ? <p className="text-muted">Carregando…</p> : !dados?.total ? (
-          <div className="cartao"><strong>Ainda não há exercícios de {NOME[m]}.</strong><span className="text-muted">Rode <code>npm run content:sync</code>, ou gere mais lições com <code>npm run content:gerar</code>.</span></div>
+        {!cat ? <EstadoCarregando rotulo="Carregando exercícios" itens={4} /> : !dados?.total ? (
+          <div className="cartao"><strong>Ainda não há exercícios de {NOME[m]}.</strong><span className="text-muted">Os exercícios desta matéria estão sendo preparados.</span></div>
         ) : (
           <>
             <div className="cartao" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
@@ -87,7 +89,7 @@ function Conteudo() {
             {dados.modulos.map(md => (
               <section key={md.id} className="cartao" style={{ gap: 14 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                  <span style={{ flex: 1, minWidth: 200 }}><span className="text-muted" style={{ fontSize: 12, fontWeight: 700 }}>Ano {md.ano} · Módulo {md.posicao}</span><br /><strong style={{ fontSize: 17 }}>{md.titulo}</strong></span>
+                  <span style={{ flex: 1, minWidth: 200 }}><span className="text-muted" style={{ fontSize: 12, fontWeight: 700 }}>Módulo {md.posicao}</span><br /><strong style={{ fontSize: 17 }}>{md.titulo}</strong></span>
                   {botao(`mod:${md.id}`, md.titulo, `Módulo inteiro (${md.exercicios})`)}
                 </div>
                 <div>

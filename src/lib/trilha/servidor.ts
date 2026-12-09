@@ -5,7 +5,7 @@ import { ObjectId } from 'mongodb';
 import { hashSeed } from '@/lib/geradores';
 import { rng } from '@/lib/geradores/util';
 import * as R from '@/lib/gamificacao/regras';
-import { avaliarConquistas, concederCristais, concederXP, garantirStats, incrementar, marcarDia, pagarBonusModulo, progredirMissao, type Ctx, type Novidades } from '@/lib/gamificacao/motor';
+import { avaliarConquistas, concederCristais, concederXP, estornarEnergia, gastarEnergia, garantirStats, SemEnergia, incrementar, marcarDia, pagarBonusModulo, progredirMissao, type Ctx, type Novidades } from '@/lib/gamificacao/motor';
 import { etapasDaSessao, nivelDoProgresso, repeticoesDe, resumoDaLicao, type QuestaoSessao } from '@/lib/gamificacao/economia';
 import { CRISTAIS_CHEFAO_PERFEITO, TEMPORADA_ATUAL } from '@/lib/gamificacao/economyConfig';
 import { avaliar, exercicioPublico, palavraPublica, seedDaRodada, type RespostaAluno } from './publico';
@@ -15,7 +15,7 @@ import { MATERIA_IDS, MATERIAS, type Materia } from './materias';
 import { blocosDeCampos } from './explicacao';
 import type { ExecucaoDoc, ExercicioDoc, ItemExecucao, ItemRevisaoDoc, LicaoDoc, ModuloDoc, PalavraDoc } from './db';
 
-export class ErroTrilha extends Error { constructor(public codigo: string, msg: string, public status = 400) { super(msg); } }
+export class ErroTrilha extends Error { constructor(public codigo: string, msg: string, public status = 400, public detalhes?: Record<string, unknown>) { super(msg); } }
 
 // ---------- estado da trilha ----------
 export type StatusLicao = 'bloqueada' | 'disponivel' | 'concluida' | 'dominada' | 'em_producao';
@@ -48,11 +48,12 @@ export async function estadoTrilha(x: Ctx, materia: Materia): Promise<ModuloNaTr
   for (const m of mods) {
     const doModulo = licoes.filter(l => l.moduloId === m._id);
     const total = Math.max(m.titulos.length, doModulo.length) || 16;
-    const liberado: boolean = prefs.livre || anteriorOk;
+    // ordem obrigatória: o modo livre foi desligado; a preferência antiga fica salva, mas não abre nada
+    const liberado: boolean = anteriorOk;
     const docs = Array.from({ length: total }, (_, i) => doModulo.find(d => d.posicao === i + 1) ?? null);
     const entradas = docs.map(l => ({ publicada: !!l, coroas: l ? coroasDe(progresso.get(l._id)) : 0 }));
     // desbloqueio sequencial: lição anterior com ≥1 coroa (regra pura em coroas.ts, testada)
-    const estados = estadosDoModulo(entradas, { liberado, livre: prefs.livre });
+    const estados = estadosDoModulo(entradas, { liberado, livre: false });
     const lista: LicaoNaTrilha[] = docs.map((l, i) => {
       const titulo = l?.titulo ?? m.titulos[i] ?? `Lição ${i + 1}`;
       if (!l) return { id: null, posicao: i + 1, titulo, icone: iconeDaLicao(titulo, materia, null, i + 1), status: 'em_producao', atual: false, rachada: false, coroas: 0, etapas: 0, minutos: 12, precisao: null };
@@ -122,7 +123,34 @@ export async function palavrasNovasHoje(x: Ctx) {
   return Math.max(0, Math.min(restantes, total - conhecidas));
 }
 
-export async function iniciarExecucao(x: Ctx, tipo: ExecucaoDoc['tipo'], ref: string | null, o: { diaRuim?: boolean; qtd?: number } = {}) {
+type OpcoesExecucao = { diaRuim?: boolean; qtd?: number };
+interface Cobranca { motivo: string; refId: string }
+
+/**
+ * Começa uma sessão. Aula nova e chefão cobram energia no início (GAM-001, BR-QBK-005), depois das validações e
+ * antes de gravar qualquer coisa; se algo falhar depois da cobrança, a energia volta (BR-GAM-022).
+ */
+export async function iniciarExecucao(x: Ctx, tipo: ExecucaoDoc['tipo'], ref: string | null, o: OpcoesExecucao = {}) {
+  const cobradas: Cobranca[] = [];
+  try { return await montarExecucao(x, tipo, ref, o, cobradas); }
+  catch (e) {
+    for (const k of cobradas) await estornarEnergia(x, k.motivo, k.refId).catch(err => console.error('estorno de energia falhou', err));
+    throw e;
+  }
+}
+
+/** Cobra a energia da sessão; sem saldo → ErroTrilha ENERGIA_INSUFICIENTE com a próxima recarga (BR-GAM-023). */
+async function cobrar(x: Ctx, custo: number, motivo: string, refId: string, cobradas: Cobranca[]) {
+  try { if (await gastarEnergia(x, custo, motivo, refId)) cobradas.push({ motivo, refId }); }
+  catch (e) {
+    if (!(e instanceof SemEnergia)) throw e;
+    const quando = e.proximaRecarga ? ` Você ganha +1 às ${e.proximaRecarga.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: x.prefs.fuso })}.` : '';
+    throw new ErroTrilha('ENERGIA_INSUFICIENTE', `Esta sessão usa ${e.custo} ${e.custo === 1 ? 'raio' : 'raios'} e você tem ${e.tem}.${quando} Revisão e prática não gastam energia.`, 409,
+      { energia: e.tem, custo: e.custo, proximaRecarga: e.proximaRecarga?.toISOString() ?? null });
+  }
+}
+
+async function montarExecucao(x: Ctx, tipo: ExecucaoDoc['tipo'], ref: string | null, o: OpcoesExecucao, cobradas: Cobranca[]) {
   const { c, user } = x;
   const _id = new ObjectId();
   const seed = (exId: string, extra = 0) => hashSeed(String(user._id), exId, String(_id), extra);
@@ -136,6 +164,9 @@ export async function iniciarExecucao(x: Ctx, tipo: ExecucaoDoc['tipo'], ref: st
     if (!licao) throw new ErroTrilha('NOT_FOUND', 'Lição não encontrada.', 404);
     if (!(await licaoAcessivel(x, licao))) throw new ErroTrilha('BLOQUEADA', 'Conclua a lição anterior (ou o chefão do módulo anterior) para liberar esta.', 403);
     const exs = await exerciciosDisponiveis(x, { licaoId: licao._id });
+    // aula nova: 1 raio, uma vez por lição e dia (reabrir a mesma lição no mesmo dia não cobra de novo); refazer: 0
+    const jaConcluida = (await c.progresso.findOne({ userId: user._id, licaoId: licao._id }, { projection: { status: 1 } }))?.status === 'concluida';
+    await cobrar(x, R.custoEnergia('licao', jaConcluida), 'licao', `${licao._id}:${x.dia}`, cobradas);
     itens = exs.map(e => ({ k: 'ex', exercicioId: e._id, seedBase: seed(e._id) }));
     await c.progresso.updateOne({ userId: user._id, licaoId: licao._id }, { $setOnInsert: { moduloId: licao.moduloId, materia: licao.materia, status: 'em_andamento', precisao: null, melhor: null, iniciadaEm: x.agora, concluidaEm: null, diaConclusao: null } }, { upsert: true });
     await subirEtapa(x, licao._id, 1); // etapa 1: abriu a lição (teoria)
@@ -163,6 +194,7 @@ export async function iniciarExecucao(x: Ctx, tipo: ExecucaoDoc['tipo'], ref: st
     const md = (await estadoTrilha(x, modulo.materia)).find(m => m.id === modulo!._id)!;
     if (md.chefao.status === 'bloqueado') throw new ErroTrilha('BLOQUEADO', `O chefão libera quando as ${md.licoes.length} lições do módulo estão concluídas.`, 403);
     if (md.chefao.status === 'amanha') throw new ErroTrilha('AMANHA', 'Faça a revisão de reforço hoje. Uma nova tentativa, com questões diferentes, libera amanhã.', 403);
+    await cobrar(x, R.custoEnergia('chefao'), 'chefao', `${modulo._id}:${x.dia}`, cobradas); // avaliação do módulo: 3 raios
     const doModulo = (await exerciciosDisponiveis(x, { moduloId: modulo._id })).filter(e => e.tipo !== 'dissertativa' && e.tipo !== 'falar');
     const anteriores = (await exerciciosDisponiveis(x, { materia: modulo.materia, moduloId: { $lt: modulo._id } })).filter(e => e.tipo !== 'dissertativa' && e.tipo !== 'codigo' && e.tipo !== 'falar');
     const r = rng(seed(modulo._id));
@@ -312,6 +344,7 @@ export async function responder(x: Ctx, execucaoId: string, slot: number, respos
   if (exec.tipo === 'licao' && exec.refId) await avancarEtapa(x, exec._id, exec.refId, exec.itens.length);
   await progredirMissao(x, 'acerte_5_seguidos', combo, 'max', nov);
   if (correto !== null) {
+    if (correto && tentativa === 1) { await incrementar(x, 'acertos'); if (ex.materia === 'prog') await incrementar(x, 'acertosProg'); }
     if (correto && tentativa === 1 && dicas === 0) { await incrementar(x, 'semDicaSeguidos'); const st = await c.stats.findOne({ _id: user._id }); await incrementar(x, 'semDicaRecorde', st?.contadores.semDicaSeguidos ?? 0, 'max'); }
     else await incrementar(x, 'semDicaSeguidos', 0, 'set');
     await avaliarConquistas(x, 'exercicio', nov);

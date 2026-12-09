@@ -8,7 +8,7 @@ import { Counter, Dialog, ease, item, spring, Stagger, Tabs } from '@/components
 import { isoDay, XP } from '@/lib/game';
 import * as O from '@/lib/offline';
 import { OptionBody, QuestionBody } from '@/components/Question';
-import { PainelProgresso } from '@/components/trilha/PainelProgresso';
+import { PainelResumo } from '@/components/trilha/PainelResumo';
 
 interface Game {
   xp: number; questions: number; reviews: number; essays: number; s: { streak: number; freezes: number }; days: Record<string, 'study' | 'freeze'>;
@@ -96,11 +96,8 @@ export default function ProgressoPage() {
         style={{ display: 'flex', gap: 6, alignItems: 'center', padding: '6px 12px', borderRadius: 99, fontSize: 12, fontWeight: 600 }}>
         <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'currentColor' }} />{online ? 'Online' : 'Offline'}
       </motion.span>}>
-      <div style={{ width: '100%', maxWidth: 960, margin: '0 auto', padding: '0 var(--space-4) var(--space-4)' }}>
-        <h1 style={{ margin: 0, fontSize: 28 }}>Progresso</h1>
-      </div>
       <AnimatePresence mode="wait">
-        {tab === 'game' && <motion.div key="game" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ display: 'flex', width: '100%' }}><PainelProgresso /></motion.div>}
+        {tab === 'game' && <motion.div key="game" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ display: 'flex', width: '100%' }}><PainelResumo /></motion.div>}
 
         {tab === 'off' && (
           <Stagger as="main" key="off" className="page grid-flow" style={{ maxWidth: 960 }}>

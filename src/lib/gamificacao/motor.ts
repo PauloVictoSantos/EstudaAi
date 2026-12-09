@@ -11,6 +11,7 @@ import * as R from './regras';
 import * as E from './economyConfig';
 import { migrarProgresso, nivelDoProgresso, VERSAO_ECONOMIA } from './economia';
 import { registrarXpLiga, resumoLiga } from './ligas';
+import * as M from './medalhas';
 import { CONQUISTAS, DESAFIOS_SEMANAIS, LOJA, MISSOES_DIARIAS, missao, type Contador, type Gatilho, type ItemLoja } from './catalogo';
 
 export interface Ctx { user: UserDoc; prefs: Prefs; dia: string; agora: Date; c: TCols }
@@ -27,9 +28,11 @@ export interface Novidades {
   /** Concluiu o módulo inteiro: +100 diamantes uma única vez. */
   modulo: { id: string; titulo: string; diamantes: number } | null;
   conquistas: { id: string; nome: string; icone: string; cristais: number }[];
+  /** Medalhas que subiram de tier nesta requisição (AchievementDelta, GAM-002 §10). */
+  medalhas: { id: string; nome: string; de: number; para: number; estado: 'new' | 'evolving'; xp: number }[];
   missoes: { id: string; titulo: string; xp: number; cristais: number }[];
 }
-export const novidades = (): Novidades => ({ xp: 0, cristais: 0, subiuNivel: null, marco: null, recuperada: false, liga: null, modulo: null, conquistas: [], missoes: [] });
+export const novidades = (): Novidades => ({ xp: 0, cristais: 0, subiuNivel: null, marco: null, recuperada: false, liga: null, modulo: null, conquistas: [], medalhas: [], missoes: [] });
 
 // ---------- stats ----------
 export async function garantirStats(x: Ctx): Promise<StatsDoc> {
@@ -39,7 +42,7 @@ export async function garantirStats(x: Ctx): Promise<StatsDoc> {
   const legado = user.game?.xp ?? 0;
   const base: StatsDoc = {
     _id: user._id, xpTotal: 0, nivel: 1, seq: 0, seqMelhor: 0, seqAntesQuebra: null, ultimaRecuperacao: null,
-    cristais: 0, protetores: 0, ultimoDiaAtivo: null, marcos: [], migradoLegado: true, atualizadoEm: x.agora, contadores: {},
+    cristais: 0, protetores: 0, ultimoDiaAtivo: null, marcos: [], migradoLegado: true, atualizadoEm: x.agora, medalhasEm: x.agora, contadores: {},
     economia: VERSAO_ECONOMIA, xpAjusteNivel: 0,
     temporada: E.TEMPORADA_ATUAL, temporadaInicioEm: null, temporadaDia: null, divisao: 1, modulosBonusPagos: [],
   };
@@ -92,6 +95,87 @@ export async function concederCristais(x: Ctx, quantia: number, motivo: string, 
   return true;
 }
 
+// ---------- energia / raio (GAM-001 §7) ----------
+/** Feature flag (ADR-020): desligada, ninguém gasta energia e nada muda para o aluno. */
+/** XP das medalhas (GAM-002 §4) atrás de flag: os tiers rendem 25–2500 XP e isso mexe no nível e no redutor diário (risco de inflação, ROADMAP §7). Desligada: medalhas sobem de tier normalmente, sem XP. */
+export const xpMedalhasAtivo = () => ['1', 'true', 'sim'].includes((process.env.MEDALHAS_XP ?? '').toLowerCase());
+export const energiaAtiva = () => ['1', 'true', 'sim'].includes((process.env.ENERGIA_ATIVA ?? '').toLowerCase());
+
+export interface EnergiaPublica { valor: number; max: number; proximaRecarga: string | null; ativa: boolean }
+export class SemEnergia extends Error {
+  constructor(public tem: number, public custo: number, public proximaRecarga: Date | null) { super('Sem energia suficiente.'); }
+}
+
+/** Energia agora (cálculo preguiçoso, sem gravar). */
+export async function lerEnergia(x: Ctx): Promise<EnergiaPublica> {
+  const st = await x.c.stats.findOne({ _id: x.user._id }, { projection: { energia: 1, energiaEm: 1 } });
+  const e = R.energiaAgora(st, x.agora);
+  return { valor: e.valor, max: R.ENERGIA_MAX, proximaRecarga: e.proximaRecarga?.toISOString() ?? null, ativa: energiaAtiva() };
+}
+
+/**
+ * Troca a energia gravada de forma otimista: lê, calcula e grava só se ninguém mexeu entre a leitura e a escrita.
+ * `fn` devolve o estado novo ou null para não gravar.
+ */
+async function ajustarEnergia(x: Ctx, fn: (atual: R.EnergiaCalculada) => { energia: number; energiaEm: Date } | null) {
+  await garantirStats(x);
+  for (let i = 0; i < 8; i++) {
+    const st = (await x.c.stats.findOne({ _id: x.user._id }, { projection: { energia: 1, energiaEm: 1 } }))!;
+    const novo = fn(R.energiaAgora(st, x.agora));
+    if (!novo) return false;
+    const filtro = { _id: x.user._id, energia: st.energia ?? { $exists: false }, energiaEm: st.energiaEm ?? { $exists: false } };
+    const r = await x.c.stats.updateOne(filtro as never, { $set: novo });
+    if (r.matchedCount) return true;
+  }
+  throw new Error('Energia: muitas alterações ao mesmo tempo; tente de novo.');
+}
+
+/**
+ * Gasta energia uma única vez por (motivo, refId) (BR-GAM-002). Já cobrado → não cobra de novo.
+ * Sem saldo → SemEnergia (nada é gravado). Devolve quanto foi gasto agora.
+ */
+export async function gastarEnergia(x: Ctx, custo: number, motivo: string, refId: string): Promise<number> {
+  if (custo <= 0 || !energiaAtiva()) return 0;
+  const chave = { userId: x.user._id, motivo, refId, delta: { $lt: 0 } };
+  if (await x.c.energia.findOne({ ...chave, estornadoEm: null })) return 0;
+  // um estorno anterior libera a chave para cobrar de novo
+  await x.c.energia.deleteMany({ ...chave, estornadoEm: { $ne: null } });
+  try { await x.c.energia.insertOne({ userId: x.user._id, delta: -custo, motivo, refId, criadoEm: x.agora, estornadoEm: null }); }
+  catch (e) { if (duplicado(e)) return 0; throw e; }
+  let falta: R.EnergiaCalculada | null = null;
+  try {
+    await ajustarEnergia(x, atual => {
+      if (atual.valor < custo) { falta = atual; return null; }
+      return R.energiaDepoisDeGastar(atual, custo, x.agora);
+    });
+  } catch (e) { await x.c.energia.deleteOne({ userId: x.user._id, motivo, refId, delta: -custo }); throw e; }
+  if (falta) {
+    await x.c.energia.deleteOne({ userId: x.user._id, motivo, refId, delta: -custo });
+    const f = falta as R.EnergiaCalculada;
+    throw new SemEnergia(f.valor, custo, f.proximaRecarga);
+  }
+  return custo;
+}
+
+/** Devolve a energia de um gasto (BR-GAM-022: sessão que falhou por erro do sistema). Idempotente. */
+export async function estornarEnergia(x: Ctx, motivo: string, refId: string): Promise<number> {
+  const ev = await x.c.energia.findOneAndUpdate({ userId: x.user._id, motivo, refId, delta: { $lt: 0 }, estornadoEm: null }, { $set: { estornadoEm: x.agora } });
+  if (!ev) return 0;
+  await ajustarEnergia(x, atual => {
+    const valor = Math.min(R.ENERGIA_MAX, atual.valor - ev.delta);
+    return { energia: valor, energiaEm: valor >= R.ENERGIA_MAX ? x.agora : atual.em };
+  });
+  return -ev.delta;
+}
+
+/** Bateu a meta diária: energia cheia (BR-GAM-004). */
+export async function encherEnergia(x: Ctx, motivo: string, refId: string) {
+  if (!energiaAtiva()) return;
+  let antes = R.ENERGIA_MAX;
+  await ajustarEnergia(x, atual => { antes = atual.valor; return atual.valor >= R.ENERGIA_MAX ? null : { energia: R.ENERGIA_MAX, energiaEm: x.agora }; });
+  if (antes < R.ENERGIA_MAX) await x.c.energia.insertOne({ userId: x.user._id, delta: R.ENERGIA_MAX - antes, motivo, refId, criadoEm: x.agora });
+}
+
 // ---------- XP ----------
 export interface EventoXP { quantia: number; motivo: string; fonteTipo: string; fonteId: string; materia?: Materia | null }
 
@@ -116,6 +200,7 @@ export async function concederXP(x: Ctx, e: EventoXP, nov: Novidades): Promise<n
     await c.atividade.updateOne({ userId: user._id, dia }, { $set: { metaCumprida: true } });
     await concederCristais(x, E.CRISTAIS_META_DIARIA, 'meta', dia, nov);
     await progredirMissao(x, 'semana_meta_5', 1, 'inc', nov);
+    await encherEnergia(x, 'meta', dia);
   }
 
   const st = (await c.stats.findOneAndUpdate({ _id: user._id }, { $inc: { xpTotal: quantia }, $set: { ultimoDiaAtivo: dia, atualizadoEm: x.agora } }, { returnDocument: 'after' }))!;
@@ -214,6 +299,46 @@ export async function avaliarConquistas(x: Ctx, gatilho: Gatilho, nov: Novidades
     await concederCristais(x, cq.cristais, 'conquista', cq.id, nov);
     nov.conquistas.push({ id: cq.id, nome: cq.nome, icone: cq.icone, cristais: cq.cristais });
   }
+  await avaliarMedalhas(x, nov);
+}
+
+/**
+ * Medalhas evolutivas (GAM-002). Cada tier novo grava um evento único por (aluno, medalha, tier), concede o XP do tier
+ * e volta como novidade. Na primeira avaliação de um aluno que já tinha progresso, os tiers são registrados sem XP
+ * (retroativos), para não despejar milhares de XP de uma vez (risco de inflação, ROADMAP §7).
+ */
+export async function avaliarMedalhas(x: Ctx, nov: Novidades) {
+  const { c, user } = x;
+  const st = await c.stats.findOne({ _id: user._id });
+  if (!st) return;
+  const guardadas = new Map((await c.medalhas.find({ userId: user._id }).toArray()).map(d => [d.medalhaId, d]));
+  // perfil de antes das medalhas: a 1ª avaliação só registra o que ele já tinha (sem XP, já visto) e marca medalhasEm
+  const primeiraVez = !st.medalhasEm, comXP = xpMedalhasAtivo();
+  for (const def of M.MEDALHAS) {
+    if (def.emBreve) continue;
+    const valor = M.valorMetrica(def, st.contadores ?? {}, st.seqMelhor ?? 0);
+    const atual = guardadas.get(def.id)?.tier ?? 0, atingido = M.tierPara(valor, def.limiares);
+    const novos = M.tiersNovos(atual, atingido);
+    if (!novos.length) continue;
+    // 1) grava os eventos (únicos por tier): só os tiers inseridos por ESTA chamada contam
+    const meus: { t: number; xp: number }[] = [];
+    for (const t of novos) {
+      const xp = primeiraVez || !comXP ? 0 : M.XP_DO_TIER(t);
+      try { await c.medalhaEventos.insertOne({ userId: user._id, medalhaId: def.id, tier: t, xp, valor, retroativo: primeiraVez, em: x.agora }); }
+      catch (e) { if (duplicado(e)) continue; throw e; }
+      meus.push({ t, xp });
+    }
+    if (!meus.length) continue; // outra avaliação (concorrente ou reentrante) já registrou esses tiers
+    // 2) grava o tier antes de dar XP: o XP pode subir o nível e reentrar aqui; a reentrada já vê o tier novo.
+    //    Nunca regride ($max); retroativas já nascem vistas (sem "Nova" para tudo de uma vez).
+    await c.medalhas.updateOne({ userId: user._id, medalhaId: def.id },
+      { $max: { tier: atingido, ...(primeiraVez ? { vistoTier: atingido } : {}) }, $setOnInsert: primeiraVez ? {} : { vistoTier: 0 }, $set: { atualizadaEm: x.agora } }, { upsert: true });
+    // 3) XP de cada tier novo (idempotente por fonteId)
+    let xpTotal = 0;
+    for (const { t, xp } of meus) if (xp) xpTotal += await concederXP(x, { quantia: xp, motivo: 'medalha', fonteTipo: 'medalha', fonteId: `${def.id}:${t}` }, nov);
+    if (!primeiraVez) nov.medalhas.push({ id: def.id, nome: def.nome, de: atual, para: Math.max(...meus.map(m => m.t)), estado: atual === 0 ? 'new' : 'evolving', xp: xpTotal });
+  }
+  if (primeiraVez) await c.stats.updateOne({ _id: user._id, medalhasEm: { $exists: false } }, { $set: { medalhasEm: x.agora } });
 }
 
 // ---------- missões (seção 5.6) ----------
@@ -251,6 +376,7 @@ export async function progredirMissao(x: Ctx, missaoId: string, valor: number, m
     await concederXP(x, { quantia: m.xp, motivo: 'missao', fonteTipo: 'missao', fonteId: `${missaoId}:${periodo}` }, nov);
     await concederCristais(x, m.cristais, 'missao', `${missaoId}:${periodo}`, nov);
     nov.missoes.push({ id: m.id, titulo: m.titulo, xp: m.xp, cristais: m.cristais });
+    if (missaoId === 'semana_meta_5') { await incrementar(x, 'semanasMeta'); await avaliarConquistas(x, 'dia', nov); }
   }
 }
 
@@ -265,6 +391,7 @@ export async function estadoJogo(x: Ctx) {
     await c.atividade.updateOne({ userId: user._id, dia }, { $set: { metaCumprida: true } });
     await concederCristais(x, E.CRISTAIS_META_DIARIA, 'meta', dia, nov);
     await progredirMissao(x, 'semana_meta_5', 1, 'inc', nov);
+    await encherEnergia(x, 'meta', dia);
   }
   await atualizarSequencia(x, nov);
   const st = (await c.stats.findOne({ _id: user._id }))!;
@@ -290,6 +417,7 @@ export async function estadoJogo(x: Ctx) {
     liga: await resumoLiga(x, nivel.nivel),
     temporada: st.temporada ?? E.TEMPORADA_ATUAL,
     missoes, novidades: nov, contadores: st.contadores,
+    energia: await lerEnergia(x),
   };
 }
 export type EstadoJogo = Awaited<ReturnType<typeof estadoJogo>>;
@@ -301,6 +429,7 @@ export async function pagarBonusModulo(x: Ctx, modulo: { _id: string; titulo: st
   if (antesDaTemporada(st, x.agora)) return false;
   const r = await x.c.stats.updateOne({ _id: x.user._id, modulosBonusPagos: { $ne: modulo._id } }, { $addToSet: { modulosBonusPagos: modulo._id } });
   if (!r.modifiedCount) return false;
+  await incrementar(x, 'modulos');
   await concederCristais(x, E.DIAMANTES_MODULO, 'modulo', `${st.temporada ?? E.TEMPORADA_ATUAL}:${modulo._id}`, nov);
   nov.modulo = { id: modulo._id, titulo: modulo.titulo, diamantes: E.DIAMANTES_MODULO };
   return true;

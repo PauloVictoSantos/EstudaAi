@@ -9,6 +9,9 @@ import { Icon } from './Icon';
 import { spring } from './motion';
 import { type EstadoChama } from './Ofensiva';
 import { Diamond } from './art/Diamond';
+import { ContadorEnergia, type EnergiaStatus } from './jogo/Raio';
+import { GameIcon } from './jogo/GameIcon';
+import { AvisoOffline } from './Estados';
 import { Flame } from './art/Flame';
 import { ProgressBar } from './game/ProgressBar';
 import { AVISO_TEMPORADA } from '@/lib/gamificacao/economyConfig';
@@ -35,18 +38,31 @@ export const ENEM = [
   { href: '/analise', label: 'Análise', icon: 'activity' },
 ];
 
+export type ModoTema = 'light' | 'dark' | 'sistema';
+const doSistema = () => (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 export function useTheme() {
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
-  useEffect(() => { setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'); }, []);
-  const toggle = () => {
-    const t = theme === 'light' ? 'dark' : 'light';
+  const [theme, setTheme] = useState<'light' | 'dark'>('light'), [modo, setModo] = useState<ModoTema>('sistema');
+  useEffect(() => {
+    setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+    let salvo: string | null = null; try { salvo = localStorage.getItem('estudaai.theme'); } catch { /* modo privado */ }
+    setModo(salvo === 'light' || salvo === 'dark' ? salvo : 'sistema');
+  }, []);
+  // no modo "sistema", acompanha a troca de tema do aparelho
+  useEffect(() => {
+    if (modo !== 'sistema') return;
+    const mq = matchMedia('(prefers-color-scheme: dark)');
+    const f = () => { const t = doSistema(); document.documentElement.dataset.theme = t; setTheme(t); };
+    mq.addEventListener('change', f); return () => mq.removeEventListener('change', f);
+  }, [modo]);
+  const escolher = (m: ModoTema) => {
+    const t = m === 'sistema' ? doSistema() : m;
     document.documentElement.dataset.theme = t;
-    try { localStorage.setItem('estudaai.theme', t); } catch { /* modo privado */ }
-    setTheme(t);
+    try { if (m === 'sistema') localStorage.removeItem('estudaai.theme'); else localStorage.setItem('estudaai.theme', m); } catch { /* modo privado */ }
+    setModo(m); setTheme(t);
   };
-  return { theme, toggle };
+  const toggle = () => escolher(theme === 'light' ? 'dark' : 'light');
+  return { theme, modo, toggle, escolher };
 }
-
 export function ThemeButton() {
   const { theme, toggle } = useTheme();
   return (
@@ -73,6 +89,8 @@ export function Brand({ compacto = false }: { compacto?: boolean }) {
 export interface Status {
   seq: number; cristais: number; protetores: number; corChama: string; nivel: number; titulo: string; pct: number; xpHoje: number; meta: number; tema: string | null; moldura: string | null;
   fonte: number; som: boolean; reduzirAnimacoes: boolean; email: string; chama: EstadoChama; marco: number; temporada: string; temporadaInicioEm: number | null;
+  /** Energia (GAM-001); null com a flag ENERGIA_ATIVA desligada. */
+  energia?: EnergiaStatus | null;
 }
 let cache: Status | null = null;
 const ouvintes = new Set<(s: Status) => void>();
@@ -129,7 +147,8 @@ export function BarraStatus() {
   if (!s) return <div style={{ flex: 1 }} />;
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontWeight: 800, fontSize: 15 }} className="tnum">
-      <Link href="/progresso" title={`Ofensiva de ${s.seq} dias`} style={{ display: 'flex', gap: 4, alignItems: 'center', color: 'inherit', textDecoration: 'none', minHeight: 44 }}><Chama seq={s.seq} estado={s.chama} marco={s.marco} /><span>{s.seq}</span><span className="sr-only"> dias de ofensiva{s.chama === 'em_risco' ? ', em risco hoje' : s.chama === 'garantida' ? ', garantida hoje' : ''}</span></Link>
+      <Link href="/progresso" title={`Ofensiva de ${s.seq} dias`} style={{ display: 'flex', gap: 4, alignItems: 'center', color: 'inherit', textDecoration: 'none', minHeight: 44 }}><GameIcon tipo="flame" size={22} decorativo estado={s.chama === 'apagada' ? 'vazio' : s.chama === 'em_risco' ? 'ativo' : 'preenchido'} /><span>{s.seq}</span><span className="sr-only"> dias de ofensiva{s.chama === 'em_risco' ? ', em risco hoje' : s.chama === 'garantida' ? ', garantida hoje' : ''}</span></Link>
+      {s.energia && <ContadorEnergia e={s.energia} />}
       <Link href="/perfil?aba=loja" title={`${s.cristais} diamantes`} style={{ display: 'flex', gap: 4, alignItems: 'center', color: 'inherit', textDecoration: 'none', minHeight: 44 }}><span data-wallet="diamante" style={{ display: 'flex', gap: 4, alignItems: 'center' }}><Diamond size={22} title="Diamantes" /><span>{s.cristais}</span></span><span className="sr-only"> diamantes</span></Link>
       <Link href="/perfil" title={`Nível ${s.nivel} · ${s.titulo}`} style={{ display: 'flex', gap: 6, alignItems: 'center', color: 'inherit', textDecoration: 'none', minHeight: 44 }}>
         <span>Nv {s.nivel}</span>
@@ -148,7 +167,6 @@ function ativo(path: string, href: string) {
 export function AppShell({ children, extra }: { children: React.ReactNode; extra?: React.ReactNode }) {
   const path = usePathname();
   const s = useStatus();
-  const logout = useCallback(async () => { await fetch('/api/auth/logout', { method: 'POST' }); navigator.serviceWorker?.controller?.postMessage('sair'); location.assign('/login'); }, []);
   const [online, setOnline] = useState(true);
   useEffect(() => {
     // envia o que foi estudado offline assim que houver internet (o módulo só é baixado quando precisa)
@@ -178,10 +196,6 @@ export function AppShell({ children, extra }: { children: React.ReactNode; extra
               <span className="side-foot-text text-muted" style={{ fontSize: 12 }}>{Math.round(s.pct * 100)}% para o nível {s.nivel + 1}</span>
             </Link>
           )}
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
-            <ThemeButton />
-            <button className="btn btn-ghost btn-icon" onClick={logout} aria-label="Sair" title="Sair"><Icon name="log-out" size={18} /></button>
-          </div>
         </div>
       </aside>
       <div className="shell-main">
@@ -190,8 +204,8 @@ export function AppShell({ children, extra }: { children: React.ReactNode; extra
           <div style={{ flex: 1 }} />
           {extra}
           <span className="so-desktop" style={{ display: 'contents' }}><BarraStatus /></span>
-          <span className="so-celular" style={{ display: 'contents' }}><ThemeButton /></span>
         </header>
+        <AvisoOffline />
         {AVISO_TEMPORADA.ativo && (
           <p role="status" style={{ margin: '0 16px 8px', padding: '10px 14px', borderRadius: 12, background: 'var(--ice-100)', fontSize: 14 }}>
             <strong>Nova temporada{AVISO_TEMPORADA.data ? ` em ${AVISO_TEMPORADA.data}` : ''}.</strong> {AVISO_TEMPORADA.mensagem}
@@ -216,6 +230,13 @@ export function AppShell({ children, extra }: { children: React.ReactNode; extra
 }
 
 /** Tela de foco (lição, exercício, chefão, conversa): esconde a navegação. ✕ sai, pedindo confirmação se houver progresso. */
+/** Energia no topo da aula (DS LessonBar): só leitura; some com a flag desligada. */
+function EnergiaFoco() {
+  const e = useStatus()?.energia;
+  if (!e) return null;
+  return <span aria-label={`${e.valor} de energia`} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 16, fontWeight: 900, color: 'var(--color-info-text)', flexShrink: 0 }}><GameIcon tipo="bolt" size={24} decorativo estado={e.valor > 0 ? 'preenchido' : 'vazio'} />{e.valor}</span>;
+}
+
 export function FocoShell({ children, topo, sair = '/hoje', confirmarSaida = false, rodape }: { children: React.ReactNode; topo?: React.ReactNode; sair?: string; confirmarSaida?: boolean; rodape?: React.ReactNode }) {
   const router = useRouter();
   const fechar = useCallback(() => {
@@ -231,6 +252,7 @@ export function FocoShell({ children, topo, sair = '/hoje', confirmarSaida = fal
       <header className="foco-top">
         <button className="btn btn-ghost btn-icon" onClick={fechar} aria-label="Sair (Esc)" title="Sair (Esc)"><Icon name="x" size={22} /></button>
         <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 12 }}>{topo}</div>
+        <EnergiaFoco />
       </header>
       <main className="foco-corpo">{children}</main>
       {rodape && <div className="foco-rodape">{rodape}</div>}
@@ -242,6 +264,6 @@ export async function api<T>(url: string, init?: RequestInit & { json?: unknown 
   const res = await fetch(url, { ...init, headers: { ...(init?.json !== undefined ? { 'content-type': 'application/json' } : {}), ...init?.headers }, body: init?.json !== undefined ? JSON.stringify(init.json) : init?.body });
   if (res.status === 401) { location.href = '/login'; throw new Error('UNAUTHORIZED'); }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw Object.assign(new Error(data.message || data.error || `HTTP ${res.status}`), { code: data.error, status: res.status });
+  if (!res.ok) throw Object.assign(new Error(data.message || data.error || `HTTP ${res.status}`), { code: data.error, status: res.status, details: data.details });
   return data as T;
 }

@@ -25,21 +25,21 @@ describe('seletor de matéria', () => {
     expect(h).toContain('aria-haspopup="dialog"');
     expect(h).toContain('aria-expanded="false"');
     expect(h).toContain('Matéria: Espanhol. Trocar matéria');
-    expect(h).toContain('🇪🇸');
+    expect(h).toContain('bd-es');
     expect(h).not.toContain('role="dialog"'); // fechado
   });
 
-  it('a lista tem as 7 áreas e as 9 trilhas; Linguagens agrupa Inglês, Espanhol e Francês com bandeiras e progresso próprio', () => {
+  it('a lista tem as 7 áreas e as 9 trilhas; Linguagens agrupa Inglês, Espanhol e Francês com bandeiras, só selo e nome', () => {
     const h = html(createElement(ListaMaterias, { atual: 'fra', resumos, escolher: () => {} }));
     for (const m of MATERIA_IDS) expect(h).toContain(`data-materia="${m}"`);
     expect(h).toContain('id="sm-area-ling"');
     expect(h.match(/data-sub="true"/g)).toHaveLength(3); // só as 3 línguas são sub-cartões
-    for (const b of ['🇺🇸', '🇪🇸', '🇫🇷']) expect(h).toContain(b);
+    for (const b of ['bd-us', 'bd-es', 'bd-fr', 'bd-br']) expect(h).toContain(b);
     // só a atual está destacada
     expect(h.match(/aria-current="true"/g)).toHaveLength(1);
     expect(h).toMatch(/aria-current="true"[^>]*data-materia="fra"/);
-    // progresso: Espanhol tem 3 de 30 etapas = 10%; as outras 0%
-    expect(h).toMatch(/data-materia="esp"[\s\S]*?10%[\s\S]*?1\/10 lições · 3 etapas/);
+    // cartão mostra só o selo e o nome, sem contadores
+    expect(h).not.toMatch(/lições · d+ etapas|d+%/);
     expect(h).toContain(MATERIAS.bio.nome);
   });
 

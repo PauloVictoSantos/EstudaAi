@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { toast } from 'sonner';
-import { AppShell, api, atualizarStatus } from '@/components/AppShell';
+import { AppShell, api, atualizarStatus, useStatus, useTheme } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
 import { useUsoIA, atualizarUsoIA } from '@/components/UsoIA';
 import { Linha, Opcoes, Secao } from '@/components/config/Linhas';
@@ -20,7 +20,6 @@ import { Progress } from '@/components/ui/progress';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Toaster } from '@/components/ui/sonner';
 import { MATERIA_IDS, MATERIAS, type Materia } from '@/lib/trilha/materias';
 // só no navegador: usam permissão de notificação/microfone e o service worker (quebravam a pré-renderização)
@@ -58,15 +57,18 @@ export default function ConfigPage() {
   const [p, setP] = useState<Prefs | null>(null), [nome, setNome] = useState('');
   const nomeSalvo = useRef('');
   const [secao, setSecao] = useState<IdSecao>('perfil');
-  const [vertical, setVertical] = useState(true);
+  const status = useStatus(), { modo: modoTema, escolher: escolherTema } = useTheme();
+  const sair = async () => { await fetch('/api/auth/logout', { method: 'POST' }); navigator.serviceWorker?.controller?.postMessage('sair'); location.assign('/login'); };
   useEffect(() => { api<{ prefs: Prefs; nome: string }>('/api/config').then(d => { setP(d.prefs); setNome(d.nome); nomeSalvo.current = d.nome; }); }, []);
+  // links antigos (#microfone etc.) rolam até o grupo certo; o índice do desktop marca o grupo visível
   useEffect(() => {
-    const h = location.hash.slice(1);
-    if (h && (DO_HASH[h] || SECOES.some(s => s.id === h))) setSecao(DO_HASH[h] ?? (h as IdSecao));
-    const mq = matchMedia('(min-width: 768px)'), f = () => setVertical(mq.matches);
-    f(); mq.addEventListener('change', f);
-    return () => mq.removeEventListener('change', f);
-  }, []);
+    if (!p) return;
+    const h = location.hash.slice(1), alvo = DO_HASH[h] ?? (SECOES.some(s => s.id === h) ? h : null);
+    if (alvo) requestAnimationFrame(() => document.getElementById(alvo)?.scrollIntoView());
+    const obs = new IntersectionObserver(es => { const e = es.find(x => x.isIntersecting); if (e) setSecao(e.target.id as IdSecao); }, { rootMargin: '-30% 0px -60% 0px' });
+    SECOES.forEach(s => { const el = document.getElementById(s.id); if (el) obs.observe(el); });
+    return () => obs.disconnect();
+  }, [p]);
 
   const salvar = async (parcial: Partial<Prefs>, n?: string) => {
     if (!p) return;
@@ -88,161 +90,170 @@ export default function ConfigPage() {
   return (
     <AppShell>
       <main className="page" style={{ maxWidth: 1040, width: '100%' }}>
-        <h1 style={{ margin: '0 0 12px', fontSize: 28 }}>Configurações</h1>
-        <nav aria-label="Atalhos" className="tw:mb-6 tw:grid tw:grid-cols-2 tw:gap-2 tw:lg:grid-cols-4">
-          {ATALHOS.map(a => (
-            <Link key={a.href} href={a.href} className="tw:flex tw:items-center tw:gap-3 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:px-3 tw:py-3 tw:text-foreground tw:no-underline tw:transition-colors tw:hover:bg-accent tw:focus-visible:outline-2 tw:focus-visible:outline-ring">
-              <Icon name={a.icon} size={20} style={{ color: 'var(--color-accent)' }} />
-              <span className="tw:min-w-0 tw:flex-1"><strong className="tw:block tw:text-sm">{a.label}</strong><span className="tw:hidden tw:text-xs tw:text-muted-foreground tw:sm:block">{a.desc}</span></span>
-            </Link>
-          ))}
-        </nav>
+        <div style={{ height: 48, display: 'flex', alignItems: 'center', gap: 4, marginLeft: -10, marginBottom: 8 }}>
+          <Link href="/perfil" className="btn btn-ghost btn-icon" aria-label="Voltar para Perfil"><Icon name="chevron-left" size={22} /></Link>
+          <h1 style={{ margin: 0, fontSize: 22, lineHeight: '28px', fontWeight: 900, color: 'var(--text-heading)' }}>Configurações</h1>
+        </div>
 
-        <Tabs value={secao} onValueChange={v => { setSecao(v as IdSecao); history.replaceState(null, '', `#${v}`); }} orientation={vertical ? 'vertical' : 'horizontal'}
-          className="tw:gap-6 tw:md:flex-row tw:md:items-start">
-          <TabsList aria-label="Seções das configurações"
-            className="tw:w-full tw:max-w-full tw:justify-start tw:overflow-x-auto tw:md:sticky tw:md:top-4 tw:md:w-60 tw:md:shrink-0 tw:md:overflow-visible tw:md:p-1.5">
+        <div className="tw:flex tw:flex-col tw:gap-6 tw:md:flex-row tw:md:items-start">
+          {/* índice no desktop: pula para o grupo */}
+          <nav aria-label="Seções das configurações" className="tw:hidden tw:md:sticky tw:md:top-20 tw:md:flex tw:md:w-56 tw:md:shrink-0 tw:md:flex-col tw:md:gap-0.5">
             {SECOES.map(s => (
-              <TabsTrigger key={s.id} value={s.id} className="tw:flex-none tw:gap-2 tw:px-3 tw:py-1.5 tw:md:w-full tw:md:justify-start tw:md:py-2">
+              <a key={s.id} href={`#${s.id}`} aria-current={secao === s.id ? 'true' : undefined}
+                className="tw:flex tw:min-h-10 tw:items-center tw:gap-2.5 tw:rounded-xl tw:px-3 tw:text-sm tw:font-extrabold tw:no-underline"
+                style={secao === s.id ? { background: 'var(--blue-50)', color: 'var(--color-info-text)', border: '2px solid var(--blue-200)' } : { color: 'var(--text-secondary)', border: '2px solid transparent' }}>
                 <Icon name={s.icon} size={16} />{s.label}
-              </TabsTrigger>
+              </a>
             ))}
-          </TabsList>
+          </nav>
 
-          <div className="tw:w-full tw:min-w-0 tw:max-w-[720px]">
+          <div className="tw:flex tw:w-full tw:min-w-0 tw:max-w-[720px] tw:flex-col tw:gap-6">
             {!p ? <Carregando /> : <>
-              <TabsContent value="perfil">
-                <Secao titulo="Perfil" descricao="Como você aparece no app e o seu fuso horário.">
-                  <Linha titulo="Seu nome" htmlFor="cfg-nome">
-                    <Input id="cfg-nome" value={nome} onChange={e => setNome(e.target.value)} onBlur={() => { if (nome !== nomeSalvo.current) salvar({}, nome); }}
-                      maxLength={60} placeholder="Como quer ser chamado" className="tw:w-full tw:sm:w-64" />
-                  </Linha>
-                  <Linha titulo="Fuso horário" htmlFor="cfg-fuso" descricao="O dia de estudo vira às 03:00 no seu fuso: estudar à 00:30 conta para o dia anterior.">
-                    <Select value={p.fuso} onValueChange={v => salvar({ fuso: v })}>
-                      <SelectTrigger id="cfg-fuso" className="tw:w-full tw:sm:w-64"><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        {!FUSOS.some(([v]) => v === p.fuso) && <SelectItem value={p.fuso}>{p.fuso}</SelectItem>}
-                        {FUSOS.map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                  </Linha>
-                </Secao>
-              </TabsContent>
+              <Secao id="perfil" titulo="Conta">
+                <Linha titulo="Seu nome" htmlFor="cfg-nome">
+                  <Input id="cfg-nome" value={nome} onChange={e => setNome(e.target.value)} onBlur={() => { if (nome !== nomeSalvo.current) salvar({}, nome); }}
+                    maxLength={60} placeholder="Como quer ser chamado" className="tw:w-full tw:sm:w-64" />
+                </Linha>
+                {status?.email && <Linha titulo="E-mail"><span className="tw:text-sm tw:font-semibold" style={{ color: 'var(--text-secondary)' }}>{status.email}</span></Linha>}
+                <Linha titulo="Seus dados" descricao="Baixe uma cópia de tudo o que o EstudaAI guarda sobre você (LGPD), em JSON. Senhas e chaves de acesso não entram.">
+                  <a href="/api/me/exportar" download className="btn btn-secondary btn-sm"><Icon name="download" size={16} />Baixar meus dados</a>
+                </Linha>
+                <Linha titulo="Fuso horário" htmlFor="cfg-fuso" descricao="O dia de estudo vira às 03:00 no seu fuso: estudar à 00:30 conta para o dia anterior.">
+                  <Select value={p.fuso} onValueChange={v => salvar({ fuso: v })}>
+                    <SelectTrigger id="cfg-fuso" className="tw:w-full tw:sm:w-64"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {!FUSOS.some(([v]) => v === p.fuso) && <SelectItem value={p.fuso}>{p.fuso}</SelectItem>}
+                      {FUSOS.map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </Linha>
+              </Secao>
 
-              <TabsContent value="estudo">
-                <Secao titulo="Estudo" descricao="Quanto e quando você estuda.">
-                  <Linha titulo="Meta diária" descricao="Constância vale mais que intensidade. Depois de 3× a meta, o XP cai pela metade.">
-                    <Opcoes rotulo="Meta diária" valor={String(p.metaDiaria)} onChange={v => salvar({ metaDiaria: Number(v) })}
-                      opcoes={[{ v: '50', label: 'Leve · 50' }, { v: '150', label: 'Normal · 150' }, { v: '250', label: 'Sério · 250' }]} />
-                  </Linha>
-                  <Linha titulo="Tempo por dia" htmlFor="cfg-tempo" descricao="O plano corta o excedente, começando pela matéria mais adiantada na semana.">
-                    <Select value={String(p.orcamentoMin)} onValueChange={v => salvar({ orcamentoMin: Number(v) })}>
-                      <SelectTrigger id="cfg-tempo" className="tw:w-full tw:sm:w-48"><SelectValue /></SelectTrigger>
-                      <SelectContent>{[20, 30, 40, 55, 70, 90].map(m => <SelectItem key={m} value={String(m)}>{m} minutos</SelectItem>)}</SelectContent>
-                    </Select>
-                  </Linha>
-                  <Linha titulo="Folga semanal" htmlFor="cfg-folga" descricao="Não quebra nem soma a sequência.">
-                    <Select value={p.folga == null ? 'sem' : String(p.folga)} onValueChange={v => salvar({ folga: v === 'sem' ? null : Number(v) })}>
-                      <SelectTrigger id="cfg-folga" className="tw:w-full tw:sm:w-48"><SelectValue /></SelectTrigger>
-                      <SelectContent><SelectItem value="sem">Sem folga</SelectItem>{DIAS.map((d, i) => <SelectItem key={i} value={String(i)}>{d}</SelectItem>)}</SelectContent>
-                    </Select>
-                  </Linha>
-                  <Linha titulo="Modo livre da trilha" htmlFor="cfg-livre" descricao="Desliga o bloqueio entre lições e módulos, para pular o que você já domina.">
-                    <Switch id="cfg-livre" checked={p.livre} onCheckedChange={v => salvar({ livre: v })} />
-                  </Linha>
-                  <Linha titulo="Modo maratona" htmlFor="cfg-maratona" descricao="Faça quantas lições quiser da mesma matéria no mesmo dia: o plano de hoje já mostra a próxima e não corta lições pelo tempo.">
-                    <Switch id="cfg-maratona" checked={p.maratona} onCheckedChange={v => salvar({ maratona: v })} />
-                  </Linha>
-                </Secao>
-              </TabsContent>
+              <Secao id="estudo" titulo="Aprendizagem">
+                <Linha titulo="Meta diária" empilhar descricao="Constância vale mais que intensidade. Depois de 3× a meta, o XP cai pela metade.">
+                  <Opcoes rotulo="Meta diária" valor={String(p.metaDiaria)} onChange={v => salvar({ metaDiaria: Number(v) })}
+                    opcoes={[{ v: '50', label: 'Leve · 50 XP' }, { v: '150', label: 'Normal · 150 XP' }, { v: '250', label: 'Sério · 250 XP' }]} />
+                </Linha>
+                <Linha titulo="Tempo por dia" htmlFor="cfg-tempo" descricao="O plano corta o excedente, começando pela matéria mais adiantada na semana.">
+                  <Select value={String(p.orcamentoMin)} onValueChange={v => salvar({ orcamentoMin: Number(v) })}>
+                    <SelectTrigger id="cfg-tempo" className="tw:w-full tw:sm:w-48"><SelectValue /></SelectTrigger>
+                    <SelectContent>{[20, 30, 40, 55, 70, 90].map(m => <SelectItem key={m} value={String(m)}>{m} minutos</SelectItem>)}</SelectContent>
+                  </Select>
+                </Linha>
+                <Linha titulo="Folga semanal" htmlFor="cfg-folga" descricao="Não quebra nem soma a sequência.">
+                  <Select value={p.folga == null ? 'sem' : String(p.folga)} onValueChange={v => salvar({ folga: v === 'sem' ? null : Number(v) })}>
+                    <SelectTrigger id="cfg-folga" className="tw:w-full tw:sm:w-48"><SelectValue /></SelectTrigger>
+                    <SelectContent><SelectItem value="sem">Sem folga</SelectItem>{DIAS.map((d, i) => <SelectItem key={i} value={String(i)}>{d}</SelectItem>)}</SelectContent>
+                  </Select>
+                </Linha>
+                <Linha titulo="Modo maratona" htmlFor="cfg-maratona" descricao="Várias lições da mesma matéria no mesmo dia: o plano já mostra a próxima e não corta lições pelo tempo.">
+                  <Switch id="cfg-maratona" checked={p.maratona} onCheckedChange={v => salvar({ maratona: v })} />
+                </Linha>
+              </Secao>
 
-              <TabsContent value="plano">
-                <Secao titulo="Plano do dia" descricao="Quais matérias entram no plano do dia e em que ordem. As outras continuam na trilha.">
-                  <Linha titulo="Matérias do plano" id="cfg-ordem" empilhar>
-                    <ol aria-labelledby="cfg-ordem" className="tw:flex tw:list-none tw:flex-col tw:gap-1 tw:p-0">
-                      {p.ordem.map((m, i) => (
-                        <li key={m} className="tw:flex tw:items-center tw:gap-2 tw:rounded-lg tw:border tw:border-border tw:px-3 tw:py-1.5">
-                          <span aria-hidden className="tw:size-2.5 tw:shrink-0 tw:rounded-full" style={{ background: `var(--${m})` }} />
-                          <span className="tw:flex-1 tw:text-sm">{i + 1}. {NOME[m]}</span>
-                          <Button variant="ghost" size="icon" disabled={i === 0} onClick={() => mover(i, -1)} aria-label={`Subir ${NOME[m]}`}><Icon name="arrow-up" size={16} /></Button>
-                          <Button variant="ghost" size="icon" disabled={i === p.ordem.length - 1} onClick={() => mover(i, 1)} aria-label={`Descer ${NOME[m]}`}><Icon name="arrow-down" size={16} /></Button>
-                          <Button variant="ghost" size="icon" disabled={p.ordem.length === 1} onClick={() => tirar(m)} aria-label={`Tirar ${NOME[m]} do plano`}><Icon name="x" size={16} /></Button>
-                        </li>
-                      ))}
-                    </ol>
-                    {p.ordem.length < MATERIA_IDS.length && (
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <Button variant="outline" className="tw:self-start"><Icon name="plus" size={16} />Adicionar matéria</Button>
-                        </PopoverTrigger>
-                        <PopoverContent align="start" className="tw:w-60 tw:p-1">
-                          <div role="group" aria-label="Matérias fora do plano" className="tw:flex tw:flex-col">
-                            {MATERIA_IDS.filter(m => !p.ordem.includes(m)).map(m => (
-                              <Button key={m} variant="ghost" className="tw:justify-start" onClick={() => por(m)}>
-                                <span aria-hidden className="tw:size-2.5 tw:rounded-full" style={{ background: `var(--${m})` }} />+ {NOME[m]}
-                              </Button>
-                            ))}
-                          </div>
-                        </PopoverContent>
-                      </Popover>
-                    )}
-                  </Linha>
-                  <Linha titulo="Matéria favorita" htmlFor="cfg-favorita" descricao={'Usada no modo "dia ruim": 1 lição de 10 min.'}>
-                    <Select value={p.favorita} onValueChange={v => salvar({ favorita: v as M })}>
-                      <SelectTrigger id="cfg-favorita" className="tw:w-full tw:sm:w-48"><SelectValue /></SelectTrigger>
-                      <SelectContent>{(Object.keys(NOME) as M[]).map(m => <SelectItem key={m} value={m}>{NOME[m]}</SelectItem>)}</SelectContent>
-                    </Select>
-                  </Linha>
-                </Secao>
-              </TabsContent>
+              <Secao id="plano" titulo="Plano do dia" descricao="Quais matérias entram no plano do dia e em que ordem. As outras continuam na trilha.">
+                <Linha titulo="Matérias do plano" id="cfg-ordem" empilhar>
+                  <ol aria-labelledby="cfg-ordem" className="tw:m-0 tw:flex tw:list-none tw:flex-col tw:gap-1.5 tw:p-0">
+                    {p.ordem.map((m, i) => (
+                      <li key={m} className="tw:flex tw:min-h-12 tw:items-center tw:gap-2 tw:rounded-[14px] tw:px-3" style={{ border: '2px solid var(--border-default)' }}>
+                        <span aria-hidden className="tw:size-2.5 tw:shrink-0 tw:rounded-full" style={{ background: `var(--${m})` }} />
+                        <span className="tw:flex-1 tw:text-[15px] tw:font-bold">{i + 1}. {NOME[m]}</span>
+                        <Button variant="ghost" size="icon" disabled={i === 0} onClick={() => mover(i, -1)} aria-label={`Subir ${NOME[m]}`}><Icon name="arrow-up" size={16} /></Button>
+                        <Button variant="ghost" size="icon" disabled={i === p.ordem.length - 1} onClick={() => mover(i, 1)} aria-label={`Descer ${NOME[m]}`}><Icon name="arrow-down" size={16} /></Button>
+                        <Button variant="ghost" size="icon" disabled={p.ordem.length === 1} onClick={() => tirar(m)} aria-label={`Tirar ${NOME[m]} do plano`}><Icon name="x" size={16} /></Button>
+                      </li>
+                    ))}
+                  </ol>
+                  {p.ordem.length < MATERIA_IDS.length && (
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <button type="button" className="btn btn-outline btn-sm" style={{ alignSelf: 'flex-start' }}><Icon name="plus" size={16} />Adicionar matéria</button>
+                      </PopoverTrigger>
+                      <PopoverContent align="start" className="tw:w-60 tw:p-1">
+                        <div role="group" aria-label="Matérias fora do plano" className="tw:flex tw:flex-col">
+                          {MATERIA_IDS.filter(m => !p.ordem.includes(m)).map(m => (
+                            <Button key={m} variant="ghost" className="tw:justify-start" onClick={() => por(m)}>
+                              <span aria-hidden className="tw:size-2.5 tw:rounded-full" style={{ background: `var(--${m})` }} />+ {NOME[m]}
+                            </Button>
+                          ))}
+                        </div>
+                      </PopoverContent>
+                    </Popover>
+                  )}
+                </Linha>
+                <Linha titulo="Matéria favorita" htmlFor="cfg-favorita" descricao={'Usada no modo "dia ruim": 1 lição de 10 min.'}>
+                  <Select value={p.favorita} onValueChange={v => salvar({ favorita: v as M })}>
+                    <SelectTrigger id="cfg-favorita" className="tw:w-full tw:sm:w-48"><SelectValue /></SelectTrigger>
+                    <SelectContent>{(Object.keys(NOME) as M[]).map(m => <SelectItem key={m} value={m}>{NOME[m]}</SelectItem>)}</SelectContent>
+                  </Select>
+                </Linha>
+              </Secao>
 
-              <TabsContent value="ingles">
-                <Secao titulo="Inglês" descricao="Nível e ritmo do vocabulário.">
-                  <Linha titulo="Nível de inglês" descricao="Define os cenários de conversa e o tamanho do texto semanal.">
-                    <Opcoes rotulo="Nível de inglês" valor={p.nivelIngles} onChange={v => salvar({ nivelIngles: v })} opcoes={['A1', 'A2', 'B1', 'B2', 'C1'].map(n => ({ v: n, label: n }))} />
-                  </Linha>
-                  <Linha titulo="Inglês intenso" htmlFor="cfg-intenso" descricao="Palavras novas todos os dias (não só de segunda a quinta).">
-                    <Switch id="cfg-intenso" checked={p.inglesIntenso} onCheckedChange={v => salvar({ inglesIntenso: v })} />
-                  </Linha>
-                </Secao>
-              </TabsContent>
+              <Secao id="ingles" titulo="Inglês">
+                <Linha titulo="Nível de inglês" empilhar descricao="Define os cenários de conversa e o tamanho do texto semanal.">
+                  <Opcoes rotulo="Nível de inglês" valor={p.nivelIngles} onChange={v => salvar({ nivelIngles: v })} opcoes={['A1', 'A2', 'B1', 'B2', 'C1'].map(n => ({ v: n, label: n }))} />
+                </Linha>
+                <Linha titulo="Inglês intenso" htmlFor="cfg-intenso" descricao="Palavras novas todos os dias (não só de segunda a quinta).">
+                  <Switch id="cfg-intenso" checked={p.inglesIntenso} onCheckedChange={v => salvar({ inglesIntenso: v })} />
+                </Linha>
+              </Secao>
 
-              <TabsContent value="lembretes">
-                <Secao titulo="Lembretes" descricao="Avisos para não perder o dia de estudo.">
-                  <Linha titulo="Horário do lembrete" htmlFor="cfg-lembrete" descricao="Se você ainda não estudou, avisamos neste horário.">
-                    <Input id="cfg-lembrete" type="time" value={p.lembrete} onChange={e => { if (e.target.value) salvar({ lembrete: e.target.value }); }} className="tw:w-36" />
-                  </Linha>
-                  <Linha titulo="Notificações" descricao="Valem só para este aparelho." empilhar>
-                    <Notificacoes />
-                  </Linha>
-                  <Alert>
-                    <Icon name="info" size={16} />
-                    <AlertTitle>Como funcionam os avisos</AlertTitle>
-                    <AlertDescription>Às 21h vem outro aviso quando o seu fogo está em risco. No dia de folga, nada.</AlertDescription>
-                  </Alert>
-                </Secao>
-              </TabsContent>
+              <Secao id="lembretes" titulo="Lembretes">
+                <Linha titulo="Horário do lembrete" htmlFor="cfg-lembrete" descricao="Se você ainda não estudou, avisamos neste horário.">
+                  <Input id="cfg-lembrete" type="time" value={p.lembrete} onChange={e => { if (e.target.value) salvar({ lembrete: e.target.value }); }} className="tw:w-36" />
+                </Linha>
+                <Linha titulo="Notificações" descricao="Valem só para este aparelho. Às 21h vem outro aviso quando o seu fogo está em risco; no dia de folga, nada." empilhar>
+                  <Notificacoes />
+                </Linha>
+              </Secao>
 
-              <TabsContent value="aparencia">
-                <Secao titulo="Aparência e acessibilidade" descricao="Leitura, sons e movimento.">
-                  <Linha titulo="Tamanho da fonte">
-                    <Opcoes rotulo="Tamanho da fonte" valor={String(p.fonte)} onChange={v => salvar({ fonte: Number(v) })} opcoes={[{ v: '100', label: '100%' }, { v: '115', label: '115%' }, { v: '130', label: '130%' }]} />
-                  </Linha>
-                  <Linha titulo="Sons" htmlFor="cfg-som"><Switch id="cfg-som" checked={p.som} onCheckedChange={v => salvar({ som: v })} /></Linha>
-                  <Linha titulo="Reduzir animações" htmlFor="cfg-anim" descricao="Comemorações, chama e selos aparecem já no estado final, sem movimento.">
-                    <Switch id="cfg-anim" checked={p.reduzirAnimacoes} onCheckedChange={v => salvar({ reduzirAnimacoes: v })} />
-                  </Linha>
-                </Secao>
-              </TabsContent>
+              <Secao id="aparencia" titulo="Acessibilidade e aparência">
+                <Linha titulo="Tema" empilhar>
+                  <div role="radiogroup" aria-label="Tema" className="tw:grid tw:grid-cols-3 tw:gap-1 tw:rounded-[14px] tw:p-1" style={{ background: 'var(--surface-sunken)' }}>
+                    {(['light', 'dark', 'sistema'] as const).map(t => (
+                      <button key={t} type="button" role="radio" aria-checked={modoTema === t} onClick={() => escolherTema(t)}
+                        className="tw:h-10 tw:cursor-pointer tw:rounded-[10px] tw:border-0 tw:text-sm tw:font-extrabold"
+                        style={{ background: modoTema === t ? 'var(--surface-card)' : 'transparent', boxShadow: modoTema === t ? '0 2px 0 var(--border-default)' : 'none', color: modoTema === t ? 'var(--text-heading)' : 'var(--text-secondary)', fontFamily: 'inherit' }}>
+                        {t === 'light' ? 'Claro' : t === 'dark' ? 'Escuro' : 'Sistema'}
+                      </button>
+                    ))}
+                  </div>
+                </Linha>
+                <Linha titulo="Tamanho da fonte" empilhar>
+                  <Opcoes rotulo="Tamanho da fonte" valor={String(p.fonte)} onChange={v => salvar({ fonte: Number(v) })} opcoes={[{ v: '100', label: '100%' }, { v: '115', label: '115%' }, { v: '130', label: '130%' }]} />
+                </Linha>
+                <Linha titulo="Sons" htmlFor="cfg-som" descricao="Efeitos ao acertar, errar e concluir."><Switch id="cfg-som" checked={p.som} onCheckedChange={v => salvar({ som: v })} /></Linha>
+                <Linha titulo="Reduzir animações" htmlFor="cfg-anim" descricao="Comemorações, chama e selos aparecem já no estado final, sem movimento.">
+                  <Switch id="cfg-anim" checked={p.reduzirAnimacoes} onCheckedChange={v => salvar({ reduzirAnimacoes: v })} />
+                </Linha>
+              </Secao>
 
-              <TabsContent value="voz"><TestarMicrofone /></TabsContent>
+              <section id="voz" className="tw:flex tw:scroll-mt-20 tw:flex-col tw:gap-2">
+                <TestarMicrofone />
+              </section>
 
-              <TabsContent value="ia"><UsoDeIA /></TabsContent>
+              <div id="ia" className="tw:scroll-mt-20"><UsoDeIA /></div>
 
-              <TabsContent value="app"><Aplicativo /></TabsContent>
+              <section id="app" className="tw:flex tw:scroll-mt-20 tw:flex-col tw:gap-2">
+                <h2 className="tw:mx-1 tw:my-0 tw:text-xs tw:font-extrabold tw:uppercase tw:tracking-[0.08em]" style={{ color: 'var(--text-secondary)' }}>Aplicativo</h2>
+                <Aplicativo />
+              </section>
+
+              <Secao titulo="Mais">
+                {ATALHOS.map(a => (
+                  <Link key={a.href} href={a.href} className="tw:-mx-4 tw:-my-3.5 tw:flex tw:min-h-[52px] tw:items-center tw:gap-3 tw:px-4 tw:no-underline" style={{ color: 'var(--text-heading)' }}>
+                    <Icon name={a.icon} size={20} style={{ color: 'var(--text-secondary)' }} />
+                    <span className="tw:flex-1 tw:text-base tw:font-extrabold">{a.label}</span>
+                    <span className="tw:hidden tw:text-sm tw:font-semibold tw:sm:inline" style={{ color: 'var(--text-secondary)' }}>{a.desc}</span>
+                    <Icon name="chevron-right" size={18} style={{ color: 'var(--text-disabled)' }} />
+                  </Link>
+                ))}
+              </Secao>
+
+              <button type="button" onClick={sair} className="btn btn-secondary btn-lg btn-block" style={{ color: 'var(--color-error-text)' }}>Sair da conta</button>
             </>}
           </div>
-        </Tabs>
+        </div>
       </main>
       <Toaster position="bottom-center" />
     </AppShell>
