@@ -16,8 +16,7 @@ async function registro() {
   return (await navigator.serviceWorker.getRegistration()) ?? navigator.serviceWorker.register('/sw.js');
 }
 
-/** Estado e ações das notificações neste aparelho (usado pela linha das Configurações e pelo componente abaixo). */
-export function useNotificacoes(aoMudar?: (ligado: boolean) => void) {
+export function Notificacoes() {
   const [estado, setEstado] = useState<Estado>('carregando'), [chave, setChave] = useState<string | null>(null);
   const [msg, setMsg] = useState(''), [busy, setBusy] = useState(false);
 
@@ -78,24 +77,17 @@ export function useNotificacoes(aoMudar?: (ligado: boolean) => void) {
     carregando: 'Verificando…', 'sem-suporte': 'Sem suporte', 'sem-servidor': 'Indisponível', bloqueado: 'Bloqueadas',
     desligado: 'Desligadas neste aparelho', ligado: 'Ativas',
   };
-  useEffect(() => { if (estado !== 'carregando') aoMudar?.(estado === 'ligado'); }, [estado]); // eslint-disable-line react-hooks/exhaustive-deps
-  const ajuda = estado !== 'ligado' && estado !== 'desligado' && estado !== 'carregando' ? texto[estado] : '';
-  return { estado, selo: selo[estado], ajuda, msg, busy, ligar, desligar, testar };
-}
-
-export function Notificacoes() {
-  const { estado, selo, ajuda, msg, busy, ligar, desligar, testar } = useNotificacoes();
   return (
     <div className="tw:flex tw:flex-col tw:gap-2">
       <div className="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
-        <Badge variant={estado === 'ligado' ? 'default' : estado === 'bloqueado' ? 'destructive' : 'secondary'}>{selo}</Badge>
+        <Badge variant={estado === 'ligado' ? 'default' : estado === 'bloqueado' ? 'destructive' : 'secondary'}>{selo[estado]}</Badge>
         {estado === 'desligado' && <Button size="sm" onClick={ligar} disabled={busy}><Icon name="zap" size={14} />Ativar notificações</Button>}
         {estado === 'ligado' && <>
           <Button size="sm" variant="outline" onClick={testar} disabled={busy}><Icon name="send" size={14} />Enviar teste</Button>
           <Button size="sm" variant="outline" onClick={desligar} disabled={busy}>Desligar</Button>
         </>}
       </div>
-      {ajuda && <p className="tw:text-sm tw:text-muted-foreground">{ajuda}</p>}
+      {estado !== 'ligado' && estado !== 'desligado' && estado !== 'carregando' && <p className="tw:text-sm tw:text-muted-foreground">{texto[estado]}</p>}
       {msg && <p role="status" className="tw:text-sm">{msg}</p>}
     </div>
   );

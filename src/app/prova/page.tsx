@@ -8,8 +8,6 @@ import { Icon } from '@/components/Icon';
 import { Bar, Counter, item, Stagger } from '@/components/motion';
 import { AREAS, ENEM_AREAS, areaColor, type Area } from '@/lib/areas';
 import { toEnem } from '@/lib/tri';
-import { Esqueleto, useProntoSemPiscar } from '@/components/skeletons';
-import { ProvaSkeleton } from '@/components/skeletons/telas';
 
 interface Me {
   exam: null | {
@@ -37,8 +35,7 @@ export default function ProvaPage() {
   };
 
   const e = me?.exam;
-  const pronto = useProntoSemPiscar(!!e);
-  if (!pronto || !e) return <AppShell><main className="page" style={{ maxWidth: 720, width: '100%' }}><Esqueleto rotulo="Carregando a prova…"><ProvaSkeleton /></Esqueleto></main></AppShell>;
+  if (!e) return <AppShell><main className="page" style={{ maxWidth: 720 }}><p className="text-muted">Carregando…</p></main></AppShell>;
 
   const days = Math.max(0, Math.ceil((new Date(e.date + 'T00:00').getTime() - Date.now()) / 864e5));
   const weeks = e.plan?.weeks ?? Math.max(1, Math.ceil(days / 7));

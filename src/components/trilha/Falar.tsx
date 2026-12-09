@@ -342,7 +342,7 @@ export function ChecklistMicrofone() {
     <ul style={{ margin: 0, paddingLeft: 18, textAlign: 'left', fontSize: 13, display: 'flex', flexDirection: 'column', gap: 4 }}>
       {itens.map(t => <li key={t}>{t}</li>)}
       <li>
-        <a href="/config/voz">Testar o microfone agora</a>
+        <a href="/config#microfone">Testar o microfone agora</a>
       </li>
     </ul>
   );

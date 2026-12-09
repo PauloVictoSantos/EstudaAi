@@ -12,8 +12,6 @@ import { lembrarMateria, materiaLembrada, SeletorMateria } from '@/components/tr
 import type { ResumoTrilha } from '@/lib/trilha/resumoTrilhas';
 import { LessonNode, type EstadoNoLicao } from '@/components/trilha/LessonNode';
 import { Coroas } from '@/components/trilha/Resumo';
-import { Esqueleto, useProntoSemPiscar } from '@/components/skeletons';
-import { TrilhaSkeleton } from '@/components/skeletons/telas';
 
 type M = Materia;
 interface Licao { id: string | null; posicao: number; titulo: string; icone: string; etapas: number; status: 'bloqueada' | 'disponivel' | 'concluida' | 'dominada' | 'em_producao'; atual: boolean; rachada: boolean; coroas: number; minutos: number; precisao: number | null }
@@ -146,7 +144,6 @@ function TrilhaConteudo() {
 
   const escolher = useCallback((x: M) => { lembrarMateria(x); setSel(null); router.replace(`/trilha?m=${x}`, { scroll: false }); window.scrollTo({ top: 0 }); }, [router]);
   const mods = dados[m];
-  const prontoMods = useProntoSemPiscar(!!mods);
   const modSel = useMemo(() => {
     if (!mods) return null;
     return mods.find(x => x.id === sel) ?? mods.find(md => md.licoes.some(l => l.atual)) ?? mods[0] ?? null;
@@ -171,7 +168,7 @@ function TrilhaConteudo() {
           </button>
         </div>
         {erro ? <div className="cartao" role="alert"><strong>Não consegui carregar a trilha.</strong><span className="text-muted">{erro}</span><button className="btn btn-secondary" onClick={() => carregar(m)}>Tentar de novo</button></div>
-          : !prontoMods || !mods ? <Esqueleto rotulo={`Carregando ${NOME[m]}…`}><TrilhaSkeleton /></Esqueleto> : (
+          : !mods ? <p className="text-muted" aria-live="polite">Carregando {NOME[m]}…</p> : (
           <div className="trilha-grade">
             <Caminho key={m} mods={mods} m={m} avisar={avisar} aoEscolher={setSel} />
             <div className="so-desktop">{modSel && <Detalhe md={modSel} m={m} />}</div>

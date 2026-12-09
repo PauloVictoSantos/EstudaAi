@@ -13,8 +13,6 @@ import { GradeConquistas } from '@/components/emblemas/GradeConquistas';
 import { AvatarFrame, Diamond, Flame, MOLDURA_DO_ITEM, Seal } from '@/components/art';
 import { ProgressBar } from '@/components/game/ProgressBar';
 import { C } from '@/lib/ui/tokens';
-import { Esqueleto, useProntoSemPiscar } from '@/components/skeletons';
-import { PerfilSkeleton } from '@/components/skeletons/telas';
 
 /** Raridade da medalha pelo prêmio da conquista. */
 
@@ -42,7 +40,6 @@ function Conteudo() {
   const busca = useSearchParams(), router = useRouter();
   const aba = (['geral', 'conquistas', 'loja'].includes(busca.get('aba') ?? '') ? busca.get('aba') : 'geral') as Aba;
   const [p, setP] = useState<Perfil | null>(null), [msg, setMsg] = useState('');
-  const pronto = useProntoSemPiscar(!!p);
   const carregar = useCallback(() => api<Perfil>('/api/perfil').then(setP), []);
   useEffect(() => { carregar(); }, [carregar]);
   const loja = async (it: Item, acao: 'comprar' | 'equipar' | 'desequipar') => {
@@ -65,7 +62,7 @@ function Conteudo() {
   return (
     <AppShell>
       <main className="page" style={{ maxWidth: 960, width: '100%', display: 'flex', flexDirection: 'column', gap: 16 }}>
-        {!pronto || !p ? <Esqueleto rotulo="Carregando perfil…"><PerfilSkeleton /></Esqueleto> : (
+        {!p ? <p className="text-muted">Carregando…</p> : (
           <>
             <section className="cartao" style={{ flexDirection: 'row', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>

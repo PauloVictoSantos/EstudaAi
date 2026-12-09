@@ -6,17 +6,15 @@ import { useSearchParams } from 'next/navigation';
 import { api } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
 import { SessaoPagina } from '@/components/trilha/SessaoPagina';
-import { Esqueleto, TextSkeleton, useProntoSemPiscar } from '@/components/skeletons';
 
 interface Fila { total: number; hoje: number; teto: number; diaRuim: boolean; exercicios: number; habilidades: number; palavras: number; minutos: number; excedente: number; zerada: boolean; enem: number; proximos: { dia: string; n: number }[] }
 
 function Conteudo() {
   const busca = useSearchParams();
   const [f, setF] = useState<Fila | null>(null);
-  const pronto = useProntoSemPiscar(!!f);
   useEffect(() => { api<Fila>('/api/revisao').then(setF).catch(() => {}); }, []);
   const diaRuim = busca.get('dia_ruim') === '1' || !!f?.diaRuim;
-  const intro = !pronto || !f ? <Esqueleto rotulo="Carregando a fila…"><TextSkeleton linhas={4} /></Esqueleto> : (
+  const intro = !f ? <p className="text-muted">Carregando a fila…</p> : (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <h1 style={{ margin: 0, fontSize: 28 }}>Revisão</h1>
       {f.total === 0 ? (

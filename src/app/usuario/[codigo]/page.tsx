@@ -7,8 +7,6 @@ import { Icon } from '@/components/Icon';
 import { Avatar, Selo } from '@/components/Social';
 import { BadgeConquista } from '@/components/emblemas/BadgeConquista';
 import { visualConquista } from '@/components/emblemas/config';
-import { Esqueleto, useProntoSemPiscar } from '@/components/skeletons';
-import { UsuarioSkeleton } from '@/components/skeletons/telas';
 
 interface Perfil {
   codigo: string; nome: string; foto: string | null; xpSemana: number; nivel: number; titulo: string; xpTotal: number; seq: number; seqMelhor: number; corChama: string; estudouHoje: boolean;
@@ -19,7 +17,6 @@ interface Perfil {
 export default function UsuarioPage({ params }: { params: Promise<{ codigo: string }> }) {
   const { codigo } = use(params);
   const [p, setP] = useState<Perfil | null>(null), [erro, setErro] = useState(''), [busy, setBusy] = useState(false);
-  const pronto = useProntoSemPiscar(!!p);
   const carregar = useCallback(() => api<Perfil>(`/api/usuarios/${encodeURIComponent(codigo)}`).then(setP).catch(e => setErro(e.message)), [codigo]);
   useEffect(() => { carregar(); }, [carregar]);
 
@@ -35,7 +32,7 @@ export default function UsuarioPage({ params }: { params: Promise<{ codigo: stri
     <AppShell>
       <main className="page" style={{ maxWidth: 720, width: '100%', display: 'flex', flexDirection: 'column', gap: 16 }}>
         <Link href="/ranking" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 14 }}><Icon name="chevron-left" size={16} />Ranking</Link>
-        {erro ? <p role="alert">{erro}</p> : !pronto || !p ? <Esqueleto rotulo="Carregando perfil…"><UsuarioSkeleton /></Esqueleto> : (
+        {erro ? <p role="alert">{erro}</p> : !p ? <p className="text-muted">Carregando…</p> : (
           <>
             <section className="cartao" style={{ flexDirection: 'row', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
               <Avatar nome={p.nome} moldura={p.moldura} foto={p.foto} size={72} />

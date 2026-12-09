@@ -10,8 +10,6 @@ import { isMateria, MATERIA_IDS, MATERIAS, type Materia } from '@/lib/trilha/mat
 import { Segmented, Tabs } from '@/components/motion';
 import { Player, type Resultado, type Sessao } from '@/components/trilha/Player';
 import { Coroas, Resumo } from '@/components/trilha/Resumo';
-import { Esqueleto, useProntoSemPiscar } from '@/components/skeletons';
-import { InglesSkeleton } from '@/components/skeletons/telas';
 
 type M = Materia;
 interface Hab { id: string; nome: string; exercicios: number; infinitos: boolean; coroas: number; precisao: number | null }
@@ -25,7 +23,6 @@ function Conteudo() {
   const refInicial = busca.get('ref');
   const m = (isMateria(busca.get('m')) ? busca.get('m') : refInicial?.match(new RegExp(`^(?:\\w+:)?(${MATERIA_IDS.join('|')})(?![a-z])`))?.[1] ?? 'mat') as M;
   const [cat, setCat] = useState<Catalogo | null>(null), [qtd, setQtd] = useState('10');
-  const pronto = useProntoSemPiscar(!!cat);
   const [escolha, setEscolha] = useState<{ ref: string; rotulo: string } | null>(refInicial ? { ref: refInicial, rotulo: busca.get('rotulo') ?? 'Seleção' } : null);
   const [sessao, setSessao] = useState<Sessao | null>(null), [res, setRes] = useState<Resultado | null>(null);
   const [erro, setErro] = useState(''), [carregando, setCarregando] = useState(false);
@@ -78,7 +75,7 @@ function Conteudo() {
 
         <Tabs label="Matéria" value={m} onChange={v => router.replace(`/praticar?m=${v}`)} tabs={MATERIA_IDS.map(x => ({ v: x, label: MATERIAS[x].curto, icon: <Icon name={ICONE[x]} size={15} style={{ color: `var(--${x})` }} /> }))} />
 
-        {!pronto || !cat ? <Esqueleto rotulo="Carregando matérias…"><InglesSkeleton /></Esqueleto> : !dados?.total ? (
+        {!cat ? <p className="text-muted">Carregando…</p> : !dados?.total ? (
           <div className="cartao"><strong>Ainda não há exercícios de {NOME[m]}.</strong><span className="text-muted">Rode <code>npm run content:sync</code>, ou gere mais lições com <code>npm run content:gerar</code>.</span></div>
         ) : (
           <>

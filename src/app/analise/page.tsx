@@ -5,8 +5,6 @@ import { AppShell, api } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
 import { Bar, ease, item, Segmented, Stagger } from '@/components/motion';
 import { AREAS, areaColor, type Area } from '@/lib/areas';
-import { Esqueleto } from '@/components/skeletons';
-import { PainelSkeleton } from '@/components/skeletons/telas';
 
 interface Item {
   id: string; number: number; variant: string | null; year: number | null; area: Area; subject: string; answer: string;
@@ -37,7 +35,6 @@ export default function AnalisePage() {
           <Segmented label="Filtro" value={filter} onChange={setFilter} options={[{ v: 'all', label: 'Todos' }, { v: 'flags', label: 'Com alerta' }]} />
           <span className="text-muted" style={{ fontSize: 13 }}>{data ? `${data.items.length} itens respondidos · ${data.respondents} alunos` : 'Carregando…'}</span>
         </div>
-        {!data && <Esqueleto rotulo="Carregando análise…"><PainelSkeleton /></Esqueleto>}
         {data && !data.items.length && <p className="card">Ainda não há respostas. Os indicadores aparecem conforme os alunos resolvem questões.</p>}
         <Stagger key={filter} style={{ display: 'flex', flexDirection: 'column', gap: 8 }} delay={0.03}>
           {list.map(i => {

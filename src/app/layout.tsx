@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: 'EstudaAI', statusBarStyle: 'default' },
 };
 // interactiveWidget: o botão principal sobe junto com o teclado virtual (seção 6.2)
-export const viewport: Viewport = { themeColor: '#0B0F1A', width: 'device-width', initialScale: 1, interactiveWidget: 'resizes-content', viewportFit: 'cover' };
+export const viewport: Viewport = { themeColor: '#0B0F1A', width: 'device-width', initialScale: 1, interactiveWidget: 'resizes-content' };
 
 // Aplica o tema e o tamanho de fonte salvos antes da pintura para não piscar.
 const themeScript = `try{var d=document.documentElement;d.dataset.theme=localStorage.getItem('estudaai.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');var f=localStorage.getItem('estudaai.fonte');if(f)d.style.setProperty('--escala',String(Number(f)/100));var a=localStorage.getItem('estudaai.tema');if(a){d.style.setProperty('--color-accent',a);d.style.setProperty('--g-user',a);d.dataset.corUsuario=''}}catch(e){}`;
