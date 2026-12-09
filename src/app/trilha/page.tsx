@@ -32,45 +32,79 @@ function No({ l, m, compacto = false, avisar }: { l: Licao; m: M; compacto?: boo
   );
 }
 
-function Chefao({ md, m }: { md: Modulo; m: M }) {
+/** Status curto ao lado do nó (DS PathMap): texto e cor por estado. */
+function statusDaLicao(l: Licao): { texto: string; cor: string } {
+  if (l.status === 'em_producao') return { texto: 'Em produção', cor: 'var(--text-secondary)' };
+  if (l.status === 'bloqueada') return { texto: 'Bloqueada', cor: 'var(--text-secondary)' };
+  if (l.rachada) return { texto: `Revisar · ${l.minutos} min`, cor: 'var(--color-warning-text)' };
+  if (l.atual) return { texto: `Em andamento · ${l.etapas}/3`, cor: 'var(--color-info-text)' };
+  if (l.coroas > 0) return { texto: l.status === 'dominada' ? 'Dominada' : 'Concluída', cor: 'var(--color-success-text)' };
+  return { texto: 'Disponível', cor: 'var(--color-success-text)' };
+}
+
+/** Avaliação do módulo (chefão), no fim do caminho: cartão no estilo do DS ("Avaliação da unidade"). */
+function Chefao({ md }: { md: Modulo; m: M }) {
   const ok = md.chefao.status === 'disponivel' || md.chefao.status === 'vencido';
   const raios = useStatus()?.energia ? ' · usa 3 raios' : ''; // DS: custo da avaliação do módulo
+  const sub = md.chefao.status === 'vencido' ? `${'★'.repeat(md.chefao.estrelas)}${'☆'.repeat(3 - md.chefao.estrelas)} · refazer`
+    : md.chefao.status === 'amanha' ? 'Nova tentativa amanhã' : md.chefao.status === 'disponivel' ? `15 questões${raios}` : `Libera com as ${md.total} lições`;
   const corpo = (
-    <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-      <Icon name="swords" size={22} />
-      <span style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}><strong>Chefão · {md.titulo}</strong>
-        <span style={{ fontSize: 12, opacity: 0.85 }}>{md.chefao.status === 'vencido' ? `${'★'.repeat(md.chefao.estrelas)}${'☆'.repeat(3 - md.chefao.estrelas)} · refazer` : md.chefao.status === 'amanha' ? 'nova tentativa amanhã' : md.chefao.status === 'disponivel' ? `15 questões${raios}` : `libera com as ${md.total} lições`}</span></span>
-    </span>
+    <>
+      <span style={{ width: 48, height: 48, flexShrink: 0, borderRadius: 16, display: 'grid', placeItems: 'center', background: ok ? 'var(--yellow-50)' : 'var(--surface-sunken)', color: ok ? 'var(--yellow-800)' : 'var(--text-secondary)' }}>
+        <Icon name={ok ? 'swords' : 'lock'} size={24} />
+      </span>
+      <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2, textAlign: 'left' }}>
+        <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: ok ? 'var(--color-warning-text)' : 'var(--text-secondary)' }}>Avaliação do módulo</span>
+        <strong style={{ fontSize: 16, color: ok ? 'var(--text-heading)' : 'var(--text-secondary)' }}>Chefão · {md.titulo}</strong>
+        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-secondary)' }}>{sub}</span>
+      </span>
+      {ok && <Icon name="chevron-right" />}
+    </>
   );
-  return ok ? <Link href={`/chefao/${md.id}`} className="btn-principal" style={{ ['--cor' as string]: `var(--${m})`, width: 'auto', paddingInline: 18 }}>{corpo}</Link>
-    : <span className="btn-principal" style={{ ['--cor' as string]: 'var(--line)', color: 'var(--color-muted)', width: 'auto', paddingInline: 18, cursor: 'default' }}>{corpo}</span>;
+  const estilo = { flexDirection: 'row' as const, alignItems: 'center', gap: 14, padding: 14, width: '100%', maxWidth: 420 };
+  return ok ? <Link href={`/chefao/${md.id}`} className="card card-acao" style={{ ...estilo, borderColor: 'var(--yellow-500)', boxShadow: '0 4px 0 var(--yellow-600)' }}>{corpo}</Link>
+    : <div className="card" style={{ ...estilo, background: 'var(--bg-subtle)' }} aria-disabled>{corpo}</div>;
 }
 
 function Caminho({ mods, m, aoEscolher, avisar }: { mods: Modulo[]; m: M; aoEscolher?: (id: string) => void; avisar: Avisar }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       {mods.map((md, i) => (<div key={md.id} style={{ display: 'contents' }}>
-        {(i === 0 || mods[i - 1].ano !== md.ano) && <h2 style={{ margin: i ? '16px 0 0' : 0, fontSize: 20 }}>Ano {md.ano}</h2>}
-        <section aria-labelledby={`t-${md.id}`} style={{ opacity: md.liberado ? 1 : 0.6 }}>
-          <header style={{ position: 'sticky', top: 'var(--top-h)', zIndex: 5, padding: '10px 12px', borderRadius: 14, background: md.liberado ? `var(--${m})` : 'var(--line)', color: md.liberado ? 'var(--texto-sobre-materia)' : 'inherit', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ flex: 1, minWidth: 0 }}><span style={{ fontSize: 12, fontWeight: 700, opacity: 0.85 }}>Ano {md.ano} · Módulo {md.posicao}</span><strong id={`t-${md.id}`} style={{ display: 'block' }}>{md.titulo}</strong></span>
-            <span className="tnum" style={{ fontSize: 13, fontWeight: 700 }}>{md.concluidas}/{md.total}</span>
-            {md.publicadas > 0 && <Link href={`/praticar?ref=mod:${md.id}&rotulo=${encodeURIComponent(md.titulo)}`} className="btn btn-ghost btn-icon" style={{ color: 'inherit' }} aria-label={`Só exercícios de ${md.titulo}`} title="Só exercícios"><Icon name="target" /></Link>}
-            {aoEscolher && <button className="btn btn-ghost btn-icon so-desktop" style={{ color: 'inherit' }} onClick={() => aoEscolher(md.id)} aria-label={`Detalhes de ${md.titulo}`}><Icon name="info" /></button>}
+        {(i === 0 || mods[i - 1].ano !== md.ano) && <h2 style={{ margin: i ? '16px 0 0' : 0, font: 'var(--text-h4)', color: 'var(--text-heading)' }}>Ano {md.ano}</h2>}
+        <section aria-labelledby={`t-${md.id}`}>
+          {/* DS: cabeçalho da unidade = cartão branco com borda e base verdes, texto centralizado */}
+          <header style={{ position: 'sticky', top: 'var(--top-h)', zIndex: 5, padding: '12px 16px', borderRadius: 20, background: 'var(--surface-card)',
+            border: `2px solid ${md.liberado ? 'var(--color-primary)' : 'var(--border-default)'}`, boxShadow: `0 4px 0 ${md.liberado ? 'var(--color-primary-edge)' : 'var(--border-default)'}`,
+            display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ width: 40, flexShrink: 0 }} aria-hidden />
+            <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 2 }}>
+              <span style={{ fontSize: 13, fontWeight: 900, letterSpacing: '0.08em', textTransform: 'uppercase', color: md.liberado ? 'var(--color-success-text)' : 'var(--text-secondary)' }}>Módulo {md.posicao} · {md.concluidas}/{md.total}</span>
+              <strong id={`t-${md.id}`} style={{ fontSize: 18, lineHeight: '24px', fontWeight: 800, color: md.liberado ? 'var(--text-heading)' : 'var(--text-secondary)' }}>{md.titulo}</strong>
+            </span>
+            <span style={{ display: 'flex', flexShrink: 0, minWidth: 40, justifyContent: 'flex-end' }}>
+              {md.publicadas > 0 && <Link href={`/praticar?ref=mod:${md.id}&rotulo=${encodeURIComponent(md.titulo)}`} className="btn btn-ghost btn-sm btn-icon" aria-label={`Só exercícios de ${md.titulo}`} title="Só exercícios"><Icon name="target" size={18} /></Link>}
+              {aoEscolher && <button className="btn btn-ghost btn-sm btn-icon so-desktop" onClick={() => aoEscolher(md.id)} aria-label={`Detalhes de ${md.titulo}`}><Icon name="info" size={18} /></button>}
+            </span>
           </header>
           {md.liberado || md.concluidas ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: '18px 0', alignItems: 'center' }}>
-              {md.licoes.map((l, i) => (
-                <div key={l.posicao} style={{ display: 'flex', alignItems: 'center', gap: 12, transform: `translateX(${Math.round(Math.sin(i * 0.9) * 60)}px)` }}>
-                  <No l={l} m={m} avisar={avisar} />
-                  <span style={{ display: 'flex', flexDirection: 'column', width: 140, fontSize: 13 }}>
-                    <span style={{ fontWeight: l.atual ? 800 : 600 }}>{l.titulo}{l.atual && <span style={{ color: `var(--${m})` }}> ◀ você</span>}</span>
-                  </span>
-                </div>
-              ))}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 18, padding: '24px 0', alignItems: 'center' }}>
+              {md.licoes.map((l, i) => {
+                // DS PathMap: zigue-zague, com o nome e o status do lado de fora do caminho
+                const esquerda = i % 2 === 0, st = statusDaLicao(l);
+                return (
+                  <div key={l.posicao} style={{ display: 'flex', flexDirection: esquerda ? 'row' : 'row-reverse', alignItems: 'center', gap: 14, width: '100%', maxWidth: 420,
+                    paddingLeft: esquerda ? `${16 + Math.round(Math.abs(Math.sin(i * 0.9)) * 70)}px` : 16, paddingRight: esquerda ? 16 : `${16 + Math.round(Math.abs(Math.sin(i * 0.9)) * 70)}px` }}>
+                    <No l={l} m={m} avisar={avisar} />
+                    <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0, flex: 1, textAlign: esquerda ? 'left' : 'right' }}>
+                      <span style={{ fontSize: 15, lineHeight: '20px', fontWeight: 800, color: l.status === 'bloqueada' ? 'var(--text-secondary)' : 'var(--text-heading)' }}>{l.titulo}</span>
+                      <span style={{ fontSize: 13, fontWeight: 700, color: st.cor }}>{st.texto}</span>
+                    </span>
+                  </div>
+                );
+              })}
               <Chefao md={md} m={m} />
             </div>
-          ) : <p className="text-muted" style={{ fontSize: 14, padding: '8px 12px' }}><Icon name="lock" size={14} /> Libera com pelo menos 1 estrela no chefão do módulo anterior, ou use &quot;Liberar todas as lições&quot; lá em cima.</p>}
+          ) : <p className="text-muted" style={{ fontSize: 14, fontWeight: 600, padding: '12px 4px' }}><Icon name="lock" size={14} /> Libera com pelo menos 1 estrela no chefão do módulo anterior, ou use &quot;Liberar todas as lições&quot; lá em cima.</p>}
         </section>
       </div>))}
     </div>
@@ -79,9 +113,13 @@ function Caminho({ mods, m, aoEscolher, avisar }: { mods: Modulo[]; m: M; aoEsco
 
 function Detalhe({ md, m }: { md: Modulo; m: M }) {
   return (
-    <div className="cartao" style={{ position: 'sticky', top: 'calc(var(--top-h) + 8px)' }}>
-      <span className="text-muted" style={{ fontSize: 12, fontWeight: 700 }}>{NOME[m]} · Ano {md.ano} · Módulo {md.posicao}</span>
-      <h3 style={{ margin: 0, fontSize: 22 }}>{md.titulo}</h3>
+    <div className="card" style={{ position: 'sticky', top: 'calc(var(--top-h) + 8px)' }}>
+      <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>{NOME[m]} · Ano {md.ano} · Módulo {md.posicao}</span>
+      <h3 style={{ margin: 0, font: 'var(--text-h4)', color: 'var(--text-heading)' }}>{md.titulo}</h3>
+      <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <span style={{ flex: 1, height: 8, borderRadius: 999, background: 'var(--border-default)', overflow: 'hidden' }}><span style={{ display: 'block', height: '100%', width: `${md.total ? (md.concluidas / md.total) * 100 : 0}%`, background: 'var(--color-primary)', borderRadius: 999 }} /></span>
+        <span className="tnum" style={{ fontSize: 12, fontWeight: 800, color: 'var(--color-success-text)' }}>{md.concluidas}/{md.total}</span>
+      </span>
       {md.descricao && <p style={{ margin: 0 }} className="text-muted">{md.descricao}</p>}
       {md.projeto && <p style={{ margin: 0, fontSize: 14 }}><Icon name="code" size={14} /> Projeto: <strong>{md.projeto}</strong></p>}
       {md.cenario && <p style={{ margin: 0, fontSize: 14 }}><Icon name="message-circle" size={14} /> Conversa: <strong>{md.cenario}</strong></p>}
@@ -101,7 +139,7 @@ function Detalhe({ md, m }: { md: Modulo; m: M }) {
           <span>{h.nome}</span><span style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Coroas n={h.coroas} /><Link href={`/treino/${encodeURIComponent(h.id)}`} aria-label={`Treinar ${h.nome}`} title="Treinar"><Icon name="target" size={16} /></Link></span>
         </div>
       ))}
-      <Link href={`/praticar?ref=mod:${md.id}&rotulo=${encodeURIComponent(md.titulo)}`} className="btn btn-secondary" style={{ justifyContent: 'center' }}><Icon name="target" size={16} />Treinar este módulo (só exercícios)</Link>
+      <Link href={`/praticar?ref=mod:${md.id}&rotulo=${encodeURIComponent(md.titulo)}`} className="btn btn-outline"><Icon name="target" size={16} />Treinar este módulo</Link>
       <Chefao md={md} m={m} />
     </div>
   );
@@ -153,22 +191,22 @@ function TrilhaConteudo() {
   return (
     <AppShell>
       <main className="page" style={{ maxWidth: 1100, width: '100%' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 20 }}>
           <span style={{ flex: '1 1 auto', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-            <h1 className="sr-only">Trilha</h1>
+            <h1 style={{ margin: 0, fontSize: 26, lineHeight: '32px', fontWeight: 900, color: 'var(--text-heading)' }}>Trilhas</h1>
             <SeletorMateria atual={m} resumos={resumos} onEscolher={escolher} onAbrir={atualizarResumos} />
           </span>
-          <Link href={`/praticar?m=${m}`} className="btn btn-secondary"><Icon name="target" size={16} />Só exercícios</Link>
-          <button className="btn btn-secondary" aria-pressed={maratona} onClick={async () => { await api('/api/config', { method: 'PUT', json: { prefs: { maratona: !maratona } } }); setMaratona(!maratona); }}
-            title="Maratona: várias lições da mesma matéria no mesmo dia; ao terminar uma, a próxima já aparece" style={{ borderColor: maratona ? 'var(--xp)' : undefined }}>
-            <Icon name="flame" size={16} fill={maratona ? 'var(--xp)' : 'none'} style={{ color: maratona ? 'var(--xp)' : undefined }} />{maratona ? 'Maratona ligada' : 'Modo maratona'}
+          <Link href={`/praticar?m=${m}`} className="btn btn-secondary btn-sm"><Icon name="target" size={16} />Só exercícios</Link>
+          <button className="btn btn-secondary btn-sm" aria-pressed={maratona} onClick={async () => { await api('/api/config', { method: 'PUT', json: { prefs: { maratona: !maratona } } }); setMaratona(!maratona); }}
+            title="Maratona: várias lições da mesma matéria no mesmo dia; ao terminar uma, a próxima já aparece" style={maratona ? { ['--btn-borda' as string]: 'var(--yellow-500)', ['--btn-edge' as string]: 'var(--yellow-600)', ['--btn-ink' as string]: 'var(--yellow-800)' } : undefined}>
+            <Icon name="flame" size={16} fill={maratona ? 'var(--yellow-500)' : 'none'} />{maratona ? 'Maratona ligada' : 'Modo maratona'}
           </button>
-          <button className="btn btn-secondary" aria-pressed={livre} onClick={async () => { await api('/api/config', { method: 'PUT', json: { prefs: { livre: !livre } } }); setDados({}); await carregar(m); atualizarResumos(); }}
-            title="Livre: abre qualquer lição, sem precisar concluir a anterior" style={{ borderColor: livre ? 'var(--warn)' : undefined, color: livre ? 'var(--warn)' : undefined }}>
+          <button className="btn btn-secondary btn-sm" aria-pressed={livre} onClick={async () => { await api('/api/config', { method: 'PUT', json: { prefs: { livre: !livre } } }); setDados({}); await carregar(m); atualizarResumos(); }}
+            title="Livre: abre qualquer lição, sem precisar concluir a anterior" style={livre ? { ['--btn-borda' as string]: 'var(--yellow-500)', ['--btn-edge' as string]: 'var(--yellow-600)', ['--btn-ink' as string]: 'var(--color-warning-text)' } : undefined}>
             <Icon name={livre ? 'lock' : 'zap'} size={16} />{livre ? 'Voltar à ordem da trilha' : 'Liberar todas as lições'}
           </button>
         </div>
-        {erro ? <div className="cartao" role="alert"><strong>Não consegui carregar a trilha.</strong><span className="text-muted">{erro}</span><button className="btn btn-secondary" onClick={() => carregar(m)}>Tentar de novo</button></div>
+        {erro ? <div className="card" role="alert"><strong>Não consegui carregar a trilha.</strong><span className="text-muted">{erro}</span><button className="btn btn-secondary" onClick={() => carregar(m)}>Tentar de novo</button></div>
           : !mods ? <p className="text-muted" aria-live="polite">Carregando {NOME[m]}…</p> : (
           <div className="trilha-grade">
             <Caminho key={m} mods={mods} m={m} avisar={avisar} aoEscolher={setSel} />
