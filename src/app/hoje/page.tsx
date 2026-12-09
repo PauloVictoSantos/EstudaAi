@@ -18,7 +18,7 @@ import { EstadoCarregando, EstadoErro } from '@/components/Estados';
 interface Cartao { id: string; tipo: string; materia: Materia | null; titulo: string; subtitulo: string; minutos: number; xp: number; href: string; feito: boolean; itens?: number }
 interface Missao { id: string; titulo: string; alvo: number; xp: number; cristais: number; progresso: number; feita: boolean; semanal: boolean }
 interface Hoje {
-  saudacao: string; nome: string | null; dia: string; diaRuim: boolean; ausente: number; folgaConteudo: Record<string, number>;
+  saudacao: string; nome: string | null; dia: string; diaRuim: boolean; ausente: number;
   plano: { folga: boolean; cartoes: Cartao[]; minutos: number; orcamento: number; proximo: Cartao | null; concluido: boolean };
   jogo: { seq: number; corChama: string; protetores: number; cristais: number; nivel: { nivel: number; pct: number; titulo: string }; meta: { xp: number; alvo: number; cumprida: boolean };
     semana: { dia: string; conta: boolean; tipo: string; meta: boolean; futuro: boolean; hoje: boolean }[]; liga: ResumoLiga; missoes: Missao[]; novidades: Novidades;
