@@ -292,11 +292,7 @@ body { min-height: 100dvh; }
 [data-theme=dark] .no-caminho[data-estado=bloqueada],
 [data-theme=dark] .no-caminho[data-estado=embreve]   { --nc-topo: #2E3F48; --nc-lado: #1D2A31; --nc-miolo: #17242B; --nc-tinta: #A7B4BA; }
 
-/* brilho pulsante da lição atual (DS pmGlow) */
-.no-caminho[data-estado=atual] .no-caminho-topo { animation: no-brilho 2.4s ease-in-out infinite; }
-@keyframes no-brilho { 0%, 100% { box-shadow: 0 0 0 8px rgba(88,204,2,.16), 0 0 28px rgba(88,204,2,.35); } 50% { box-shadow: 0 0 0 12px rgba(88,204,2,.22), 0 0 40px rgba(88,204,2,.5); } }
-@media (prefers-reduced-motion: reduce) { .no-caminho[data-estado=atual] .no-caminho-topo { animation: none; box-shadow: 0 0 0 8px rgba(88,204,2,.16); } }
-
-/* Caminho na cor da matéria: o brilho da lição atual acompanha --cor-materia */
-@keyframes no-brilho-materia { 0%,100% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--cor-materia, var(--green-500)) 16%, transparent), 0 0 28px color-mix(in srgb, var(--cor-materia, var(--green-500)) 35%, transparent) } 50% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--cor-materia, var(--green-500)) 22%, transparent), 0 0 40px color-mix(in srgb, var(--cor-materia, var(--green-500)) 50%, transparent) } }
-.no-caminho[data-estado=atual] .no-caminho-topo { animation-name: no-brilho-materia; }
+/* brilho pulsante da lição atual (DS pmGlow): halo no nó inteiro (topo + lateral), centrado no oval, na cor da matéria */
+.no-caminho[data-estado=atual]::before { content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; animation: no-brilho 2.4s ease-in-out infinite; }
+@keyframes no-brilho { 0%, 100% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--cor-materia, var(--green-500)) 16%, transparent), 0 0 28px color-mix(in srgb, var(--cor-materia, var(--green-500)) 35%, transparent); } 50% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--cor-materia, var(--green-500)) 22%, transparent), 0 0 40px color-mix(in srgb, var(--cor-materia, var(--green-500)) 50%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .no-caminho[data-estado=atual]::before { animation: none; box-shadow: 0 0 0 8px color-mix(in srgb, var(--cor-materia, var(--green-500)) 16%, transparent); } }
