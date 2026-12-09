@@ -40,14 +40,14 @@ function Barra({ pct, cor, altura = 8 }: { pct: number; cor: string; altura?: nu
 /** DS StreakCard: dia feito = amarelo com ✓; hoje = anel amarelo; futuro = cinza; congelamento = azul. */
 function DiaSemana({ d, letra }: { d: Hoje['jogo']['semana'][number]; letra: string }) {
   const protegido = d.tipo === 'protegido', folga = d.tipo === 'folga';
-  const bg = d.conta ? 'var(--yellow-500)' : protegido ? 'var(--blue-100)' : d.hoje ? 'var(--surface-card)' : 'var(--surface-sunken)';
+  const bg = d.conta ? 'color-mix(in srgb, #FF9600 20%, var(--surface-card))' : protegido ? 'var(--blue-100)' : d.hoje ? 'var(--surface-card)' : 'var(--surface-sunken)';
   return (
     <span style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'center' }}>
       <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--text-secondary)' }}>{letra}</span>
       <span title={folga ? 'Folga programada' : protegido ? 'Congelamento usado' : d.conta ? 'Estudou' : d.hoje ? 'Hoje' : ''}
         style={{ width: 32, height: 32, boxSizing: 'border-box', borderRadius: 999, background: bg, border: d.hoje && !d.conta ? '3px solid var(--yellow-500)' : 'none',
           display: 'grid', placeItems: 'center', color: protegido ? 'var(--blue-700)' : 'var(--yellow-900)', fontSize: 14, fontWeight: 900 }}>
-        {d.conta ? '✓' : protegido ? <Icon name="snowflake" size={14} /> : folga ? <Icon name="coffee" size={14} style={{ color: 'var(--text-secondary)' }} /> : ''}
+        {d.conta ? <Icon name="flame" size={18} fill="#FF9600" style={{ color: '#E25C00' }} /> : protegido ? <Icon name="snowflake" size={14} /> : folga ? <Icon name="coffee" size={14} style={{ color: 'var(--text-secondary)' }} /> : ''}
       </span>
     </span>
   );
@@ -88,7 +88,7 @@ export default function HojePage() {
           <GameIcon tipo="flame" size={36} decorativo estado={jogo.chama.estado === 'apagada' ? 'vazio' : 'preenchido'} />
           <span style={{ display: 'flex', flexDirection: 'column' }}>
             <span style={{ fontSize: 19, lineHeight: '24px', fontWeight: 900, color: 'var(--text-heading)' }}>{jogo.seq} {jogo.seq === 1 ? 'dia seguido' : 'dias seguidos'}</span>
-            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)' }}>{subSequencia}{jogo.chama.proximoMarco ? ` · próximo marco: ${jogo.chama.proximoMarco}` : ''}</span>
+            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)' }}>{subSequencia}</span>
           </span>
         </div>
         {jogo.aviso && <p role="status" style={{ margin: 0, padding: '8px 12px', borderRadius: 12, background: 'var(--color-warning-surface)', color: 'var(--color-warning-text)', fontSize: 13, fontWeight: 700 }}>{jogo.aviso}</p>}
