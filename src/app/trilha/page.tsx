@@ -12,6 +12,7 @@ import { lembrarMateria, materiaLembrada, SeletorMateria } from '@/components/tr
 import type { ResumoTrilha } from '@/lib/trilha/resumoTrilhas';
 import { LessonNode, type EstadoNoLicao } from '@/components/trilha/LessonNode';
 import { Coroas } from '@/components/trilha/Resumo';
+import { Gota } from '@/components/jogo/Gota';
 import { Chefao, statusDaLicao, type Licao, type Modulo } from '@/components/trilha/partesModulo';
 
 type M = Materia;
@@ -54,13 +55,21 @@ function Caminho({ mods, m, aoEscolher, avisar }: { mods: Modulo[]; m: M; aoEsco
           {md.liberado || md.concluidas ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 18, padding: '24px 0', alignItems: 'center' }}>
               {md.licoes.map((l, i) => {
-                // DS PathMap: zigue-zague, com o nome e o status do lado de fora do caminho
-                const esquerda = i % 2 === 0, st = statusDaLicao(l);
+                // DS PathMap: zigue-zague em onda (o nó desliza de um lado ao outro do centro) e o nome do lado oposto.
+                // A Gota fica em cima da lição atual.
+                const off = Math.round(Math.sin(i * 0.85) * 90), st = statusDaLicao(l), dir = off >= 0;
+                const rotulo: React.CSSProperties = dir
+                  ? { right: `calc(50% - ${off}px + 58px)`, left: 4, textAlign: 'right', alignItems: 'flex-end' }
+                  : { left: `calc(50% + ${off}px + 58px)`, right: 4, textAlign: 'left', alignItems: 'flex-start' };
                 return (
-                  <div key={l.posicao} style={{ display: 'flex', flexDirection: esquerda ? 'row' : 'row-reverse', alignItems: 'center', gap: 14, width: '100%', maxWidth: 420,
-                    paddingLeft: esquerda ? `${16 + Math.round(Math.abs(Math.sin(i * 0.9)) * 70)}px` : 16, paddingRight: esquerda ? 16 : `${16 + Math.round(Math.abs(Math.sin(i * 0.9)) * 70)}px` }}>
-                    <No l={l} m={m} avisar={avisar} />
-                    <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0, flex: 1, textAlign: esquerda ? 'left' : 'right' }}>
+                  <div key={l.posicao} style={{ position: 'relative', width: '100%', maxWidth: 420, minHeight: 96, marginTop: l.atual ? 64 : 0, display: 'flex', justifyContent: 'center' }}>
+                    {l.atual && (
+                      <span aria-hidden style={{ position: 'absolute', left: `calc(50% + ${off}px - 38px)`, top: -70, zIndex: 3, pointerEvents: 'none' }}>
+                        <Gota humor="incentivando" size={76} decorativa />
+                      </span>
+                    )}
+                    <span style={{ transform: `translateX(${off}px)` }}><No l={l} m={m} avisar={avisar} /></span>
+                    <span style={{ position: 'absolute', top: 0, bottom: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 2, ...rotulo }}>
                       <span style={{ fontSize: 15, lineHeight: '20px', fontWeight: 800, color: l.status === 'bloqueada' ? 'var(--text-secondary)' : 'var(--text-heading)' }}>{l.titulo}</span>
                       <span style={{ fontSize: 13, fontWeight: 700, color: st.cor }}>{st.texto}</span>
                     </span>
