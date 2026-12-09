@@ -26,7 +26,6 @@ interface Hoje {
 }
 const COR = Object.fromEntries(MATERIA_IDS.map(m => [m, `var(--${m})`])) as Record<string, string>;
 const ICONE: Record<string, string> = { revisao: 'rotate-ccw', licao: 'book-open', ingles: 'message-circle', vocabulario: 'languages', chefao: 'swords' };
-const NOMES = Object.fromEntries(MATERIA_IDS.map(m => [m, MATERIAS[m].nome])) as Record<string, string>;
 const ROTULO = { fontSize: 12, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase' } as const;
 
 /** Barra fina arredondada do DS. */
