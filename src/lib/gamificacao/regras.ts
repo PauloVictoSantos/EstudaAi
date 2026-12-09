@@ -28,7 +28,7 @@ export function nivelDe(xp: number) {
 }
 export const TITULOS: [number, string, string | null][] = [
   [1, 'Iniciante', null], [5, 'Aprendiz', 'moldura_bronze'], [10, 'Estudante', 'moldura_prata'],
-  [20, 'Dedicado', 'moldura_ouro'], [30, 'Veterano', 'tema_veterano'], [40, 'Mestre', 'moldura_animada'], [50, 'Lenda dos 5 Anos', null],
+  [20, 'Dedicado', 'moldura_ouro'], [30, 'Veterano', 'tema_veterano'], [40, 'Mestre', 'moldura_animada'], [50, 'Lenda', null],
 ];
 export const tituloDo = (n: number) => [...TITULOS].reverse().find(([min]) => n >= min)![1];
 

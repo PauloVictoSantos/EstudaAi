@@ -37,7 +37,7 @@ export const CONQUISTAS: Conquista[] = [
   { id: 'ngsl_completa', nome: 'NGSL completa', descricao: 'As 2.809 palavras da NGSL estudadas', icone: 'book-open', categoria: 'Inglês', gatilhos: ['palavra'], teste: ge('palavrasEstudadas', 2809), xp: 0, cristais: 100 },
   { id: 'ano1_concluido', nome: 'Ano 1 concluído', descricao: 'Todos os módulos do Ano 1 de uma matéria', icone: 'graduation-cap', categoria: 'Marco', gatilhos: ['chefao'], teste: ge('ano1Concluido', 1), xp: 0, cristais: 100 },
   { id: 'de_volta', nome: 'De volta ao jogo', descricao: 'Voltar depois de 7+ dias parado e cumprir 3 dias seguidos', icone: 'rotate-cw', categoria: 'Volta', gatilhos: ['retorno'], teste: ge('retornos', 1), xp: 0, cristais: 20 },
-  { id: 'lenda', nome: 'Lenda dos 5 Anos', descricao: 'Chegar ao nível 50', icone: 'medal', categoria: 'Secreta', gatilhos: ['nivel'], teste: ge('nivel', 50), xp: 0, cristais: 100, secreta: true },
+  { id: 'lenda', nome: 'Lenda', descricao: 'Chegar ao nível 50', icone: 'medal', categoria: 'Secreta', gatilhos: ['nivel'], teste: ge('nivel', 50), xp: 0, cristais: 100, secreta: true },
 ];
 export const conquista = (id: string) => CONQUISTAS.find(c => c.id === id);
 

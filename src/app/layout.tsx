@@ -13,7 +13,7 @@ const jetbrains = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrai
 
 export const metadata: Metadata = {
   title: 'EstudaAI',
-  description: 'Sua trilha de 5 anos: Matemática, Português, Programação e Inglês, e questões reais do ENEM.',
+  description: 'Sua trilha de estudos: Matemática, Português, Programação e Inglês, e questões reais do ENEM.',
   manifest: '/manifest.json',
   icons: { icon: '/icon.svg', apple: '/icon-192.png' },
   appleWebApp: { capable: true, title: 'EstudaAI', statusBarStyle: 'default' },
