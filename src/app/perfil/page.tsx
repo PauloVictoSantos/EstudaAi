@@ -143,7 +143,7 @@ function Conteudo() {
                 </div>
 
                 <nav aria-label="Mais" style={{ display: 'flex', flexDirection: 'column', borderRadius: 18, border: '2px solid var(--border-default)', overflow: 'hidden', background: 'var(--surface-card)' }}>
-                  {([['/progresso', 'chart-line', 'Estatísticas'], ['/ranking', 'trophy', 'Ranking'], ['/praticar', 'target', 'Praticar'], ['/offline', 'download', 'Downloads'], ['/config', 'settings', 'Configurações'], ['/admin/conteudo', 'wrench', 'Admin de conteúdo']] as const).map(([href, ic, t], i) => (
+                  {([['/progresso', 'chart-column', 'Progresso'], ['/progresso/estatisticas', 'chart-line', 'Estatísticas'], ['/ranking', 'trophy', 'Ranking'], ['/praticar', 'target', 'Praticar'], ['/offline', 'download', 'Downloads'], ['/config', 'settings', 'Configurações'], ['/admin/conteudo', 'wrench', 'Admin de conteúdo']] as const).map(([href, ic, t], i) => (
                     <Link key={href} href={href} style={{ minHeight: 52, padding: '0 16px', borderTop: i ? '2px solid var(--surface-sunken)' : undefined, display: 'flex', alignItems: 'center', gap: 12, textDecoration: 'none', fontSize: 16, fontWeight: 800, color: 'var(--text-heading)' }}>
                       <Icon name={ic} size={20} style={{ color: 'var(--text-secondary)' }} /><span style={{ flex: 1 }}>{t}</span><Icon name="chevron-right" size={18} style={{ color: 'var(--text-disabled)' }} />
                     </Link>
