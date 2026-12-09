@@ -229,7 +229,6 @@ export default function ConfigPage() {
               </Secao>
 
               <section id="voz" className="tw:flex tw:scroll-mt-20 tw:flex-col tw:gap-2">
-                <h2 className="tw:mx-1 tw:my-0 tw:text-xs tw:font-extrabold tw:uppercase tw:tracking-[0.08em]" style={{ color: 'var(--text-secondary)' }}>Voz e microfone</h2>
                 <TestarMicrofone />
               </section>
 
