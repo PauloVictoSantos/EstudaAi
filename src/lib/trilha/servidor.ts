@@ -103,10 +103,14 @@ async function exerciciosDisponiveis(x: Ctx, filtro: Record<string, unknown>) {
   return x.c.exercicios.find({ ...filtro, status: 'publicado', flagged: false }).sort({ licaoId: 1, posicao: 1 }).toArray();
 }
 
-async function licaoAcessivel(x: Ctx, licao: LicaoDoc) {
+/** null = pode abrir; senão o motivo: falta a lição anterior ou o chefão do módulo anterior (mensagens diferentes). */
+async function bloqueioDaLicao(x: Ctx, licao: LicaoDoc): Promise<null | 'licao' | 'chefao'> {
   const mods = await estadoTrilha(x, licao.materia);
-  const l = mods.flatMap(m => m.licoes).find(li => li.id === licao._id);
-  return !!l && l.status !== 'bloqueada' && l.status !== 'em_producao';
+  const md = mods.find(m => m.licoes.some(li => li.id === licao._id));
+  const l = md?.licoes.find(li => li.id === licao._id);
+  if (!md || !l || l.status === 'em_producao') return 'licao';
+  if (l.status !== 'bloqueada') return null;
+  return md.liberado ? 'licao' : 'chefao';
 }
 
 /** Quantos itens de revisão estão vencidos hoje (com o teto). */
@@ -164,7 +168,8 @@ async function montarExecucao(x: Ctx, tipo: ExecucaoDoc['tipo'], ref: string | n
   if (tipo === 'licao') {
     licao = await c.licoes.findOne({ _id: ref!, status: 'publicado' });
     if (!licao) throw new ErroTrilha('NOT_FOUND', 'Lição não encontrada.', 404);
-    if (!(await licaoAcessivel(x, licao))) throw new ErroTrilha('BLOQUEADA', 'Conclua a lição anterior (ou o chefão do módulo anterior) para liberar esta.', 403);
+    const bloqueio = await bloqueioDaLicao(x, licao);
+    if (bloqueio) throw new ErroTrilha('BLOQUEADA', bloqueio === 'chefao' ? 'Vença o chefão do módulo anterior para liberar esta lição.' : 'Conclua a lição anterior para liberar esta.', 403, { motivo: bloqueio });
     const exs = await exerciciosDisponiveis(x, { licaoId: licao._id });
     // aula nova: 1 raio, uma vez por lição e dia (reabrir a mesma lição no mesmo dia não cobra de novo); refazer: 0
     const jaConcluida = (await c.progresso.findOne({ userId: user._id, licaoId: licao._id }, { projection: { status: 1 } }))?.status === 'concluida';
