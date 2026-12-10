@@ -1,0 +1,852 @@
+{
+  "status": "draft",
+  "aguardando_revisao_humana": true,
+  "origem": "lote-01-matematica.json (v1), revisado pelo Claude em 2026-12-10; precisão ainda não conferida por humano",
+  "lesson": {
+    "id": "les_mat_001",
+    "versao": 2,
+    "titulo": "Contar, ler e escrever números até 1.000",
+    "objetivo_observavel": "Ler, escrever (com algarismos e por extenso) e continuar sequências de números até 1.000.",
+    "conhecimentos_previos": [
+      "Contar e escrever números até 100",
+      "Saber que 10 unidades formam 1 dezena"
+    ],
+    "contextualizacao": "Números maiores que 100 estão no preço de um celular, no número de uma casa, na senha da fila do banco e na página de um livro. Para usá-los sem erro, é preciso saber o que cada algarismo vale conforme a posição que ocupa.",
+    "explicacao": [
+      "Nosso sistema é posicional: o mesmo algarismo vale coisas diferentes conforme a casa. Em 345, o 3 está na casa das centenas e vale 300; o 4 está nas dezenas e vale 40; o 5 está nas unidades e vale 5. Por isso 345 = 300 + 40 + 5.",
+      "Por que existe a centena? Quando juntamos 10 dezenas (10 grupos de 10), formamos um grupo de 100. Do mesmo modo, 10 centenas formam 1 milhar: 1.000. É sempre a regra 'dez de uma casa viram um da casa seguinte'.",
+      "Para ler, dizemos a centena, depois a dezena, depois a unidade, ligando as partes com 'e': 345 = trezentos e quarenta e cinco. Quando uma casa vale zero, ela simplesmente não é dita: 608 = seiscentos e oito (não há dezenas a dizer).",
+      "Para escrever com algarismos, o caminho é o inverso: cada casa recebe um algarismo, e a casa vazia recebe 0. 'Seiscentos e oito' tem 6 centenas, 0 dezenas e 8 unidades: 608. O zero guarda o lugar das dezenas; sem ele, o 6 cairia para a casa das dezenas e o número viraria 68.",
+      "Em sequências, olhe qual casa muda. Contando de 10 em 10 (470, 480, 490), muda a dezena; quando as dezenas passam de 9, elas viram mais uma centena: 490 + 10 = 500. Contando de 100 em 100, muda a centena. Para trás, a lógica é a mesma, subtraindo.",
+      "Atenção a uma simplificação: o ponto em 1.000 é só um separador de leitura usado no Brasil; 1.000 e 1000 são o mesmo número."
+    ],
+    "exemplos": [
+      "Preço de R$ 250: duzentos e cinquenta reais (2 centenas, 5 dezenas, 0 unidades).",
+      "Página 907: novecentos e sete (0 dezenas, por isso não se diz 'noventa')."
+    ],
+    "exemplo_resolvido": {
+      "enunciado": "Escreva por extenso 608 e depois diga qual número vem logo depois dele.",
+      "passos": [
+        "Separe as casas: 6 centenas, 0 dezenas, 8 unidades.",
+        "Leia cada casa que não é zero: 6 centenas = seiscentos; 8 unidades = oito.",
+        "Ligue com 'e': seiscentos e oito. A dezena é zero, então nada é dito sobre ela.",
+        "O seguinte soma 1 unidade: 8 + 1 = 9 unidades, as outras casas não mudam: 609.",
+        "Confira: 609 − 1 = 608. Resultado: seiscentos e oito; o seguinte é 609."
+      ]
+    },
+    "comparacoes": [
+      "608 × 680: os mesmos algarismos em casas diferentes. Em 608 há 0 dezenas e 8 unidades; em 680 há 8 dezenas e 0 unidades.",
+      "Escrever 'como se fala' × escrever por casas: 'seiscentos e oito' não é 600 seguido de 8 (6008); cada casa recebe um único algarismo."
+    ],
+    "aplicacoes": [
+      "Ler preços e valores de contas",
+      "Encontrar uma página ou uma casa numa rua",
+      "Conferir senhas e números de pedido em sequência"
+    ],
+    "pratica_guiada": {
+      "enunciado": "Continue a sequência: 480, 490, __",
+      "passos_com_pistas": [
+        "Pista 1: compare 480 e 490. Qual casa mudou? E de quanto?",
+        "Pista 2: a dezena aumenta 1 a cada passo. Depois de 9 dezenas, o que acontece?",
+        "Pista 3: 10 dezenas formam 1 centena. A centena passa de 4 para 5 e as dezenas voltam a 0."
+      ],
+      "resposta_final": "500"
+    },
+    "erros_comuns": [
+      "Escrever 6008 para 'seiscentos e oito': o aluno escreve 600 inteiro e acrescenta o 8, em vez de pôr um algarismo em cada casa.",
+      "Achar que depois de 299 vem 2100: junta '2' com '100' porque não percebe que 10 dezenas viram 1 centena.",
+      "Ler 608 como 'seiscentos e oitenta': troca a casa do 8 (unidades) pela das dezenas."
+    ],
+    "resumo": [
+      "Cada algarismo vale conforme a casa: centenas, dezenas, unidades.",
+      "Lê-se da centena para a unidade, ligando com 'e'; casa com zero não é dita.",
+      "Dez de uma casa formam um da casa seguinte; por isso 999 + 1 = 1.000."
+    ],
+    "referencias": []
+  },
+  "questions": [
+    {
+      "id": "les_mat_001_q01",
+      "versao": 2,
+      "substitui": "les_mat_001_q01@1",
+      "tipo": "multipla_escolha",
+      "categoria": "compreensao_conceitual",
+      "habilidade": "Escrever por extenso um número de três algarismos",
+      "conceito": "valor posicional na leitura",
+      "nivel_cognitivo": "compreender",
+      "enunciado": "Como se escreve por extenso o número 345?",
+      "alternativas": [
+        {
+          "id": "a",
+          "texto": "trezentos e cinquenta e quatro"
+        },
+        {
+          "id": "b",
+          "texto": "trezentos e quarenta e cinco"
+        },
+        {
+          "id": "c",
+          "texto": "quatrocentos e trinta e cinco"
+        },
+        {
+          "id": "d",
+          "texto": "trezentos e quatro e cinco"
+        }
+      ],
+      "resposta_correta": "b",
+      "respostas_aceitas": [
+        "b"
+      ],
+      "explicacao": "Em 345 o 3 está nas centenas (trezentos), o 4 nas dezenas (quarenta) e o 5 nas unidades (cinco). Lemos nessa ordem, ligando com 'e'.",
+      "analise_distratores": {
+        "a": "Inverte dezena e unidade: leu o 5 como dezena (cinquenta) e o 4 como unidade. Em 345 o 4 está na casa do meio, que é a das dezenas.",
+        "c": "Troca a ordem das casas: começou pelo 4 como centena. A casa da esquerda (3) é sempre a das centenas.",
+        "d": "Lê cada algarismo como unidade ('quatro e cinco'). O 4 está nas dezenas e vale 40, por isso se diz 'quarenta'."
+      },
+      "dificuldade": "facil",
+      "raciocinio_exigido": "Identificar o valor de cada casa e aplicar a ordem de leitura, uma etapa.",
+      "justificativa_dificuldade": "Aplicação direta da regra de leitura num número sem zeros.",
+      "tempo_estimado_segundos": 25,
+      "justificativa_alinhamento": "Mede a escrita por extenso, uma das três ações do objetivo."
+    },
+    {
+      "id": "les_mat_001_q02",
+      "versao": 2,
+      "substitui": "les_mat_001_q02@1",
+      "tipo": "multipla_escolha",
+      "categoria": "compreensao_conceitual",
+      "habilidade": "Encontrar o sucessor quando há troca de centena",
+      "conceito": "agrupamento: 10 dezenas = 1 centena",
+      "nivel_cognitivo": "aplicar",
+      "enunciado": "Qual número vem logo depois de 299?",
+      "alternativas": [
+        {
+          "id": "a",
+          "texto": "290"
+        },
+        {
+          "id": "b",
+          "texto": "298"
+        },
+        {
+          "id": "c",
+          "texto": "300"
+        },
+        {
+          "id": "d",
+          "texto": "2100"
+        }
+      ],
+      "resposta_correta": "c",
+      "respostas_aceitas": [
+        "c"
+      ],
+      "explicacao": "299 + 1: as unidades passam de 9 para 10, que viram 1 dezena; as dezenas passam de 9 para 10, que viram 1 centena. Resultado: 3 centenas, 0 dezenas, 0 unidades = 300.",
+      "analise_distratores": {
+        "a": "Voltou uma dezena em vez de avançar uma unidade: 290 vem antes de 299.",
+        "b": "É o antecessor (299 − 1), não o sucessor.",
+        "d": "Juntou '2' com '100', como se fala 'duzentos... cem'. Não percebeu que 10 dezenas formam 1 centena e a centena passa de 2 para 3."
+      },
+      "dificuldade": "facil",
+      "raciocinio_exigido": "Somar 1 e fazer a troca de dezenas por centena.",
+      "justificativa_dificuldade": "Uma operação, mas exige a troca de casa, que é o ponto da lição.",
+      "tempo_estimado_segundos": 20,
+      "justificativa_alinhamento": "Mede continuar a sequência de 1 em 1 na passagem de centena."
+    },
+    {
+      "id": "les_mat_001_q03",
+      "versao": 2,
+      "substitui": "les_mat_001_q03@1",
+      "tipo": "multipla_escolha",
+      "categoria": "compreensao_conceitual",
+      "habilidade": "Escrever com algarismos um número com zero intercalado",
+      "conceito": "zero como guardador de lugar",
+      "nivel_cognitivo": "aplicar",
+      "enunciado": "Qual número é 'seiscentos e oito'?",
+      "alternativas": [
+        {
+          "id": "a",
+          "texto": "680"
+        },
+        {
+          "id": "b",
+          "texto": "6008"
+        },
+        {
+          "id": "c",
+          "texto": "68"
+        },
+        {
+          "id": "d",
+          "texto": "608"
+        }
+      ],
+      "resposta_correta": "d",
+      "respostas_aceitas": [
+        "d"
+      ],
+      "explicacao": "Seiscentos = 6 centenas; não há dezenas; oito = 8 unidades. A casa das dezenas recebe 0: 608.",
+      "analise_distratores": {
+        "a": "Pôs o 8 na casa das dezenas (oitenta). 'Oito' é unidade.",
+        "b": "Escreveu 600 inteiro e acrescentou 8. Cada casa recebe um só algarismo.",
+        "c": "Esqueceu o zero que guarda o lugar das dezenas; sem ele, o 6 vira dezena (sessenta e oito)."
+      },
+      "dificuldade": "facil",
+      "raciocinio_exigido": "Associar cada palavra a uma casa e preencher a casa vazia com zero.",
+      "justificativa_dificuldade": "Uma etapa, com a única armadilha sendo o zero intercalado.",
+      "tempo_estimado_segundos": 25,
+      "justificativa_alinhamento": "Mede a escrita com algarismos a partir do extenso."
+    },
+    {
+      "id": "les_mat_001_q04",
+      "versao": 2,
+      "substitui": "les_mat_001_q04@1",
+      "tipo": "multipla_escolha",
+      "categoria": "aplicacao",
+      "habilidade": "Continuar sequência de 10 em 10",
+      "conceito": "variação da casa das dezenas",
+      "nivel_cognitivo": "aplicar",
+      "enunciado": "Contando de 10 em 10 a partir de 470, qual é o próximo número?",
+      "alternativas": [
+        {
+          "id": "a",
+          "texto": "471"
+        },
+        {
+          "id": "b",
+          "texto": "480"
+        },
+        {
+          "id": "c",
+          "texto": "570"
+        },
+        {
+          "id": "d",
+          "texto": "4710"
+        }
+      ],
+      "resposta_correta": "b",
+      "respostas_aceitas": [
+        "b"
+      ],
+      "explicacao": "Somar 10 aumenta 1 dezena: 7 dezenas viram 8. As centenas e unidades não mudam: 480.",
+      "analise_distratores": {
+        "a": "Somou 1 (mudou a unidade) em vez de 10.",
+        "c": "Somou 100 (mudou a centena) em vez de 10.",
+        "d": "Escreveu o 10 ao lado do 47, como se 'mais dez' fosse acrescentar algarismos."
+      },
+      "dificuldade": "facil",
+      "raciocinio_exigido": "Identificar que contar de 10 em 10 altera só a dezena.",
+      "justificativa_dificuldade": "Aplicação direta sem troca de centena.",
+      "tempo_estimado_segundos": 20,
+      "justificativa_alinhamento": "Mede continuar sequências com passo 10."
+    },
+    {
+      "id": "les_mat_001_q05",
+      "versao": 2,
+      "substitui": "les_mat_001_q05@1",
+      "tipo": "resposta_curta",
+      "categoria": "compreensao_conceitual",
+      "habilidade": "Escrever com algarismos a partir do extenso",
+      "conceito": "valor posicional",
+      "nivel_cognitivo": "aplicar",
+      "enunciado": "Escreva com algarismos: novecentos e noventa e nove.",
+      "alternativas": [],
+      "resposta_correta": "999",
+      "respostas_aceitas": [
+        "999",
+        "999,0"
+      ],
+      "criterios_correcao": [
+        "Aceitar somente o valor 999, com ou sem espaços",
+        "Rejeitar 900909 ou 90099 (escrita 'como se fala')"
+      ],
+      "explicacao": "Novecentos = 9 centenas; noventa = 9 dezenas; nove = 9 unidades. Um algarismo por casa: 999. É o maior número de três algarismos.",
+      "analise_distratores": {},
+      "dificuldade": "facil",
+      "raciocinio_exigido": "Converter três palavras em três casas.",
+      "justificativa_dificuldade": "Conversão direta, sem zeros.",
+      "tempo_estimado_segundos": 20,
+      "justificativa_alinhamento": "Mede a escrita com algarismos, produzida pelo aluno (não reconhecida)."
+    },
+    {
+      "id": "les_mat_001_q06",
+      "versao": 2,
+      "substitui": "les_mat_001_q06@1",
+      "tipo": "multipla_escolha",
+      "categoria": "compreensao_conceitual",
+      "habilidade": "Encontrar o antecessor de 1.000",
+      "conceito": "1.000 = 10 centenas",
+      "nivel_cognitivo": "aplicar",
+      "enunciado": "Qual número vem imediatamente antes de 1.000?",
+      "alternativas": [
+        {
+          "id": "a",
+          "texto": "999"
+        },
+        {
+          "id": "b",
+          "texto": "900"
+        },
+        {
+          "id": "c",
+          "texto": "990"
+        },
+        {
+          "id": "d",
+          "texto": "1.001"
+        }
+      ],
+      "resposta_correta": "a",
+      "respostas_aceitas": [
+        "a"
+      ],
+      "explicacao": "O antecessor é 1.000 − 1 = 999. Confira pelo outro lado: 999 + 1 completa 10 centenas, que é 1.000.",
+      "analise_distratores": {
+        "b": "Voltou 100 (uma centena) em vez de 1.",
+        "c": "Voltou 10 (uma dezena) em vez de 1.",
+        "d": "É o sucessor de 1.000; confundiu 'antes' com 'depois'."
+      },
+      "dificuldade": "facil",
+      "raciocinio_exigido": "Subtrair 1 e verificar pela operação inversa.",
+      "justificativa_dificuldade": "Uma etapa; o número é familiar.",
+      "tempo_estimado_segundos": 20,
+      "justificativa_alinhamento": "Mede a sequência na passagem para 1.000."
+    },
+    {
+      "id": "les_mat_001_q07",
+      "versao": 2,
+      "substitui": "les_mat_001_q07@1",
+      "tipo": "multipla_escolha",
+      "categoria": "aplicacao",
+      "habilidade": "Continuar sequência de 100 em 100 por vários passos",
+      "conceito": "variação da casa das centenas",
+      "nivel_cognitivo": "aplicar",
+      "enunciado": "Contando de 100 em 100 a partir de 250, qual é o terceiro número dito depois do 250?",
+      "alternativas": [
+        {
+          "id": "a",
+          "texto": "450"
+        },
+        {
+          "id": "b",
+          "texto": "550"
+        },
+        {
+          "id": "c",
+          "texto": "650"
+        },
+        {
+          "id": "d",
+          "texto": "280"
+        }
+      ],
+      "resposta_correta": "b",
+      "respostas_aceitas": [
+        "b"
+      ],
+      "explicacao": "Primeiro: 350; segundo: 450; terceiro: 550. A cada passo só a centena muda.",
+      "analise_distratores": {
+        "a": "Parou no segundo número da contagem; contou o 250 como primeiro.",
+        "c": "Deu um passo a mais (quarto número).",
+        "d": "Somou 10 três vezes, confundindo passo de 100 com passo de 10."
+      },
+      "dificuldade": "media",
+      "raciocinio_exigido": "Aplicar o passo três vezes e controlar a contagem dos termos.",
+      "justificativa_dificuldade": "Várias etapas e atenção a qual termo é o 'terceiro'.",
+      "tempo_estimado_segundos": 35,
+      "justificativa_alinhamento": "Mede continuar sequências com passo 100."
+    },
+    {
+      "id": "les_mat_001_q08",
+      "versao": 2,
+      "substitui": "les_mat_001_q08@1",
+      "tipo": "multipla_escolha",
+      "categoria": "analise_situacao",
+      "habilidade": "Reconhecer a regra de uma sequência",
+      "conceito": "passo constante",
+      "nivel_cognitivo": "analisar",
+      "enunciado": "Qual sequência está contada de 5 em 5 do começo ao fim?",
+      "alternativas": [
+        {
+          "id": "a",
+          "texto": "115, 120, 130, 135"
+        },
+        {
+          "id": "b",
+          "texto": "115, 125, 135, 145"
+        },
+        {
+          "id": "c",
+          "texto": "115, 120, 125, 130"
+        },
+        {
+          "id": "d",
+          "texto": "115, 116, 117, 118"
+        }
+      ],
+      "resposta_correta": "c",
+      "respostas_aceitas": [
+        "c"
+      ],
+      "explicacao": "Em 115, 120, 125, 130 a diferença entre vizinhos é sempre 5. Para conferir uma sequência é preciso checar todos os pares, não só o primeiro.",
+      "analise_distratores": {
+        "a": "Começa de 5 em 5, mas de 120 para 130 o salto é 10. Conferiu só o primeiro par.",
+        "b": "O passo é constante, mas é 10, não 5.",
+        "d": "O passo é 1."
+      },
+      "dificuldade": "media",
+      "raciocinio_exigido": "Calcular a diferença entre todos os termos vizinhos e comparar com 5.",
+      "justificativa_dificuldade": "Exige verificar várias diferenças e rejeitar uma sequência que só começa certa.",
+      "tempo_estimado_segundos": 40,
+      "justificativa_alinhamento": "Mede compreender a regra de uma sequência antes de continuá-la."
+    },
+    {
+      "id": "les_mat_001_q09",
+      "versao": 2,
+      "substitui": "les_mat_001_q09@1",
+      "tipo": "resposta_curta",
+      "categoria": "raciocinio_logico",
+      "habilidade": "Contar quantos números há num intervalo",
+      "conceito": "contagem inclusiva",
+      "nivel_cognitivo": "aplicar",
+      "enunciado": "Contando de 1 até 1.000, incluindo o 1 e o 1.000, quantos números você diz?",
+      "alternativas": [],
+      "resposta_correta": "1000",
+      "respostas_aceitas": [
+        "1000",
+        "1.000",
+        "mil"
+      ],
+      "criterios_correcao": [
+        "Aceitar 1000 escrito com ou sem ponto, ou por extenso",
+        "999 indica esquecer um dos extremos"
+      ],
+      "explicacao": "De 1 a 1.000, cada número tem um lugar na contagem igual ao próprio valor: o 1 é o 1º, o 2 é o 2º... o 1.000 é o 1.000º. Logo são 1.000 números.",
+      "analise_distratores": {},
+      "dificuldade": "media",
+      "raciocinio_exigido": "Perceber que, começando em 1, a posição coincide com o valor.",
+      "justificativa_dificuldade": "Exige raciocínio sobre a contagem, não só leitura do número.",
+      "tempo_estimado_segundos": 40,
+      "justificativa_alinhamento": "Mede compreensão da sequência numérica até 1.000."
+    },
+    {
+      "id": "les_mat_001_q10",
+      "versao": 2,
+      "substitui": "les_mat_001_q10@1",
+      "tipo": "multipla_escolha",
+      "categoria": "compreensao_conceitual",
+      "habilidade": "Ler números com zeros em várias casas",
+      "conceito": "leitura de 907",
+      "nivel_cognitivo": "compreender",
+      "enunciado": "Como se lê o número 907?",
+      "alternativas": [
+        {
+          "id": "a",
+          "texto": "novecentos e sete"
+        },
+        {
+          "id": "b",
+          "texto": "noventa e sete"
+        },
+        {
+          "id": "c",
+          "texto": "novecentos e setenta"
+        },
+        {
+          "id": "d",
+          "texto": "nove mil e sete"
+        }
+      ],
+      "resposta_correta": "a",
+      "respostas_aceitas": [
+        "a"
+      ],
+      "explicacao": "907 tem 9 centenas, 0 dezenas e 7 unidades. A dezena zero não é dita: novecentos e sete.",
+      "analise_distratores": {
+        "b": "Ignorou o zero e leu como número de dois algarismos.",
+        "c": "Leu o 7 como dezena (setenta). Ele está na casa das unidades.",
+        "d": "Leu o 9 como milhar; 907 tem só três casas."
+      },
+      "dificuldade": "media",
+      "raciocinio_exigido": "Aplicar a regra de leitura identificando que a dezena zero não é falada.",
+      "justificativa_dificuldade": "Exige tratar o zero intercalado na leitura, o erro mais frequente da lição.",
+      "tempo_estimado_segundos": 25,
+      "justificativa_alinhamento": "Mede a leitura de números com zero; substitui a v1 ('Como se lê 1.000?'), que era só memorização."
+    },
+    {
+      "id": "les_mat_001_q11",
+      "versao": 2,
+      "substitui": "les_mat_001_q11@1",
+      "tipo": "resposta_curta",
+      "categoria": "aplicacao",
+      "habilidade": "Completar termo que falta numa sequência",
+      "conceito": "sucessor",
+      "nivel_cognitivo": "aplicar",
+      "enunciado": "Qual número está faltando: 698, 699, __, 701?",
+      "alternativas": [],
+      "resposta_correta": "700",
+      "respostas_aceitas": [
+        "700",
+        "setecentos"
+      ],
+      "criterios_correcao": [
+        "Aceitar 700 com algarismos ou por extenso"
+      ],
+      "explicacao": "A sequência sobe de 1 em 1. Depois de 699 vem 700: as 9 unidades e 9 dezenas se completam e formam mais uma centena. Confira: 700 + 1 = 701.",
+      "analise_distratores": {},
+      "dificuldade": "media",
+      "raciocinio_exigido": "Descobrir o passo e aplicar com troca de centena.",
+      "justificativa_dificuldade": "Combina achar a regra com a passagem de centena; a v1 (705, 706, __, 708) não tinha troca e era fácil.",
+      "tempo_estimado_segundos": 25,
+      "justificativa_alinhamento": "Mede continuar sequência de 1 em 1 com mudança de centena."
+    },
+    {
+      "id": "les_mat_001_q12",
+      "versao": 2,
+      "substitui": "les_mat_001_q12@1",
+      "tipo": "multipla_escolha",
+      "categoria": "compreensao_conceitual",
+      "habilidade": "Escrever com algarismos número com zero nas unidades",
+      "conceito": "zero na unidade",
+      "nivel_cognitivo": "aplicar",
+      "enunciado": "'Setecentos e setenta' escrito com algarismos é:",
+      "alternativas": [
+        {
+          "id": "a",
+          "texto": "707"
+        },
+        {
+          "id": "b",
+          "texto": "77"
+        },
+        {
+          "id": "c",
+          "texto": "7070"
+        },
+        {
+          "id": "d",
+          "texto": "770"
+        }
+      ],
+      "resposta_correta": "d",
+      "respostas_aceitas": [
+        "d"
+      ],
+      "explicacao": "Setecentos = 7 centenas; setenta = 7 dezenas; não há unidades, então a última casa recebe 0: 770.",
+      "analise_distratores": {
+        "a": "Pôs o 7 do 'setenta' na casa das unidades (sete).",
+        "b": "Esqueceu o zero das unidades; sem ele o número cai para setenta e sete.",
+        "c": "Escreveu 700 e 70 lado a lado, como se fala."
+      },
+      "dificuldade": "media",
+      "raciocinio_exigido": "Distinguir 'setenta' (dezena) de 'sete' (unidade) e completar a casa vazia.",
+      "justificativa_dificuldade": "Os distratores exploram troca de casa com o mesmo algarismo repetido.",
+      "tempo_estimado_segundos": 25,
+      "justificativa_alinhamento": "Mede escrita com algarismos quando a casa vazia é a das unidades (complementa a q03)."
+    },
+    {
+      "id": "les_mat_001_q13",
+      "versao": 2,
+      "substitui": "les_mat_001_q13@1",
+      "tipo": "multipla_escolha",
+      "categoria": "raciocinio_logico",
+      "habilidade": "Prever termos de uma sequência de 2 em 2",
+      "conceito": "paridade em sequências",
+      "nivel_cognitivo": "analisar",
+      "enunciado": "Contando de 2 em 2 a partir de 96 (96, 98, ...), qual destes números aparece na contagem?",
+      "alternativas": [
+        {
+          "id": "a",
+          "texto": "102"
+        },
+        {
+          "id": "b",
+          "texto": "101"
+        },
+        {
+          "id": "c",
+          "texto": "99"
+        },
+        {
+          "id": "d",
+          "texto": "97"
+        }
+      ],
+      "resposta_correta": "a",
+      "respostas_aceitas": [
+        "a"
+      ],
+      "explicacao": "Começando num número par e somando 2, todos os termos são pares: 96, 98, 100, 102. Dos números oferecidos, só 102 é par.",
+      "analise_distratores": {
+        "b": "101 é ímpar; somando 2 a um par nunca se chega a um ímpar.",
+        "c": "99 seria alcançado contando de 1 em 1 ou começando num ímpar.",
+        "d": "97 é 96 + 1: usou passo 1."
+      },
+      "dificuldade": "media",
+      "raciocinio_exigido": "Generalizar que o passo 2 a partir de par gera só pares, ou listar termos até 102.",
+      "justificativa_dificuldade": "Exige prever termos além dos mostrados, atravessando a centena.",
+      "tempo_estimado_segundos": 35,
+      "justificativa_alinhamento": "Mede continuar sequências e reconhecer o padrão delas."
+    },
+    {
+      "id": "les_mat_001_q14",
+      "versao": 2,
+      "substitui": "les_mat_001_q14@1",
+      "tipo": "situacao_problema",
+      "categoria": "problema_contextualizado",
+      "habilidade": "Usar sucessor em situação real",
+      "conceito": "sucessor com troca de dezena",
+      "nivel_cognitivo": "aplicar",
+      "enunciado": "Uma biblioteca numerou os livros de 1 a 1.000 em ordem nas prateleiras. Ana devolveu o livro 489 e quer pegar o livro que fica logo depois dele. Qual é o número desse livro?",
+      "alternativas": [],
+      "resposta_correta": "490",
+      "respostas_aceitas": [
+        "490",
+        "quatrocentos e noventa"
+      ],
+      "criterios_correcao": [
+        "Aceitar 490 com algarismos ou por extenso",
+        "4810 indica escrita 'como se fala' e devem ser marcados como erro de valor posicional"
+      ],
+      "explicacao": "'Logo depois' é o sucessor: 489 + 1. As unidades passam de 9 para 10 e viram 1 dezena: 8 dezenas viram 9. Resultado: 490.",
+      "analise_distratores": {},
+      "dificuldade": "media",
+      "raciocinio_exigido": "Traduzir 'logo depois' em +1 e fazer a troca de unidades por dezena.",
+      "justificativa_dificuldade": "Exige interpretar o contexto e fazer uma troca de casa.",
+      "tempo_estimado_segundos": 35,
+      "justificativa_alinhamento": "Mede a sequência numérica aplicada num contexto de uso."
+    },
+    {
+      "id": "les_mat_001_q15",
+      "versao": 2,
+      "substitui": "les_mat_001_q15@1",
+      "tipo": "multipla_escolha",
+      "categoria": "aplicacao",
+      "habilidade": "Continuar sequência decrescente de 10 em 10",
+      "conceito": "contagem regressiva",
+      "nivel_cognitivo": "aplicar",
+      "enunciado": "Contando de 10 em 10 para trás a partir de 1.000, qual é o quinto número dito depois do 1.000?",
+      "alternativas": [
+        {
+          "id": "a",
+          "texto": "950"
+        },
+        {
+          "id": "b",
+          "texto": "500"
+        },
+        {
+          "id": "c",
+          "texto": "960"
+        },
+        {
+          "id": "d",
+          "texto": "940"
+        }
+      ],
+      "resposta_correta": "a",
+      "respostas_aceitas": [
+        "a"
+      ],
+      "explicacao": "990 (1º), 980 (2º), 970 (3º), 960 (4º), 950 (5º). Cinco passos de 10 = 50 a menos: 1.000 − 50 = 950.",
+      "analise_distratores": {
+        "b": "Usou passo de 100 em vez de 10.",
+        "c": "Contou o 1.000 como primeiro número e parou um passo antes.",
+        "d": "Deu um passo a mais (sexto número)."
+      },
+      "dificuldade": "media",
+      "raciocinio_exigido": "Aplicar o passo para trás várias vezes, atravessando de milhar para centenas.",
+      "justificativa_dificuldade": "Várias etapas e contagem regressiva; reclassificada de difícil para média, pois não exige integrar conceitos novos.",
+      "tempo_estimado_segundos": 45,
+      "justificativa_alinhamento": "Mede continuar sequência no sentido decrescente."
+    },
+    {
+      "id": "les_mat_001_q16",
+      "versao": 2,
+      "substitui": "les_mat_001_q16@1",
+      "tipo": "multipla_escolha",
+      "categoria": "analise_situacao",
+      "habilidade": "Relacionar zeros do número com as palavras da leitura",
+      "conceito": "conectivo 'e' na leitura",
+      "nivel_cognitivo": "analisar",
+      "enunciado": "Ao ler por extenso, qual destes números usa a palavra 'e' exatamente duas vezes?",
+      "alternativas": [
+        {
+          "id": "a",
+          "texto": "340"
+        },
+        {
+          "id": "b",
+          "texto": "305"
+        },
+        {
+          "id": "c",
+          "texto": "300"
+        },
+        {
+          "id": "d",
+          "texto": "345"
+        }
+      ],
+      "resposta_correta": "d",
+      "respostas_aceitas": [
+        "d"
+      ],
+      "explicacao": "O 'e' liga as casas que são ditas. 345 tem três casas ditas (trezentos E quarenta E cinco), portanto dois 'e'. Com uma casa zero, fica um 'e'; com duas, nenhum.",
+      "analise_distratores": {
+        "a": "Trezentos e quarenta: a unidade é zero, então só há um 'e'.",
+        "b": "Trezentos e cinco: a dezena é zero, então só há um 'e'.",
+        "c": "Trezentos: dezena e unidade são zero, nenhum 'e'."
+      },
+      "dificuldade": "dificil",
+      "raciocinio_exigido": "Generalizar a regra: número de 'e' = casas não nulas − 1, e aplicar a cada alternativa.",
+      "justificativa_dificuldade": "Exige analisar a estrutura da leitura em vez de só ler um número.",
+      "tempo_estimado_segundos": 50,
+      "justificativa_alinhamento": "Mede leitura por extenso em nível de análise."
+    },
+    {
+      "id": "les_mat_001_q17",
+      "versao": 2,
+      "substitui": "les_mat_001_q17@1",
+      "tipo": "situacao_problema",
+      "categoria": "problema_contextualizado",
+      "habilidade": "Contar termos num intervalo que atravessa a centena",
+      "conceito": "contagem de intervalo",
+      "nivel_cognitivo": "analisar",
+      "enunciado": "Os pontos de ônibus de uma avenida são numerados em ordem. Pedro está no ponto 398 e vai descer no ponto 405. Sem contar o 398, por quantos pontos o ônibus para até Pedro descer, incluindo o 405?",
+      "alternativas": [],
+      "resposta_correta": "7",
+      "respostas_aceitas": [
+        "7",
+        "sete"
+      ],
+      "criterios_correcao": [
+        "Aceitar 7 ou sete",
+        "8 indica que contou o 398; 6 indica que não contou o 405"
+      ],
+      "explicacao": "Liste: 399, 400, 401, 402, 403, 404, 405 = 7 pontos. Atalho: 405 − 398 = 7, porque o 398 é excluído e o 405 incluído.",
+      "analise_distratores": {},
+      "dificuldade": "dificil",
+      "raciocinio_exigido": "Decidir quais extremos contam e contar atravessando a centena.",
+      "justificativa_dificuldade": "Exige interpretar as condições de inclusão e transferir a contagem para um contexto novo.",
+      "tempo_estimado_segundos": 60,
+      "justificativa_alinhamento": "Mede uso da sequência numérica em contagem de intervalo."
+    },
+    {
+      "id": "les_mat_001_q18",
+      "versao": 2,
+      "substitui": "les_mat_001_q18@1",
+      "tipo": "multipla_escolha",
+      "categoria": "raciocinio_logico",
+      "habilidade": "Decidir se um número pertence a uma sequência",
+      "conceito": "regularidade da sequência de 50 em 50",
+      "nivel_cognitivo": "analisar",
+      "enunciado": "Começando em 150 e contando de 50 em 50 (150, 200, 250, ...), qual destes números NÃO aparece na contagem?",
+      "alternativas": [
+        {
+          "id": "a",
+          "texto": "300"
+        },
+        {
+          "id": "b",
+          "texto": "275"
+        },
+        {
+          "id": "c",
+          "texto": "400"
+        },
+        {
+          "id": "d",
+          "texto": "1.000"
+        }
+      ],
+      "resposta_correta": "b",
+      "respostas_aceitas": [
+        "b"
+      ],
+      "explicacao": "Somando 50 a partir de 150, os termos sempre terminam em 00 ou 50. 275 termina em 75, então nunca aparece.",
+      "analise_distratores": {
+        "a": "300 = 150 + 50 + 50 + 50: aparece.",
+        "c": "400 = 150 + 5 × 50: aparece.",
+        "d": "1.000 = 150 + 17 × 50: aparece. Quem escolheu achou que a contagem parava antes de 1.000."
+      },
+      "dificuldade": "dificil",
+      "raciocinio_exigido": "Identificar a regularidade dos finais e usá-la para excluir um número sem listar todos.",
+      "justificativa_dificuldade": "Pede generalização do padrão em vez de cálculo termo a termo.",
+      "tempo_estimado_segundos": 60,
+      "justificativa_alinhamento": "Mede compreensão profunda de sequências."
+    },
+    {
+      "id": "les_mat_001_q19",
+      "versao": 2,
+      "substitui": "les_mat_001_q19@1",
+      "tipo": "situacao_problema",
+      "categoria": "correcao_de_erro",
+      "habilidade": "Identificar e corrigir erro de escrita numérica",
+      "conceito": "escrita 'como se fala'",
+      "nivel_cognitivo": "avaliar",
+      "enunciado": "Um aluno escreveu 'trezentos e quatro' como 3004. Escreva o número correto com algarismos.",
+      "alternativas": [],
+      "resposta_correta": "304",
+      "respostas_aceitas": [
+        "304"
+      ],
+      "criterios_correcao": [
+        "Resposta: 304",
+        "Se pedir justificativa em versão aberta: deve citar que cada casa recebe um algarismo (3 centenas, 0 dezenas, 4 unidades)"
+      ],
+      "explicacao": "O aluno escreveu 300 inteiro e colocou o 4 ao lado. O correto é um algarismo por casa: 3 centenas, 0 dezenas, 4 unidades = 304.",
+      "analise_distratores": {},
+      "dificuldade": "dificil",
+      "raciocinio_exigido": "Diagnosticar a origem do erro e aplicar o valor posicional para corrigir.",
+      "justificativa_dificuldade": "Exige avaliar a produção de outra pessoa, não só escrever o número; substitui a v1 (997 + 3), que era média.",
+      "tempo_estimado_segundos": 45,
+      "justificativa_alinhamento": "Mede escrita com algarismos no nível de correção de erro."
+    },
+    {
+      "id": "les_mat_001_q20",
+      "versao": 2,
+      "substitui": "les_mat_001_q20@1",
+      "tipo": "multipla_escolha",
+      "categoria": "correcao_de_erro",
+      "habilidade": "Avaliar correspondência entre número e extenso",
+      "conceito": "valor posicional e zero",
+      "nivel_cognitivo": "avaliar",
+      "enunciado": "Qual par está correto (número = escrita por extenso)?",
+      "alternativas": [
+        {
+          "id": "a",
+          "texto": "490 = quatrocentos e nove"
+        },
+        {
+          "id": "b",
+          "texto": "940 = novecentos e quatro"
+        },
+        {
+          "id": "c",
+          "texto": "409 = quatrocentos e nove"
+        },
+        {
+          "id": "d",
+          "texto": "904 = noventa e quatro"
+        }
+      ],
+      "resposta_correta": "c",
+      "respostas_aceitas": [
+        "c"
+      ],
+      "explicacao": "409 tem 4 centenas, 0 dezenas e 9 unidades: quatrocentos e nove. Os outros pares trocam a casa do zero ou ignoram a centena.",
+      "analise_distratores": {
+        "a": "490 tem 9 dezenas (noventa): é quatrocentos e noventa. Trocou dezena por unidade.",
+        "b": "940 tem 4 dezenas (quarenta): é novecentos e quarenta. Mesmo erro de casa.",
+        "d": "904 tem 9 centenas: é novecentos e quatro. 'Noventa e quatro' ignora a centena e lê o 9 como dezena."
+      },
+      "dificuldade": "dificil",
+      "raciocinio_exigido": "Verificar quatro pares, decompondo cada número e comparando com o extenso.",
+      "justificativa_dificuldade": "Integra leitura e escrita com zeros em posições diferentes e exige descartar erros parecidos.",
+      "tempo_estimado_segundos": 60,
+      "justificativa_alinhamento": "Mede ler e escrever ao mesmo tempo."
+    }
+  ]
+}
