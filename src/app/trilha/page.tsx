@@ -129,8 +129,9 @@ function TrilhaConteudo() {
   }, [daUrl, router]);
   // /licao/<id> bloqueada pela URL volta para cá com ?bloqueada=1
   useEffect(() => {
-    if (busca.get('bloqueada') !== '1') return;
-    avisar(MSG_BLOQUEADA);
+    const motivo = busca.get('bloqueada');
+    if (!motivo) return;
+    avisar(motivo === 'chefao' ? MSG_MODULO : MSG_BLOQUEADA);
     router.replace(`/trilha?m=${m}`, { scroll: false });
   }, [busca, avisar, router, m]);
 

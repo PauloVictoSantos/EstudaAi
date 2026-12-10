@@ -32,9 +32,9 @@ export default function LicaoPage({ params }: { params: Promise<{ id: string }> 
 
   const iniciar = useCallback(() => {
     setS(null); setRes(null); setFase('leitura'); setErro(''); setSemEnergia(null); setProx(null); jaTerminou.current = false;
-    api<Sessao & { licao: Licao }>('/api/trilha/execucao', { method: 'POST', json: { tipo: 'licao', ref: id } }).then(s => { setS(s); atualizarStatus(); }).catch((e: Error & { code?: string; details?: { proximaRecarga?: string | null } }) => {
-      // aberta pela URL sem ter concluído a anterior: volta para a trilha, que mostra o aviso
-      if (e.code === 'BLOQUEADA') { router.replace(`/trilha?m=${id.split('-')[0]}&bloqueada=1`); return; }
+    api<Sessao & { licao: Licao }>('/api/trilha/execucao', { method: 'POST', json: { tipo: 'licao', ref: id } }).then(s => { setS(s); atualizarStatus(); }).catch((e: Error & { code?: string; details?: { proximaRecarga?: string | null; motivo?: string } }) => {
+      // aberta pela URL sem ter liberado: volta para a trilha, que mostra o aviso certo (lição anterior ou chefão)
+      if (e.code === 'BLOQUEADA') { router.replace(`/trilha?m=${id.split('-')[0]}&bloqueada=${e.details?.motivo === 'chefao' ? 'chefao' : '1'}`); return; }
       if (e.code === 'ENERGIA_INSUFICIENTE') { setSemEnergia({ mensagem: e.message, proximaRecarga: e.details?.proximaRecarga ?? null }); atualizarStatus(); return; }
       setErro(e.message);
     });
@@ -53,8 +53,17 @@ export default function LicaoPage({ params }: { params: Promise<{ id: string }> 
     scrollTo(0, 0); setFase('exercicios');
   };
 
+  // a prévia aparece antes do servidor gravar a conclusão: enquanto salva, sair da página perderia o progresso
+  const salvando = fase === 'fim' && !!res?.previa && !res?.erroSalvar;
   useEffect(() => {
-    if (fase !== 'fim' || !res || res.concluida === false || !s) return;
+    if (!salvando) return;
+    const avisar = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
+    addEventListener('beforeunload', avisar);
+    return () => removeEventListener('beforeunload', avisar);
+  }, [salvando]);
+  useEffect(() => {
+    // só depois de salvo: antes disso o servidor ainda devolve esta mesma lição como a próxima
+    if (fase !== 'fim' || !res || res.previa || res.concluida === false || !s) return;
     api<NonNullable<typeof prox>>(`/api/trilha/proxima?m=${s.licao.materia}`).then(setProx).catch(() => {});
   }, [fase, res, s]);
 
@@ -75,7 +84,7 @@ export default function LicaoPage({ params }: { params: Promise<{ id: string }> 
   }} />;
   if (fase === 'fim' && res) return (
     <FocoShell sair="/hoje">
-      <Resumo r={res} cor={cor} titulo={res.concluida === false ? 'Quase lá!' : 'Lição concluída!'} subtitulo={`${l.titulo} · ${MATERIAS[l.materia].nome}`} acoes={<>
+      <Resumo r={res} cor={cor} titulo={res.concluida === false ? 'Quase lá!' : 'Lição concluída!'} subtitulo={`${l.titulo} · ${MATERIAS[l.materia].nome}`} acoes={salvando ? <p role="status" className="text-muted" style={{ margin: 0, textAlign: 'center', fontWeight: 700 }}>Salvando seu progresso…</p> : <>
         {prox?.licao && prox.licao.id !== l.id
           ? <Link href={`/licao/${prox.licao.id}`} className="btn-principal" style={{ ['--cor' as string]: cor }}>PRÓXIMA LIÇÃO · L{prox.licao.posicao} {prox.licao.titulo}</Link>
           : prox?.chefao && <Link href={`/chefao/${prox.chefao.moduloId}`} className="btn-principal" style={{ ['--cor' as string]: cor }}>ENFRENTAR O CHEFÃO</Link>}
