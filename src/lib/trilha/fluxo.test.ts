@@ -55,10 +55,13 @@ async function resposta(x: Ctx, execId: string, slot: number, certo: boolean): P
   return { pular: true };
 }
 
+// a trilha regular, sem o módulo opcional de base (mat-1-00), que fica sempre liberado e não trava nada
+const trilhaMat = async (x: Parameters<typeof estadoTrilha>[0]) => (await estadoTrilha(x, 'mat')).filter(m => !/-00$/.test(m.id));
+
 describe('fluxo da trilha', () => {
   it('lição 1 de Matemática: só ela está liberada', async () => {
     const x = await criarCtx(user, dia(0));
-    const mods = await estadoTrilha(x, 'mat');
+    const mods = await trilhaMat(x);
     expect(mods).toHaveLength(50); // 10 módulos × 5 anos
     expect(mods.map(m => m.ano)).toEqual([...mods.map(m => m.ano)].sort()); // do Ano 1 ao Ano 5
     expect(mods[10]).toMatchObject({ id: 'mat-2-01', liberado: false });
@@ -75,7 +78,7 @@ describe('fluxo da trilha', () => {
     const s = await iniciarExecucao(x, 'licao', 'mat-1-01-01');
     expect(s.itens).toHaveLength(18);
     expect(JSON.stringify(s.itens)).not.toMatch(/"correta"|"gabarito"|"respostas"/); // gabarito nunca vai ao navegador
-    const etapas = async () => (await estadoTrilha(x, 'mat'))[0].licoes[0].etapas;
+    const etapas = async () => (await trilhaMat(x))[0].licoes[0].etapas;
     expect(await etapas()).toBe(1); // abriu a lição
     let xpEx = 0;
     const vistas: number[] = [];
@@ -95,7 +98,7 @@ describe('fluxo da trilha', () => {
     expect(jogo.xpTotal).toBe(15 + nov.missoes.reduce((t, m) => t + m.xp, 0) + (await tcols().then(c => c.xp.find({ userId: user._id, motivo: 'missao' }).toArray())).filter(e => !nov.missoes.some(m => e.fonteId.startsWith(m.id))).reduce((t, e) => t + e.quantia, 0));
     expect(jogo.seq).toBe(1);
     expect(jogo.cristais).toBeGreaterThanOrEqual(10); // conquista "Primeiro passo"
-    const mods = await estadoTrilha(x, 'mat');
+    const mods = await trilhaMat(x);
     expect(mods[0].licoes[0]).toMatchObject({ status: 'concluida', coroas: 1, etapas: 3 }); // 3/3: concluída, anel completo
     expect(mods[0].licoes[1]).toMatchObject({ status: 'disponivel', atual: true, coroas: 0 });
     expect(mods[0].licoes[2].status).toBe('bloqueada');
@@ -182,7 +185,7 @@ describe('fluxo da trilha', () => {
     expect((await iniciarExecucao(x, 'treino', 'mod:por-1-01', { qtd: 20 })).itens).toHaveLength(20);
     expect((await iniciarExecucao(x, 'treino', 'mat:ing', { qtd: 10 })).itens.every(i => i.materia === 'ing')).toBe(true);
     expect((await iniciarExecucao(x, 'treino', 'hab:mat.nat.ordem-das-operacoes')).itens).toHaveLength(10);
-    await expect(iniciarExecucao(x, 'treino', 'mod:mat-1-09')).rejects.toThrow(/Ainda não há exercícios/);
+    await expect(iniciarExecucao(x, 'treino', 'mod:mat-5-10')).rejects.toThrow(/Ainda não há exercícios/);
   });
 
   it('offline: pacote, estudo sem internet e sincronização idempotente', async () => {
@@ -229,7 +232,7 @@ describe('fluxo da trilha', () => {
       for (const it of s.itens) await responder(x, s.execucaoId, it.slot, await resposta(x, s.execucaoId, it.slot, certo), 0, novidades());
       return concluir(x, s.execucaoId, novidades()) as Promise<Record<string, unknown>>;
     };
-    const coroas = async () => (await estadoTrilha(x, 'mat'))[0].licoes[0];
+    const coroas = async () => (await trilhaMat(x))[0].licoes[0];
     expect((await passar(false)).coroasLicao).toBeUndefined();
     expect(await coroas()).toMatchObject({ status: 'concluida', coroas: 1, etapas: 3 }); // reprovar de novo não desfaz a conclusão
     const xps: number[] = [];
@@ -258,13 +261,13 @@ describe('fluxo da trilha', () => {
     await c.progresso.deleteMany({ userId: user._id, licaoId: { $in: ['mat-1-01-03', 'mat-1-01-04'] } });
     await c.progresso.insertOne({ ...base, licaoId: 'mat-1-01-03', status: 'concluida' }); // concluída antes das etapas existirem
     await c.progresso.insertOne({ ...base, licaoId: 'mat-1-01-04', status: 'em_andamento', etapas: 4 }); // 4 de 5
-    let l = (await estadoTrilha(x, 'mat'))[0].licoes;
+    let l = (await trilhaMat(x))[0].licoes;
     expect(l[2]).toMatchObject({ status: 'concluida', etapas: 3 });
     expect(l[3]).toMatchObject({ status: 'disponivel', etapas: 2 }); // floor(4 × 3/5) = 2
     // abrir a lição (etapa 1) converte o valor salvo e não faz o anel voltar
     await iniciarExecucao(x, 'licao', 'mat-1-01-04');
     expect(await c.progresso.findOne({ userId: user._id, licaoId: 'mat-1-01-04' })).toMatchObject({ etapas: 2, etapasEscala: 3 });
-    l = (await estadoTrilha(x, 'mat'))[0].licoes;
+    l = (await trilhaMat(x))[0].licoes;
     expect(l[3].etapas).toBe(2);
     // a seguinte continua bloqueada e não abre pela API
     expect(l[4].status).toBe('bloqueada');
