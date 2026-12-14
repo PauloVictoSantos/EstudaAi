@@ -56,12 +56,14 @@ export function criarMotorOnline(s: SessaoOnline, ev: { aoConfirmar: (slot: numb
   let cadeia: Promise<unknown> = Promise.resolve();
   // respostas que não chegaram ao servidor (sem internet): reenviadas antes de concluir, senão a lição
   // não conta como completa no servidor e a pessoa teria de refazê-la
-  const naoSalvas: { slot: number; resposta: unknown; dicas: number; rodada: number }[] = [];
-  const enviar = (slot: number, resposta: unknown, dicas: number, rodada: number) =>
-    comRepeticao(() => post<Correcao>('/api/trilha/responder', { execucaoId: s.execucaoId, slot, resposta, dicas, rodada }), o.esperar);
-  const salvar = (slot: number, resposta: unknown, dicas: number, rodada: number) => {
-    const p = cadeia.then(() => enviar(slot, resposta, dicas, rodada));
-    cadeia = p.catch(e => { if (!(e as { status?: number }).status || (e as { status: number }).status >= 500) naoSalvas.push({ slot, resposta, dicas, rodada }); });
+  type Envio = { slot: number; resposta: unknown; dicas: number; rodada: number; tempoMs?: number };
+  const naoSalvas: Envio[] = [];
+  const enviar = ({ slot, resposta, dicas, rodada, tempoMs }: Envio) =>
+    comRepeticao(() => post<Correcao>('/api/trilha/responder', { execucaoId: s.execucaoId, slot, resposta, dicas, rodada, ...(tempoMs != null ? { tempoMs } : {}) }), o.esperar);
+  const salvar = (slot: number, resposta: unknown, dicas: number, rodada: number, tempoMs?: number) => {
+    const envio: Envio = { slot, resposta, dicas, rodada, tempoMs };
+    const p = cadeia.then(() => enviar(envio));
+    cadeia = p.catch(e => { if (!(e as { status?: number }).status || (e as { status: number }).status >= 500) naoSalvas.push(envio); });
     return p;
   };
 
@@ -73,7 +75,7 @@ export function criarMotorOnline(s: SessaoOnline, ev: { aoConfirmar: (slot: numb
       if (!base || !doc || rodada <= 1 || doc.tipo !== 'gerado') return base ?? null;
       return exercicioPublico(doc, slot, seedDaRodada(sementes[slot], rodada)); // gerado: números novos
     },
-    async responder(slot, resposta, dicas, rodada = 1) {
+    async responder(slot, resposta, dicas, rodada = 1, extra = {}) {
       const item = s.itens.find(i => i.slot === slot);
       const doc = item && docs.get(item.id);
       const av = doc ? avaliar(doc, seedDaRodada(sementes[slot], rodada), resposta as RespostaAluno) : null;
@@ -85,7 +87,7 @@ export function criarMotorOnline(s: SessaoOnline, ev: { aoConfirmar: (slot: numb
 
       const pulo = !!resposta && typeof resposta === 'object' && 'pular' in resposta;
       if (!local) { // IA ou sem gabarito: espera o servidor
-        const r = await (salvar(slot, resposta, dicas, rodada) as Promise<Correcao>);
+        const r = await (salvar(slot, resposta, dicas, rodada, extra.tempoMs) as Promise<Correcao>);
         anotar(slot, rodada, dicas, r.correto, pulo);
         return r;
       }
@@ -94,7 +96,7 @@ export function criarMotorOnline(s: SessaoOnline, ev: { aoConfirmar: (slot: numb
       // combo como no servidor: acertos seguidos de primeira, sem dica (repetição não conta)
       if (rodada === 1) { if (local.correto && dicas === 0) combo++; else if (local.correto !== null) combo = 0; }
       local.combo = combo; local.pendente = true;
-      salvar(slot, resposta, dicas, rodada)
+      salvar(slot, resposta, dicas, rodada, extra.tempoMs)
         .then(r => { combo = r.combo; ev.aoConfirmar(slot, rodada, { ...r, pendente: false }); })
         .catch(e => ev.aoFalhar(`Sua resposta não foi salva (${(e as Error).message}). Verifique a internet; o resto da sessão continua.`));
       return local;
@@ -124,7 +126,7 @@ export function criarMotorOnline(s: SessaoOnline, ev: { aoConfirmar: (slot: numb
       while (naoSalvas.length) {
         const r = naoSalvas[0];
         // 4xx aqui = o servidor já tinha a resposta (só a confirmação se perdeu): segue
-        await enviar(r.slot, r.resposta, r.dicas, r.rodada).catch(e => { const st = (e as { status?: number }).status; if (!st || st >= 500) throw e; });
+        await enviar(r).catch(e => { const st = (e as { status?: number }).status; if (!st || st >= 500) throw e; });
         naoSalvas.shift();
       }
       return comRepeticao(() => post('/api/trilha/concluir', { execucaoId: s.execucaoId, pulados: extra?.pulados ?? [] }, { keepalive: true }), o.esperar);

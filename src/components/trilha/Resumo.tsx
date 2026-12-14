@@ -8,7 +8,7 @@ import { motion } from 'motion/react';
 import { Icon } from '@/components/Icon';
 import { useStatus } from '@/components/AppShell';
 import { GameIcon, type TipoGameIcon } from '@/components/jogo/GameIcon';
-import { Gota } from '@/components/jogo/Gota';
+import { GotaCena } from '@/components/gota/GotaCena';
 import type { InfoNivel, ResumoEconomia } from '@/lib/gamificacao/economia';
 import { STEPS_PER_LESSON } from '@/lib/trilha/coroas';
 import { Counter, spring } from '@/components/motion';
@@ -135,13 +135,14 @@ export function Resumo({ r, titulo, acoes, subtitulo }: { r: Resultado; cor?: st
   const nivel = r.nivel as { antes: InfoNivel; depois: InfoNivel } | undefined;
   const seq = useStatus()?.seq;
   const medalha = r.novidades?.conquistas?.[0];
-  const humor = !concluida || estrelas === 0 ? 'incentivando' : 'comemorando';
   return (
     <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 20, alignItems: 'center', textAlign: 'center', paddingTop: 12 }}>
       {estrelas != null && estrelas > 0 && <Confete n={36} />}
       {/* DS: a Gota grande comemora (ou incentiva quando ainda não deu) */}
       <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 14 }} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-        <Gota humor={humor} size={140} />
+        <GotaCena tamanho={140} lado="esquerda" eventos={[concluida
+          ? { tipo: 'AULA_FIM', melhorFato: (r.precisao ?? 0) >= 0.9 ? 'Mandou muito bem!' : `${r.acertos} acertos nesta aula!` }
+          : { tipo: 'RESPOSTA', certa: false, combo: 0, errosSeguidos: 2 }]} />
         <h1 style={{ margin: '8px 0 0', fontSize: 30, lineHeight: '38px', fontWeight: 900, letterSpacing: '-0.015em', color: 'var(--text-heading)' }}>{titulo}</h1>
         {subtitulo && <p style={{ margin: 0, fontSize: 16, lineHeight: '24px', fontWeight: 600, color: 'var(--text-secondary)' }}>{subtitulo}</p>}
       </motion.div>

@@ -2,7 +2,7 @@
 :root {
   /* cores por matéria: contraste ≥ 4,5:1 com texto branco no modo claro */
   --mat: #2563eb; --por: #e11d48; --prog: #7c3aed; --ing: #0f766e;
-  --esp: #b45309; --fra: #4338ca; --bio: #4d7c0f; --fis: #0369a1; --qui: #be185d; --ling: #0f766e;
+  --esp: #b45309; --fra: #4338ca; --ple: #15803d; --bio: #4d7c0f; --fis: #0369a1; --qui: #be185d; --ling: #0f766e;
   /* estados e contadores pelo DS: acerto verde, erro vermelho, XP verde, sequência amarela, cristal azul */
   --ok-forte: var(--green-700); --erro: var(--red-600); --xp: var(--xp-main); --xp-texto: var(--green-700); --fogo: var(--flame-main); --fogo-texto: var(--yellow-800); --cristal: var(--blue-500);
   --texto-sobre-materia: #ffffff;
@@ -11,7 +11,7 @@
 }
 [data-theme=dark] {
   --mat: #60a5fa; --por: #fb7185; --prog: #a78bfa; --ing: #2dd4bf;
-  --esp: #fbbf24; --fra: #818cf8; --bio: #a3e635; --fis: #38bdf8; --qui: #f472b6; --ling: #2dd4bf;
+  --esp: #fbbf24; --fra: #818cf8; --ple: #4ade80; --bio: #a3e635; --fis: #38bdf8; --qui: #f472b6; --ling: #2dd4bf;
   --ok-forte: var(--green-300); --erro: var(--red-300); --xp-texto: var(--green-300); --fogo-texto: var(--yellow-300); --cristal: var(--blue-300);
   --texto-sobre-materia: #0b1020;
 }
@@ -296,3 +296,6 @@ body { min-height: 100dvh; }
 .no-caminho[data-estado=atual]::before { content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; animation: no-brilho 2.4s ease-in-out infinite; }
 @keyframes no-brilho { 0%, 100% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--cor-materia, var(--green-500)) 16%, transparent), 0 0 28px color-mix(in srgb, var(--cor-materia, var(--green-500)) 35%, transparent); } 50% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--cor-materia, var(--green-500)) 22%, transparent), 0 0 40px color-mix(in srgb, var(--cor-materia, var(--green-500)) 50%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .no-caminho[data-estado=atual]::before { animation: none; box-shadow: 0 0 0 8px color-mix(in srgb, var(--cor-materia, var(--green-500)) 16%, transparent); } }
+
+/* Gota (mascote): balão de fala */
+.gota-balao { max-width: 220px; padding: 8px 12px; border-radius: 14px; background: var(--color-surface, #fff); border: 1.5px solid var(--line); font-size: 14px; font-weight: 700; box-shadow: 0 2px 0 var(--line); }

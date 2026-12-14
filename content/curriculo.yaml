@@ -7,6 +7,12 @@
 matematica:
   - ano: 1
     modulos:
+      - id: mat-1-00
+        titulo: "Fundamentos: números e operações"
+        descricao: Base opcional para revisar contagem, valor posicional, as 4 operações, frações e decimais.
+        opcional: true
+        bncc: [ EF03MA01, EF04MA03, EF04MA06, EF04MA09, EF05MA03 ]
+        # habilidades: usa as de mat-1-01, mat-1-03, mat-1-04 e mat-1-05 (mesmo conteúdo, coroas compartilhadas)
       - id: mat-1-01
         titulo: Números naturais e operações
         descricao: Sistema decimal, as 4 operações e a ordem das operações.
@@ -1084,6 +1090,15 @@ programacao:
 ingles:
   - ano: 1
     modulos:
+      - id: ing-1-00
+        titulo: "Foundations: sounds and first steps"
+        descricao: Base opcional de pronúncia, alfabeto, cumprimentos, to be e frases de sobrevivência.
+        opcional: true
+        cefr: A1
+        habilidades:
+          ing.a1.pronuncia: Pronúncia (sons do inglês)
+          ing.a1.alfabeto: Alfabeto e spelling
+        # também usa ing.a1.cumprimentos, ing.a1.to-be e ing.a1.to-be-neg (de ing-1-01 e ing-1-02)
       - id: ing-1-01
         titulo: Greetings and to be
         descricao: Alfabeto e pronúncia, cumprimentos, to be (afirmativa).
@@ -1807,218 +1822,771 @@ biologia:
           - Biotecnologia
           - Revisão do módulo
 fisica:
-  - ano: 1
-    modulos:
-      - id: fis-1-01
-        titulo: Grandezas e medidas
-        descricao: SI, notação científica, conversões, vetores, densidade e ordem de grandeza.
-        bncc: [EM13CNT101]
-        habilidades:
-          fis.med.unidades: Grandezas e unidades do SI
-          fis.med.notacao: Notação científica e ordem de grandeza
-          fis.med.conversao: Conversão de unidades
-        licoes:
-          - O que a física estuda
-          - Grandezas e unidades
-          - Notação científica
-          - Conversão de unidades
-          - Algarismos significativos
-          - Grandezas escalares e vetoriais
-          - Medindo comprimento e tempo
-          - Massa e peso
-          - Densidade
-          - Gráficos de medidas
-          - Ordem de grandeza
-          - Revisão do módulo
-      - id: fis-1-02
-        titulo: Movimento
-        descricao: Referencial, deslocamento, velocidade, aceleração, MU, MUV e queda livre.
-        bncc: [EM13CNT204]
-        habilidades:
-          fis.cin.velocidade: Referencial e velocidade média
-          fis.cin.mu: Movimento uniforme e gráficos
-          fis.cin.muv: Aceleração, MUV e queda livre
-        licoes:
-          - Referencial
-          - Trajetória
-          - Distância e deslocamento
-          - Velocidade média
-          - km/h e m/s
-          - Movimento uniforme
-          - Gráfico posição por tempo
-          - Aceleração
-          - Movimento uniformemente variado
-          - Queda livre
-          - Gráfico velocidade por tempo
-          - Revisão do módulo
-      - id: fis-1-03
-        titulo: Forças e leis de Newton
-        descricao: Força resultante, as três leis de Newton, peso, normal, atrito e tração.
-        bncc: [EM13CNT204]
-        habilidades:
-          fis.din.forcas: Forças e força resultante
-          fis.din.newton: Leis de Newton
-          fis.din.aplicacoes: Peso, normal, atrito e tração
-        licoes:
-          - O que é força
-          - Força resultante
-          - Primeira lei de Newton
-          - Segunda lei de Newton
-          - Terceira lei de Newton
-          - Força peso
-          - Força normal
-          - Atrito
-          - Tração
-          - Plano inclinado
-          - Problemas com forças
-          - Revisão do módulo
-      - id: fis-1-04
-        titulo: Energia
-        descricao: Trabalho, energia cinética e potencial, conservação, potência e calor.
-        bncc: [EM13CNT101, EM13CNT102]
-        habilidades:
-          fis.ene.trabalho: Trabalho e potência
-          fis.ene.mecanica: Energia mecânica e conservação
-          fis.ene.termica: Calor e temperatura
-        licoes:
-          - Trabalho
-          - Energia cinética
-          - Energia potencial gravitacional
-          - Energia potencial elástica
-          - Conservação da energia
-          - Potência
-          - Rendimento
-          - Fontes de energia
-          - Calor e temperatura
-          - Escalas termométricas
-          - Dilatação térmica
-          - Revisão do módulo
-      - id: fis-1-05
-        titulo: Ondas, luz e eletricidade
-        descricao: Ondas, som, luz, reflexão, refração, carga, corrente e lei de Ohm.
-        bncc: [EM13CNT103, EM13CNT107]
-        habilidades:
-          fis.ond.ondas: Ondas e som
-          fis.ond.optica: Luz, reflexão e refração
-          fis.ele.circuitos: Carga, corrente e circuitos
-        licoes:
-          - O que é uma onda
-          - Frequência e período
-          - O som
-          - A luz e sua propagação
-          - Reflexão
-          - Refração
-          - Espelhos planos
-          - Carga elétrica
-          - Corrente elétrica
-          - Lei de Ohm
-          - Circuitos simples
-          - Revisão do módulo
+- ano: 1
+  modulos:
+  - id: fis-1-01
+    titulo: Grandezas e medidas
+    descricao: SI, notação científica, conversões, vetores, densidade e ordem de grandeza.
+    bncc:
+    - EM13CNT101
+    habilidades:
+      fis.med.unidades: Grandezas e unidades do SI
+      fis.med.notacao: Notação científica e ordem de grandeza
+      fis.med.conversao: Conversão de unidades
+    licoes:
+    - Grandezas e medidas
+    - Unidades do SI
+    - Medir com instrumentos
+    - Notação científica em física
+    - Conversão de unidades
+    - Algarismos significativos
+    - Grandezas escalares e vetoriais
+    - Gráficos de grandezas
+    - Proporcionalidade em física
+  - id: fis-1-02
+    titulo: Movimento
+    descricao: Referencial, deslocamento, velocidade, aceleração, MU, MUV e queda livre.
+    bncc:
+    - EM13CNT204
+    habilidades:
+      fis.cin.velocidade: Referencial e velocidade média
+      fis.cin.mu: Movimento uniforme e gráficos
+      fis.cin.muv: Aceleração, MUV e queda livre
+    licoes:
+    - 'Movimento: posição e trajetória'
+    - Velocidade média intuitiva
+    - MRU
+    - MRUV
+    - Gráficos do movimento
+    - Queda livre
+  - id: fis-1-03
+    titulo: Forças e leis de Newton
+    descricao: Força resultante, as três leis de Newton, peso, normal, atrito e tração.
+    bncc:
+    - EM13CNT204
+    habilidades:
+      fis.din.forcas: Forças e força resultante
+      fis.din.newton: Leis de Newton
+      fis.din.aplicacoes: Peso, normal, atrito e tração
+    licoes:
+    - 'Leis de Newton: inércia'
+    - 'Leis de Newton: segunda lei'
+    - 'Leis de Newton: terceira lei'
+    - Força peso e normal
+    - Atrito
+    - Plano inclinado
+    - Força elástica
+  - id: fis-1-04
+    titulo: Energia
+    descricao: Trabalho, energia cinética e potencial, conservação, potência e calor.
+    bncc:
+    - EM13CNT101
+    - EM13CNT102
+    habilidades:
+      fis.ene.trabalho: Trabalho e potência
+      fis.ene.mecanica: Energia mecânica e conservação
+      fis.ene.termica: Calor e temperatura
+    licoes:
+    - Formas de energia
+    - Transformações de energia
+    - Calor e temperatura no dia a dia
+    - Trabalho e potência
+    - Energia cinética
+    - Energia potencial
+    - Conservação da energia
+  - id: fis-1-05
+    titulo: Ondas, luz e eletricidade
+    descricao: Ondas, som, luz, reflexão, refração, carga, corrente e lei de Ohm.
+    bncc:
+    - EM13CNT103
+    - EM13CNT107
+    habilidades:
+      fis.ond.ondas: Ondas e som
+      fis.ond.optica: Luz, reflexão e refração
+      fis.ele.circuitos: Carga, corrente e circuitos
+    licoes:
+    - Reflexão da luz
+    - Refração
+    - Ondas e suas características
+    - Som
+    - Corrente e resistência
+    - Leis de Ohm
+- ano: 2
+  modulos:
+  - id: fis-2-01
+    titulo: Vetores e movimento no plano
+    descricao: Soma e decomposição de vetores, lançamentos e movimento circular.
+    habilidades:
+      fis.vet.vetores: Operações com vetores
+      fis.cin.plano: Lançamentos e movimento circular
+    licoes:
+    - Soma de vetores
+    - Decomposição de vetores
+    - Lançamento horizontal
+    - Lançamento oblíquo
+    - Movimento circular
+  - id: fis-2-02
+    titulo: Momento, gravitação e equilíbrio
+    descricao: Impulso, colisões, gravitação universal, equilíbrio e torque.
+    habilidades:
+      fis.din.momento: Impulso, quantidade de movimento e colisões
+      fis.din.gravitacao: Gravitação
+      fis.din.estatica: Equilíbrio e torque
+    licoes:
+    - Impulso e quantidade de movimento
+    - Colisões
+    - Gravitação
+    - 'Estática: equilíbrio'
+    - Torque
+  - id: fis-2-03
+    titulo: Hidrostática
+    descricao: Pressão, Stevin, Pascal e empuxo.
+    habilidades:
+      fis.flu.hidrostatica: Pressão e empuxo
+    licoes:
+    - 'Hidrostática: pressão'
+    - Empuxo
+  - id: fis-2-04
+    titulo: Termologia e termodinâmica
+    descricao: Escalas, dilatação, calorimetria, gases e leis da termodinâmica.
+    habilidades:
+      fis.ter.calor: Temperatura, dilatação e calor
+      fis.ter.termodinamica: Gases e termodinâmica
+    licoes:
+    - Temperatura e escalas
+    - Dilatação
+    - Calorimetria
+    - Mudanças de estado
+    - Propagação do calor
+    - Gases ideais
+    - Primeira lei da termodinâmica
+    - Segunda lei e máquinas térmicas
+  - id: fis-2-05
+    titulo: Óptica geométrica
+    descricao: Espelhos planos e esféricos e lentes.
+    habilidades:
+      fis.opt.espelhos: Espelhos e lentes
+    licoes:
+    - Espelhos planos
+    - Espelhos esféricos
+    - Lentes
+- ano: 3
+  modulos:
+  - id: fis-3-01
+    titulo: Ondulatória
+    descricao: Equação fundamental, reflexão, refração, interferência e efeito Doppler.
+    habilidades:
+      fis.ond.ondulatoria: Fenômenos ondulatórios
+    licoes:
+    - Equação fundamental da ondulatória
+    - Reflexão e refração de ondas
+    - Interferência
+    - Efeito Doppler
+  - id: fis-3-02
+    titulo: Eletrostática
+    descricao: Lei de Coulomb, campo e potencial elétrico.
+    habilidades:
+      fis.ele.eletrostatica: Campo e potencial elétrico
+    licoes:
+    - Carga elétrica
+    - Lei de Coulomb
+    - Campo elétrico
+    - Potencial elétrico
+  - id: fis-3-03
+    titulo: Eletrodinâmica
+    descricao: Associação de resistores, potência e circuitos.
+    habilidades:
+      fis.ele.eletrodinamica: Resistores, potência e circuitos
+    licoes:
+    - Associação de resistores
+    - Potência elétrica
+    - Circuitos elétricos
+  - id: fis-3-04
+    titulo: Eletromagnetismo
+    descricao: Campo magnético, força magnética e indução.
+    habilidades:
+      fis.ele.magnetismo: Magnetismo e indução
+    licoes:
+    - Campo magnético
+    - Força magnética
+    - Indução eletromagnética
+  - id: fis-3-05
+    titulo: Física moderna
+    descricao: Relatividade, efeito fotoelétrico, dualidade e radioatividade.
+    habilidades:
+      fis.mod.moderna: Física moderna
+    licoes:
+    - Relatividade restrita
+    - Efeito fotoelétrico
+    - Dualidade onda-partícula
+    - Radioatividade
+- ano: 4
+  modulos:
+  - id: fis-4-01
+    titulo: Física aplicada à saúde
+    descricao: Fluidos, bioeletricidade, radiação, imagens, visão, audição e incerteza.
+    habilidades:
+      fis.sau.biofisica: Biofísica
+      fis.sau.medidas: Radiação e medidas em saúde
+    licoes:
+    - Mecânica dos fluidos biológicos
+    - Bioeletricidade
+    - Radiação e interação com a matéria
+    - Imagens médicas
+    - Ótica da visão
+    - Termodinâmica de sistemas vivos
+    - Acústica e audição
+    - Incerteza de medida em saúde
+  - id: fis-4-02
+    titulo: Física universitária I
+    descricao: Cálculo aplicado à mecânica, oscilações, ondas mecânicas e termodinâmica.
+    habilidades:
+      fis.uni.mecanica: Mecânica e oscilações com cálculo
+      fis.uni.termo: Termodinâmica
+    licoes:
+    - Cálculo aplicado à mecânica
+    - Oscilações
+    - Ondas mecânicas
+    - Termodinâmica
+  - id: fis-4-03
+    titulo: Física universitária II
+    descricao: Lei de Gauss, corrente alternada, equações de Maxwell e óptica ondulatória.
+    habilidades:
+      fis.uni.eletromag: Eletromagnetismo e óptica ondulatória
+    licoes:
+    - Lei de Gauss
+    - Circuitos de corrente alternada
+    - Equações de Maxwell
+    - Óptica ondulatória
+- ano: 5
+  modulos:
+  - id: fis-5-01
+    titulo: Física teórica
+    descricao: Física moderna, mecânica lagrangiana, quântica, física estatística e métodos matemáticos.
+    habilidades:
+      fis.teo.quantica: Mecânica quântica e física moderna
+      fis.teo.classica: Mecânica analítica, estatística e métodos
+    licoes:
+    - Física moderna
+    - Mecânica clássica lagrangiana
+    - 'Mecânica quântica: postulados'
+    - Poço de potencial e oscilador
+    - Física estatística
+    - Métodos matemáticos
+  - id: fis-5-02
+    titulo: Laboratório de física
+    descricao: Incertezas de medida e relatório científico.
+    habilidades:
+      fis.lab.experimental: Física experimental
+    licoes:
+    - 'Laboratório: incertezas'
+    - 'Laboratório: relatório'
 quimica:
-  - ano: 1
-    modulos:
-      - id: qui-1-01
-        titulo: Matéria e suas propriedades
-        descricao: Propriedades, estados físicos, mudanças de estado, misturas e separação.
-        bncc: [EF06CI01, EF06CI02, EF06CI03]
-        habilidades:
-          qui.mat.propriedades: Propriedades da matéria
-          qui.mat.estados: Estados físicos e mudanças de estado
-          qui.mat.misturas: Misturas e separação
-        licoes:
-          - O que é matéria
-          - Propriedades gerais
-          - Propriedades específicas
-          - Estados físicos
-          - Mudanças de estado
-          - Pontos de fusão e ebulição
-          - Densidade
-          - Substâncias puras e misturas
-          - Misturas homogêneas e heterogêneas
-          - Separação de misturas I
-          - Separação de misturas II
-          - Revisão do módulo
-      - id: qui-1-02
-        titulo: O átomo
-        descricao: Modelos atômicos, partículas, número atômico e de massa, íons e isótopos.
-        bncc: [EF09CI03]
-        habilidades:
-          qui.atom.modelos: Modelos atômicos
-          qui.atom.particulas: Partículas, Z e A
-          qui.atom.eletrons: Íons e distribuição eletrônica
-        licoes:
-          - Modelo de Dalton
-          - Modelo de Thomson
-          - Modelo de Rutherford
-          - Modelo de Bohr
-          - Partículas subatômicas
-          - Número atômico e número de massa
-          - Íons
-          - Isótopos, isóbaros e isótonos
-          - Distribuição eletrônica
-          - Elemento químico
-          - Símbolos químicos
-          - Revisão do módulo
-      - id: qui-1-03
-        titulo: A tabela periódica
-        descricao: Grupos, períodos, famílias e propriedades periódicas.
-        bncc: [EM13CNT307]
-        habilidades:
-          qui.tab.organizacao: Grupos e períodos
-          qui.tab.classificacao: Metais, ametais e gases nobres
-          qui.tab.propriedades: Propriedades periódicas
-        licoes:
-          - A história da tabela
-          - Grupos e períodos
-          - Metais, ametais e gases nobres
-          - As famílias principais
-          - Raio atômico
-          - Eletronegatividade
-          - Energia de ionização
-          - Localizar pela distribuição eletrônica
-          - O hidrogênio
-          - Elementos do dia a dia
-          - Lendo a tabela
-          - Revisão do módulo
-      - id: qui-1-04
-        titulo: Ligações químicas
-        descricao: Octeto, ligações iônica, covalente e metálica, polaridade e forças intermoleculares.
-        bncc: [EM13CNT307]
-        habilidades:
-          qui.lig.ionica: Ligação iônica
-          qui.lig.covalente: Ligação covalente e metálica
-          qui.lig.polaridade: Polaridade e forças intermoleculares
-        licoes:
-          - A regra do octeto
-          - Ligação iônica
-          - Fórmulas iônicas
-          - Ligação covalente
-          - Fórmula estrutural
-          - Ligação metálica
-          - Propriedades dos compostos
-          - Polaridade
-          - Geometria molecular
-          - Forças intermoleculares
-          - Solubilidade
-          - Revisão do módulo
-      - id: qui-1-05
-        titulo: Reações e funções inorgânicas
-        descricao: Fenômenos químicos, equações, balanceamento, leis ponderais, ácidos, bases, sais e pH.
-        bncc: [EF09CI02, EM13CNT101]
-        habilidades:
-          qui.rea.equacoes: Equações e balanceamento
-          qui.rea.leis: Leis ponderais
-          qui.rea.funcoes: Ácidos, bases, sais e óxidos
-        licoes:
-          - Fenômenos físicos e químicos
-          - Evidências de reação
-          - A equação química
-          - Balanceamento
-          - Lei de Lavoisier
-          - Lei de Proust
-          - Ácidos
-          - Bases
-          - Sais
-          - Óxidos
-          - pH
-          - Revisão do módulo
+- ano: 1
+  modulos:
+  - id: qui-1-01
+    titulo: Matéria e suas propriedades
+    descricao: Propriedades, estados físicos, mudanças de estado, misturas e separação.
+    bncc:
+    - EF06CI01
+    - EF06CI02
+    - EF06CI03
+    habilidades:
+      qui.mat.propriedades: Propriedades da matéria
+      qui.mat.estados: Estados físicos e mudanças de estado
+      qui.mat.misturas: Misturas e separação
+    licoes:
+    - Estados físicos
+    - Mudanças de estado
+    - Misturas homogêneas e heterogêneas
+    - Filtração e decantação
+    - Destilação
+    - Separação por solubilidade
+    - Transformações físicas vs. químicas
+    - Evidências de reação
+  - id: qui-1-02
+    titulo: O átomo
+    descricao: Modelos atômicos, partículas, número atômico e de massa, íons e isótopos.
+    bncc:
+    - EF09CI03
+    habilidades:
+      qui.atom.modelos: Modelos atômicos
+      qui.atom.particulas: Partículas, Z e A
+      qui.atom.eletrons: Íons e distribuição eletrônica
+    licoes:
+    - Modelo de Dalton
+    - Modelos de Thomson e Rutherford
+    - Modelo de Bohr
+    - Número atômico e massa
+  - id: qui-1-03
+    titulo: A tabela periódica
+    descricao: Grupos, períodos, famílias e propriedades periódicas.
+    bncc:
+    - EM13CNT307
+    habilidades:
+      qui.tab.organizacao: Grupos e períodos
+      qui.tab.classificacao: Metais, ametais e gases nobres
+      qui.tab.propriedades: Propriedades periódicas
+    licoes:
+    - 'Tabela periódica: organização'
+    - Tendências periódicas
+    - Símbolos e fórmulas
+    - Substâncias simples e compostas
+  - id: qui-1-04
+    titulo: Ligações químicas
+    descricao: Octeto, ligações iônica, covalente e metálica, polaridade e forças intermoleculares.
+    bncc:
+    - EM13CNT307
+    habilidades:
+      qui.lig.ionica: Ligação iônica
+      qui.lig.covalente: Ligação covalente e metálica
+      qui.lig.polaridade: Polaridade e forças intermoleculares
+    licoes:
+    - Ligação iônica
+    - Ligação covalente
+    - Ligação metálica
+    - Geometria molecular
+    - Polaridade
+    - Forças intermoleculares
+    - Propriedades físicas das substâncias
+  - id: qui-1-05
+    titulo: Reações e funções inorgânicas
+    descricao: Fenômenos químicos, equações, balanceamento, leis ponderais, ácidos, bases, sais e pH.
+    bncc:
+    - EF09CI02
+    - EM13CNT101
+    habilidades:
+      qui.rea.equacoes: Equações e balanceamento
+      qui.rea.leis: Leis ponderais
+      qui.rea.funcoes: Ácidos, bases, sais e óxidos
+    licoes:
+    - Ácidos
+    - Bases
+    - Sais
+    - Óxidos
+    - Nomenclatura inorgânica
+    - Balanceamento de equações
+    - Tipos de reação
+    - Conservação das massas
+- ano: 2
+  modulos:
+  - id: qui-2-01
+    titulo: Estequiometria
+    descricao: Mol, massa molar, cálculos estequiométricos, reagente limitante e rendimento.
+    habilidades:
+      qui.est.mol: Mol e massa molar
+      qui.est.calculos: Cálculo estequiométrico
+    licoes:
+    - Mol
+    - Massa molar
+    - Estequiometria simples
+    - Reagente limitante e rendimento
+  - id: qui-2-02
+    titulo: Gases e soluções
+    descricao: Gases, soluções, concentração, diluição e propriedades coligativas.
+    habilidades:
+      qui.sol.gases: Estudo dos gases
+      qui.sol.solucoes: Soluções e concentração
+    licoes:
+    - Gases
+    - Soluções
+    - Concentração
+    - Diluição e mistura
+    - Propriedades coligativas
+  - id: qui-2-03
+    titulo: Termoquímica
+    descricao: Entalpia, lei de Hess, energia de ligação, calorimetria e combustíveis.
+    habilidades:
+      qui.ter.entalpia: Entalpia e lei de Hess
+    licoes:
+    - 'Termoquímica: entalpia'
+    - Lei de Hess
+    - Energia de ligação
+    - Calorimetria química
+    - Combustíveis e energia
+  - id: qui-2-04
+    titulo: Cinética e equilíbrio
+    descricao: Velocidade das reações, equilíbrio químico, constante e Le Chatelier.
+    habilidades:
+      qui.cin.cinetica: Cinética química
+      qui.cin.equilibrio: Equilíbrio químico
+    licoes:
+    - Cinética química
+    - Fatores que alteram a velocidade
+    - Equilíbrio químico
+    - Constante de equilíbrio
+    - Le Chatelier
+  - id: qui-2-05
+    titulo: Equilíbrio iônico
+    descricao: Equilíbrio iônico, pH, pOH, hidrólise, tampões e eletrólitos.
+    habilidades:
+      qui.ion.ph: pH, hidrólise e tampões
+    licoes:
+    - Equilíbrio iônico
+    - pH e pOH
+    - Hidrólise e tampões
+    - Soluções eletrolíticas
+- ano: 3
+  modulos:
+  - id: qui-3-01
+    titulo: Eletroquímica
+    descricao: Número de oxidação, oxirredução, pilhas, eletrólise e corrosão.
+    habilidades:
+      qui.ele.redox: Oxirredução
+      qui.ele.celulas: Pilhas e eletrólise
+    licoes:
+    - Oxirredução
+    - Balanceamento redox
+    - Pilhas
+    - Eletrólise
+    - Corrosão
+    - Número de oxidação
+  - id: qui-3-02
+    titulo: 'Química orgânica: estrutura'
+    descricao: Carbono, cadeias, hidrocarbonetos, funções e nomenclatura.
+    habilidades:
+      qui.org.cadeias: Carbono e cadeias
+      qui.org.funcoes: Funções orgânicas e nomenclatura
+    licoes:
+    - Carbono e hibridização
+    - Cadeias carbônicas
+    - Hidrocarbonetos
+    - Funções oxigenadas
+    - Funções nitrogenadas
+    - Nomenclatura orgânica
+  - id: qui-3-03
+    titulo: Isomeria e propriedades
+    descricao: Isomeria plana e espacial e propriedades físicas dos compostos orgânicos.
+    habilidades:
+      qui.org.isomeria: Isomeria
+    licoes:
+    - Isomeria plana
+    - Isomeria espacial
+    - Propriedades físicas orgânicas
+  - id: qui-3-04
+    titulo: Reações orgânicas
+    descricao: Substituição, adição, eliminação e oxidação.
+    habilidades:
+      qui.org.reacoes: Reações orgânicas
+    licoes:
+    - Reações de substituição
+    - Reações de adição
+    - Reações de eliminação
+    - Oxidação orgânica
+  - id: qui-3-05
+    titulo: Química, vida e ambiente
+    descricao: Polímeros, biomoléculas, química ambiental, radioatividade e química verde.
+    habilidades:
+      qui.amb.aplicada: Química aplicada
+    licoes:
+    - Polímeros
+    - Biomoléculas
+    - Química ambiental
+    - Radioatividade
+    - Química verde
+- ano: 4
+  modulos:
+  - id: qui-4-01
+    titulo: Química aplicada à saúde
+    descricao: Química geral em saúde, tampões, proteínas, enzimas, metabolismo e segurança no laboratório.
+    habilidades:
+      qui.sau.bioquimica: Bioquímica
+      qui.sau.laboratorio: Laboratório em saúde
+    licoes:
+    - Química geral em saúde
+    - Soluções e tampões em laboratório
+    - Aminoácidos e proteínas
+    - Enzimas
+    - Metabolismo
+    - Segurança em laboratório
+  - id: qui-4-02
+    titulo: Físico-química
+    descricao: Estrutura atômica quântica, orbitais, termodinâmica, cinética formal e eletroquímica.
+    habilidades:
+      qui.fq.estrutura: Estrutura quântica e ligação
+      qui.fq.termocinetica: Termodinâmica, cinética e eletroquímica
+    licoes:
+    - Estrutura atômica quântica
+    - Ligação química e orbitais
+    - Termodinâmica química
+    - Cinética formal
+    - Eletroquímica com cálculo
+- ano: 5
+  modulos:
+  - id: qui-5-01
+    titulo: Química orgânica avançada
+    descricao: Mecanismos, carbonila e estereoquímica.
+    habilidades:
+      qui.av.organica: Orgânica avançada
+    licoes:
+    - 'Orgânica I: mecanismos'
+    - 'Orgânica II: carbonila'
+    - Estereoquímica
+  - id: qui-5-02
+    titulo: Inorgânica e analítica
+    descricao: Espectroscopia, simetria, coordenação, validação analítica, cromatografia e espectrometria.
+    habilidades:
+      qui.av.inorganica: Inorgânica
+      qui.av.analitica: Química analítica
+    licoes:
+    - Espectroscopia
+    - 'Inorgânica: simetria'
+    - Compostos de coordenação
+    - 'Analítica: erro e validação'
+    - Cromatografia
+    - Espectrometria
+# ---------- Português para estrangeiros (PLE): Linguagens, do A1 ao C2 ----------
+portugues-estrangeiros:
+- ano: 1
+  modulos:
+  - id: ple-1-01
+    titulo: Sons do português
+    descricao: Alfabeto, vogais nasais, nh e lh, r forte e brando, vogais átonas.
+    cefr: A1
+    habilidades:
+      ple.a1.pronuncia: Pronúncia do português brasileiro
+    licoes:
+    - Alfabeto e sons básicos
+    - 'Vogais nasais: ão, ãe, õe'
+    - Dígrafos nh e lh
+    - R forte e R brando
+    - Redução de vogais átonas
+  - id: ple-1-02
+    titulo: Primeiros contatos
+    descricao: Cumprimentos, números, horas, artigos, gênero e plural.
+    cefr: A1
+    habilidades:
+      ple.a1.apresentacao: Cumprimentos, números e horas
+      ple.a1.substantivos: Artigos, gênero e plural
+    licoes:
+    - Cumprimentos e apresentação
+    - Números e horas
+    - Artigos definidos e indefinidos
+    - Gênero dos substantivos
+    - Plural dos substantivos
+  - id: ple-1-03
+    titulo: Ser, estar, ter e ir
+    descricao: Os verbos mais usados no presente e a diferença entre ser e estar.
+    cefr: A1
+    habilidades:
+      ple.a1.verbos: Verbos essenciais no presente
+    licoes:
+    - Presente de ser
+    - Presente de estar
+    - Ser vs. estar
+    - Presente de ter e ir
+    - Querer e poder no presente
+  - id: ple-1-04
+    titulo: Presente e rotina
+    descricao: Presente dos verbos regulares e irregulares e a rotina diária.
+    cefr: A1
+    habilidades:
+      ple.a1.presente: Presente do indicativo
+    licoes:
+    - Presente dos verbos regulares
+    - Verbos irregulares frequentes
+    - Rotina diária
+  - id: ple-1-05
+    titulo: Lugares, tempo e situações
+    descricao: 'Preposições, contrações e situações do dia a dia: comida, compras, transporte e saúde.'
+    cefr: A1
+    habilidades:
+      ple.a1.preposicoes: Preposições e contrações
+      ple.a1.situacoes: Situações do cotidiano
+    licoes:
+    - Pedir comida e perguntar preço
+    - Preposições de lugar
+    - Preposições de tempo
+    - 'Contrações: no, na, do, da'
+    - Compras
+    - Transporte e direções
+    - Pedidos em restaurantes
+    - Saúde e recados curtos
+- ano: 2
+  modulos:
+  - id: ple-2-01
+    titulo: O passado
+    descricao: Pretérito perfeito e imperfeito e como contar uma história.
+    cefr: A2
+    habilidades:
+      ple.a2.passado: Tempos do passado
+    licoes:
+    - 'Pretérito perfeito: verbos regulares'
+    - 'Pretérito perfeito: irregulares frequentes'
+    - Pretérito imperfeito
+    - Perfeito vs. imperfeito
+    - Contar uma história no passado
+  - id: ple-2-02
+    titulo: Futuro e planos
+    descricao: Ir + infinitivo, futuro do presente, condicional e planos.
+    cefr: A2
+    habilidades:
+      ple.a2.futuro: Futuro e condicional
+    licoes:
+    - Futuro com ir + infinitivo
+    - Fazer planos
+    - Futuro do presente
+    - Condicional para pedidos educados
+  - id: ple-2-03
+    titulo: Pronomes e comparações
+    descricao: Reflexivos, pronomes oblíquos, pronomes na fala e comparativos.
+    cefr: A2
+    habilidades:
+      ple.a2.pronomes: Pronomes e comparações
+    licoes:
+    - Verbos reflexivos
+    - Pronomes oblíquos na leitura
+    - Pronomes na fala brasileira
+    - Comparativos e superlativos
+  - id: ple-2-04
+    titulo: Descrever e opinar
+    descricao: Descrever pessoas e lugares e expressar opinião.
+    cefr: A2
+    habilidades:
+      ple.a2.expressao: Descrição e opinião
+    licoes:
+    - Descrever pessoas e lugares
+    - Expressar opinião
+  - id: ple-2-05
+    titulo: Conectivos e escrita
+    descricao: 'Conjunções, conectivos e textos curtos: e-mail, relato e opinião.'
+    cefr: A2
+    habilidades:
+      ple.a2.conectivos: Conectivos
+      ple.a2.escrita: Textos curtos
+    licoes:
+    - Conjunções de causa
+    - Conjunções de contraste
+    - Conjunções de tempo
+    - Conectivos de sequência e conclusão
+    - E-mail de trabalho simples
+    - Relato escrito
+    - Opinião curta escrita
+- ano: 3
+  modulos:
+  - id: ple-3-01
+    titulo: Subjuntivo
+    descricao: Presente, imperfeito e futuro do subjuntivo e hipóteses.
+    cefr: B1
+    habilidades:
+      ple.b1.subjuntivo: Modo subjuntivo
+    licoes:
+    - Presente do subjuntivo
+    - 'Subjuntivo: desejo e dúvida'
+    - 'Subjuntivo: emoção e finalidade'
+    - Imperfeito do subjuntivo
+    - Hipóteses com se
+    - Futuro do subjuntivo
+    - Quando + futuro do subjuntivo
+  - id: ple-3-02
+    titulo: Estruturas avançadas
+    descricao: Infinitivo pessoal, voz passiva, discurso indireto, relativos e colocação pronominal.
+    cefr: B1
+    habilidades:
+      ple.b1.estruturas: Estruturas avançadas
+    licoes:
+    - Infinitivo pessoal
+    - Voz passiva
+    - Discurso indireto
+    - Pronomes relativos
+    - Colocação pronominal
+  - id: ple-3-03
+    titulo: Registro e variação
+    descricao: Fala informal, a gente e nós, registro formal e adequação ao interlocutor.
+    cefr: B2
+    habilidades:
+      ple.b1.registro: Registro formal e informal
+    licoes:
+    - 'Fala informal: pra, tá, cê'
+    - A gente vs. nós
+    - Registro formal escrito
+    - Leitura de contratos e textos formais
+    - Adequação ao interlocutor
+    - Produção de texto de registro misto
+  - id: ple-3-04
+    titulo: Argumentação
+    descricao: Tese, coesão, modulação de certeza e contra-argumentação.
+    cefr: B2
+    habilidades:
+      ple.b2.argumentacao: Argumentação
+    licoes:
+    - 'Argumentação: tese e argumentos'
+    - Coesão e retomada de ideias
+    - Modulação de certeza
+    - Concessão e contra-argumentação
+- ano: 4
+  modulos:
+  - id: ple-4-01
+    titulo: Leitura de gêneros
+    descricao: Textos jornalísticos, ensaios, contratos e literatura.
+    cefr: C1
+    habilidades:
+      ple.c1.leitura: Leitura de gêneros
+    licoes:
+    - Leitura de textos jornalísticos
+    - Leitura de ensaios
+    - Leitura de contratos
+    - Leitura literária
+  - id: ple-4-02
+    titulo: Produção profissional
+    descricao: Relatório, parecer, artigo de opinião e apresentação oral.
+    cefr: C1
+    habilidades:
+      ple.c1.producao: Produção profissional
+    licoes:
+    - Relatório profissional
+    - Parecer
+    - Artigo de opinião
+    - Apresentação oral
+  - id: ple-4-03
+    titulo: Sentidos e culturas
+    descricao: Humor, ironia, subtexto, expressões idiomáticas e as variedades do português.
+    cefr: C1
+    habilidades:
+      ple.c1.cultura: Sentidos implícitos e variedades
+    licoes:
+    - Humor
+    - Ironia
+    - Subtexto
+    - Provérbios e expressões idiomáticas
+    - Sotaques do Brasil
+    - Português de Portugal
+    - Português africano
+- ano: 5
+  modulos:
+  - id: ple-5-01
+    titulo: Português acadêmico
+    descricao: Estilo, fichamento, leitura de bibliografia, seminário e escrita acadêmica.
+    cefr: C2
+    habilidades:
+      ple.c2.academico: Português acadêmico
+    licoes:
+    - Refinamento de estilo
+    - Fichamento
+    - Leitura rápida de bibliografia
+    - Seminário
+    - 'Escrita acadêmica: parágrafo'
+    - 'Escrita acadêmica: resumo e resenha'
+  - id: ple-5-02
+    titulo: Estudos linguísticos
+    descricao: Fonologia, morfologia, sintaxe, semântica e variação.
+    cefr: C2
+    habilidades:
+      ple.c2.linguistica: Linguística do português
+    licoes:
+    - Fonética e fonologia do português
+    - Morfologia
+    - Sintaxe
+    - Semântica e pragmática
+    - Variação linguística
+  - id: ple-5-03
+    titulo: Literatura e tradução
+    descricao: Literaturas brasileira e lusófonas, teoria e prática de tradução.
+    cefr: C2
+    habilidades:
+      ple.c2.literatura: Literatura e tradução
+    licoes:
+    - 'Literatura brasileira: panorama'
+    - Literaturas lusófonas
+    - Teoria da tradução
+    - Prática de tradução

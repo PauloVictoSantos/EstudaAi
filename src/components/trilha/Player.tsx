@@ -12,18 +12,22 @@ import { spring } from '@/components/motion';
 import { Markdown } from './Markdown';
 import { Tutor } from './Tutor';
 import { celebrar, type Novidades } from './Celebracoes';
+import { GotaComFala } from '@/components/gota/Gota';
+import { useDiretor } from '@/components/gota/useDiretor';
 import { feedback } from '@/lib/feedback';
 import { executar, preaquecer } from '@/lib/execucao/cliente';
 import type { MotorSessao } from '@/lib/offline-trilha';
 import { aplicar, atual, criarFila, progresso as progressoFila, terminou, type Fila } from '@/lib/trilha/fila';
 import { criarMotorOnline, type CorrecaoLocalDados } from '@/lib/trilha/motorOnline';
 import { ouvir, temVoz, temVozPara, VELOCIDADE_DEVAGAR, vozesProntas } from '@/lib/fala';
+import { avaliarPronuncia } from '@/lib/trilha/pronuncia';
 import { liberarMicrofone } from '@/lib/speech/microfone';
 import { Falar } from './Falar';
 import { idiomaDe, ttsLangDe } from '@/lib/trilha/materias';
 import type { ImagemBloco } from '@/lib/trilha/explicacao';
 import type { ResultadoExecucao } from '@/lib/execucao/harness';
 import type { ExercicioPublico } from '@/lib/trilha/publico';
+import { paraLatex } from '@/lib/trilha/expressao';
 
 const EditorCodigo = dynamic(() => import('./EditorCodigo').then(m => m.EditorCodigo), { ssr: false, loading: () => <div className="cartao" style={{ minHeight: 220, display: 'grid', placeItems: 'center' }}><span className="text-muted">Carregando editor…</span></div> });
 
@@ -55,7 +59,7 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
   const [fila, setFila] = useState<Fila>(() => criarFila(itens.map(i => i.slot)));
   const [correcoes, setCorrecoes] = useState<Record<string, Correcao>>({});
   const [dicas, setDicas] = useState(0);
-  const [sel, setSel] = useState<number | null>(null), [valor, setValor] = useState(''), [ordem, setOrdem] = useState<string[]>([]), [paresSel, setParesSel] = useState<string[]>([]);
+  const [sel, setSel] = useState<number | null>(null), [marcadas, setMarcadas] = useState<number[]>([]), [grupos, setGrupos] = useState<Record<string, number>>({}), [pontos, setPontos] = useState<[number, number][]>([]), [barras, setBarras] = useState<number[]>([]), [valor, setValor] = useState(''), [ordem, setOrdem] = useState<string[]>([]), [paresSel, setParesSel] = useState<string[]>([]);
   const [texto, setTexto] = useState(''), [imagem, setImagem] = useState<{ base64: string; mime: 'image/jpeg' } | null>(null);
   const [codigo, setCodigo] = useState(''), [execucao, setExecucao] = useState<ResultadoExecucao | null>(null), [rodando, setRodando] = useState<string | null>(null);
   const [revisaoIA, setRevisaoIA] = useState<Record<string, unknown> | null>(null);
@@ -64,9 +68,12 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
   const [combo, setCombo] = useState(0), [xpFlut, setXpFlut] = useState<{ n: number; k: number } | null>(null);
   const [tutor, setTutor] = useState(false), [aviso, setAviso] = useState('');
   const [concluindo, setConcluindo] = useState(false);
-  const pulados = useRef(new Set<number>()); // vão para o servidor no fim: contam no fator de repetição do XP
+  const pulados = useRef(new Set<number>());
+  const mostradaEm = useRef(Date.now()); // início da questão na tela: tempo até responder // vão para o servidor no fim: contam no fator de repetição do XP
   const [naoPossoUsado, setNaoPossoUsado] = useState(false); // fala: "Não posso falar agora", uma vez por lição
-  useEffect(() => liberarMicrofone, []); // saiu da lição: solta o microfone pré-aquecido
+  useEffect(() => liberarMicrofone, []);
+  const gota = useDiretor(); // mascote: o diretor decide, a marionete executa
+  const errosSeguidos = useRef(0); // saiu da lição: solta o microfone pré-aquecido
 
   // Motor online: corrige no aparelho e salva em segundo plano; quando o servidor confirma, chegam XP e conquistas.
   const m = useMemo<MotorSessao>(() => motor ?? criarMotorOnline(sessao, {
@@ -104,30 +111,39 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
   // nova questão ou nova rodada da mesma questão: limpa o rascunho
   useEffect(() => {
     if (!it) return;
-    setSel(null); setValor(''); setOrdem([]); setParesSel([]); setTexto(''); setImagem(null); setExecucao(null); setRevisaoIA(null); setVirado(false); setFala(''); setDicas(0); setErro(''); setSemIA(false);
+    mostradaEm.current = Date.now();
+    setSel(null); setMarcadas([]); setGrupos({}); setPontos([]); setBarras(it.grafico ? it.grafico.rotulos.map(() => 0) : []); setValor(''); setOrdem([]); setParesSel([]); setTexto(''); setImagem(null); setExecucao(null); setRevisaoIA(null); setVirado(false); setFala(''); setDicas(0); setErro(''); setSemIA(false);
     setCodigo(it.codigoInicial ?? '');
     if (it.tipo === 'codigo') preaquecer((it.linguagem as 'python') ?? 'python');
   }, [chave]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const respostaAtual = useCallback(() => {
     if (!it) return null;
+    if (it.tipo === 'grafico') return it.grafico && barras.length === it.grafico.rotulos.length && barras.some(v => v > 0) ? { valores: barras } : null;
+    if (it.tipo === 'ponto') return it.plano && pontos.length === it.plano.quantos ? { pontos } : null;
+    if (it.tipo === 'escolha' && it.multipla) return marcadas.length ? { indices: marcadas } : null;
     if (it.tipo === 'escolha') return sel == null ? null : { indice: sel };
+    if (it.tipo === 'classificar') return it.classificar && it.classificar.itens.every(t => grupos[t] != null) ? { classificacao: it.classificar.itens.map(t => [t, grupos[t]] as [string, number]) } : null;
     if (it.tipo === 'numerica' || it.tipo === 'lacuna') return valor.trim() ? { valor: valor.trim() } : null;
     if (it.tipo === 'ordenar') return ordem.length === it.blocos!.length ? { ordem } : null;
     if (it.tipo === 'pares') return it.pares && paresSel.length === it.pares.esquerda.length && paresSel.every(Boolean) ? { pares: paresSel } : null;
     if (it.tipo === 'falar') return null; // o componente Falar envia sozinho (sem toque extra em Verificar)
     if (it.tipo === 'dissertativa') return texto.trim() || imagem ? { texto: texto.trim(), ...(imagem ? { imagem } : {}) } : null;
     return null;
-  }, [it, sel, valor, ordem, paresSel, texto, imagem, fala]);
+  }, [it, sel, marcadas, grupos, pontos, barras, valor, ordem, paresSel, texto, imagem, fala]);
 
   const enviar = useCallback(async (resposta: unknown) => {
     if (!it || !entrada || enviando || c) return;
     setEnviando(true); setErro('');
     try {
       const k = `${entrada.slot}:${entrada.rodada}`;
-      const r = await m.responder(entrada.slot, resposta, dicasVistas, entrada.rodada) as Correcao;
+      const r = await m.responder(entrada.slot, resposta, dicasVistas, entrada.rodada, { tempoMs: Math.min(3_600_000, Date.now() - mostradaEm.current) }) as Correcao;
       setCorrecoes(cs => ({ ...cs, [k]: { ...r, marcada: resposta } as Correcao }));
       setCombo(r.combo);
+      if (r.correto !== null) {
+        errosSeguidos.current = r.correto ? 0 : errosSeguidos.current + 1;
+        gota.emitir({ tipo: 'RESPOSTA', certa: r.correto, combo: r.combo, dificil: it.dificuldade >= 4, errosSeguidos: errosSeguidos.current });
+      }
       if (r.correto) feedback.trigger('acerto'); else if (r.correto === false) feedback.trigger('erro');
       if (r.xp) { setXpFlut({ n: r.xp, k: Date.now() }); setTimeout(() => setXpFlut(null), 700); }
       celebrar(r.novidades);
@@ -211,7 +227,7 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
         return;
       }
       if (digitando) return;
-      if (it.tipo === 'escolha' && respondendo && /^[1-6]$/.test(e.key)) { const i = Number(e.key) - 1; if (i < (it.alternativas?.length ?? 0)) setSel(i); }
+      if (it.tipo === 'escolha' && respondendo && /^[1-6]$/.test(e.key)) { const i = Number(e.key) - 1; if (i < (it.alternativas?.length ?? 0)) { if (it.multipla) setMarcadas(ms => ms.includes(i) ? ms.filter(x => x !== i) : [...ms, i]); else setSel(i); } }
       if (it.tipo === 'cartao') { if (e.key === ' ') { e.preventDefault(); setVirado(true); } if (virado && (e.key === '1' || e.key === '2')) enviar({ lembrou: e.key === '2' }); }
       if ((e.key === 'h' || e.key === 'H') && permiteDica && respondendo) setDicas(d => Math.min(it.dicas.length, d + 1));
       if ((e.key === 'n' || e.key === 'N') && it.tipo !== 'cartao' && !offline) setTutor(true);
@@ -220,6 +236,14 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
     addEventListener('keydown', k); return () => removeEventListener('keydown', k);
   }, [it, c, mostrarFeedback, respondendo, avancar, verificar, enviar, virado, permiteDica, tutor, pular, concluindo]);
 
+  // eventos da Gota: questão aberta (some com a troca de chave), dicas e 60 s parado
+  useEffect(() => { if (it && respondendo) gota.emitir({ tipo: 'QUESTAO_ABERTA', dificil: it.dificuldade >= 4 && it.dificuldade > (itens[0]?.dificuldade ?? 0) }); }, [chave]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (dicas > 0) gota.emitir({ tipo: 'DICA', n: dicas }); }, [dicas]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!respondendo) return;
+    const t = setTimeout(() => gota.emitir({ tipo: 'PARADO', segundos: 60 }), 60_000);
+    return () => clearTimeout(t);
+  }, [chave, respondendo]); // eslint-disable-line react-hooks/exhaustive-deps
   const progresso = progressoFila(fila);
   const vida = chefao ? 1 - fila.acertos / Math.max(1, itens.length) : 0;
   const ultimaDaFila = !!c && (c.correto !== false || chefao) && fila.pendentes.length === 1;
@@ -229,6 +253,10 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
   const marcada = (c as (Correcao & { marcada?: unknown }) | undefined)?.marcada as Record<string, unknown> | undefined;
   const suaResposta = !it || !marcada ? null
     : 'indice' in marcada ? it.alternativas?.[marcada.indice as number] ?? null
+      : 'valores' in marcada && it.grafico ? it.grafico.rotulos.map((t, i) => `${t}: ${(marcada.valores as number[])[i]}`).join(' · ')
+      : 'pontos' in marcada ? (marcada.pontos as [number, number][]).map(([x, y]) => `(${x}, ${y})`).join(' · ')
+      : 'indices' in marcada ? (marcada.indices as number[]).map(i => it.alternativas?.[i]).join(' · ')
+      : 'classificacao' in marcada && it.classificar ? it.classificar.categorias.map((cat, k) => `${cat}: ${(marcada.classificacao as [string, number][]).filter(x => x[1] === k).map(x => x[0]).join(', ') || '—'}`).join(' · ')
       : 'valor' in marcada ? String(marcada.valor)
         : 'ordem' in marcada ? (marcada.ordem as string[]).join(' → ')
           : 'pares' in marcada && it.pares ? it.pares.esquerda.map((e, i) => `${e} = ${(marcada.pares as string[])[i]}`).join(' · ')
@@ -252,8 +280,11 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
       {errou && energiaAtiva && <p style={{ margin: 0, fontSize: 14 }}>Errar não custa energia.</p>}
       {it.audio && <p style={{ margin: 0, fontSize: 14 }} lang={langItem}><strong lang="pt-BR">Transcrição:</strong> “{it.audio}” <button className="btn btn-ghost" style={{ minHeight: 32, paddingInline: 6 }} onClick={() => ouvir(it.audio!, vozItem)}><Icon name="volume" size={14} />Ouvir de novo</button></p>}
       {it.tipo === 'falar' && fala && <p style={{ margin: 0, fontSize: 14 }}><strong>Você disse:</strong> <span lang={langItem}>“{fala}”</span></p>}
+      {it.tipo === 'falar' && fala && it.frase && <Pronuncia dito={fala} frase={it.frase} lang={langItem} voz={vozItem} />}
       {c!.explicacao && it.tipo !== 'cartao' && <div><strong style={{ fontSize: 14 }}>Por quê:</strong><Markdown className="md-feedback" ingles={false}>{c!.explicacao}</Markdown></div>}
-      {c!.feedbackIA && <FeedbackDissertativa f={c!.feedbackIA} />}
+      {c!.feedbackIA && (typeof c!.feedbackIA.motivo === 'string'
+        ? <p style={{ margin: 0, fontSize: 14, display: 'flex', gap: 6, alignItems: 'baseline' }}><Icon name="sparkles" size={14} aria-hidden /><span><strong>Correção pelo sentido:</strong> {c!.feedbackIA.motivo}</span></p>
+        : <FeedbackDissertativa f={c!.feedbackIA} />)}
       {errou && !chefao && <p className="text-muted" style={{ margin: 0, fontSize: 13, display: 'flex', gap: 6, alignItems: 'center' }}><Icon name="rotate-ccw" size={14} />Essa questão volta no fim da fila{it.gerado ? ', com números novos' : ''}.</p>}
       <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', fontSize: 13 }}>
         {!chefao && !offline && <button className="btn btn-ghost" onClick={() => setTutor(true)} style={{ paddingInline: 4 }}><Icon name="lightbulb" size={14} />Não entendi</button>}
@@ -305,6 +336,7 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
               {repeticao && <span className="pilula" style={{ background: 'color-mix(in srgb, var(--erro) 14%, transparent)', color: 'var(--erro)' }}><Icon name="rotate-ccw" size={13} />De novo</span>}
               {it.revisao && <span className="pilula" style={{ background: 'var(--ice-100)', color: 'var(--ice)' }}><Icon name="rotate-ccw" size={13} />Revisão</span>}
               {it.gerado && <span className="pilula" style={{ background: 'var(--color-bg)' }} title="Números sorteados: cada tentativa traz números novos"><Icon name="shuffle" size={13} />Gerado</span>}
+              <span style={{ marginLeft: 'auto', marginTop: -8 }}><GotaComFala decisao={gota.decisao} tamanho={44} lado="esquerda" /></span>
             </div>
 
             {it.tipo === 'cartao' && it.palavra ? (
@@ -312,12 +344,36 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
             ) : (
               <Markdown className="enunciado" ouvir={inglesItem && !it.audio ? idiomaItem : false}>{it.enunciado}</Markdown>
             )}
-            {it.imagem && <ImagemQuestao img={it.imagem} grande />}
+            {it.imagem && !it.regioes && <ImagemQuestao img={it.imagem} grande />}
             {(it.audio || it.audioUrl) && <Ouvir key={chave} texto={it.audio ?? ''} lang={vozItem} audioUrl={it.audioUrl} />}
             {it.tipo === 'falar' && it.frase && <Falar key={chave} lang={vozItem} frase={it.frase} aceitas={it.aceitas} dificuldade={it.dificuldade} travado={mostrarFeedback || enviando}
               onEnviar={r => { setFala(r.valor); enviar(r); }} onSemNota={() => enviar({ pular: true })} naoPossoDisponivel={!naoPossoUsado} onUsarNaoPosso={() => setNaoPossoUsado(true)} />}
 
-            {it.tipo === 'escolha' && (
+            {it.tipo === 'escolha' && it.regioes && it.imagem && (
+              <Diagrama img={it.imagem} regioes={it.regioes} rotulos={it.alternativas!} multipla={it.multipla} sel={sel} setSel={setSel} marcadas={marcadas} setMarcadas={setMarcadas} travado={mostrarFeedback} certa={c?.final ? c.certa : null} />
+            )}
+            {it.tipo === 'grafico' && it.grafico && <GraficoBarras key={chave} {...it.grafico} valor={barras} setValor={setBarras} travado={mostrarFeedback} certa={c?.final && !c.correto ? c.certa : null} />}
+            {it.tipo === 'escolha' && it.multipla && !it.regioes && (
+              <div role="group" aria-label={`Alternativas: marque ${it.multipla}`} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <span className="text-muted" style={{ fontSize: 14 }}>Marque as {it.multipla} alternativas corretas.</span>
+                {it.alternativas!.map((a, i) => {
+                  const final = !!c, certas = final && c?.certa ? c.certa.split(' · ') : [], on = marcadas.includes(i);
+                  const estado = final && certas.includes(a) ? 'certa' : final && on ? 'errada' : on ? 'sel' : undefined;
+                  return (
+                    <button key={i} role="checkbox" aria-checked={on} className="opcao" data-estado={estado} aria-disabled={mostrarFeedback} lang={langItem}
+                      onClick={() => !mostrarFeedback && setMarcadas(ms => on ? ms.filter(x => x !== i) : [...ms, i])}>
+                      <span className="tecla so-desktop">{i + 1}</span>
+                      <Icon name={on ? 'square-check' : 'square'} size={18} aria-hidden />
+                      <span style={{ flex: 1 }}><Markdown>{a}</Markdown></span>
+                      {estado === 'certa' && <Icon name="circle-check" style={{ color: 'var(--ok-forte)' }} />}
+                      {estado === 'errada' && <Icon name="x" style={{ color: 'var(--erro)' }} />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {it.tipo === 'classificar' && it.classificar && <Classificar key={chave} {...it.classificar} valor={grupos} setValor={setGrupos} travado={mostrarFeedback} lang={langItem} />}
+            {it.tipo === 'escolha' && !it.multipla && !it.regioes && (
               <div role="radiogroup" aria-label="Alternativas" className={it.alternativas!.every(a => a.length < 28) ? 'opcoes-2col' : ''} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {it.alternativas!.map((a, i) => {
                   const final = !!c, certaTexto = final ? c?.certa : null;
@@ -334,7 +390,9 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
                 })}
               </div>
             )}
-            {(it.tipo === 'numerica' || it.tipo === 'lacuna') && (
+            {it.tipo === 'ponto' && it.plano && <Plano key={chave} {...it.plano} valor={pontos} setValor={setPontos} travado={mostrarFeedback} certos={c?.final && !c.correto && c.certa ? c.certa : null} />}
+            {it.tipo === 'lacuna' && it.formato === 'expressao' && <EditorMatematico valor={valor} setValor={setValor} travado={mostrarFeedback} estado={c?.final ? (c.correto ? 'ok' : 'erro') : undefined} />}
+            {(it.tipo === 'numerica' || (it.tipo === 'lacuna' && it.formato !== 'expressao')) && (
               <input className="input" autoFocus value={valor} onChange={e => setValor(e.target.value)} disabled={mostrarFeedback} inputMode={it.tipo === 'numerica' ? 'decimal' : 'text'} autoComplete="off" autoCapitalize="off" spellCheck={false}
                 placeholder={it.tipo === 'numerica' ? 'Sua resposta (aceita 3,5 · 3.5 · 7/2)' : 'Digite a resposta'} aria-label="Sua resposta" lang={langItem}
                 style={{ fontSize: 20, minHeight: 56, fontWeight: 600, borderColor: c?.final ? (c.correto ? 'var(--ok-forte)' : 'var(--erro)') : undefined }} />
@@ -386,6 +444,198 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
       )}
       {it && <Tutor aberto={tutor} onFechar={() => setTutor(false)} licaoId={sessao.licao?.id ?? null} exercicioId={it.tipo === 'cartao' ? null : it.id} enunciado={it.enunciado} ingles={it.materia === 'ing'} />}
     </FocoShell>
+  );
+}
+
+const TECLAS_MAT: [string, string][] = [['x²', '²'], ['xⁿ', '^'], ['√', '√('], ['a/b', '/'], ['(', '('], [')', ')'], ['π', 'π'], ['×', '×'], ['÷', '÷'], ['−', '−'], ['±', '±'], ['≤', '≤'], ['≥', '≥'], ['≠', '≠'], ['x', 'x'], ['y', 'y']];
+
+/** Editor matemático: campo de texto + teclas de símbolos (inserem no cursor) + prévia em LaTeX. A correção aceita x² = x^2, 2·x = 2x. */
+function EditorMatematico({ valor, setValor, travado, estado }: { valor: string; setValor: (v: string) => void; travado: boolean; estado?: 'ok' | 'erro' }) {
+  const ref = useRef<HTMLInputElement>(null);
+  const inserir = (t: string) => {
+    const el = ref.current, ini = el?.selectionStart ?? valor.length, fim = el?.selectionEnd ?? valor.length;
+    setValor(valor.slice(0, ini) + t + valor.slice(fim));
+    requestAnimationFrame(() => { el?.focus(); el?.setSelectionRange(ini + t.length, ini + t.length); });
+  };
+  const previa = valor.trim() ? `$${paraLatex(valor)}$` : '';
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <input ref={ref} className="input" autoFocus value={valor} onChange={e => setValor(e.target.value)} disabled={travado} autoComplete="off" autoCapitalize="off" spellCheck={false}
+        placeholder="Digite a expressão (ex.: x^2 + 3x, √(2), 3/4)" aria-label="Sua resposta (expressão matemática)" aria-describedby="previa-mat"
+        style={{ fontSize: 20, minHeight: 56, fontWeight: 600, fontFamily: 'var(--font-mono)', borderColor: estado ? (estado === 'ok' ? 'var(--ok-forte)' : 'var(--erro)') : undefined }} />
+      {!travado && (
+        <div role="toolbar" aria-label="Símbolos matemáticos" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          {TECLAS_MAT.map(([rotulo, t]) => (
+            <button key={rotulo} type="button" className="btn btn-secondary" style={{ minWidth: 44, minHeight: 40, padding: '4px 10px', fontWeight: 700 }}
+              aria-label={`Inserir ${rotulo}`} onMouseDown={e => e.preventDefault()} onClick={() => inserir(t)}>{rotulo}</button>
+          ))}
+        </div>
+      )}
+      <div id="previa-mat" aria-live="polite" style={{ minHeight: 32, padding: '4px 10px', borderRadius: 10, background: 'var(--color-bg)' }}>
+        {previa ? <Markdown>{previa}</Markdown> : <span className="text-muted" style={{ fontSize: 13 }}>A prévia da expressão aparece aqui.</span>}
+      </div>
+    </div>
+  );
+}
+
+/** Plano cartesiano: toque perto de uma interseção para marcar (encaixa no inteiro mais próximo); toque de novo para tirar. Também dá para digitar x e y. */
+function Plano({ min, max, quantos, referencias, valor, setValor, travado, certos }: { min: number; max: number; quantos: number; referencias: [number, number, string][]; valor: [number, number][]; setValor: (v: [number, number][]) => void; travado: boolean; certos: string | null }) {
+  const [px, setPx] = useState(''), [py, setPy] = useState('');
+  const n = max - min, T = 320, u = T / n, X = (x: number) => (x - min) * u, Y = (y: number) => (max - y) * u;
+  const tem = (x: number, y: number) => valor.some(p => p[0] === x && p[1] === y);
+  const alternar = (x: number, y: number) => {
+    if (travado || x < min || x > max || y < min || y > max) return;
+    if (tem(x, y)) setValor(valor.filter(p => !(p[0] === x && p[1] === y)));
+    else if (valor.length < quantos) setValor([...valor, [x, y]]);
+    else setValor([...valor.slice(1), [x, y]]); // cheio: troca o mais antigo
+  };
+  const clique = (e: React.MouseEvent<SVGSVGElement>) => {
+    const r = e.currentTarget.getBoundingClientRect(), k = (T + 28) / r.width;
+    alternar(Math.round(((e.clientX - r.left) * k - 14) / u + min), Math.round(max - ((e.clientY - r.top) * k - 14) / u));
+  };
+  const linhas = Array.from({ length: n + 1 }, (_, i) => min + i);
+  const certosPts = (certos ?? '').match(/\((-?\d+), (-?\d+)\)/g)?.map(m => m.match(/-?\d+/g)!.map(Number) as [number, number]) ?? [];
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center' }}>
+      <span className="text-muted" style={{ fontSize: 14, alignSelf: 'flex-start' }}>Marque {quantos === 1 ? 'o ponto' : `os ${quantos} pontos`} no plano ({valor.length}/{quantos}). Toque de novo para tirar.</span>
+      <svg viewBox={`-14 -14 ${T + 28} ${T + 28}`} role="img" aria-label={`Plano cartesiano de ${min} a ${max}. Pontos marcados: ${valor.map(p => `(${p[0]}, ${p[1]})`).join(', ') || 'nenhum'}`}
+        onClick={clique} style={{ width: '100%', maxWidth: 380, touchAction: 'manipulation', cursor: travado ? 'default' : 'crosshair', background: 'var(--color-surface)', borderRadius: 14 }}>
+        {linhas.map(v => (
+          <g key={v}>
+            <line x1={X(v)} y1={0} x2={X(v)} y2={T} stroke="var(--line)" strokeWidth={1} />
+            <line x1={0} y1={Y(v)} x2={T} y2={Y(v)} stroke="var(--line)" strokeWidth={1} />
+          </g>
+        ))}
+        {min <= 0 && max >= 0 && <line x1={X(0)} y1={0} x2={X(0)} y2={T} stroke="var(--color-text)" strokeWidth={2} />}
+        {min <= 0 && max >= 0 && <line x1={0} y1={Y(0)} x2={T} y2={Y(0)} stroke="var(--color-text)" strokeWidth={2} />}
+        {linhas.filter(v => v !== 0 && (n <= 12 || v % 2 === 0)).map(v => (
+          <g key={`r${v}`} fontSize={10} fill="currentColor" opacity={0.7} style={{ pointerEvents: 'none' }}>
+            <text x={X(v)} y={Y(0) + 12} textAnchor="middle">{v}</text>
+            <text x={X(0) - 4} y={Y(v) + 3} textAnchor="end">{v}</text>
+          </g>
+        ))}
+        {referencias.map(([x, y, r]) => (
+          <g key={`ref${x},${y}`} style={{ pointerEvents: 'none' }}>
+            <circle cx={X(x)} cy={Y(y)} r={5} fill="var(--ice)" />
+            <text x={X(x) + 7} y={Y(y) - 7} fontSize={12} fontWeight={700} fill="var(--ice)">{r}</text>
+          </g>
+        ))}
+        {certosPts.map(([x, y]) => <circle key={`c${x},${y}`} cx={X(x)} cy={Y(y)} r={9} fill="none" stroke="var(--ok-forte)" strokeWidth={3} strokeDasharray="4 3" />)}
+        {valor.map(([x, y]) => <motion.circle key={`p${x},${y}`} initial={{ r: 0 }} animate={{ r: 7 }} cx={X(x)} cy={Y(y)} fill="var(--cor, var(--color-accent))" stroke="#fff" strokeWidth={2} />)}
+      </svg>
+      {!travado && (
+        <form style={{ display: 'flex', gap: 6, alignItems: 'center', alignSelf: 'flex-start', flexWrap: 'wrap' }}
+          onSubmit={e => { e.preventDefault(); const x = Number(px), y = Number(py); if (px.trim() && py.trim() && Number.isInteger(x) && Number.isInteger(y)) { alternar(x, y); setPx(''); setPy(''); } }}>
+          <span style={{ fontSize: 14 }}>ou digite:</span>
+          (<input className="input" value={px} onChange={e => setPx(e.target.value)} inputMode="numeric" aria-label="Coordenada x" style={{ width: 64, minHeight: 40 }} />,
+          <input className="input" value={py} onChange={e => setPy(e.target.value)} inputMode="numeric" aria-label="Coordenada y" style={{ width: 64, minHeight: 40 }} />)
+          <button className="btn btn-secondary" type="submit" style={{ minHeight: 40 }}>Marcar</button>
+        </form>
+      )}
+    </div>
+  );
+}
+
+/** Diagrama clicável: a imagem inteira com regiões tocáveis por cima. Uma certa (rádio) ou várias (caixas). Depois de responder, mostra o nome de cada região. */
+function Diagrama({ img, regioes, rotulos, multipla, sel, setSel, marcadas, setMarcadas, travado, certa }: {
+  img: ImagemBloco; regioes: [number, number, number, number][]; rotulos: string[]; multipla?: number; sel: number | null; setSel: (i: number) => void;
+  marcadas: number[]; setMarcadas: (f: (m: number[]) => number[]) => void; travado: boolean; certa: string | null;
+}) {
+  const certas = certa ? certa.split(' · ') : [];
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <span className="text-muted" style={{ fontSize: 14 }}>{multipla ? `Toque nas ${multipla} partes corretas da imagem.` : 'Toque na parte correta da imagem.'}</span>
+      <div role={multipla ? 'group' : 'radiogroup'} aria-label="Regiões do diagrama" style={{ position: 'relative', width: '100%', maxWidth: 520, alignSelf: 'center' }}>
+        {img.src ? <img src={img.src} alt={img.alt} style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 14 }} /> : <span role="img" aria-label={img.alt} style={{ fontSize: 120 }}>{img.emoji}</span>}
+        {regioes.map(([x, y, w, h], i) => {
+          const on = multipla ? marcadas.includes(i) : sel === i;
+          const estado = travado && certas.includes(rotulos[i]) ? 'certa' : travado && on ? 'errada' : on ? 'sel' : undefined;
+          const corBorda = estado === 'certa' ? 'var(--ok-forte)' : estado === 'errada' ? 'var(--erro)' : on ? 'var(--cor, var(--color-accent))' : 'color-mix(in srgb, var(--color-text) 35%, transparent)';
+          return (
+            <button key={i} type="button" role={multipla ? 'checkbox' : 'radio'} aria-checked={on} aria-label={travado ? rotulos[i] : `Região ${i + 1}`} aria-disabled={travado}
+              onClick={() => { if (travado) return; if (multipla) setMarcadas(m => (m.includes(i) ? m.filter(k => k !== i) : [...m, i])); else setSel(i); }}
+              style={{ position: 'absolute', left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%`, minWidth: 28, minHeight: 28, borderRadius: 10, cursor: travado ? 'default' : 'pointer',
+                border: `${on || estado ? 3 : 2}px ${on || estado ? 'solid' : 'dashed'} ${corBorda}`, background: on ? 'color-mix(in srgb, var(--cor, var(--color-accent)) 22%, transparent)' : 'transparent', padding: 0 }}>
+              {travado && <span style={{ position: 'absolute', left: 2, top: 2, fontSize: 11, fontWeight: 800, padding: '1px 5px', borderRadius: 6, background: 'var(--color-surface)' }}>{rotulos[i]}</span>}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** Construir gráfico de barras: cada barra sobe e desce em passos da escala (botões + controle deslizante, acessível pelo teclado). */
+function GraficoBarras({ rotulos, max, passo, valor, setValor, travado, certa }: { rotulos: string[]; max: number; passo: number; valor: number[]; setValor: (v: number[]) => void; travado: boolean; certa: string | null }) {
+  const H = 200, marcas = Array.from({ length: Math.floor(max / passo) + 1 }, (_, i) => i * passo).filter((_, i, a) => a.length <= 11 || i % Math.ceil(a.length / 10) === 0);
+  const certos = certa ? rotulos.map(t => Number((certa.split(' · ').find(p => p.startsWith(`${t}: `)) ?? '').slice(t.length + 2).replace(/\./g, '').replace(',', '.'))) : null;
+  const mudar = (i: number, v: number) => { if (travado) return; const n = [...valor]; n[i] = Math.min(max, Math.max(0, Math.round(v / passo) * passo)); setValor(n); };
+  const fmt = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 4 });
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ display: 'flex', gap: 8, alignItems: 'stretch' }}>
+        <div aria-hidden style={{ position: 'relative', width: 36, height: H, fontSize: 11, opacity: 0.7 }}>
+          {marcas.map(m => <span key={m} style={{ position: 'absolute', right: 4, bottom: (m / max) * H - 6 }}>{fmt(m)}</span>)}
+        </div>
+        <div style={{ flex: 1, display: 'grid', gridTemplateColumns: `repeat(${rotulos.length}, 1fr)`, gap: 8, height: H, borderLeft: '2px solid var(--color-text)', borderBottom: '2px solid var(--color-text)', padding: '0 6px' }}>
+          {rotulos.map((t, i) => {
+            const v = valor[i] ?? 0, errada = certos && Math.abs(certos[i] - v) > 1e-9;
+            return (
+              <div key={t} style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+                {certos && errada && <div aria-hidden style={{ position: 'absolute', bottom: 0, width: '70%', height: `${(certos[i] / max) * 100}%`, border: '3px dashed var(--ok-forte)', borderRadius: '8px 8px 0 0' }} />}
+                <motion.div animate={{ height: `${(v / max) * 100}%` }} transition={{ duration: 0.15 }} style={{ width: '70%', minHeight: 2, borderRadius: '8px 8px 0 0', background: errada ? 'var(--erro)' : 'var(--cor, var(--color-accent))' }} />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(140px, 1fr))`, gap: 8 }}>
+        {rotulos.map((t, i) => (
+          <div key={t} className="cartao" style={{ gap: 4, padding: 8 }}>
+            <strong style={{ fontSize: 14 }}>{t}: <span className="tnum">{fmt(valor[i] ?? 0)}</span></strong>
+            {!travado && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                <button type="button" className="btn btn-secondary btn-icon" aria-label={`Diminuir ${t}`} onClick={() => mudar(i, (valor[i] ?? 0) - passo)}>−</button>
+                <input type="range" min={0} max={max} step={passo} value={valor[i] ?? 0} onChange={e => mudar(i, Number(e.target.value))} aria-label={`Valor de ${t}`} style={{ flex: 1, minWidth: 0 }} />
+                <button type="button" className="btn btn-secondary btn-icon" aria-label={`Aumentar ${t}`} onClick={() => mudar(i, (valor[i] ?? 0) + passo)}>+</button>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Classificar: toque num item e depois no grupo (ou arraste, no computador). Tocar num item já colocado o devolve. */
+function Classificar({ categorias, itens, valor, setValor, travado, lang }: { categorias: string[]; itens: string[]; valor: Record<string, number>; setValor: (v: Record<string, number>) => void; travado: boolean; lang?: string }) {
+  const [ativo, setAtivo] = useState<string | null>(null);
+  const soltos = itens.filter(t => valor[t] == null);
+  const por = (t: string, k: number) => { if (travado) return; setValor({ ...valor, [t]: k }); const prox = soltos.find(x => x !== t); setAtivo(prox ?? null); };
+  const tirar = (t: string) => { if (travado) return; const v = { ...valor }; delete v[t]; setValor(v); setAtivo(t); };
+  const chip = (t: string, colocado: boolean) => (
+    <button key={t} type="button" className="opcao" draggable={!travado} onDragStart={e => { e.dataTransfer.setData('text/plain', t); setAtivo(t); }}
+      aria-pressed={!colocado && ativo === t} data-estado={!colocado && ativo === t ? 'sel' : undefined} aria-disabled={travado}
+      aria-label={colocado ? `${t}: toque para tirar do grupo` : `${t}${ativo === t ? ', selecionado' : ''}`}
+      onClick={() => (colocado ? tirar(t) : !travado && setAtivo(ativo === t ? null : t))} style={{ width: 'auto', minHeight: 44, padding: '8px 14px' }}>
+      <Markdown>{t}</Markdown>
+    </button>
+  );
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }} lang={lang}>
+      <span className="text-muted" style={{ fontSize: 14 }}>{soltos.length ? 'Toque num item e depois no grupo dele (ou arraste).' : 'Tudo no lugar. Toque num item para mudar.'}</span>
+      {soltos.length > 0 && <div role="group" aria-label="Itens para classificar" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>{soltos.map(t => chip(t, false))}</div>}
+      <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(${categorias.length > 2 ? 140 : 160}px, 1fr))`, gap: 10 }}>
+        {categorias.map((cat, k) => (
+          <div key={cat} role="group" aria-label={`Grupo ${cat}`} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); const t = e.dataTransfer.getData('text/plain'); if (itens.includes(t)) por(t, k); }}
+            style={{ border: '2px dashed var(--line)', borderRadius: 14, padding: 10, minHeight: 96, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <button type="button" className="btn btn-ghost" disabled={travado || !ativo || valor[ativo] != null} onClick={() => ativo && por(ativo, k)}
+              aria-label={ativo ? `Pôr ${ativo} em ${cat}` : cat} style={{ justifyContent: 'flex-start', paddingInline: 4, fontWeight: 800 }}>{cat}</button>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{itens.filter(t => valor[t] === k).map(t => chip(t, true))}</div>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -574,3 +824,18 @@ function Pares({ esquerda, direita, valor, setValor, travado, lang }: { esquerda
   );
 }
 
+/** Pronúncia palavra a palavra (sem IA): verde = o reconhecimento entendeu; vermelho = treinar (toque para ouvir). */
+function Pronuncia({ dito, frase, lang, voz }: { dito: string; frase: string; lang?: string; voz: string }) {
+  const a = avaliarPronuncia(dito, frase);
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <p style={{ margin: 0, fontSize: 14 }}><strong>Pronúncia:</strong> <span className="tnum">{a.nota}%</span> das palavras reconhecidas{a.treinar.length ? '. Toque nas vermelhas para ouvir.' : '. 👏'}</p>
+      <p style={{ margin: 0, display: 'flex', flexWrap: 'wrap', gap: 6 }} lang={lang} aria-label="Palavras da frase e se foram reconhecidas">
+        {a.palavras.map((p, i) => p.ok
+          ? <span key={i} style={{ color: 'var(--ok-forte)', fontWeight: 700 }}>{p.palavra}</span>
+          : <button key={i} type="button" className="btn btn-ghost" onClick={() => ouvir(p.palavra, voz, VELOCIDADE_DEVAGAR)} aria-label={`Ouvir ${p.palavra}: não reconhecida`}
+            style={{ minHeight: 32, paddingInline: 6, color: 'var(--erro)', fontWeight: 700, textDecoration: 'underline dotted' }}>{p.palavra}</button>)}
+      </p>
+    </div>
+  );
+}

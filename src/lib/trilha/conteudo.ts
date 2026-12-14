@@ -15,14 +15,16 @@ const VERSAO_FORMATO = 'f2';
 export const STATUS = ['rascunho', 'validado', 'revisado', 'publicado', 'rejeitado'] as const;
 export type Status = (typeof STATUS)[number];
 /** Tipos guardados no banco e corrigidos pelo sistema. */
-export const TIPOS = ['escolha', 'numerica', 'gerado', 'lacuna', 'ordenar', 'dissertativa', 'codigo', 'falar', 'pares'] as const;
+export const TIPOS = ['escolha', 'numerica', 'gerado', 'lacuna', 'ordenar', 'dissertativa', 'codigo', 'falar', 'pares', 'classificar', 'ponto', 'grafico'] as const;
 export type TipoExercicio = (typeof TIPOS)[number];
 /**
  * Tipos aceitos nos arquivos: os do banco + atalhos que viram um deles ao carregar.
- * vf (verdadeiro ou falso) → escolha com "Verdadeiro"/"Falso"; ditado (ouvir e digitar) → lacuna com áudio.
+ * vf (verdadeiro ou falso) → escolha com "Verdadeiro"/"Falso"; ditado (ouvir e digitar) → lacuna com áudio;
+ * diagrama (regiões clicáveis numa imagem) → escolha com `regioes` (uma por alternativa);
+ * comparar (A ? B) → escolha com "A > B" / "A = B" / "A < B"; corrigir (texto com erro) → lacuna com a versão correta.
  * "Ouvir e escolher" = escolha com `audio`; "escolha com imagem" = escolha com `imagem` e/ou `imagens`.
  */
-export const TIPOS_ARQUIVO = [...TIPOS, 'vf', 'ditado'] as const;
+export const TIPOS_ARQUIVO = [...TIPOS, 'vf', 'ditado', 'comparar', 'corrigir', 'diagrama'] as const;
 
 const ID_LICAO = new RegExp(`^(${RE_MATERIA})-[1-5]-\\d{2}-\\d{2}$`);
 const ID_EX = new RegExp(`^(${RE_MATERIA})-[1-5]-\\d{2}-\\d{2}-e\\d+$`);
@@ -40,6 +42,8 @@ export const ExercicioArquivo = z.object({
   // escolha
   alternativas: z.array(z.string().min(1)).min(2).max(6).optional(),
   correta: z.number().int().min(0).optional(),
+  /** escolha com mais de uma resposta certa (o aluno marca todas): substitui `correta` */
+  corretas: z.array(z.number().int().min(0)).min(2).optional(),
   erro_de_cada_alternativa: z.array(z.string().nullable()).optional(),
   // numérica
   resposta: z.union([z.number(), z.string(), z.boolean()]).optional(), // numérica; vf: true/false; ditado: o texto
@@ -56,6 +60,27 @@ export const ExercicioArquivo = z.object({
   respostas: z.array(z.string().min(1)).min(1).optional(),
   // ordenar
   blocos: z.array(z.string().min(1)).min(2).optional(),
+  // classificar (arrastar para grupos): categorias e [item, índice da categoria]
+  categorias: z.array(z.string().min(1)).min(2).max(4).optional(),
+  itens: z.array(z.tuple([z.string().min(1), z.number().int().min(0)])).min(2).max(12).optional(),
+  // comparar: os dois termos; `resposta` é '>', '<' ou '='
+  a: z.string().min(1).optional(),
+  b: z.string().min(1).optional(),
+  // lacuna/corrigir com editor matemático: x² = x^2, 2·x = 2x, √(2) = sqrt(2) (expressao.ts)
+  formato: z.enum(['texto', 'expressao']).optional(),
+  // lacuna/corrigir com resposta livre curta: se a correção exata falhar, a IA julga o sentido (online; offline vale a exata)
+  semantica: z.boolean().optional(),
+  // ponto (plano cartesiano): os pontos certos (inteiros), a janela do plano e pontos de referência já desenhados
+  pontos: z.array(z.tuple([z.number().int(), z.number().int()])).min(1).max(6).optional(),
+  plano: z.object({ min: z.number().int().min(-20).max(0), max: z.number().int().min(1).max(20) }).optional(),
+  referencias: z.array(z.tuple([z.number().int(), z.number().int(), z.string().max(12)])).max(6).optional(),
+  // diagrama clicável: rótulo e retângulo [x, y, largura, altura] em % da imagem, por região (na ordem de `alternativas`)
+  regioes: z.array(z.object({ rotulo: z.string().min(1).max(60), area: z.tuple([z.number().min(0).max(100), z.number().min(0).max(100), z.number().min(1).max(100), z.number().min(1).max(100)]) })).min(2).max(10).optional(),
+  // gráfico de barras para construir: rótulo e valor certo de cada barra, escala do eixo
+  barras: z.array(z.tuple([z.string().min(1).max(30), z.number()])).min(1).max(8).optional(),
+  escala: z.object({ max: z.number().positive(), passo: z.number().positive() }).optional(),
+  // corrigir: o texto com o erro (a versão certa vai em `respostas`)
+  texto: z.string().min(1).max(600).optional(),
   // gerado
   gerador: z.string().optional(),
   params: z.record(z.unknown()).optional(),
@@ -73,6 +98,13 @@ export const ExercicioArquivo = z.object({
   dicas: z.array(z.string()).max(3).optional(),
   explicacao: z.string().optional(),
   revisao: z.boolean().optional(), // revisa a lição anterior
+  /** metadados pedagógicos da origem (banco de questões importado): não afetam a correção */
+  meta: z.object({
+    origem: z.string().optional(), categoria: z.string().optional(), conceito: z.string().optional(), habilidade_descricao: z.string().optional(),
+    nivel_cognitivo: z.string().optional(), dificuldade_origem: z.string().optional(), tempo_estimado_segundos: z.number().int().positive().optional(),
+    criterios_correcao: z.array(z.string()).optional(), raciocinio_exigido: z.string().optional(), justificativa_dificuldade: z.string().optional(),
+    justificativa_alinhamento: z.string().optional(),
+  }).optional(),
 }).superRefine((e, ctx) => {
   const falta = (campo: string) => ctx.addIssue({ code: 'custom', message: `${e.tipo} precisa de "${campo}"`, path: [campo] });
   if (e.tipo !== 'gerado') {
@@ -83,7 +115,10 @@ export const ExercicioArquivo = z.object({
   if (e.tipo === 'escolha') {
     if (!e.alternativas) falta('alternativas');
     else {
-      if (e.correta == null || e.correta >= e.alternativas.length) falta('correta (dentro do intervalo)');
+      if (e.corretas) {
+        if (e.correta != null) ctx.addIssue({ code: 'custom', message: 'use correta OU corretas', path: ['corretas'] });
+        if (new Set(e.corretas).size !== e.corretas.length || e.corretas.some(i => i >= e.alternativas!.length) || e.corretas.length >= e.alternativas.length) ctx.addIssue({ code: 'custom', message: 'corretas: índices distintos, dentro do intervalo e com pelo menos 1 errada', path: ['corretas'] });
+      } else if (e.correta == null || e.correta >= e.alternativas.length) falta('correta (dentro do intervalo)');
       if (new Set(e.alternativas).size !== e.alternativas.length) ctx.addIssue({ code: 'custom', message: 'alternativas repetidas', path: ['alternativas'] });
       if (e.erro_de_cada_alternativa && e.erro_de_cada_alternativa.length !== e.alternativas.length) ctx.addIssue({ code: 'custom', message: 'erro_de_cada_alternativa com tamanho diferente', path: ['erro_de_cada_alternativa'] });
     }
@@ -95,6 +130,44 @@ export const ExercicioArquivo = z.object({
   if (e.audio && !['escolha', 'lacuna', 'ditado', 'vf'].includes(e.tipo)) ctx.addIssue({ code: 'custom', message: 'audio só vale para escolha, lacuna, ditado e vf', path: ['audio'] });
   if (e.tipo === 'vf' && typeof e.resposta !== 'boolean') falta('resposta (true ou false)');
   if (e.tipo === 'ditado') { if (!e.audio && !e.audio_url) falta('audio'); if (typeof e.resposta !== 'string' && !e.respostas) falta('resposta (o texto ouvido)'); }
+  if (e.tipo === 'classificar') {
+    if (!e.categorias) falta('categorias');
+    if (!e.itens) falta('itens');
+    if (e.categorias && e.itens) {
+      if (e.itens.some(([, c]) => c >= e.categorias!.length)) ctx.addIssue({ code: 'custom', message: 'item com categoria fora do intervalo', path: ['itens'] });
+      if (new Set(e.itens.map(i => i[0])).size !== e.itens.length) ctx.addIssue({ code: 'custom', message: 'itens repetidos', path: ['itens'] });
+      if (new Set(e.itens.map(i => i[1])).size < 2) ctx.addIssue({ code: 'custom', message: 'os itens precisam cair em pelo menos 2 categorias', path: ['itens'] });
+    }
+  }
+  if (e.semantica && ((e.tipo !== 'lacuna' && e.tipo !== 'corrigir') || e.formato === 'expressao')) ctx.addIssue({ code: 'custom', message: 'semantica só vale para lacuna e corrigir de texto', path: ['semantica'] });
+  if (e.formato === 'expressao' && e.tipo !== 'lacuna' && e.tipo !== 'corrigir') ctx.addIssue({ code: 'custom', message: 'formato "expressao" só vale para lacuna e corrigir', path: ['formato'] });
+  if (e.tipo === 'diagrama') {
+    if (!e.regioes) falta('regioes');
+    if (!e.imagem?.src) falta('imagem (com src: o diagrama)');
+    if (e.correta == null && !e.corretas) falta('correta ou corretas');
+    if (e.regioes && e.regioes.some(r => r.area[0] + r.area[2] > 100 || r.area[1] + r.area[3] > 100)) ctx.addIssue({ code: 'custom', message: 'região passa da borda da imagem', path: ['regioes'] });
+    if (e.regioes && new Set(e.regioes.map(r => r.rotulo)).size !== e.regioes.length) ctx.addIssue({ code: 'custom', message: 'rótulos de região repetidos', path: ['regioes'] });
+    if (e.regioes && [e.correta, ...(e.corretas ?? [])].some(i => i != null && i >= e.regioes!.length)) ctx.addIssue({ code: 'custom', message: 'correta fora das regiões', path: ['correta'] });
+  }
+  if (e.tipo === 'grafico') {
+    if (!e.barras) falta('barras');
+    if (!e.escala) falta('escala');
+    if (e.barras && e.escala) {
+      const { max, passo } = e.escala;
+      if (e.barras.some(([, v]) => v < 0 || v > max || Math.abs(v / passo - Math.round(v / passo)) > 1e-9)) ctx.addIssue({ code: 'custom', message: 'valor de barra fora da escala ou fora do passo', path: ['barras'] });
+      if (max / passo > 50) ctx.addIssue({ code: 'custom', message: 'escala com mais de 50 passos', path: ['escala'] });
+    }
+  }
+  if (e.tipo === 'ponto') {
+    if (!e.pontos) falta('pontos');
+    else {
+      const { min, max } = e.plano ?? { min: -6, max: 6 };
+      if (e.pontos.some(([x, y]) => x < min || x > max || y < min || y > max)) ctx.addIssue({ code: 'custom', message: `ponto fora do plano (${min} a ${max})`, path: ['pontos'] });
+      if (new Set(e.pontos.map(p => p.join(','))).size !== e.pontos.length) ctx.addIssue({ code: 'custom', message: 'pontos repetidos', path: ['pontos'] });
+    }
+  }
+  if (e.tipo === 'comparar') { if (!e.a) falta('a'); if (!e.b) falta('b'); if (!['>', '<', '='].includes(String(e.resposta))) falta("resposta ('>', '<' ou '=')"); }
+  if (e.tipo === 'corrigir') { if (!e.texto) falta('texto'); if (!e.respostas) falta('respostas (a versão correta)'); }
   if (e.tipo === 'pares') {
     if (!e.pares) falta('pares');
     else for (const lado of [0, 1] as const) if (new Set(e.pares.map(p => p[lado])).size !== e.pares.length) ctx.addIssue({ code: 'custom', message: 'pares com itens repetidos', path: ['pares'] });
@@ -108,6 +181,13 @@ export type ExercicioArquivo = z.infer<typeof ExercicioArquivo>;
 /** Converte os atalhos de arquivo (vf, ditado) no tipo guardado no banco. */
 export function normalizarExercicio(e: ExercicioArquivo): ExercicioArquivo & { tipo: TipoExercicio } {
   if (e.tipo === 'vf') return { ...e, tipo: 'escolha', alternativas: ['Verdadeiro', 'Falso'], correta: e.resposta === true ? 0 : 1, resposta: undefined };
+  if (e.tipo === 'diagrama') return { ...e, tipo: 'escolha', alternativas: e.regioes!.map(r => r.rotulo) };
+  if (e.tipo === 'comparar') {
+    const alts = ['>', '=', '<'].map(r => `${e.a} ${r} ${e.b}`);
+    return { ...e, tipo: 'escolha', alternativas: alts, correta: ['>', '=', '<'].indexOf(String(e.resposta)), resposta: undefined, a: undefined, b: undefined };
+  }
+  if (e.tipo === 'corrigir')
+    return { ...e, tipo: 'lacuna', enunciado: `${e.enunciado ?? 'Encontre e corrija o erro:'}\n\n> ${e.texto}\n\nVersão correta: ___`, texto: undefined };
   if (e.tipo === 'ditado') {
     const texto = typeof e.resposta === 'string' ? e.resposta : e.respostas![0];
     return { ...e, tipo: 'lacuna', enunciado: e.enunciado?.includes('___') ? e.enunciado : `${e.enunciado ?? 'Ouça e escreva o que ouviu:'} ___`, respostas: [...new Set([texto, ...(e.respostas ?? [])])], resposta: undefined };
@@ -138,6 +218,8 @@ export const ModuloCurriculo = z.object({
   cefr: z.string().optional(),
   cenario: z.string().optional(), // inglês: cenário da conversa do módulo
   projeto: z.string().optional(), // programação: projeto do módulo
+  /** módulo de base/reforço: sempre liberado, não trava o seguinte e só aparece com lição publicada */
+  opcional: z.boolean().optional(),
   habilidades: z.record(z.string()).default({}),
   licoes: z.array(z.string()).max(30).default([]),
 });

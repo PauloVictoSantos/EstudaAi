@@ -9,7 +9,7 @@ import { tcols, type ExercicioDoc } from './db';
 export async function sincronizar(mods: ModuloCarregado[], licoes: LicaoCarregada[], raiz = RAIZ) {
   const c = await tcols(), agora = new Date();
   for (const m of mods) {
-    await c.modulos.updateOne({ _id: m.id }, { $set: { materia: m.materia, ano: m.ano, posicao: m.posicao, titulo: m.titulo, descricao: m.descricao ?? null, habilidades: Object.keys(m.habilidades), bncc: m.bncc ?? [], cefr: m.cefr ?? null, cenario: m.cenario ?? null, projeto: m.projeto ?? null, titulos: m.licoes, atualizadoEm: agora } }, { upsert: true });
+    await c.modulos.updateOne({ _id: m.id }, { $set: { materia: m.materia, ano: m.ano, posicao: m.posicao, titulo: m.titulo, descricao: m.descricao ?? null, habilidades: Object.keys(m.habilidades), bncc: m.bncc ?? [], cefr: m.cefr ?? null, cenario: m.cenario ?? null, projeto: m.projeto ?? null, opcional: !!m.opcional, titulos: m.licoes, atualizadoEm: agora } }, { upsert: true });
     for (const [id, nome] of Object.entries(m.habilidades)) await c.habilidades.updateOne({ _id: id }, { $set: { materia: m.materia, nome, moduloId: m.id } }, { upsert: true });
   }
   let novas = 0, iguais = 0, ocultas = 0;
@@ -35,9 +35,10 @@ export async function sincronizar(mods: ModuloCarregado[], licoes: LicaoCarregad
         licaoId: l.fm.id, moduloId: mod.id, materia: mod.materia, habilidade: e.gerador ? e.habilidade || GERADORES[e.gerador].habilidade : e.habilidade, tipo: e.tipo,
         dificuldade: e.dificuldade, revisao: !!e.revisao, posicao: i + 1,
         publico: { enunciado: e.enunciado, audio: e.audio, frase: e.frase, alternativas: e.alternativas, gerador: e.gerador, params: e.params, linguagem: e.linguagem, codigo_inicial: e.codigo_inicial, testes_visiveis: e.testes_visiveis, testes_ocultos: e.testes_ocultos, dicas: e.dicas ?? [],
-          imagem: e.imagem as ExercicioDoc['publico']['imagem'], imagens: e.imagens as ExercicioDoc['publico']['imagens'], audio_url: e.audio_url },
-        gabarito: { correta: e.correta, erros: e.erro_de_cada_alternativa, resposta: typeof e.resposta === 'boolean' ? undefined : e.resposta, tolerancia: e.tolerancia, respostas: e.respostas, blocos: e.blocos, referencia: e.resposta_referencia, solucao: e.solucao_referencia, pares: e.pares },
-        explicacao: e.explicacao ?? null, status: 'publicado',
+          imagem: e.imagem as ExercicioDoc['publico']['imagem'], imagens: e.imagens as ExercicioDoc['publico']['imagens'], audio_url: e.audio_url, categorias: e.categorias, formato: e.formato, plano: e.tipo === 'ponto' ? e.plano ?? { min: -6, max: 6 } : undefined, referencias: e.referencias,
+          regioes: e.regioes?.map(r => r.area), grafico: e.tipo === 'grafico' ? { rotulos: e.barras!.map(b => b[0]), ...e.escala! } : undefined },
+        gabarito: { correta: e.correta, erros: e.erro_de_cada_alternativa, resposta: typeof e.resposta === 'boolean' ? undefined : e.resposta, tolerancia: e.tolerancia, respostas: e.respostas, blocos: e.blocos, referencia: e.resposta_referencia, solucao: e.solucao_referencia, pares: e.pares, corretas: e.corretas, itens: e.itens, pontos: e.pontos, valores: e.barras?.map(b => b[1]), semantica: e.semantica },
+        explicacao: e.explicacao ?? null, status: 'publicado', meta: e.meta ?? null,
       };
       await c.exercicios.updateOne({ _id: e.id }, { $set: doc, $setOnInsert: { flagged: false } }, { upsert: true });
     }

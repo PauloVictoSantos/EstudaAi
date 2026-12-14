@@ -41,6 +41,18 @@ export async function corrigirDissertativa(o: { userId: ObjectId; materia: Mater
   });
 }
 
+// ---------- lacuna semântica: a resposta curta tem o mesmo sentido de uma aceita? ----------
+const Semantica = z.object({ correto: z.boolean(), motivo: z.string() });
+export type VereditoSemantico = z.infer<typeof Semantica>;
+export async function julgarSemantica(o: { userId: ObjectId; materia: Materia; enunciado: string; aceitas: string[]; resposta: string }) {
+  return iaJson({
+    userId: o.userId, recurso: 'semantica', nivel: 'rapido', limite: LIMITES.semantica, temperatura: 0,
+    sistema: `Você confere respostas curtas de ${MATERIAS[o.materia].nome}. A correção exata já recusou a resposta do aluno; decida se ela tem o MESMO SENTIDO de uma das respostas aceitas e responde ao enunciado. Seja rigoroso: ${o.materia === 'ing' || o.materia === 'por' ? 'erros de gramática ou de ortografia que mudam a forma pedida tornam a resposta errada; sinônimos e outra ordem natural das palavras são aceitos.' : 'valores, termos técnicos e unidades precisam bater.'} "motivo": uma frase em português do Brasil, para o aluno. ${AVISO_INJECAO}`,
+    entrada: [`Enunciado: ${o.enunciado}`, `Respostas aceitas: ${o.aceitas.map(a => `"${a}"`).join(' | ')}`, delimitar(o.resposta.slice(0, 500))],
+    schema: Semantica, jsonSchema: S.obj({ correto: S.bool, motivo: S.str }),
+  });
+}
+
 // ---------- revisão de código (10.4) ----------
 const RevisaoCodigo = z.object({ correto: z.boolean(), nota: z.number().min(0).max(10), explicacao_do_erro: z.string(), dica: z.string(), boas_praticas: z.array(z.string()), solucao_sugerida: z.string(), proximo_passo: z.string(), habilidades_para_revisar: z.array(z.string()) });
 export type RevisaoCodigo = z.infer<typeof RevisaoCodigo>;

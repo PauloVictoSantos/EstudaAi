@@ -29,11 +29,11 @@ describe('seletor de matéria', () => {
     expect(h).not.toContain('role="dialog"'); // fechado
   });
 
-  it('a lista tem as 7 áreas e as 9 trilhas; Linguagens agrupa Inglês, Espanhol e Francês com bandeiras, só selo e nome', () => {
+  it('a lista tem as 7 áreas e as 10 trilhas; Linguagens agrupa Inglês, Espanhol, Francês e PLE com bandeiras, só selo e nome', () => {
     const h = html(createElement(ListaMaterias, { atual: 'fra', resumos, escolher: () => {} }));
     for (const m of MATERIA_IDS) expect(h).toContain(`data-materia="${m}"`);
     expect(h).toContain('id="sm-area-ling"');
-    expect(h.match(/data-sub="true"/g)).toHaveLength(3); // só as 3 línguas são sub-cartões
+    expect(h.match(/data-sub="true"/g)).toHaveLength(4); // só as 4 línguas são sub-cartões
     for (const b of ['bd-us', 'bd-es', 'bd-fr', 'bd-br']) expect(h).toContain(b);
     // só a atual está destacada
     expect(h.match(/aria-current="true"/g)).toHaveLength(1);
