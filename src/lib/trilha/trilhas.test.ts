@@ -11,9 +11,9 @@ import type { ExercicioDoc } from './db';
 
 describe('trilhas e áreas', () => {
   it('9 trilhas em 7 áreas; Linguagens tem Inglês, Espanhol e Francês', () => {
-    expect(MATERIA_IDS).toEqual(['mat', 'por', 'prog', 'ing', 'esp', 'fra', 'bio', 'fis', 'qui']);
+    expect(MATERIA_IDS).toEqual(['mat', 'por', 'prog', 'ing', 'esp', 'fra', 'ple', 'bio', 'fis', 'qui']);
     expect(AREAS.map(a => a.id)).toEqual(['mat', 'por', 'prog', 'ling', 'bio', 'fis', 'qui']);
-    expect(AREAS.find(a => a.id === 'ling')!.trilhas).toEqual(['ing', 'esp', 'fra']);
+    expect(AREAS.find(a => a.id === 'ling')!.trilhas).toEqual(['ing', 'esp', 'fra', 'ple']);
     // toda trilha está em exatamente uma área
     for (const m of MATERIA_IDS) expect(AREAS.filter(a => (a.trilhas as readonly string[]).includes(m))).toHaveLength(1);
     expect(areaDe('esp').id).toBe('ling');

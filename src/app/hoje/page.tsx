@@ -6,6 +6,7 @@ import { motion } from 'motion/react';
 import { AppShell, api, Chama } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
 import { item, Stagger } from '@/components/motion';
+import { GotaCena } from '@/components/gota/GotaCena';
 import { celebrar, type Novidades } from '@/components/trilha/Celebracoes';
 import { CongelamentoCartao, type EstadoChama } from '@/components/Ofensiva';
 import { CartaoLiga, type ResumoLiga } from '@/components/Liga';
@@ -75,7 +76,10 @@ export default function HojePage() {
       <main className="page grade-hoje" style={{ maxWidth: 1100, width: '100%' }}>
         <Stagger style={{ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
           <motion.div variants={item}>
-            <h1 style={{ margin: '4px 0', fontSize: 'clamp(28px, 4vw, 32px)' }}>{h.saudacao}{h.nome ? `, ${h.nome}` : ''}!</h1>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+              <h1 style={{ margin: '4px 0', fontSize: 'clamp(28px, 4vw, 32px)' }}>{h.saudacao}{h.nome ? `, ${h.nome}` : ''}!</h1>
+              <GotaCena tamanho={68} lado="esquerda" eventos={[{ tipo: 'SESSAO_INICIO', diasFora: h.ausente }, ...(jogo.chama.estado === 'garantida' && h.ausente < 3 ? [{ tipo: 'OFENSIVA_ACESA' as const }] : [])]} />
+            </div>
             {h.ausente > 0 && <p style={{ margin: '4px 0 0', padding: '10px 14px', borderRadius: 12, background: 'var(--ice-100)' }}>Que bom te ver de volta! 👋 Foram {h.ausente} dias. Sem pressa: hoje o plano é mais leve e a revisão acumulada está espalhada pelos próximos dias.</p>}
           </motion.div>
           <motion.div variants={item} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>

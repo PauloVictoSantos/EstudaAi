@@ -8,7 +8,8 @@ import * as R from '@/lib/gamificacao/regras';
 import { avaliarConquistas, concederCristais, concederXP, garantirStats, incrementar, marcarDia, pagarBonusModulo, progredirMissao, type Ctx, type Novidades } from '@/lib/gamificacao/motor';
 import { etapasDaSessao, nivelDoProgresso, repeticoesDe, resumoDaLicao, type QuestaoSessao } from '@/lib/gamificacao/economia';
 import { CRISTAIS_CHEFAO_PERFEITO, TEMPORADA_ATUAL } from '@/lib/gamificacao/economyConfig';
-import { avaliar, exercicioPublico, palavraPublica, seedDaRodada, type RespostaAluno } from './publico';
+import { nivelAlvo, ordenarPorNivel, vagasPorHabilidade } from './adaptativo';
+import { avaliar, exercicioPublico, normalizarSemantica, palavraPublica, seedDaRodada, type RespostaAluno } from './publico';
 import { aplicarConclusao, coroasDe, estadosDoModulo, etapaDaExecucao, etapasDe, ETAPAS_ESCALA_ANTIGA, iconeDaLicao, STEPS_PER_LESSON } from './coroas';
 import { agendar, novoItem, PALAVRAS_POR_DIA, TETO_DIA_RUIM, TETO_RETORNO, TETO_REVISAO, type Resultado } from './srs';
 import { MATERIA_IDS, MATERIAS, type Materia } from './materias';
@@ -47,8 +48,10 @@ export async function estadoTrilha(x: Ctx, materia: Materia): Promise<ModuloNaTr
   let anteriorOk: boolean = true;
   for (const m of mods) {
     const doModulo = licoes.filter(l => l.moduloId === m._id);
+    // módulo opcional (base/reforço): some enquanto não tem lição publicada, está sempre liberado e não trava o seguinte
+    if (m.opcional && !doModulo.length) continue;
     const total = Math.max(m.titulos.length, doModulo.length) || 16;
-    const liberado: boolean = prefs.livre || anteriorOk;
+    const liberado: boolean = prefs.livre || anteriorOk || !!m.opcional;
     const docs = Array.from({ length: total }, (_, i) => doModulo.find(d => d.posicao === i + 1) ?? null);
     const entradas = docs.map(l => ({ publicada: !!l, coroas: l ? coroasDe(progresso.get(l._id)) : 0 }));
     // desbloqueio sequencial: lição anterior com ≥1 coroa (regra pura em coroas.ts, testada)
@@ -72,7 +75,7 @@ export async function estadoTrilha(x: Ctx, materia: Materia): Promise<ModuloNaTr
       id: m._id, ano: m.ano, posicao: m.posicao, titulo: m.titulo, descricao: m.descricao, projeto: m.projeto, cenario: m.cenario, liberado, licoes: lista, concluidas, total,
       publicadas: doModulo.length, chefao, habilidades: m.habilidades.map(h => ({ id: h, nome: nomeHab.get(h) ?? h, coroas: coroas.get(h) ?? 0 })),
     });
-    anteriorOk = liberado && estrelas > 0;
+    if (!m.opcional) anteriorOk = liberado && estrelas > 0;
   }
   return out;
 }
@@ -179,15 +182,35 @@ export async function iniciarExecucao(x: Ctx, tipo: ExecucaoDoc['tipo'], ref: st
     await c.chefoes.insertOne({ _id: new ObjectId(), userId: user._id, moduloId: modulo._id, execucaoId: _id, acertos: 0, total: itens.length, estrelas: 0, dia: x.dia, iniciadaEm: x.agora, terminadaEm: null });
   } else if (tipo === 'treino') {
     // Prática livre, sem bloqueio da trilha. ref: "<habilidade>" | "hab:<id>" | "mod:<id>" | "mat:<m>" | "licao:<id>"
-    const [k, v] = ref?.includes(':') ? [ref.slice(0, ref.indexOf(':')), ref.slice(ref.indexOf(':') + 1)] : ['hab', ref ?? ''];
-    const filtro = k === 'mod' ? { moduloId: v } : k === 'mat' ? { materia: v } : k === 'licao' ? { licaoId: v } : { habilidade: v };
-    const exs = (await exerciciosDisponiveis(x, filtro)).filter(e => e.tipo !== 'dissertativa');
-    if (!exs.length) throw new ErroTrilha('NOT_FOUND', 'Ainda não há exercícios publicados aqui.', 404);
+    // | "fracos" | "fracos:<materia>" (personalizado: as habilidades fracas do aluno, com questões geradas na hora)
+    const [k, v] = ref?.includes(':') ? [ref.slice(0, ref.indexOf(':')), ref.slice(ref.indexOf(':') + 1)] : ref === 'fracos' ? ['fracos', ''] : ['hab', ref ?? ''];
     const qtd = Math.max(3, Math.min(30, o.qtd ?? 10));
-    const r = rng(seed(ref!)), gerados = exs.filter(e => e.tipo === 'gerado'), fixos = r.shuffle(exs.filter(e => e.tipo !== 'gerado'));
-    const lista = [...fixos.slice(0, gerados.length ? Math.ceil(qtd / 2) : qtd)];
-    // geradores repetem com números novos; sem geradores, os fixos podem repetir para completar
-    for (let i = 0; lista.length < qtd && (gerados.length || fixos.length); i++) lista.push(gerados.length ? gerados[i % gerados.length] : fixos[i % fixos.length]);
+    const r = rng(seed(ref!));
+    const doms = new Map((await c.dominio.find({ userId: user._id }).toArray()).map(d => [d.habilidade, d.ultimos]));
+    // adaptativo: cada habilidade tem sua dificuldade-alvo; o treino escolhe questões perto dela
+    const montar = (exs: ExercicioDoc[], n: number) => {
+      const gerados = exs.filter(e => e.tipo === 'gerado');
+      const fixos = exs.filter(e => e.tipo !== 'gerado');
+      const alvoDe = (e: ExercicioDoc) => nivelAlvo(doms.get(e.habilidade) ?? []);
+      const ordenados = ordenarPorNivel(fixos.map(e => ({ e, dificuldade: e.dificuldade - alvoDe(e) + 3 })), 3, xs => r.shuffle(xs)).map(x => x.e);
+      const lista = [...ordenados.slice(0, gerados.length ? Math.ceil(n / 2) : n)];
+      // geradores repetem com números novos; sem geradores, os fixos podem repetir para completar
+      for (let i = 0; lista.length < n && (gerados.length || ordenados.length); i++) lista.push(gerados.length ? gerados[i % gerados.length] : ordenados[i % ordenados.length]);
+      return lista;
+    };
+    let lista: ExercicioDoc[];
+    if (k === 'fracos') {
+      const fracas = (await pontosFracos(x)).filter(f => !v || f.materia === v).slice(0, 5).map(f => f.habilidade);
+      if (!fracas.length) throw new ErroTrilha('VAZIO', 'Nenhum ponto fraco agora. Continue praticando! 💪', 409);
+      const vagas = vagasPorHabilidade(fracas, qtd);
+      lista = (await Promise.all(fracas.map(async h => montar((await exerciciosDisponiveis(x, { habilidade: h })).filter(e => !['dissertativa', 'codigo', 'falar'].includes(e.tipo)), vagas.filter(s => s === h).length)))).flat();
+      if (!lista.length) throw new ErroTrilha('NOT_FOUND', 'Ainda não há exercícios publicados para os seus pontos fracos.', 404);
+    } else {
+      const filtro = k === 'mod' ? { moduloId: v } : k === 'mat' ? { materia: v } : k === 'licao' ? { licaoId: v } : { habilidade: v };
+      const exs = (await exerciciosDisponiveis(x, filtro)).filter(e => e.tipo !== 'dissertativa');
+      if (!exs.length) throw new ErroTrilha('NOT_FOUND', 'Ainda não há exercícios publicados aqui.', 404);
+      lista = montar(exs, qtd);
+    }
     itens = r.shuffle(lista).map((e, i) => ({ k: 'ex', exercicioId: e._id, seedBase: seed(e._id, i) }));
   } else if (tipo === 'vocabulario') {
     const n = await palavrasNovasHoje(x);
@@ -249,10 +272,38 @@ async function carregar(x: Ctx, execucaoId: string) {
 
 const umaTentativa = (t: ExecucaoDoc['tipo']) => t === 'revisao' || t === 'chefao';
 
+/** Correção por IA: dissertativa/foto, ou o veredito de sentido numa lacuna semântica. */
+export type CorretorIA = (ex: ExercicioDoc, r: { texto?: string; imagem?: { data: Buffer; mime: string } }, tentativa: number) => Promise<{ correto: boolean; feedback: unknown }>;
+
+/**
+ * Resolve o `precisaIA` do avaliar. Dissertativa: a IA é obrigatória. Lacuna semântica: primeiro o cache (a mesma
+ * resposta, já julgada para este exercício por qualquer aluno); sem IA, sem cota ou com falha, vale a correção exata.
+ */
+async function resolverIA(x: Ctx, ex: ExercicioDoc, correto: boolean | null, resposta: RespostaAluno, tentativa: number, corrigirIA?: CorretorIA)
+  : Promise<{ correto: boolean | null; feedbackIA?: unknown; semantica?: { respostaNorm: string; semantica: boolean } }> {
+  if ('valor' in resposta && ex.gabarito.semantica) {
+    const respostaNorm = normalizarSemantica(resposta.valor);
+    const prev = await x.c.submissoes.findOne({ exercicioId: ex._id, respostaNorm, semantica: { $exists: true } }, { projection: { semantica: 1, feedbackIA: 1 } });
+    if (prev) return { correto: !!prev.semantica, feedbackIA: prev.feedbackIA, semantica: { respostaNorm, semantica: !!prev.semantica } };
+    if (!corrigirIA) return { correto };
+    try {
+      const r = await corrigirIA(ex, { texto: resposta.valor }, tentativa);
+      return { correto: r.correto, feedbackIA: r.feedback, semantica: { respostaNorm, semantica: r.correto } };
+    } catch { return { correto }; }
+  }
+  if (!('texto' in resposta)) return { correto };
+  if (!corrigirIA) throw new ErroTrilha('SEM_IA', 'Correção por IA indisponível.');
+  const img = resposta.imagem ? { data: Buffer.from(resposta.imagem.base64, 'base64'), mime: resposta.imagem.mime } : undefined;
+  if (img && img.data.length > 4 * 1024 * 1024) throw new ErroTrilha('INVALID_INPUT', 'Imagem grande demais (máx. 4 MB).');
+  const r = await corrigirIA(ex, { texto: resposta.texto || undefined, imagem: img }, tentativa);
+  return { correto: r.correto, feedbackIA: r.feedback };
+}
+
 export async function responder(x: Ctx, execucaoId: string, slot: number, resposta: RespostaAluno, dicasVistas: number, nov: Novidades,
-  corrigirIA?: (ex: ExercicioDoc, r: { texto?: string; imagem?: { data: Buffer; mime: string } }, tentativa: number) => Promise<{ correto: boolean; feedback: unknown }>,
-  rodada = 1): Promise<Correcao> {
+  corrigirIA?: CorretorIA,
+  rodada = 1, o: { tempoMs?: number } = {}): Promise<Correcao> {
   const { c, user } = x;
+  const tempo = o.tempoMs != null ? { tempoMs: o.tempoMs } : {};
   const exec = await carregar(x, execucaoId);
   if (exec.terminadaEm) throw new ErroTrilha('TERMINADA', 'Esta sessão já terminou.', 409);
   const item = exec.itens[slot];
@@ -261,14 +312,14 @@ export async function responder(x: Ctx, execucaoId: string, slot: number, respos
   const tentativa = anteriores.length + 1;
   // Rodada 2+: a questão voltou no fim da fila depois de um erro. Só registra (e dá um pouco de XP se acertar):
   // a nota da lição, o domínio e a agenda de revisão já foram decididos na 1ª rodada.
-  if (rodada > 1) return responderRepeticao(x, exec, slot, item, resposta, rodada, tentativa, anteriores, nov, corrigirIA);
+  if (rodada > 1) return responderRepeticao(x, exec, slot, item, resposta, rodada, tentativa, anteriores, nov, corrigirIA, tempo);
   if (anteriores.some(s => s.final)) throw new ErroTrilha('JA_RESPONDIDA', 'Você já respondeu esta questão.', 409);
 
   // ---- cartão de vocabulário ----
   if (item.k === 'palavra') {
     if (!('lembrou' in resposta)) throw new ErroTrilha('INVALID_INPUT', 'Resposta inválida.');
     const p = await c.palavras.findOne({ _id: item.palavraId });
-    await c.submissoes.insertOne({ _id: new ObjectId(), userId: user._id, execucaoId: exec._id, slot, exercicioId: null, palavraId: item.palavraId, contexto: exec.tipo, tentativa: 1, dicas: 0, resposta, params: null, correto: resposta.lembrou, final: true, xp: 0, criadaEm: x.agora, dia: x.dia });
+    await c.submissoes.insertOne({ _id: new ObjectId(), userId: user._id, execucaoId: exec._id, slot, exercicioId: null, palavraId: item.palavraId, contexto: exec.tipo, tentativa: 1, dicas: 0, resposta, params: null, correto: resposta.lembrou, final: true, xp: 0, ...tempo, criadaEm: x.agora, dia: x.dia });
     await agendarItem(x, 'palavra', item.palavraId, item.nova ? (resposta.lembrou ? 'acertou' : 'errou') : resposta.lembrou ? 'acertou' : 'errou', { introduzidaEm: item.nova ? x.dia : undefined });
     if (item.nova) { await incrementar(x, 'palavrasEstudadas'); await progredirMissao(x, 'semana_32_palavras', 1, 'inc', nov); }
     const feitosHoje = await c.submissoes.countDocuments({ userId: user._id, dia: x.dia, palavraId: { $exists: true } });
@@ -284,15 +335,9 @@ export async function responder(x: Ctx, execucaoId: string, slot: number, respos
   const av = avaliar(ex, item.seedBase, resposta);
   if (!av) throw new ErroTrilha('INVALID_INPUT', 'Resposta inválida para este tipo de exercício.');
   const g = ex.tipo === 'gerado' ? av : null;
-  let correto = av.correto, feedbackIA: unknown;
+  let correto = av.correto, feedbackIA: unknown, sem: { respostaNorm: string; semantica: boolean } | undefined;
   const { erroComum, certa } = av;
-  if (av.precisaIA && 'texto' in resposta) {
-    if (!corrigirIA) throw new ErroTrilha('SEM_IA', 'Correção por IA indisponível.');
-    const img = resposta.imagem ? { data: Buffer.from(resposta.imagem.base64, 'base64'), mime: resposta.imagem.mime } : undefined;
-    if (img && img.data.length > 4 * 1024 * 1024) throw new ErroTrilha('INVALID_INPUT', 'Imagem grande demais (máx. 4 MB).');
-    const r = await corrigirIA(ex, { texto: resposta.texto || undefined, imagem: img }, tentativa);
-    correto = r.correto; feedbackIA = r.feedback;
-  }
+  if (av.precisaIA) ({ correto, feedbackIA, semantica: sem } = await resolverIA(x, ex, correto, resposta, tentativa, corrigirIA));
   if (av.tipoReal === 'codigo' && correto && anteriores.some(s => s.correto === false)) { await incrementar(x, 'codigoCorrigido'); await avaliarConquistas(x, 'codigo', nov); }
 
   const dicas = Math.max(dicasVistas, tentativa - 1);
@@ -307,7 +352,7 @@ export async function responder(x: Ctx, execucaoId: string, slot: number, respos
   if (correto && exec.tipo !== 'chefao' && exec.tipo !== 'licao') {
     xp = await concederXP(x, { quantia: R.xpExercicio(dicas) + bonus, motivo: 'exercicio', fonteTipo: 'submissao', fonteId: `${exec._id}:${slot}`, materia: ex.materia }, nov);
   }
-  await c.submissoes.insertOne({ _id: new ObjectId(), userId: user._id, execucaoId: exec._id, slot, exercicioId: ex._id, contexto: exec.tipo, tentativa, dicas, resposta: 'imagem' in resposta ? { texto: resposta.texto, imagem: true } : resposta, params: g ? { seed: item.seedBase } : null, correto: correto ?? false, final, xp, feedbackIA, criadaEm: x.agora, dia: x.dia });
+  await c.submissoes.insertOne({ _id: new ObjectId(), userId: user._id, execucaoId: exec._id, slot, exercicioId: ex._id, contexto: exec.tipo, tentativa, dicas, resposta: 'imagem' in resposta ? { texto: resposta.texto, imagem: true } : resposta, params: g ? { seed: item.seedBase } : null, correto: correto ?? false, final, xp, feedbackIA, ...sem, ...tempo, criadaEm: x.agora, dia: x.dia });
   await c.execucoes.updateOne({ _id: exec._id }, { $set: { combo }, $max: { maiorCombo: combo } });
   if (exec.tipo === 'licao' && exec.refId) await avancarEtapa(x, exec._id, exec.refId, exec.itens.length);
   await progredirMissao(x, 'acerte_5_seguidos', combo, 'max', nov);
@@ -342,11 +387,11 @@ export async function responder(x: Ctx, execucaoId: string, slot: number, respos
 /** Questão repetida (voltou na fila). Não mexe em nota, domínio, revisão nem combo; acerto vale o XP de "com dica". */
 async function responderRepeticao(x: Ctx, exec: ExecucaoDoc, slot: number, item: ItemExecucao, resposta: RespostaAluno, rodada: number, tentativa: number,
   anteriores: { repeticao?: number; final: boolean }[], nov: Novidades,
-  corrigirIA?: (ex: ExercicioDoc, r: { texto?: string; imagem?: { data: Buffer; mime: string } }, tentativa: number) => Promise<{ correto: boolean; feedback: unknown }>): Promise<Correcao> {
+  corrigirIA?: CorretorIA, tempo: { tempoMs?: number } = {}): Promise<Correcao> {
   const { c, user } = x;
   if (!anteriores.some(s => s.final)) throw new ErroTrilha('INVALID_INPUT', 'Responda a questão antes de repeti-la.');
   if (anteriores.some(s => s.repeticao === rodada)) throw new ErroTrilha('JA_RESPONDIDA', 'Você já respondeu esta repetição.', 409);
-  const base = { _id: new ObjectId(), userId: user._id, execucaoId: exec._id, slot, contexto: exec.tipo, tentativa, dicas: 0, final: true, repeticao: rodada, criadaEm: x.agora, dia: x.dia };
+  const base = { _id: new ObjectId(), userId: user._id, execucaoId: exec._id, slot, contexto: exec.tipo, tentativa, dicas: 0, final: true, repeticao: rodada, ...tempo, criadaEm: x.agora, dia: x.dia };
   if (item.k === 'palavra') {
     if (!('lembrou' in resposta)) throw new ErroTrilha('INVALID_INPUT', 'Resposta inválida.');
     const p = await c.palavras.findOne({ _id: item.palavraId });
@@ -358,16 +403,11 @@ async function responderRepeticao(x: Ctx, exec: ExecucaoDoc, slot: number, item:
   const seed = seedDaRodada(item.seedBase, rodada);
   const av = avaliar(ex, seed, resposta);
   if (!av) throw new ErroTrilha('INVALID_INPUT', 'Resposta inválida para este tipo de exercício.');
-  let correto = av.correto, feedbackIA: unknown;
-  if (av.precisaIA && 'texto' in resposta) {
-    if (!corrigirIA) throw new ErroTrilha('SEM_IA', 'Correção por IA indisponível.');
-    const img = resposta.imagem ? { data: Buffer.from(resposta.imagem.base64, 'base64'), mime: resposta.imagem.mime } : undefined;
-    const r = await corrigirIA(ex, { texto: resposta.texto || undefined, imagem: img }, tentativa);
-    correto = r.correto; feedbackIA = r.feedback;
-  }
+  let correto = av.correto, feedbackIA: unknown, sem: { respostaNorm: string; semantica: boolean } | undefined;
+  if (av.precisaIA) ({ correto, feedbackIA, semantica: sem } = await resolverIA(x, ex, correto, resposta, tentativa, corrigirIA));
   let xp = 0;
   if (correto && exec.tipo !== 'chefao' && exec.tipo !== 'licao') xp = await concederXP(x, { quantia: R.xpExercicio(1), motivo: 'exercicio', fonteTipo: 'submissao', fonteId: `${exec._id}:${slot}:r${rodada}`, materia: ex.materia }, nov);
-  await c.submissoes.insertOne({ ...base, exercicioId: ex._id, resposta: 'imagem' in resposta ? { texto: resposta.texto, imagem: true } : resposta, params: ex.tipo === 'gerado' ? { seed } : null, correto: correto ?? false, xp, feedbackIA });
+  await c.submissoes.insertOne({ ...base, exercicioId: ex._id, resposta: 'imagem' in resposta ? { texto: resposta.texto, imagem: true } : resposta, params: ex.tipo === 'gerado' ? { seed } : null, correto: correto ?? false, xp, feedbackIA, ...sem });
   return { correto, final: true, tentativa, xp, combo: exec.combo, bonusCombo: 0, explicacao: av.explicacao, certa: av.certa, erroComum: av.erroComum, feedbackIA };
 }
 

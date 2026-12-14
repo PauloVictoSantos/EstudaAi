@@ -22,9 +22,9 @@ export interface EntradaValidacao {
   trilhas?: Materia[]; modulo?: string;
 }
 
-/** Módulos de cada trilha que precisam estar completos: os MODULES_PER_TRACK primeiros do ano 1. */
+/** Módulos de cada trilha que precisam estar completos: os MODULES_PER_TRACK primeiros do ano 1 (módulos opcionais não contam). */
 export function modulosAlvo(mods: ModuloCarregado[], trilha: Materia) {
-  return mods.filter(m => m.materia === trilha && m.ano === 1).sort((a, b) => a.posicao - b.posicao).slice(0, MODULES_PER_TRACK);
+  return mods.filter(m => m.materia === trilha && m.ano === 1 && !m.opcional).sort((a, b) => a.posicao - b.posicao).slice(0, MODULES_PER_TRACK);
 }
 
 export function validarConteudo(e: EntradaValidacao): { problemas: ProblemaConteudo[]; linhas: LinhaStatus[] } {
@@ -107,6 +107,7 @@ export function respostaInvalida(x: LicaoCarregada['exercicios'][number]): strin
   switch (x.tipo) {
     case 'escolha':
       if (!x.alternativas?.length) return 'escolha sem alternativas';
+      if (x.corretas) return x.corretas.every(i => i >= 0 && i < x.alternativas!.length) ? null : 'uma das respostas certas não está entre as alternativas';
       if (x.correta == null || x.correta < 0 || x.correta >= x.alternativas.length) return 'a resposta certa não está entre as alternativas';
       return null;
     case 'numerica':
@@ -115,6 +116,12 @@ export function respostaInvalida(x: LicaoCarregada['exercicios'][number]): strin
       return x.respostas?.some(r => r.trim()) ? null : 'lacuna sem resposta aceita';
     case 'ordenar':
       return (x.blocos?.length ?? 0) >= 2 ? null : 'ordenar sem blocos';
+    case 'grafico':
+      return (x.barras?.length ?? 0) >= 1 && x.escala ? null : 'gráfico sem barras ou escala';
+    case 'ponto':
+      return (x.pontos?.length ?? 0) >= 1 ? null : 'ponto sem pontos';
+    case 'classificar':
+      return (x.itens?.length ?? 0) >= 2 && (x.categorias?.length ?? 0) >= 2 ? null : 'classificar sem itens ou categorias';
     case 'pares':
       return (x.pares?.length ?? 0) >= 2 ? null : 'pares sem pares';
     case 'falar':

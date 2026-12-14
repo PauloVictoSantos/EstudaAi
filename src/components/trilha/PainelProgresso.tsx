@@ -62,7 +62,10 @@ export function PainelProgresso() {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>{d.materias.map(m => <Anel key={m.materia} pct={m.pct} cor={`var(--${m.materia})`} rotulo={NOME[m.materia]} />)}</div>
       </motion.section>
       <motion.section variants={item} className="cartao">
-        <h5>Pontos fracos</h5>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'space-between' }}>
+          <h5 style={{ margin: 0 }}>Pontos fracos</h5>
+          {d.fracos.length > 1 && <Link href="/treino/fracos" className="btn btn-secondary" style={{ minHeight: 36 }}><Icon name="target" size={14} />Treinar todos</Link>}
+        </div>
         {!d.fracos.length && <p className="text-muted" style={{ margin: 0, fontSize: 14 }}>Nenhum por enquanto. Aparecem aqui as habilidades com acerto abaixo de 60% nas últimas 20 tentativas, ou com 3+ lapsos na revisão.</p>}
         {d.fracos.slice(0, 6).map(f => (
           <div key={f.habilidade} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14 }}>

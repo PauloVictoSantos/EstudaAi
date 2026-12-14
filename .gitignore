@@ -1,10 +1,28 @@
-node_modules
-.next
-.env*.local
+
+# Dependências
+node_modules/
+
+# Build e cache
+.next/
 next-env.d.ts
 *.tsbuildinfo
-# Os PDFs nunca vão para o repositório nem para o banco: só o texto extraído.
+
+# Variáveis de ambiente
+.env*.local
+
+# Documentação e arquivos de design (não enviar ao Git)
+docs/
+EstudaAI — Design System (1).html
+EstudaAI — Design System (2).html
+EstudaAI — Design System (3).html
+EstudaAI — Design System.html
+claude.md
+
+# PDFs de provas: somente o texto extraído será armazenado
 provas/**/*.pdf
-.mongo-data
-# cópias feitas pelo reset de temporada (dados de alunos: nunca no repositório)
+
+# Banco de dados local
+.mongo-data/
+
+# Backups de dados dos alunos
 backups/

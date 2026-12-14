@@ -11,6 +11,8 @@ export interface ModuloDoc {
   _id: string; materia: Materia; ano: number; posicao: number; titulo: string; descricao: string | null;
   habilidades: string[]; bncc: string[]; cefr: string | null; cenario: string | null; projeto: string | null;
   titulos: string[]; atualizadoEm: Date;
+  /** módulo de base/reforço (curriculo.yaml): sempre liberado e fora da sequência de desbloqueio */
+  opcional?: boolean;
 }
 export interface HabilidadeDoc { _id: string; materia: Materia; nome: string; moduloId: string }
 export interface LicaoDoc {
@@ -27,10 +29,13 @@ export interface ExercicioDoc {
   dificuldade: number; revisao: boolean; posicao: number;
   /** o que pode ir para o navegador */
   publico: { enunciado?: string; audio?: string; frase?: string; alternativas?: string[]; blocos?: string[]; gerador?: string; params?: Record<string, unknown>; linguagem?: string; codigo_inicial?: string; testes_visiveis?: string; testes_ocultos?: string; dicas: string[];
-    imagem?: ImagemBloco; imagens?: ImagemBloco[]; audio_url?: string };
+    imagem?: ImagemBloco; imagens?: ImagemBloco[]; audio_url?: string; categorias?: string[]; formato?: 'texto' | 'expressao'; plano?: { min: number; max: number }; referencias?: [number, number, string][];
+    regioes?: [number, number, number, number][]; grafico?: { rotulos: string[]; max: number; passo: number } };
   /** gabarito: nunca vai para o navegador antes da resposta */
-  gabarito: { correta?: number; erros?: (string | null)[]; resposta?: number | string; tolerancia?: number; respostas?: string[]; blocos?: string[]; referencia?: string; solucao?: string; pares?: [string, string][] };
+  gabarito: { correta?: number; erros?: (string | null)[]; resposta?: number | string; tolerancia?: number; respostas?: string[]; blocos?: string[]; referencia?: string; solucao?: string; pares?: [string, string][]; corretas?: number[]; itens?: [string, number][]; pontos?: [number, number][]; valores?: number[]; semantica?: boolean };
   explicacao: string | null; status: Status; flagged: boolean;
+  /** metadados pedagógicos da origem (categoria, conceito, tempo estimado, critérios…): só no servidor, não afetam a correção */
+  meta?: Record<string, unknown> | null;
 }
 export interface PalavraDoc { _id: string; word: string; pos: string; meaningPt: string; exampleEn: string; examplePt: string; rank: number; cefr: string; fonte: string; licenca: string }
 
@@ -57,6 +62,10 @@ export interface SubmissaoDoc {
   _id: ObjectId; userId: ObjectId; execucaoId: ObjectId; slot: number; exercicioId: string | null; palavraId?: string; contexto: ExecucaoDoc['tipo'];
   tentativa: number; dicas: number; resposta: unknown; params: Record<string, unknown> | null; correto: boolean; final: boolean; xp: number;
   feedbackIA?: unknown; criadaEm: Date; dia: string;
+  /** lacuna semântica: resposta normalizada e o veredito da IA (cache: a mesma resposta não paga IA de novo) */
+  respostaNorm?: string; semantica?: boolean;
+  /** tempo até responder (ms), medido no aparelho: desempenho e adaptação */
+  tempoMs?: number;
   /** 2, 3…: a questão voltou na fila depois de um erro (não conta na nota da lição) */
   repeticao?: number;
 }

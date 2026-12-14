@@ -1,3 +1,4 @@
+
 // Validador do conteúdo das trilhas (Fase 3). Falha (código 1) com:
 //   ids repetidos · questão sem resposta certa, explicação ou dica · resposta fora das opções ·
 //   lição sem exatamente 3 etapas · etapa com < 6 questões · módulo com < 19 lições · trilha com < 5 módulos ·

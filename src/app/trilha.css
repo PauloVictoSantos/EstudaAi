@@ -2,7 +2,7 @@
 :root {
   /* cores por matéria: contraste ≥ 4,5:1 com texto branco no modo claro */
   --mat: #2563eb; --por: #e11d48; --prog: #7c3aed; --ing: #0f766e;
-  --esp: #b45309; --fra: #4338ca; --bio: #4d7c0f; --fis: #0369a1; --qui: #be185d; --ling: #0f766e;
+  --esp: #b45309; --fra: #4338ca; --ple: #15803d; --bio: #4d7c0f; --fis: #0369a1; --qui: #be185d; --ling: #0f766e;
   --ok-forte: #15803D; --erro: #DC2626; --xp: #FF8A1F; --xp-texto: #B85400; --fogo: #FF8A1F; --fogo-texto: #B85400; --cristal: #2F6BFF;
   --texto-sobre-materia: #ffffff;
   --radius-card: 16px; --radius-btn: 12px;
@@ -11,7 +11,7 @@
 }
 [data-theme=dark] {
   --mat: #60a5fa; --por: #fb7185; --prog: #a78bfa; --ing: #2dd4bf;
-  --esp: #fbbf24; --fra: #818cf8; --bio: #a3e635; --fis: #38bdf8; --qui: #f472b6; --ling: #2dd4bf;
+  --esp: #fbbf24; --fra: #818cf8; --ple: #4ade80; --bio: #a3e635; --fis: #38bdf8; --qui: #f472b6; --ling: #2dd4bf;
   --ok-forte: #22C55E; --erro: #F87171; --xp-texto: #FFA94D; --fogo-texto: #FFA94D; --cristal: #5B8DFF;
   --texto-sobre-materia: #0b1020;
 }
@@ -233,3 +233,10 @@ body { min-height: 100dvh; }
 /* associar pares (Player.tsx) */
 .pares { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
 .pares-marca { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 12px; font-weight: 800; color: #fff; flex: none; }
+
+/* Gota (mascote): respiração contínua (camada 1) e balão de fala */
+.gota-respira { animation: gota-respira 2.9s ease-in-out infinite; }
+@keyframes gota-respira { 0%,100% { transform: scale(1, 1) } 50% { transform: scale(1.02, 0.975) } }
+.gota-balao { max-width: 220px; padding: 8px 12px; border-radius: 14px; background: var(--color-surface, #fff); border: 1.5px solid var(--line); font-size: 14px; font-weight: 700; box-shadow: 0 2px 0 var(--line); }
+@media (prefers-reduced-motion: reduce) { .gota-respira { animation: none; } }
+:root[data-movimento=reduzido] .gota-respira { animation: none; }

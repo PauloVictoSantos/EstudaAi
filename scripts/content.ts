@@ -5,6 +5,7 @@
 //   npm run content:gerar -- --licao=mat-1-02-05 --instrucao="exemplo mais simples"
 //   npm run content:publicar -- --licao=mat-1-02-05 | --modulo=mat-1-02   (depois de revisar no VS Code)
 //   npm run content:importar -- --fonte=ngsl --arquivo=NGSL_1.2.csv [--traduzir]
+//   npm run content:importar -- --fonte=curriculo --arquivo=docs/curriculo/completo-matematica.json [--seco]
 //   npm run content:importar -- --fonte=exercism --pasta=problem-specifications/exercises/leap --licao=prog-1-06-02
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -19,6 +20,7 @@ import { askJson, hasGemini, modelo, S } from '../src/lib/gemini';
 import { custoUSD } from '../src/lib/custos';
 import { GERADORES, geradorDaHabilidade } from '../src/lib/geradores';
 import { MATERIAS } from '../src/lib/trilha/materias';
+import { converterLicao, type LicaoOrigem, type QuestaoOrigem } from '../src/lib/trilha/importarCurriculo';
 
 const args = Object.fromEntries(process.argv.slice(3).map(a => { const [k, ...v] = a.replace(/^--/, '').split('='); return [k, v.length ? v.join('=') : true]; })) as Record<string, string | true>;
 const cmd = process.argv[2];
@@ -269,7 +271,68 @@ async function importar() {
     await mkdir(path.dirname(out), { recursive: true });
     await writeFile(out, JSON.stringify(ex, null, 2) + '\n');
     console.log(`✓ ${casos.length} casos convertidos → ${path.relative(process.cwd(), out)}\n  Copie o objeto para o .exercicios.json da lição, ajuste o id, escreva a solução_referencia e rode content:validar. (Exercism: licença MIT)`);
-  } else throw new Error('fontes suportadas: --fonte=ngsl | --fonte=exercism');
+  } else if (fonte === 'curriculo') await importarCurriculo();
+  else throw new Error('fontes suportadas: --fonte=ngsl | --fonte=exercism | --fonte=curriculo');
+}
+
+/**
+ * Banco de questões de docs/curriculo → content/ (como rascunho). O de-para lição → módulo/habilidade está em
+ * content/fontes/curriculo-mapa.yaml. Idempotente: a lição já importada (achada pelo `fonte`) é regravada no mesmo
+ * id; lição publicada nunca é tocada. Nada é apagado. Depois: content:validar → revisão humana → content:publicar → content:sync.
+ */
+async function importarCurriculo() {
+  const arq = arg('arquivo');
+  if (!arq) throw new Error('use --arquivo=docs/curriculo/completo-<disciplina>.json');
+  const origem = JSON.parse(await readFile(arq, 'utf8')) as { disciplina: string; status?: string; licoes: { lesson: LicaoOrigem; questions: QuestaoOrigem[] }[] };
+  const mapa = (parseYaml(await readFile(arg('mapa') ?? path.join(RAIZ, 'fontes', 'curriculo-mapa.yaml'), 'utf8')) as Record<string, Record<string, [string, string]>>)[origem.disciplina];
+  if (!mapa) throw new Error(`curriculo-mapa.yaml não tem a disciplina "${origem.disciplina}"`);
+  const { mods, licoes } = await carregarTudo();
+  const modulos = new Map(mods.map(m => [m.id, m])), habs = new Set(mods.flatMap(m => Object.keys(m.habilidades)));
+  const fonteRel = path.relative(process.cwd(), arq).replace(/\\/g, '/');
+  // próxima posição livre de cada módulo (contando as lições já escritas)
+  const ultima = new Map<string, number>();
+  for (const l of licoes) { const mid = l.fm.id.split('-').slice(0, 3).join('-'); ultima.set(mid, Math.max(ultima.get(mid) ?? 0, Number(l.fm.id.split('-')[3]))); }
+  const pastaDe = (m: ModuloCarregado) => { const l = licoes.find(x => x.fm.id.startsWith(`${m.id}-`)); return l ? path.dirname(l.arquivo) : pastaDoModulo(RAIZ, m); };
+  const porTipo = new Map<string, number>(), porModulo = new Map<string, number>();
+  let gravadas = 0, puladas = 0;
+  // questão idêntica (enunciado + alternativas + gabarito) a outra já existente fica só na 1ª lição: sem repetição no banco
+  const chaveQ = (enunciado: string, alts: string[], certa: string) => [enunciado, ...alts, certa].map(t => t.normalize('NFC').trim().toLowerCase().replace(/\\\$/g, '$')).join('|');
+  const vistas = new Set(licoes.filter(l => !l.fm.fonte?.startsWith(fonteRel)).flatMap(l => l.exercicios.map(e => chaveQ(e.enunciado ?? '', e.alternativas ?? [], String(e.correta ?? e.resposta ?? e.respostas?.[0] ?? '')))));
+  let repetidas = 0;
+  for (const { lesson, questions } of origem.licoes) {
+    const alvo = mapa[lesson.id];
+    if (!alvo) { console.error(`✗ ${lesson.id}: sem destino no curriculo-mapa.yaml`); process.exitCode = 1; continue; }
+    const [modId, habilidade] = alvo, m = modulos.get(modId);
+    if (!m) { console.error(`✗ ${lesson.id}: módulo ${modId} não está no curriculo.yaml`); process.exitCode = 1; continue; }
+    if (!habs.has(habilidade)) { console.error(`✗ ${lesson.id}: habilidade ${habilidade} não está no curriculo.yaml`); process.exitCode = 1; continue; }
+    const ja = licoes.find(l => l.fm.fonte?.includes(`(${lesson.id} `) || l.fm.fonte?.includes(`(${lesson.id})`));
+    if (ja?.fm.status === 'publicado') { console.log(`= ${lesson.id} → ${ja.fm.id} já publicada: não mexo`); puladas++; continue; }
+    if (ja && !ja.fm.id.startsWith(`${modId}-`)) { console.log(`! ${lesson.id} já está em ${ja.fm.id}; para mover, apague os 2 arquivos dela e reimporte`); puladas++; continue; }
+    let licaoId = ja?.fm.id;
+    if (!licaoId) { const pos = (ultima.get(modId) ?? 0) + 1; ultima.set(modId, pos); licaoId = `${modId}-${String(pos).padStart(2, '0')}`; }
+    const unicas = questions.filter(q => {
+      const alts = (q.alternativas ?? []).map(x => x.texto), certa = q.tipo === 'multipla_escolha' ? String(alts.findIndex((_, i) => q.alternativas![i].id === q.resposta_correta)) : q.resposta_correta;
+      const k = chaveQ(q.enunciado, alts, certa);
+      if (vistas.has(k)) { console.log(`  ↺ ${q.id} repete uma questão anterior: fica de fora`); repetidas++; return false; }
+      vistas.add(k); return true;
+    });
+    const { md, exercicios } = converterLicao(lesson, unicas, { licaoId, habilidade, idioma: m.materia === 'ing' ? 'en' : 'pt', cefr: m.cefr, arquivoOrigem: fonteRel });
+    const base = ja ? ja.arquivo.replace(/\.md$/, '') : path.join(pastaDe(m), `l${licaoId.split('-')[3]}-${slugify(lesson.titulo).slice(0, 40)}`);
+    for (const e of exercicios) porTipo.set(e.tipo, (porTipo.get(e.tipo) ?? 0) + 1);
+    porModulo.set(modId, (porModulo.get(modId) ?? 0) + 1);
+    if (args.seco) { console.log(`· ${lesson.id} → ${licaoId} ${lesson.titulo}`); continue; }
+    await mkdir(path.dirname(base), { recursive: true });
+    await writeFile(`${base}.md`, md);
+    await writeFile(`${base}.exercicios.json`, `[\n${exercicios.map(e => `  ${JSON.stringify(e)}`).join(',\n')}\n]\n`);
+    try { await lerLicao(`${base}.md`); } catch (e) { console.error(`✗ ${licaoId}: ${e instanceof z.ZodError ? e.issues.map(i => `${i.path.join('.')}: ${i.message}`).join('; ') : (e as Error).message}`); process.exitCode = 1; continue; }
+    console.log(`✓ ${lesson.id} → ${licaoId} ${lesson.titulo}`);
+    gravadas++;
+  }
+  console.log(`\n${args.seco ? 'Simulação' : `${gravadas} lições gravadas como rascunho`} · ${puladas} puladas · ${repetidas} questões repetidas deixadas de fora`);
+  console.log(`Questões por tipo: ${[...porTipo].map(([t, n]) => `${t} ${n}`).join(' · ')}`);
+  console.log(`Lições por módulo: ${[...porModulo].map(([mm, n]) => `${mm} ${n}`).join(' · ')}`);
+  if (origem.status === 'draft') console.log('A origem está marcada como rascunho aguardando revisão humana: revise antes de rodar content:publicar.');
+  console.log('Próximo passo: npm run content:validar');
 }
 
 const COMANDOS: Record<string, () => Promise<void>> = { sync, validar, gerar: gerarCmd, publicar, importar };

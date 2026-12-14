@@ -40,10 +40,10 @@ export function criarMotorOnline(s: SessaoOnline, ev: { aoConfirmar: (slot: numb
   };
   // salva em ordem: o servidor conta tentativas e combo na sequência das respostas
   let cadeia: Promise<unknown> = Promise.resolve();
-  const salvar = (slot: number, resposta: unknown, dicas: number, rodada: number) => {
+  const salvar = (slot: number, resposta: unknown, dicas: number, rodada: number, tempoMs?: number) => {
     const p = cadeia.then(async () => {
       for (let i = 0; ; i++) {
-        try { return await post<Correcao>('/api/trilha/responder', { execucaoId: s.execucaoId, slot, resposta, dicas, rodada }); }
+        try { return await post<Correcao>('/api/trilha/responder', { execucaoId: s.execucaoId, slot, resposta, dicas, rodada, ...(tempoMs != null ? { tempoMs } : {}) }); }
         catch (e) {
           const err = e as Error & { status?: number };
           if (err.status && err.status < 500 && err.status !== 429) throw err; // erro do pedido: não adianta repetir
@@ -64,7 +64,7 @@ export function criarMotorOnline(s: SessaoOnline, ev: { aoConfirmar: (slot: numb
       if (!base || !doc || rodada <= 1 || doc.tipo !== 'gerado') return base ?? null;
       return exercicioPublico(doc, slot, seedDaRodada(sementes[slot], rodada)); // gerado: números novos
     },
-    async responder(slot, resposta, dicas, rodada = 1) {
+    async responder(slot, resposta, dicas, rodada = 1, o = {}) {
       const item = s.itens.find(i => i.slot === slot);
       const doc = item && docs.get(item.id);
       const av = doc ? avaliar(doc, seedDaRodada(sementes[slot], rodada), resposta as RespostaAluno) : null;
@@ -76,7 +76,7 @@ export function criarMotorOnline(s: SessaoOnline, ev: { aoConfirmar: (slot: numb
 
       const pulo = !!resposta && typeof resposta === 'object' && 'pular' in resposta;
       if (!local) { // IA ou sem gabarito: espera o servidor
-        const r = await (salvar(slot, resposta, dicas, rodada) as Promise<Correcao>);
+        const r = await (salvar(slot, resposta, dicas, rodada, o.tempoMs) as Promise<Correcao>);
         anotar(slot, rodada, dicas, r.correto, pulo);
         return r;
       }
@@ -85,7 +85,7 @@ export function criarMotorOnline(s: SessaoOnline, ev: { aoConfirmar: (slot: numb
       // combo como no servidor: acertos seguidos de primeira, sem dica (repetição não conta)
       if (rodada === 1) { if (local.correto && dicas === 0) combo++; else if (local.correto !== null) combo = 0; }
       local.combo = combo; local.pendente = true;
-      salvar(slot, resposta, dicas, rodada)
+      salvar(slot, resposta, dicas, rodada, o.tempoMs)
         .then(r => { combo = r.combo; ev.aoConfirmar(slot, rodada, { ...r, pendente: false }); })
         .catch(e => ev.aoFalhar(`Sua resposta não foi salva (${(e as Error).message}). Verifique a internet; o resto da sessão continua.`));
       return local;

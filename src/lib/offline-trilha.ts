@@ -121,7 +121,8 @@ export interface CorrecaoLocal { correto: boolean | null; final: boolean; tentat
 export interface MotorSessao {
   offline: boolean;
   /** rodada 2+: a questão voltou na fila depois de um erro */
-  responder: (slot: number, resposta: unknown, dicas: number, rodada?: number) => Promise<CorrecaoLocal>;
+  /** `o.tempoMs`: tempo até responder, guardado com a resposta (o modo offline ignora) */
+  responder: (slot: number, resposta: unknown, dicas: number, rodada?: number, o?: { tempoMs?: number }) => Promise<CorrecaoLocal>;
   /** Exercício a mostrar numa repetição (gerado volta com números novos). */
   itemDaRodada?: (slot: number, rodada: number) => ExercicioPublico | null;
   /** pulados: questões que o aluno pulou (entram no fator de repetição do XP da lição). */
@@ -169,7 +170,7 @@ export function sessaoLocal(p: PacoteOffline, alvo: { licaoId: string } | { voca
         if (item.k === 'palavra') { const w = pals.get(item.palavraId)!; correto = !!(resposta as { lembrou?: boolean }).lembrou; certa = w.meaningPt; explicacao = `${w.meaningPt}. ${w.examplePt}`; }
         else {
           const av = avaliar(docs.get(item.exercicioId)!, seedDaRodada(item.seedBase, rodada), resposta as RespostaAluno);
-          if (!av || av.precisaIA) throw new Error('Resposta inválida para este tipo de exercício.');
+          if (!av || (av.precisaIA && av.tipoReal === 'dissertativa')) throw new Error('Resposta inválida para este tipo de exercício.');
           ({ correto, certa, erroComum, explicacao } = av);
         }
         const xp = correto && item.k === 'ex' && !licao ? xpExercicio(1) : 0;
@@ -187,7 +188,7 @@ export function sessaoLocal(p: PacoteOffline, alvo: { licaoId: string } | { voca
       } else {
         const av = avaliar(docs.get(item.exercicioId)!, item.seedBase, resposta as RespostaAluno);
         if (!av) throw new Error('Resposta inválida para este tipo de exercício.');
-        if (av.precisaIA) throw new Error('Este exercício precisa de internet.');
+        if (av.precisaIA && av.tipoReal === 'dissertativa') throw new Error('Este exercício precisa de internet.'); // lacuna semântica offline: vale a correção exata
         ({ correto, certa, erroComum, explicacao } = av);
         final = true; // errou: mostra a resposta e a questão volta no fim da fila
       }

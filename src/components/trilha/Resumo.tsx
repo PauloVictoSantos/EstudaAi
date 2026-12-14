@@ -1,4 +1,5 @@
 'use client';
+import { GotaCena } from '@/components/gota/GotaCena';
 import { Diamond } from '@/components/art/Diamond';
 import { StatCard, StatGrid } from '@/components/game/StatCard';
 // Tela de fim de sessão (seção 5.11): XP somando, precisão, tempo, coroas ganhas; estrelas e confete no chefão.
@@ -120,6 +121,9 @@ export function Resumo({ r, cor, titulo, acoes }: { r: Resultado; cor: string; t
   return (
     <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'center', textAlign: 'center', paddingTop: 16 }}>
       {estrelas != null && estrelas > 0 && <Confete n={36} />}
+      <GotaCena tamanho={84} eventos={[concluida
+        ? { tipo: 'AULA_FIM', melhorFato: (r.precisao ?? 0) >= 0.9 ? 'Mandou muito bem!' : `${r.acertos} acertos nesta aula!` }
+        : { tipo: 'RESPOSTA', certa: false, combo: 0, errosSeguidos: 2 }]} />
       <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 14 }}
         style={{ display: 'grid', placeItems: 'center', width: 88, height: 88, borderRadius: '50%', background: concluida ? cor : 'var(--line)', color: 'var(--texto-sobre-materia)' }}>
         <Icon name={estrelas != null ? 'swords' : concluida ? 'trophy' : 'rotate-ccw'} size={40} />

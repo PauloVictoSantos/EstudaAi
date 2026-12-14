@@ -4,13 +4,26 @@ import { gerar } from '@/lib/geradores';
 import { rng } from '@/lib/geradores/util';
 import { compareSpeech } from '@/lib/speech/compare';
 import type { Rigor } from '@/lib/speech/config';
-import { corrigirLacuna, corrigirNumerica, corrigirOrdenar, corrigirPares } from './correcao';
+import { corrigirClassificar, corrigirLacuna, corrigirMultipla, corrigirNumerica, corrigirOrdenar, corrigirPares } from './correcao';
 import { idiomaDe, type Materia } from './materias';
+import { corrigirExpressao, corrigirPontos } from './expressao';
 import type { ExercicioDoc, PalavraDoc } from './db';
 import type { ImagemBloco } from './explicacao';
 
 export interface ExercicioPublico {
-  slot: number; id: string; tipo: 'escolha' | 'numerica' | 'lacuna' | 'ordenar' | 'dissertativa' | 'codigo' | 'cartao' | 'falar' | 'pares';
+  slot: number; id: string; tipo: 'escolha' | 'numerica' | 'lacuna' | 'ordenar' | 'dissertativa' | 'codigo' | 'cartao' | 'falar' | 'pares' | 'classificar' | 'ponto' | 'grafico';
+  /** diagrama clicável: retângulo [x, y, w, h] (% da imagem) de cada alternativa, na ordem da tela */
+  regioes?: [number, number, number, number][];
+  /** gráfico de barras para construir: rótulos (ordem fixa) e escala */
+  grafico?: { rotulos: string[]; max: number; passo: number };
+  /** lacuna com editor matemático (teclas de símbolos + prévia em LaTeX) */
+  formato?: 'expressao';
+  /** plano cartesiano: janela, quantos pontos marcar e pontos já desenhados */
+  plano?: { min: number; max: number; quantos: number; referencias: [number, number, string][] };
+  /** escolha com várias respostas certas: o aluno marca todas (quantas, a tela informa) */
+  multipla?: number;
+  /** classificar: grupos e itens (embaralhados) que o aluno arrasta ou toca para pôr em cada grupo */
+  classificar?: { categorias: string[]; itens: string[] };
   audio?: string; frase?: string; /** fala: outras respostas aceitas além da frase */ aceitas?: string[];
   /** áudio gravado (senão a voz do navegador lê `audio`), imagem do enunciado e imagens das alternativas */
   audioUrl?: string; imagem?: ImagemBloco; imagens?: ImagemBloco[];
@@ -23,7 +36,7 @@ export interface ExercicioPublico {
 
 export type RespostaAluno =
   | { indice: number } | { valor: string; alternativas?: string[]; rigor?: Rigor } | { texto: string; imagem?: { base64: string; mime: string } } | { ordem: string[] }
-  | { pares: string[] } | { codigo: string; resultado: { testes: { ok: boolean }[]; erro?: unknown; tempoEsgotado?: boolean } } | { lembrou: boolean } | { pular: true };
+  | { pares: string[] } | { indices: number[] } | { classificacao: [string, number][] } | { pontos: [number, number][] } | { valores: number[] } | { codigo: string; resultado: { testes: { ok: boolean }[]; erro?: unknown; tempoEsgotado?: boolean } } | { lembrou: boolean } | { pular: true };
 
 /** Semente de uma repetição: a 1ª rodada usa a semente original; ao voltar na fila, um exercício gerado traz números novos. */
 export const seedDaRodada = (seedBase: number, rodada = 1) => (rodada <= 1 ? seedBase : (seedBase + rodada * 7919) % 2147483647);
@@ -68,6 +81,12 @@ export function exercicioPublico(ex: ExercicioDoc, slot: number, seed: number): 
     blocos: ex.tipo === 'ordenar' ? embaralharBlocos(ex.gabarito.blocos!, seed) : undefined, dicas: ex.publico.dicas,
     audio: ex.publico.audio, frase: ex.publico.frase, aceitas: ex.tipo === 'falar' ? ex.gabarito.respostas : undefined, audioUrl: ex.publico.audio_url, imagem: ex.publico.imagem,
     imagens: ordem && imgs?.length === alts!.length ? ordem.map(i => imgs[i]) : imgs,
+    regioes: ex.publico.regioes ? (ordem ? ordem.map(i => ex.publico.regioes![i]) : ex.publico.regioes) : undefined,
+    grafico: ex.tipo === 'grafico' ? ex.publico.grafico : undefined,
+    formato: ex.publico.formato === 'expressao' ? 'expressao' : undefined,
+    plano: ex.tipo === 'ponto' ? { ...(ex.publico.plano ?? { min: -6, max: 6 }), quantos: ex.gabarito.pontos!.length, referencias: ex.publico.referencias ?? [] } : undefined,
+    multipla: ex.tipo === 'escolha' && ex.gabarito.corretas ? ex.gabarito.corretas.length : undefined,
+    classificar: ex.tipo === 'classificar' ? { categorias: ex.publico.categorias!, itens: embaralharBlocos(ex.gabarito.itens!.map(i => i[0]), seed) } : undefined,
     pares: ex.tipo === 'pares' ? { esquerda: ex.gabarito.pares!.map(p => p[0]), direita: embaralharBlocos(ex.gabarito.pares!.map(p => p[1]), seed) } : undefined,
     linguagem: ex.publico.linguagem, codigoInicial: ex.publico.codigo_inicial, testesVisiveis: ex.publico.testes_visiveis,
     // App pessoal: os testes ocultos rodam no navegador (seção 10.4). Num app multiusuário, rode-os no servidor.
@@ -80,15 +99,34 @@ export function palavraPublica(p: PalavraDoc, slot: number, nova: boolean): Exer
     palavra: { word: p.word, pos: p.pos, exampleEn: p.exampleEn, meaningPt: p.meaningPt, examplePt: p.examplePt, nova } };
 }
 
+/** Chave do cache da correção semântica: minúsculas, sem acento, sem pontuação, espaços únicos. */
+export const normalizarSemantica = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
 export interface Avaliacao { correto: boolean | null; certa: string | null; erroComum: string | null; explicacao: string | null; tipoReal: string; precisaIA?: boolean }
 
-/** Corrige uma resposta de exercício pelo sistema. Dissertativa devolve `precisaIA`. `null` = resposta inválida para o tipo. */
+/** Corrige uma resposta de exercício pelo sistema. Dissertativa (e lacuna semântica que a correção exata recusou) devolve `precisaIA`. `null` = resposta inválida para o tipo. */
 export function avaliar(ex: ExercicioDoc, seed: number, resposta: RespostaAluno): Avaliacao | null {
   const g = instanciar(ex, seed);
   const tipoReal = g?.tipo ?? ex.tipo;
   const r: Avaliacao = { correto: false, certa: null, erroComum: null, explicacao: g?.explicacao ?? ex.explicacao, tipoReal };
   if ('pular' in resposta) return { ...r, correto: null };
-  if (tipoReal === 'escolha' && 'indice' in resposta) {
+  if (tipoReal === 'escolha' && !g && ex.gabarito.corretas && 'indices' in resposta) {
+    const ordem = ordemAlternativas(ex), alts = ex.publico.alternativas!;
+    const marcadas = resposta.indices.map(i => (ordem ? ordem[i] ?? -1 : i));
+    r.correto = corrigirMultipla(marcadas, ex.gabarito.corretas);
+    r.certa = ex.gabarito.corretas.map(i => alts[i]).join(' · ');
+    if (!r.correto) r.erroComum = marcadas.map(i => ex.gabarito.erros?.[i]).find(Boolean) ?? null;
+  } else if (tipoReal === 'classificar' && 'classificacao' in resposta) {
+    r.correto = corrigirClassificar(resposta.classificacao, ex.gabarito.itens!);
+    r.certa = ex.publico.categorias!.map((cat, k) => `${cat}: ${ex.gabarito.itens!.filter(i => i[1] === k).map(i => i[0]).join(', ')}`).join(' · ');
+  } else if (tipoReal === 'grafico' && 'valores' in resposta) {
+    const certos = ex.gabarito.valores!;
+    r.correto = resposta.valores.length === certos.length && certos.every((v, i) => Math.abs(resposta.valores[i] - v) < 1e-9);
+    r.certa = ex.publico.grafico!.rotulos.map((t, i) => `${t}: ${certos[i].toLocaleString('pt-BR')}`).join(' · ');
+  } else if (tipoReal === 'ponto' && 'pontos' in resposta) {
+    r.correto = corrigirPontos(resposta.pontos, ex.gabarito.pontos!);
+    r.certa = ex.gabarito.pontos!.map(([x, y]) => `(${x}, ${y})`).join(' · ');
+  } else if (tipoReal === 'escolha' && 'indice' in resposta && !ex.gabarito.corretas) {
     const certaIdx = g ? g.correta! : ex.gabarito.correta!;
     const alts = g ? g.alternativas! : ex.publico.alternativas!;
     // o aluno marca a posição na tela; volta para o índice do arquivo
@@ -102,8 +140,10 @@ export function avaliar(ex: ExercicioDoc, seed: number, resposta: RespostaAluno)
     r.correto = corrigirNumerica(resposta.valor, gab, g?.tolerancia ?? ex.gabarito.tolerancia ?? 0.001);
     r.certa = typeof gab === 'number' ? gab.toLocaleString('pt-BR', { maximumFractionDigits: 4 }) : gab;
   } else if (tipoReal === 'lacuna' && 'valor' in resposta) {
-    r.correto = corrigirLacuna(resposta.valor, ex.gabarito.respostas!, idiomaDe(ex.materia));
+    r.correto = ex.publico.formato === 'expressao' ? corrigirExpressao(resposta.valor, ex.gabarito.respostas!) : corrigirLacuna(resposta.valor, ex.gabarito.respostas!, idiomaDe(ex.materia));
     r.certa = ex.gabarito.respostas![0];
+    // semântica: a exata falhou e a resposta não está vazia → o servidor pode pedir o veredito da IA
+    if (!r.correto && ex.gabarito.semantica && resposta.valor.trim()) return { ...r, precisaIA: true };
   } else if (tipoReal === 'ordenar' && 'ordem' in resposta) {
     r.correto = corrigirOrdenar(resposta.ordem, ex.gabarito.blocos!);
     r.certa = ex.gabarito.blocos!.join(' → ');

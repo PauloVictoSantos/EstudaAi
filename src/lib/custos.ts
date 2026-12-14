@@ -39,6 +39,7 @@ const PADRAO_LIMITES = {
   tema_redacao: 5,
   explicacao_questao: 30, // explicação do erro numa questão do ENEM (fica guardada: a 2ª vez é grátis)
   nao_entendi: 10, dissertativa: 20, audio: 5, conversa_falas: 120, revisao_codigo: 30, escrita_ingles: 2,
+  semantica: 60, // veredito de sentido numa lacuna semântica (curto; a mesma resposta fica em cache)
 } as const;
 export type RecursoIA = keyof typeof PADRAO_LIMITES;
 export function limites(): Record<RecursoIA, number> {
@@ -52,6 +53,7 @@ export const NOMES_IA: Record<string, string> = {
   correcao_redacao: 'Correção inteligente da redação', assistente_redacao: 'Assistente de redação', tema_redacao: 'Tema novo de redação',
   explicacao_questao: 'Explicação de questão', nao_entendi: '"Não entendi" (tutor)', dissertativa: 'Correção de resposta escrita',
   audio: 'Correção de áudio (inglês)', conversa_falas: 'Falas na conversa em inglês', revisao_codigo: 'Revisão de código', escrita_ingles: 'Correção de texto em inglês',
+  semantica: 'Correção pelo sentido (lacunas)',
 };
 /** Recurso registrado em ai_chamadas → chave do limite. */
 export const LIMITE_DO_RECURSO: Record<string, RecursoIA> = { conversa: 'conversa_falas' };

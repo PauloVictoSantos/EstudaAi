@@ -9,7 +9,7 @@ minutos: 12
 status: publicado
 fonte: conteúdo próprio
 licenca: CC BY 4.0
-revisado_em: 2026-12-06
+revisado_em: 2026-12-14
 cefr: A1
 ---
 

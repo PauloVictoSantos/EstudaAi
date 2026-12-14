@@ -10,7 +10,7 @@ minutos: 12
 status: publicado
 fonte: gemini-2.5-flash
 licenca: CC BY 4.0
-revisado_em: 2026-12-03
+revisado_em: 2026-12-14
 ---
 
 ## Por que isso importa

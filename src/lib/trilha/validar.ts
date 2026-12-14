@@ -3,14 +3,17 @@ import { spawnSync } from 'node:child_process';
 import katex from 'katex';
 import { HARNESS_PY, type ResultadoExecucao } from '@/lib/execucao/harness';
 import type { LicaoCarregada, ModuloCarregado } from './conteudo';
-import { moduloDoId } from './materias';
+import { materiaDoId, moduloDoId } from './materias';
+import { tipoCabeNaMateria } from './modelos';
 
 export interface Problema { id: string; nivel: 'erro' | 'aviso'; msg: string }
 
-const normal = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+// letras, números (inclusive ⁵, ²) e símbolos matemáticos (−, √, ×) contam: "−2 ou −5" ≠ "2⁵ ou 5²"
+const normal = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^\p{L}\p{N}\p{Sm}]+/gu, ' ').trim();
 
 export function checarKatex(texto: string): string | null {
-  const semCodigo = texto.replace(/```[\s\S]*?```/g, '').replace(/`[^`]*`/g, '');
+  // \$ é cifrão literal (R\$ 10), não delimitador de fórmula: o remark-math faz o mesmo
+  const semCodigo = texto.replace(/```[\s\S]*?```/g, '').replace(/`[^`]*`/g, '').replace(/\\\$/g, '');
   for (const m of semCodigo.matchAll(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g)) {
     try { katex.renderToString(m[1] ?? m[2], { throwOnError: true, strict: 'ignore' }); } catch (e) { return `KaTeX: ${(e as Error).message.slice(0, 120)}`; }
   }
@@ -75,6 +78,8 @@ export function validarLicao(l: LicaoCarregada, modulos: Map<string, ModuloCarre
     if (!e.id.startsWith(fm.id + '-e')) add(e.id, `o ID deve começar com ${fm.id}-e`);
     if (ids.has(e.id)) add(e.id, 'ID repetido'); ids.add(e.id);
     if (!habilidades.has(e.habilidade)) add(e.id, `habilidade "${e.habilidade}" não está no curriculo.yaml`);
+    const mat = materiaDoId(e.id);
+    if (mat && e.tipo !== 'gerado' && !tipoCabeNaMateria(e.tipo, mat)) add(e.id, `tipo "${e.tipo}" não está nos modelos de ${mat} (modelos.ts)`, 'aviso');
     if (e.enunciado) {
       // questão repetida = mesmo enunciado E mesmo conteúdo (áudio, frase, imagem, opções, blocos, pares):
       // "🎧 Ouça e escreva." com áudios diferentes são questões diferentes

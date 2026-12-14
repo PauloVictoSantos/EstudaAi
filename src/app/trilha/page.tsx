@@ -8,6 +8,7 @@ import { AppShell, api } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
 import { isMateria, MATERIA_IDS, MATERIAS, type Materia } from '@/lib/trilha/materias';
 import { Toast } from '@/components/motion';
+import { GotaCena } from '@/components/gota/GotaCena';
 import { lembrarMateria, materiaLembrada, SeletorMateria } from '@/components/trilha/SeletorMateria';
 import type { ResumoTrilha } from '@/lib/trilha/resumoTrilhas';
 import { LessonNode, type EstadoNoLicao } from '@/components/trilha/LessonNode';
@@ -157,6 +158,7 @@ function TrilhaConteudo() {
             <h1 className="sr-only">Trilha</h1>
             <SeletorMateria atual={m} resumos={resumos} onEscolher={escolher} onAbrir={atualizarResumos} />
           </span>
+          <GotaCena key={m} tamanho={52} lado="esquerda" eventos={[{ tipo: 'SESSAO_INICIO' }]} />
           <Link href={`/praticar?m=${m}`} className="btn btn-secondary"><Icon name="target" size={16} />Só exercícios</Link>
           <button className="btn btn-secondary" aria-pressed={maratona} onClick={async () => { await api('/api/config', { method: 'PUT', json: { prefs: { maratona: !maratona } } }); setMaratona(!maratona); }}
             title="Maratona: várias lições da mesma matéria no mesmo dia; ao terminar uma, a próxima já aparece" style={{ borderColor: maratona ? 'var(--xp)' : undefined }}>

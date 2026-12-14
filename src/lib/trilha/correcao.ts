@@ -43,6 +43,16 @@ export function corrigirLacuna(resposta: string, aceitas: string[], idioma: Idio
 export const corrigirPares = (escolhidos: string[], pares: [string, string][]) =>
   escolhidos.length === pares.length && pares.every(([, dir], i) => escolhidos[i] === dir);
 
+/** Escolha com várias certas: marcou exatamente o conjunto certo (nem a mais, nem a menos). */
+export const corrigirMultipla = (marcadas: number[], corretas: number[]) =>
+  new Set(marcadas).size === corretas.length && marcadas.length === corretas.length && corretas.every(i => marcadas.includes(i));
+
+/** Classificar: cada item do gabarito foi posto na categoria certa (e nenhum ficou de fora ou sobrou). */
+export function corrigirClassificar(resposta: [string, number][], itens: [string, number][]) {
+  const r = new Map(resposta);
+  return r.size === itens.length && resposta.length === itens.length && itens.every(([t, c]) => r.get(t) === c);
+}
+
 export const corrigirOrdenar = (resposta: string[], certa: string[]) =>
   resposta.length === certa.length && resposta.every((x, i) => x === certa[i]);
 
