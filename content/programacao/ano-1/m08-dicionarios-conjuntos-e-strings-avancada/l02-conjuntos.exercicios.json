@@ -1,0 +1,600 @@
+[
+  {
+    "id": "prog-1-08-02-e1",
+    "etapa": 1,
+    "dificuldade": 1,
+    "habilidade": "prog.py.dicionarios",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Reconhecimento direto."
+    ],
+    "explicacao": "Únicos.",
+    "meta": {
+      "origem": "les_prog_023_q01",
+      "dificuldade_origem": "facil",
+      "tempo_estimado_segundos": 30,
+      "raciocinio_exigido": "Reconhecimento direto.",
+      "justificativa_alinhamento": "Usar conjuntos (set) em Python para guardar elementos únicos, remover duplicatas, testar pertinência rapidamente e aplicar operações de união, interseção, diferença e diferença simétrica."
+    },
+    "tipo": "escolha",
+    "enunciado": "set([1, 1, 2, 2, 3]) resulta em:",
+    "alternativas": [
+      "{1, 2, 3}",
+      "[1, 2, 3]",
+      "{1, 1, 2, 2, 3}",
+      "erro"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-08-02-e2",
+    "etapa": 1,
+    "dificuldade": 1,
+    "habilidade": "prog.py.dicionarios",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Reconhecimento direto."
+    ],
+    "explicacao": "set() cria o conjunto vazio; as chaves vazias criam um dicionário.",
+    "meta": {
+      "origem": "les_prog_023_q02",
+      "dificuldade_origem": "facil",
+      "tempo_estimado_segundos": 30,
+      "raciocinio_exigido": "Reconhecimento direto.",
+      "justificativa_alinhamento": "Usar conjuntos (set) em Python para guardar elementos únicos, remover duplicatas, testar pertinência rapidamente e aplicar operações de união, interseção, diferença e diferença simétrica."
+    },
+    "tipo": "escolha",
+    "enunciado": "Conjunto vazio em Python:",
+    "alternativas": [
+      "set()",
+      "{}",
+      "[]",
+      "()"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-08-02-e3",
+    "etapa": 1,
+    "dificuldade": 1,
+    "habilidade": "prog.py.dicionarios",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Reconhecimento direto."
+    ],
+    "explicacao": "União.",
+    "meta": {
+      "origem": "les_prog_023_q03",
+      "dificuldade_origem": "facil",
+      "tempo_estimado_segundos": 30,
+      "raciocinio_exigido": "Reconhecimento direto.",
+      "justificativa_alinhamento": "Usar conjuntos (set) em Python para guardar elementos únicos, remover duplicatas, testar pertinência rapidamente e aplicar operações de união, interseção, diferença e diferença simétrica."
+    },
+    "tipo": "escolha",
+    "enunciado": "{1, 2} | {2, 3} resulta em:",
+    "alternativas": [
+      "{1, 2, 3}",
+      "{2}",
+      "{1, 3}",
+      "{1, 2, 2, 3}"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-08-02-e4",
+    "etapa": 1,
+    "dificuldade": 1,
+    "habilidade": "prog.py.dicionarios",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Reconhecimento direto."
+    ],
+    "explicacao": "Interseção.",
+    "meta": {
+      "origem": "les_prog_023_q04",
+      "dificuldade_origem": "facil",
+      "tempo_estimado_segundos": 30,
+      "raciocinio_exigido": "Reconhecimento direto.",
+      "justificativa_alinhamento": "Usar conjuntos (set) em Python para guardar elementos únicos, remover duplicatas, testar pertinência rapidamente e aplicar operações de união, interseção, diferença e diferença simétrica."
+    },
+    "tipo": "escolha",
+    "enunciado": "{1, 2} & {2, 3} resulta em:",
+    "alternativas": [
+      "{2}",
+      "{1, 2, 3}",
+      "{1, 3}",
+      "set()"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-08-02-e5",
+    "etapa": 1,
+    "dificuldade": 1,
+    "habilidade": "prog.py.dicionarios",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Reconhecimento direto."
+    ],
+    "explicacao": "Diferença.",
+    "meta": {
+      "origem": "les_prog_023_q05",
+      "dificuldade_origem": "facil",
+      "tempo_estimado_segundos": 30,
+      "raciocinio_exigido": "Reconhecimento direto.",
+      "justificativa_alinhamento": "Usar conjuntos (set) em Python para guardar elementos únicos, remover duplicatas, testar pertinência rapidamente e aplicar operações de união, interseção, diferença e diferença simétrica."
+    },
+    "tipo": "escolha",
+    "enunciado": "{1, 2, 3} - {2} resulta em:",
+    "alternativas": [
+      "{1, 3}",
+      "{2}",
+      "{1, 2, 3}",
+      "erro"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-08-02-e6",
+    "etapa": 1,
+    "dificuldade": 1,
+    "habilidade": "prog.py.dicionarios",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Reconhecimento direto."
+    ],
+    "explicacao": "Diferença simétrica.",
+    "meta": {
+      "origem": "les_prog_023_q06",
+      "dificuldade_origem": "facil",
+      "tempo_estimado_segundos": 30,
+      "raciocinio_exigido": "Reconhecimento direto.",
+      "justificativa_alinhamento": "Usar conjuntos (set) em Python para guardar elementos únicos, remover duplicatas, testar pertinência rapidamente e aplicar operações de união, interseção, diferença e diferença simétrica."
+    },
+    "tipo": "lacuna",
+    "enunciado": "Qual o resultado de {1, 2} ^ {2, 3}?\n\nResposta: ___",
+    "respostas": [
+      "{1, 3}"
+    ]
+  },
+  {
+    "id": "prog-1-08-02-e7",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.dicionarios",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "Sem índice.",
+    "meta": {
+      "origem": "les_prog_023_q07",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Usar conjuntos (set) em Python para guardar elementos únicos, remover duplicatas, testar pertinência rapidamente e aplicar operações de união, interseção, diferença e diferença simétrica."
+    },
+    "tipo": "escolha",
+    "enunciado": "s = {1, 2}; s[0] gera:",
+    "alternativas": [
+      "TypeError",
+      "1",
+      "2",
+      "None"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-08-02-e8",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.dicionarios",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "discard.",
+    "meta": {
+      "origem": "les_prog_023_q08",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Usar conjuntos (set) em Python para guardar elementos únicos, remover duplicatas, testar pertinência rapidamente e aplicar operações de união, interseção, diferença e diferença simétrica."
+    },
+    "tipo": "escolha",
+    "enunciado": "s.discard(9) quando 9 não está em s:",
+    "alternativas": [
+      "não faz nada",
+      "gera KeyError",
+      "apaga tudo",
+      "adiciona 9"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-08-02-e9",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.dicionarios",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "remove.",
+    "meta": {
+      "origem": "les_prog_023_q09",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Usar conjuntos (set) em Python para guardar elementos únicos, remover duplicatas, testar pertinência rapidamente e aplicar operações de união, interseção, diferença e diferença simétrica."
+    },
+    "tipo": "escolha",
+    "enunciado": "s.remove(9) quando 9 não está em s:",
+    "alternativas": [
+      "KeyError",
+      "nada",
+      "None",
+      "adiciona 9"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-08-02-e10",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.dicionarios",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "Únicos.",
+    "meta": {
+      "origem": "les_prog_023_q10",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Usar conjuntos (set) em Python para guardar elementos únicos, remover duplicatas, testar pertinência rapidamente e aplicar operações de união, interseção, diferença e diferença simétrica."
+    },
+    "tipo": "escolha",
+    "enunciado": "len({'a', 'b', 'a'}) é:",
+    "alternativas": [
+      "2",
+      "3",
+      "1",
+      "erro"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-08-02-e11",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.dicionarios",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "add.",
+    "meta": {
+      "origem": "les_prog_023_q11",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Usar conjuntos (set) em Python para guardar elementos únicos, remover duplicatas, testar pertinência rapidamente e aplicar operações de união, interseção, diferença e diferença simétrica."
+    },
+    "tipo": "lacuna",
+    "enunciado": "Como adicionar o elemento 5 ao conjunto s?\n\nResposta: ___",
+    "respostas": [
+      "s.add(5)"
+    ]
+  },
+  {
+    "id": "prog-1-08-02-e12",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.dicionarios",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "Hash.",
+    "meta": {
+      "origem": "les_prog_023_q12",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Usar conjuntos (set) em Python para guardar elementos únicos, remover duplicatas, testar pertinência rapidamente e aplicar operações de união, interseção, diferença e diferença simétrica."
+    },
+    "tipo": "escolha",
+    "enunciado": "Verificar pertinência em set é, em média:",
+    "alternativas": [
+      "O(1)",
+      "O(n)",
+      "O(n²)",
+      "impossível"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-08-02-e13",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.dicionarios",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "Remover duplicatas.",
+    "meta": {
+      "origem": "les_prog_023_q13",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Usar conjuntos (set) em Python para guardar elementos únicos, remover duplicatas, testar pertinência rapidamente e aplicar operações de união, interseção, diferença e diferença simétrica."
+    },
+    "tipo": "lacuna",
+    "enunciado": "Você tem a lista de e-mails de inscritos com repetições. Como contar inscritos únicos?\n\nResposta: ___",
+    "respostas": [
+      "a"
+    ]
+  },
+  {
+    "id": "prog-1-08-02-e14",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.dicionarios",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "Imutáveis.",
+    "meta": {
+      "origem": "les_prog_023_q14",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Usar conjuntos (set) em Python para guardar elementos únicos, remover duplicatas, testar pertinência rapidamente e aplicar operações de união, interseção, diferença e diferença simétrica."
+    },
+    "tipo": "escolha",
+    "enunciado": "Qual NÃO pode ser elemento de set?",
+    "alternativas": [
+      "[1, 2] (lista)",
+      "(1, 2)",
+      "'abc'",
+      "3.5"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-08-02-e15",
+    "etapa": 3,
+    "dificuldade": 4,
+    "habilidade": "prog.py.dicionarios",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Combinar duas ideias ou mais passos."
+    ],
+    "explicacao": "Subconjunto.",
+    "meta": {
+      "origem": "les_prog_023_q15",
+      "dificuldade_origem": "dificil",
+      "tempo_estimado_segundos": 90,
+      "raciocinio_exigido": "Combinar duas ideias ou mais passos.",
+      "justificativa_alinhamento": "Usar conjuntos (set) em Python para guardar elementos únicos, remover duplicatas, testar pertinência rapidamente e aplicar operações de união, interseção, diferença e diferença simétrica."
+    },
+    "tipo": "escolha",
+    "enunciado": "{1, 2} <= {1, 2, 3} verifica:",
+    "alternativas": [
+      "se é subconjunto → True",
+      "união",
+      "interseção",
+      "erro"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-08-02-e16",
+    "etapa": 3,
+    "dificuldade": 4,
+    "habilidade": "prog.py.dicionarios",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Combinar duas ideias ou mais passos."
+    ],
+    "explicacao": "a, r.",
+    "meta": {
+      "origem": "les_prog_023_q16",
+      "dificuldade_origem": "dificil",
+      "tempo_estimado_segundos": 90,
+      "raciocinio_exigido": "Combinar duas ideias ou mais passos.",
+      "justificativa_alinhamento": "Usar conjuntos (set) em Python para guardar elementos únicos, remover duplicatas, testar pertinência rapidamente e aplicar operações de união, interseção, diferença e diferença simétrica."
+    },
+    "tipo": "numerica",
+    "enunciado": "Quantas letras diferentes há em 'arara'? (use set)",
+    "resposta": 2
+  },
+  {
+    "id": "prog-1-08-02-e17",
+    "etapa": 3,
+    "dificuldade": 4,
+    "habilidade": "prog.py.dicionarios",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Combinar duas ideias ou mais passos."
+    ],
+    "explicacao": "Sem ordem.",
+    "meta": {
+      "origem": "les_prog_023_q17",
+      "dificuldade_origem": "dificil",
+      "tempo_estimado_segundos": 90,
+      "raciocinio_exigido": "Combinar duas ideias ou mais passos.",
+      "justificativa_alinhamento": "Usar conjuntos (set) em Python para guardar elementos únicos, remover duplicatas, testar pertinência rapidamente e aplicar operações de união, interseção, diferença e diferença simétrica."
+    },
+    "tipo": "escolha",
+    "enunciado": "A ordem dos elementos em um set:",
+    "alternativas": [
+      "não é garantida",
+      "é sempre crescente",
+      "é a de inserção sempre",
+      "é alfabética"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-08-02-e18",
+    "etapa": 3,
+    "dificuldade": 4,
+    "habilidade": "prog.py.dicionarios",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Combinar duas ideias ou mais passos."
+    ],
+    "explicacao": "Diferença.",
+    "meta": {
+      "origem": "les_prog_023_q18",
+      "dificuldade_origem": "dificil",
+      "tempo_estimado_segundos": 90,
+      "raciocinio_exigido": "Combinar duas ideias ou mais passos.",
+      "justificativa_alinhamento": "Usar conjuntos (set) em Python para guardar elementos únicos, remover duplicatas, testar pertinência rapidamente e aplicar operações de união, interseção, diferença e diferença simétrica."
+    },
+    "tipo": "lacuna",
+    "enunciado": "Num sistema de tags de posts, quais tags aparecem no post A mas não no post B?\n\nResposta: ___",
+    "respostas": [
+      "a"
+    ]
+  },
+  {
+    "id": "prog-1-08-02-e19",
+    "etapa": 3,
+    "dificuldade": 4,
+    "habilidade": "prog.py.dicionarios",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Combinar duas ideias ou mais passos."
+    ],
+    "explicacao": "sorted.",
+    "meta": {
+      "origem": "les_prog_023_q19",
+      "dificuldade_origem": "dificil",
+      "tempo_estimado_segundos": 90,
+      "raciocinio_exigido": "Combinar duas ideias ou mais passos.",
+      "justificativa_alinhamento": "Usar conjuntos (set) em Python para guardar elementos únicos, remover duplicatas, testar pertinência rapidamente e aplicar operações de união, interseção, diferença e diferença simétrica."
+    },
+    "tipo": "escolha",
+    "enunciado": "Converter set de volta para lista ordenada:",
+    "alternativas": [
+      "sorted(s)",
+      "s.sort()",
+      "list[s]",
+      "s[::]"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-08-02-e20",
+    "etapa": 3,
+    "dificuldade": 4,
+    "habilidade": "prog.py.dicionarios",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Combinar duas ideias ou mais passos."
+    ],
+    "explicacao": "Interseção.",
+    "meta": {
+      "origem": "les_prog_023_q20",
+      "dificuldade_origem": "dificil",
+      "tempo_estimado_segundos": 90,
+      "raciocinio_exigido": "Combinar duas ideias ou mais passos.",
+      "justificativa_alinhamento": "Usar conjuntos (set) em Python para guardar elementos únicos, remover duplicatas, testar pertinência rapidamente e aplicar operações de união, interseção, diferença e diferença simétrica."
+    },
+    "tipo": "lacuna",
+    "enunciado": "Dois amigos listam filmes favoritos. Como achar os que ambos gostam?\n\nResposta: ___",
+    "respostas": [
+      "a"
+    ]
+  }
+]

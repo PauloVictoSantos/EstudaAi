@@ -1,0 +1,602 @@
+[
+  {
+    "id": "prog-1-04-01-e1",
+    "etapa": 1,
+    "dificuldade": 1,
+    "habilidade": "prog.py.condicoes",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Reconhecimento direto."
+    ],
+    "explicacao": "Dois-pontos.",
+    "meta": {
+      "origem": "les_prog_005_q01",
+      "dificuldade_origem": "facil",
+      "tempo_estimado_segundos": 30,
+      "raciocinio_exigido": "Reconhecimento direto.",
+      "justificativa_alinhamento": "Escrever decisões em Python com if, elif e else, usando condições booleanas e indentação correta, e prever qual bloco será executado."
+    },
+    "tipo": "escolha",
+    "enunciado": "Sintaxe correta:",
+    "alternativas": [
+      "if x > 5:",
+      "if x > 5",
+      "if (x > 5) then",
+      "if x > 5 {"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-04-01-e2",
+    "etapa": 1,
+    "dificuldade": 1,
+    "habilidade": "prog.py.condicoes",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Reconhecimento direto."
+    ],
+    "explicacao": "else.",
+    "meta": {
+      "origem": "les_prog_005_q02",
+      "dificuldade_origem": "facil",
+      "tempo_estimado_segundos": 30,
+      "raciocinio_exigido": "Reconhecimento direto.",
+      "justificativa_alinhamento": "Escrever decisões em Python com if, elif e else, usando condições booleanas e indentação correta, e prever qual bloco será executado."
+    },
+    "tipo": "escolha",
+    "enunciado": "else executa quando:",
+    "alternativas": [
+      "a condição do if é falsa",
+      "sempre",
+      "nunca",
+      "a condição é verdadeira"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-04-01-e3",
+    "etapa": 1,
+    "dificuldade": 1,
+    "habilidade": "prog.py.condicoes",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Reconhecimento direto."
+    ],
+    "explicacao": "elif.",
+    "meta": {
+      "origem": "les_prog_005_q03",
+      "dificuldade_origem": "facil",
+      "tempo_estimado_segundos": 30,
+      "raciocinio_exigido": "Reconhecimento direto.",
+      "justificativa_alinhamento": "Escrever decisões em Python com if, elif e else, usando condições booleanas e indentação correta, e prever qual bloco será executado."
+    },
+    "tipo": "escolha",
+    "enunciado": "elif significa:",
+    "alternativas": [
+      "else if (senão, se)",
+      "fim do if",
+      "loop",
+      "erro"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-04-01-e4",
+    "etapa": 1,
+    "dificuldade": 1,
+    "habilidade": "prog.py.condicoes",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Reconhecimento direto."
+    ],
+    "explicacao": "Python.",
+    "meta": {
+      "origem": "les_prog_005_q04",
+      "dificuldade_origem": "facil",
+      "tempo_estimado_segundos": 30,
+      "raciocinio_exigido": "Reconhecimento direto.",
+      "justificativa_alinhamento": "Escrever decisões em Python com if, elif e else, usando condições booleanas e indentação correta, e prever qual bloco será executado."
+    },
+    "tipo": "escolha",
+    "enunciado": "O bloco do if é definido por:",
+    "alternativas": [
+      "indentação",
+      "chaves {}",
+      "parênteses",
+      "ponto e vírgula"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-04-01-e5",
+    "etapa": 1,
+    "dificuldade": 1,
+    "habilidade": "prog.py.condicoes",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Reconhecimento direto."
+    ],
+    "explicacao": "Falso → else.",
+    "meta": {
+      "origem": "les_prog_005_q05",
+      "dificuldade_origem": "facil",
+      "tempo_estimado_segundos": 30,
+      "raciocinio_exigido": "Reconhecimento direto.",
+      "justificativa_alinhamento": "Escrever decisões em Python com if, elif e else, usando condições booleanas e indentação correta, e prever qual bloco será executado."
+    },
+    "tipo": "escolha",
+    "enunciado": "x = 3. if x > 5: print('A') else: print('B') mostra:",
+    "alternativas": [
+      "B",
+      "A",
+      "AB",
+      "nada"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-04-01-e6",
+    "etapa": 1,
+    "dificuldade": 1,
+    "habilidade": "prog.py.condicoes",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Reconhecimento direto."
+    ],
+    "explicacao": "10 % 2 == 0.",
+    "meta": {
+      "origem": "les_prog_005_q06",
+      "dificuldade_origem": "facil",
+      "tempo_estimado_segundos": 30,
+      "raciocinio_exigido": "Reconhecimento direto.",
+      "justificativa_alinhamento": "Escrever decisões em Python com if, elif e else, usando condições booleanas e indentação correta, e prever qual bloco será executado."
+    },
+    "tipo": "lacuna",
+    "enunciado": "x = 10. O que mostra: if x % 2 == 0: print('par') else: print('ímpar')?\n\nResposta: ___",
+    "respostas": [
+      "par"
+    ]
+  },
+  {
+    "id": "prog-1-04-01-e7",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.condicoes",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "Primeiro verdadeiro.",
+    "meta": {
+      "origem": "les_prog_005_q07",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Escrever decisões em Python com if, elif e else, usando condições booleanas e indentação correta, e prever qual bloco será executado."
+    },
+    "tipo": "escolha",
+    "enunciado": "nota = 7. Com if nota >= 9 / elif nota >= 6 / else, qual bloco roda?",
+    "alternativas": [
+      "elif",
+      "if",
+      "else",
+      "todos"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-04-01-e8",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.condicoes",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "Exclusividade.",
+    "meta": {
+      "origem": "les_prog_005_q08",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Escrever decisões em Python com if, elif e else, usando condições booleanas e indentação correta, e prever qual bloco será executado."
+    },
+    "tipo": "escolha",
+    "enunciado": "Quantos blocos executam numa cadeia if/elif/else?",
+    "alternativas": [
+      "no máximo um",
+      "todos os verdadeiros",
+      "sempre dois",
+      "nenhum"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-04-01-e9",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.condicoes",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "Erro.",
+    "meta": {
+      "origem": "les_prog_005_q09",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Escrever decisões em Python com if, elif e else, usando condições booleanas e indentação correta, e prever qual bloco será executado."
+    },
+    "tipo": "escolha",
+    "enunciado": "Erro causado por indentação errada:",
+    "alternativas": [
+      "IndentationError",
+      "TypeError",
+      "ValueError",
+      "ZeroDivisionError"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-04-01-e10",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.condicoes",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "and.",
+    "meta": {
+      "origem": "les_prog_005_q10",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Escrever decisões em Python com if, elif e else, usando condições booleanas e indentação correta, e prever qual bloco será executado."
+    },
+    "tipo": "escolha",
+    "enunciado": "Condição para maior de idade com documento:",
+    "alternativas": [
+      "idade >= 18 and doc",
+      "idade >= 18 or doc sempre",
+      "idade = 18 and doc",
+      "idade > 18 not doc"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-04-01-e11",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.condicoes",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "Primeiro verdadeiro.",
+    "meta": {
+      "origem": "les_prog_005_q11",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Escrever decisões em Python com if, elif e else, usando condições booleanas e indentação correta, e prever qual bloco será executado."
+    },
+    "tipo": "lacuna",
+    "enunciado": "temp = 35. O que mostra: if temp > 30: print('Calor') elif temp > 20: print('Agradável') else: print('Frio')?\n\nResposta: ___",
+    "respostas": [
+      "Calor"
+    ]
+  },
+  {
+    "id": "prog-1-04-01-e12",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.condicoes",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "= atribui.",
+    "meta": {
+      "origem": "les_prog_005_q12",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Escrever decisões em Python com if, elif e else, usando condições booleanas e indentação correta, e prever qual bloco será executado."
+    },
+    "tipo": "escolha",
+    "enunciado": "Qual linha tem erro?",
+    "alternativas": [
+      "if x = 5:",
+      "if x == 5:",
+      "if x != 5:",
+      "if not x:"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-04-01-e13",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.condicoes",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "Sintaxe.",
+    "meta": {
+      "origem": "les_prog_005_q13",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Escrever decisões em Python com if, elif e else, usando condições booleanas e indentação correta, e prever qual bloco será executado."
+    },
+    "tipo": "lacuna",
+    "enunciado": "Num app de cinema: menores de 12 pagam meia. Qual código?\n\nResposta: ___",
+    "respostas": [
+      "a"
+    ]
+  },
+  {
+    "id": "prog-1-04-01-e14",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.condicoes",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "Mostra 'não': o valor 0 conta como falso, então roda o else.",
+    "meta": {
+      "origem": "les_prog_005_q14",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Escrever decisões em Python com if, elif e else, usando condições booleanas e indentação correta, e prever qual bloco será executado."
+    },
+    "tipo": "escolha",
+    "enunciado": "x = 0. if x: print('sim') else: print('não') mostra:",
+    "alternativas": [
+      "não",
+      "sim",
+      "erro",
+      "0"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-04-01-e15",
+    "etapa": 3,
+    "dificuldade": 4,
+    "habilidade": "prog.py.condicoes",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Combinar duas ideias ou mais passos."
+    ],
+    "explicacao": "Ordem das condições.",
+    "meta": {
+      "origem": "les_prog_005_q15",
+      "dificuldade_origem": "dificil",
+      "tempo_estimado_segundos": 90,
+      "raciocinio_exigido": "Combinar duas ideias ou mais passos.",
+      "justificativa_alinhamento": "Escrever decisões em Python com if, elif e else, usando condições booleanas e indentação correta, e prever qual bloco será executado."
+    },
+    "tipo": "escolha",
+    "enunciado": "Ordem errada: if n >= 6: 'Aprovado' elif n >= 9: 'Excelente'. Problema:",
+    "alternativas": [
+      "nunca mostra 'Excelente', pois ≥ 9 também é ≥ 6",
+      "dá erro de sintaxe",
+      "mostra os dois",
+      "está correto"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-04-01-e16",
+    "etapa": 3,
+    "dificuldade": 4,
+    "habilidade": "prog.py.condicoes",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Combinar duas ideias ou mais passos."
+    ],
+    "explicacao": "Comparação encadeada.",
+    "meta": {
+      "origem": "les_prog_005_q16",
+      "dificuldade_origem": "dificil",
+      "tempo_estimado_segundos": 90,
+      "raciocinio_exigido": "Combinar duas ideias ou mais passos.",
+      "justificativa_alinhamento": "Escrever decisões em Python com if, elif e else, usando condições booleanas e indentação correta, e prever qual bloco será executado."
+    },
+    "tipo": "lacuna",
+    "enunciado": "Escreva a condição que verifica se n está entre 1 e 10 (inclusive) em Python de forma encadeada.\n\nResposta: ___",
+    "respostas": [
+      "1 <= n <= 10"
+    ]
+  },
+  {
+    "id": "prog-1-04-01-e17",
+    "etapa": 3,
+    "dificuldade": 4,
+    "habilidade": "prog.py.condicoes",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Combinar duas ideias ou mais passos."
+    ],
+    "explicacao": "Falsy.",
+    "meta": {
+      "origem": "les_prog_005_q17",
+      "dificuldade_origem": "dificil",
+      "tempo_estimado_segundos": 90,
+      "raciocinio_exigido": "Combinar duas ideias ou mais passos.",
+      "justificativa_alinhamento": "Escrever decisões em Python com if, elif e else, usando condições booleanas e indentação correta, e prever qual bloco será executado."
+    },
+    "tipo": "escolha",
+    "enunciado": "'' (string vazia) numa condição vale:",
+    "alternativas": [
+      "False",
+      "True",
+      "erro",
+      "None"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-04-01-e18",
+    "etapa": 3,
+    "dificuldade": 4,
+    "habilidade": "prog.py.condicoes",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Combinar duas ideias ou mais passos."
+    ],
+    "explicacao": "Comparação de str.",
+    "meta": {
+      "origem": "les_prog_005_q18",
+      "dificuldade_origem": "dificil",
+      "tempo_estimado_segundos": 90,
+      "raciocinio_exigido": "Combinar duas ideias ou mais passos.",
+      "justificativa_alinhamento": "Escrever decisões em Python com if, elif e else, usando condições booleanas e indentação correta, e prever qual bloco será executado."
+    },
+    "tipo": "lacuna",
+    "enunciado": "Senha correta é '1234'. Qual código mostra 'Acesso liberado' ou 'Senha incorreta'?\n\nResposta: ___",
+    "respostas": [
+      "a"
+    ]
+  },
+  {
+    "id": "prog-1-04-01-e19",
+    "etapa": 3,
+    "dificuldade": 4,
+    "habilidade": "prog.py.condicoes",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Combinar duas ideias ou mais passos."
+    ],
+    "explicacao": "and.",
+    "meta": {
+      "origem": "les_prog_005_q19",
+      "dificuldade_origem": "dificil",
+      "tempo_estimado_segundos": 90,
+      "raciocinio_exigido": "Combinar duas ideias ou mais passos.",
+      "justificativa_alinhamento": "Escrever decisões em Python com if, elif e else, usando condições booleanas e indentação correta, e prever qual bloco será executado."
+    },
+    "tipo": "escolha",
+    "enunciado": "Resultado: x=15; if x>10 and x<20: print('ok') else: print('fora')",
+    "alternativas": [
+      "ok",
+      "fora",
+      "erro",
+      "nada"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-04-01-e20",
+    "etapa": 3,
+    "dificuldade": 4,
+    "habilidade": "prog.py.condicoes",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Combinar duas ideias ou mais passos."
+    ],
+    "explicacao": "Ordem.",
+    "meta": {
+      "origem": "les_prog_005_q20",
+      "dificuldade_origem": "dificil",
+      "tempo_estimado_segundos": 90,
+      "raciocinio_exigido": "Combinar duas ideias ou mais passos.",
+      "justificativa_alinhamento": "Escrever decisões em Python com if, elif e else, usando condições booleanas e indentação correta, e prever qual bloco será executado."
+    },
+    "tipo": "lacuna",
+    "enunciado": "Calcule frete: compras ≥ 100 → grátis; ≥ 50 → R\\$ 10; senão R\\$ 20. Qual estrutura?\n\nResposta: ___",
+    "respostas": [
+      "a"
+    ]
+  }
+]

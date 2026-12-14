@@ -1,0 +1,714 @@
+[
+  {
+    "id": "prog-3-02-01-e1",
+    "etapa": 1,
+    "dificuldade": 1,
+    "habilidade": "prog.sql.joins",
+    "dicas": [
+      "Pense em: JOIN.",
+      "Reconhecer a função."
+    ],
+    "explicacao": "O JOIN junta dados de tabelas diferentes seguindo uma condição, geralmente a chave estrangeira.",
+    "meta": {
+      "origem": "les_prog_063_q01@2",
+      "categoria": "compreensao_conceitual",
+      "conceito": "JOIN",
+      "habilidade_descricao": "Explicar a função do JOIN",
+      "nivel_cognitivo": "compreender",
+      "dificuldade_origem": "facil",
+      "tempo_estimado_segundos": 30,
+      "raciocinio_exigido": "Reconhecer a função.",
+      "justificativa_dificuldade": "Recuperação direta.",
+      "justificativa_alinhamento": "Mede a combinação de tabelas com JOIN, parte do objetivo."
+    },
+    "tipo": "escolha",
+    "enunciado": "Para que serve o JOIN?",
+    "alternativas": [
+      "Apagar linhas repetidas",
+      "Ordenar o resultado",
+      "Criar uma tabela nova",
+      "Combinar linhas de tabelas relacionadas"
+    ],
+    "correta": 3,
+    "erro_de_cada_alternativa": [
+      "Remover repetições é papel de DISTINCT.",
+      "Ordenar é ORDER BY.",
+      "Criar tabelas é CREATE TABLE.",
+      null
+    ]
+  },
+  {
+    "id": "prog-3-02-01-e2",
+    "etapa": 1,
+    "dificuldade": 1,
+    "habilidade": "prog.sql.joins",
+    "dicas": [
+      "Pense em: condição de junção.",
+      "Montar a condição."
+    ],
+    "explicacao": "A FK do aluno (turma_id) deve ser igual à PK da turma (id).",
+    "meta": {
+      "origem": "les_prog_063_q02@2",
+      "categoria": "aplicacao",
+      "conceito": "condição de junção",
+      "habilidade_descricao": "Escrever a condição ON",
+      "nivel_cognitivo": "aplicar",
+      "dificuldade_origem": "facil",
+      "tempo_estimado_segundos": 30,
+      "raciocinio_exigido": "Montar a condição.",
+      "justificativa_dificuldade": "Aplicação direta.",
+      "justificativa_alinhamento": "Mede a combinação de tabelas com JOIN, parte do objetivo."
+    },
+    "tipo": "escolha",
+    "enunciado": "Qual condição liga alunos (a) a turmas (t) pela chave estrangeira turma_id?",
+    "alternativas": [
+      "ON a.turma_id = t.id",
+      "ON a.id = t.id",
+      "ON a.nome = t.nome",
+      "ON t.turma_id = a.id"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Compara ids de tabelas diferentes, sem relação.",
+      "Nomes iguais não indicam vínculo.",
+      "turmas não tem a coluna turma_id."
+    ]
+  },
+  {
+    "id": "prog-3-02-01-e3",
+    "etapa": 1,
+    "dificuldade": 1,
+    "habilidade": "prog.sql.joins",
+    "dicas": [
+      "Pense em: INNER JOIN.",
+      "Aplicar a regra."
+    ],
+    "explicacao": "INNER JOIN mantém apenas as linhas que satisfazem o ON; sem turma, não há par.",
+    "meta": {
+      "origem": "les_prog_063_q03@2",
+      "categoria": "compreensao_conceitual",
+      "conceito": "INNER JOIN",
+      "habilidade_descricao": "Explicar o INNER JOIN",
+      "nivel_cognitivo": "compreender",
+      "dificuldade_origem": "facil",
+      "tempo_estimado_segundos": 30,
+      "raciocinio_exigido": "Aplicar a regra.",
+      "justificativa_dificuldade": "Regra direta.",
+      "justificativa_alinhamento": "Mede a combinação de tabelas com JOIN, parte do objetivo."
+    },
+    "tipo": "escolha",
+    "enunciado": "Um aluno sem turma (turma_id NULL) aparece num INNER JOIN com turmas?",
+    "alternativas": [
+      "Sim, com a turma NULL",
+      "Sim, na primeira turma",
+      "Não, só entram pares que combinam",
+      "Só se for o primeiro aluno"
+    ],
+    "correta": 2,
+    "erro_de_cada_alternativa": [
+      "Esse é o comportamento do LEFT JOIN.",
+      "Não há atribuição automática.",
+      null,
+      "A posição do aluno não importa."
+    ]
+  },
+  {
+    "id": "prog-3-02-01-e4",
+    "etapa": 1,
+    "dificuldade": 1,
+    "habilidade": "prog.sql.joins",
+    "dicas": [
+      "Pense em: LEFT JOIN.",
+      "Lembrar o tipo."
+    ],
+    "explicacao": "LEFT JOIN mantém a tabela da esquerda e preenche com NULL as colunas da direita sem par.",
+    "meta": {
+      "origem": "les_prog_063_q04@2",
+      "categoria": "aplicacao",
+      "conceito": "LEFT JOIN",
+      "habilidade_descricao": "Nomear o JOIN que mantém a esquerda",
+      "nivel_cognitivo": "aplicar",
+      "dificuldade_origem": "facil",
+      "tempo_estimado_segundos": 30,
+      "criterios_correcao": [
+        "Aceitar LEFT JOIN ou LEFT OUTER JOIN"
+      ],
+      "raciocinio_exigido": "Lembrar o tipo.",
+      "justificativa_dificuldade": "Recuperação direta.",
+      "justificativa_alinhamento": "Mede a combinação de tabelas com JOIN, parte do objetivo."
+    },
+    "tipo": "lacuna",
+    "enunciado": "Qual tipo de JOIN mantém todas as linhas da tabela da esquerda, mesmo sem correspondência?\n\nResposta: ___",
+    "respostas": [
+      "LEFT JOIN",
+      "LEFT OUTER JOIN",
+      "LEFT"
+    ]
+  },
+  {
+    "id": "prog-3-02-01-e5",
+    "etapa": 1,
+    "dificuldade": 1,
+    "habilidade": "prog.sql.joins",
+    "dicas": [
+      "Pense em: alias.",
+      "Reconhecer o conceito."
+    ],
+    "explicacao": "Aliases encurtam a consulta e permitem escrever a.nome e t.nome sem ambiguidade.",
+    "meta": {
+      "origem": "les_prog_063_q05@2",
+      "categoria": "compreensao_conceitual",
+      "conceito": "alias",
+      "habilidade_descricao": "Explicar aliases",
+      "nivel_cognitivo": "compreender",
+      "dificuldade_origem": "facil",
+      "tempo_estimado_segundos": 30,
+      "raciocinio_exigido": "Reconhecer o conceito.",
+      "justificativa_dificuldade": "Recuperação direta.",
+      "justificativa_alinhamento": "Mede a combinação de tabelas com JOIN, parte do objetivo."
+    },
+    "tipo": "escolha",
+    "enunciado": "Em FROM alunos a JOIN turmas t, o que são a e t?",
+    "alternativas": [
+      "Colunas novas",
+      "Tipos de dados",
+      "Funções de agregação",
+      "Apelidos das tabelas"
+    ],
+    "correta": 3,
+    "erro_de_cada_alternativa": [
+      "Não criam colunas.",
+      "Tipos são INTEGER, TEXT etc.",
+      "Agregações são COUNT, SUM etc.",
+      null
+    ]
+  },
+  {
+    "id": "prog-3-02-01-e6",
+    "etapa": 1,
+    "dificuldade": 1,
+    "habilidade": "prog.sql.joins",
+    "dicas": [
+      "Pense em: NULL no LEFT JOIN.",
+      "Prever o resultado."
+    ],
+    "explicacao": "Sem correspondência, as colunas da tabela da direita são preenchidas com NULL.",
+    "meta": {
+      "origem": "les_prog_063_q06@2",
+      "categoria": "compreensao_conceitual",
+      "conceito": "NULL no LEFT JOIN",
+      "habilidade_descricao": "Prever o valor das colunas sem par",
+      "nivel_cognitivo": "compreender",
+      "dificuldade_origem": "facil",
+      "tempo_estimado_segundos": 30,
+      "raciocinio_exigido": "Prever o resultado.",
+      "justificativa_dificuldade": "Regra direta.",
+      "justificativa_alinhamento": "Mede a combinação de tabelas com JOIN, parte do objetivo."
+    },
+    "tipo": "escolha",
+    "enunciado": "Num LEFT JOIN de turmas com alunos, que valor aparece nas colunas de alunos para uma turma vazia?",
+    "alternativas": [
+      "NULL",
+      "Zero",
+      "Texto vazio",
+      "O id da turma"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Zero é um valor real, não ausência.",
+      "Texto vazio também é um valor.",
+      "O id da turma fica na coluna da própria turma."
+    ]
+  },
+  {
+    "id": "prog-3-02-01-e7",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.sql.joins",
+    "dicas": [
+      "Pense em: sem ON.",
+      "Diagnosticar o resultado."
+    ],
+    "explicacao": "Sem condição, cada aluno é combinado com cada turma: 30 × 4 = 120.",
+    "meta": {
+      "origem": "les_prog_063_q07@2",
+      "categoria": "analise_situacao",
+      "conceito": "sem ON",
+      "habilidade_descricao": "Diagnosticar produto cartesiano",
+      "nivel_cognitivo": "analisar",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Diagnosticar o resultado.",
+      "justificativa_dificuldade": "Exige reconhecer o produto cartesiano.",
+      "justificativa_alinhamento": "Mede a combinação de tabelas com JOIN, parte do objetivo."
+    },
+    "tipo": "escolha",
+    "enunciado": "Uma consulta FROM alunos, turmas sem condição devolveu 120 linhas para 30 alunos e 4 turmas. Por quê?",
+    "alternativas": [
+      "Há alunos repetidos",
+      "O banco está corrompido",
+      "Faltou a condição de junção",
+      "O LIMIT foi ignorado"
+    ],
+    "correta": 2,
+    "erro_de_cada_alternativa": [
+      "Os alunos não estão duplicados na tabela.",
+      "É o comportamento esperado sem condição.",
+      null,
+      "Não havia LIMIT na consulta."
+    ]
+  },
+  {
+    "id": "prog-3-02-01-e8",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.sql.joins",
+    "dicas": [
+      "Pense em: LEFT JOIN + IS NULL.",
+      "Montar a estratégia."
+    ],
+    "explicacao": "LEFT JOIN mantém todos os clientes; os sem pedido têm as colunas de pedidos NULL.",
+    "meta": {
+      "origem": "les_prog_063_q08@2",
+      "categoria": "aplicacao",
+      "conceito": "LEFT JOIN + IS NULL",
+      "habilidade_descricao": "Achar linhas sem par",
+      "nivel_cognitivo": "aplicar",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Montar a estratégia.",
+      "justificativa_dificuldade": "Exige combinar JOIN e filtro.",
+      "justificativa_alinhamento": "Mede a combinação de tabelas com JOIN, parte do objetivo."
+    },
+    "tipo": "escolha",
+    "enunciado": "Como listar clientes que nunca fizeram pedido?",
+    "alternativas": [
+      "INNER JOIN e WHERE p.id IS NULL",
+      "Só SELECT * FROM clientes",
+      "LEFT JOIN de pedidos e WHERE c.id IS NULL",
+      "LEFT JOIN de clientes e WHERE p.id IS NULL"
+    ],
+    "correta": 3,
+    "erro_de_cada_alternativa": [
+      "INNER JOIN já descarta os clientes sem pedido.",
+      "Lista todos, sem distinguir.",
+      "Partir de pedidos perde quem não pediu.",
+      null
+    ]
+  },
+  {
+    "id": "prog-3-02-01-e9",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.sql.joins",
+    "dicas": [
+      "Pense em: consulta com JOIN.",
+      "Montar a consulta."
+    ],
+    "explicacao": "O JOIN liga cada pedido ao cliente cuja chave primária é igual ao cliente_id do pedido.",
+    "meta": {
+      "origem": "les_prog_063_q09@2",
+      "categoria": "problema_contextualizado",
+      "conceito": "consulta com JOIN",
+      "habilidade_descricao": "Escrever um INNER JOIN",
+      "nivel_cognitivo": "aplicar",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "criterios_correcao": [
+        "Aceitar JOIN ou INNER JOIN, condição em qualquer ordem"
+      ],
+      "raciocinio_exigido": "Montar a consulta.",
+      "justificativa_dificuldade": "Combina aliases e condição.",
+      "justificativa_alinhamento": "Mede a combinação de tabelas com JOIN, parte do objetivo."
+    },
+    "tipo": "dissertativa",
+    "enunciado": "Escreva a consulta que lista o id do pedido e o nome do cliente, usando os aliases p (pedidos) e c (clientes), ligados por p.cliente_id.",
+    "resposta_referencia": "Resposta modelo: SELECT p.id, c.nome FROM pedidos p JOIN clientes c ON c.id = p.cliente_id;\nTambém corretas: SELECT p.id, c.nome FROM pedidos p INNER JOIN clientes c ON p.cliente_id = c.id;\nCritérios de correção: Aceitar JOIN ou INNER JOIN, condição em qualquer ordem"
+  },
+  {
+    "id": "prog-3-02-01-e10",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.sql.joins",
+    "dicas": [
+      "Pense em: ambiguidade.",
+      "Diagnosticar o erro."
+    ],
+    "explicacao": "O banco não sabe se é o nome do aluno ou o da turma; escreva a.nome ou t.nome.",
+    "meta": {
+      "origem": "les_prog_063_q10@2",
+      "categoria": "correcao_de_erro",
+      "conceito": "ambiguidade",
+      "habilidade_descricao": "Diagnosticar coluna ambígua",
+      "nivel_cognitivo": "analisar",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Diagnosticar o erro.",
+      "justificativa_dificuldade": "Exige ler a mensagem.",
+      "justificativa_alinhamento": "Mede a combinação de tabelas com JOIN, parte do objetivo."
+    },
+    "tipo": "escolha",
+    "enunciado": "SELECT nome FROM alunos a JOIN turmas t ON t.id = a.turma_id dá erro 'ambiguous column name'. Por quê?",
+    "alternativas": [
+      "As duas tabelas têm a coluna nome",
+      "Faltou ORDER BY",
+      "O alias está proibido",
+      "A FK está errada"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Ordenação não resolve ambiguidade.",
+      "Aliases são permitidos e ajudam.",
+      "A condição ON está correta."
+    ]
+  },
+  {
+    "id": "prog-3-02-01-e11",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.sql.joins",
+    "dicas": [
+      "Pense em: produto cartesiano.",
+      "Calcular as combinações."
+    ],
+    "explicacao": "Cada um dos 12 produtos se combina com cada uma das 5 categorias: 12 × 5 = 60.",
+    "meta": {
+      "origem": "les_prog_063_q11@2",
+      "categoria": "aplicacao",
+      "conceito": "produto cartesiano",
+      "habilidade_descricao": "Calcular o produto cartesiano",
+      "nivel_cognitivo": "aplicar",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "criterios_correcao": [
+        "Aceitar 60",
+        "17 indica somar em vez de multiplicar"
+      ],
+      "raciocinio_exigido": "Calcular as combinações.",
+      "justificativa_dificuldade": "Exige multiplicar.",
+      "justificativa_alinhamento": "Mede a combinação de tabelas com JOIN, parte do objetivo."
+    },
+    "tipo": "numerica",
+    "enunciado": "Sem condição de junção, quantas linhas resultam de 12 produtos com 5 categorias?",
+    "resposta": 60
+  },
+  {
+    "id": "prog-3-02-01-e12",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.sql.joins",
+    "dicas": [
+      "Pense em: lado do LEFT.",
+      "Escolher a ordem."
+    ],
+    "explicacao": "A tabela que não pode perder linhas fica à esquerda do LEFT JOIN.",
+    "meta": {
+      "origem": "les_prog_063_q12@2",
+      "categoria": "raciocinio_logico",
+      "conceito": "lado do LEFT",
+      "habilidade_descricao": "Escolher o lado do LEFT JOIN",
+      "nivel_cognitivo": "analisar",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Escolher a ordem.",
+      "justificativa_dificuldade": "Exige pensar no lado preservado.",
+      "justificativa_alinhamento": "Mede a combinação de tabelas com JOIN, parte do objetivo."
+    },
+    "tipo": "escolha",
+    "enunciado": "Quer-se listar todas as turmas, mesmo as vazias, com seus alunos. Qual FROM é correto?",
+    "alternativas": [
+      "alunos a LEFT JOIN turmas t",
+      "turmas t LEFT JOIN alunos a",
+      "alunos a JOIN turmas t",
+      "turmas t JOIN alunos a"
+    ],
+    "correta": 1,
+    "erro_de_cada_alternativa": [
+      "Manteria todos os alunos, não todas as turmas.",
+      null,
+      "INNER perde as turmas vazias.",
+      "INNER também perde as turmas vazias."
+    ]
+  },
+  {
+    "id": "prog-3-02-01-e13",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.sql.joins",
+    "dicas": [
+      "Pense em: contagem de pares.",
+      "Simular o JOIN."
+    ],
+    "explicacao": "Só entram os pares: 3 + 2 = 5. A turma vazia e o aluno sem turma ficam de fora.",
+    "meta": {
+      "origem": "les_prog_063_q13@2",
+      "categoria": "analise_situacao",
+      "conceito": "contagem de pares",
+      "habilidade_descricao": "Contar linhas de um INNER JOIN",
+      "nivel_cognitivo": "analisar",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Simular o JOIN.",
+      "justificativa_dificuldade": "Exige aplicar a regra a casos.",
+      "justificativa_alinhamento": "Mede a combinação de tabelas com JOIN, parte do objetivo."
+    },
+    "tipo": "escolha",
+    "enunciado": "Turma A tem 3 alunos, turma B tem 2, turma C tem 0, e há 1 aluno sem turma. Quantas linhas traz alunos JOIN turmas?",
+    "alternativas": [
+      "5",
+      "6",
+      "3",
+      "7"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Inclui o aluno sem turma, que não tem par.",
+      "Conta só a turma A.",
+      "Soma alunos e turmas indevidamente."
+    ]
+  },
+  {
+    "id": "prog-3-02-01-e14",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.sql.joins",
+    "dicas": [
+      "Pense em: JOIN em N:N.",
+      "Planejar a consulta."
+    ],
+    "explicacao": "alunos → matriculas → disciplinas: dois JOINs pela tabela intermediária.",
+    "meta": {
+      "origem": "les_prog_063_q14@2",
+      "categoria": "aplicacao",
+      "conceito": "JOIN em N:N",
+      "habilidade_descricao": "Juntar relação N:N",
+      "nivel_cognitivo": "aplicar",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Planejar a consulta.",
+      "justificativa_dificuldade": "Exige ver o caminho.",
+      "justificativa_alinhamento": "Mede a combinação de tabelas com JOIN, parte do objetivo."
+    },
+    "tipo": "escolha",
+    "enunciado": "Para listar o nome do aluno e o nome de cada disciplina em que ele está matriculado, quantos JOINs são necessários a partir de alunos?",
+    "alternativas": [
+      "1",
+      "2",
+      "3",
+      "Nenhum"
+    ],
+    "correta": 1,
+    "erro_de_cada_alternativa": [
+      "Um só chega à matrícula, sem o nome da disciplina.",
+      null,
+      "Não há terceira ligação necessária.",
+      "Os nomes estão em tabelas diferentes."
+    ]
+  },
+  {
+    "id": "prog-3-02-01-e15",
+    "etapa": 3,
+    "dificuldade": 4,
+    "habilidade": "prog.sql.joins",
+    "dicas": [
+      "Pense em: contagem com LEFT.",
+      "Simular o LEFT JOIN."
+    ],
+    "explicacao": "São 6 linhas: 3 + 2 pares, mais 1 linha da turma C com aluno NULL. O aluno sem turma não entra, pois a esquerda é turmas.",
+    "meta": {
+      "origem": "les_prog_063_q15@2",
+      "categoria": "raciocinio_logico",
+      "conceito": "contagem com LEFT",
+      "habilidade_descricao": "Contar linhas de um LEFT JOIN",
+      "nivel_cognitivo": "avaliar",
+      "dificuldade_origem": "dificil",
+      "tempo_estimado_segundos": 90,
+      "raciocinio_exigido": "Simular o LEFT JOIN.",
+      "justificativa_dificuldade": "Exige aplicar o lado preservado.",
+      "justificativa_alinhamento": "Mede a combinação de tabelas com JOIN, parte do objetivo."
+    },
+    "tipo": "escolha",
+    "enunciado": "Mesmos dados: turma A (3 alunos), B (2), C (0), e 1 aluno sem turma. Quantas linhas traz turmas LEFT JOIN alunos?",
+    "alternativas": [
+      "5",
+      "6",
+      "7",
+      "3"
+    ],
+    "correta": 1,
+    "erro_de_cada_alternativa": [
+      "Esquece a turma vazia, que o LEFT JOIN mantém.",
+      null,
+      "Inclui o aluno sem turma, que está do lado direito.",
+      "Conta só as turmas."
+    ]
+  },
+  {
+    "id": "prog-3-02-01-e16",
+    "etapa": 3,
+    "dificuldade": 4,
+    "habilidade": "prog.sql.joins",
+    "dicas": [
+      "Pense em: LEFT JOIN com filtro.",
+      "Montar a consulta."
+    ],
+    "explicacao": "O LEFT JOIN mantém todas as turmas; as vazias têm a.id NULL, e o WHERE as seleciona.",
+    "meta": {
+      "origem": "les_prog_063_q16@2",
+      "categoria": "problema_contextualizado",
+      "conceito": "LEFT JOIN com filtro",
+      "habilidade_descricao": "Escrever a consulta de turmas vazias",
+      "nivel_cognitivo": "analisar",
+      "dificuldade_origem": "dificil",
+      "tempo_estimado_segundos": 90,
+      "criterios_correcao": [
+        "Aceitar com condição em qualquer ordem e com ou sem ponto e vírgula"
+      ],
+      "raciocinio_exigido": "Montar a consulta.",
+      "justificativa_dificuldade": "Combina LEFT JOIN e IS NULL.",
+      "justificativa_alinhamento": "Mede a combinação de tabelas com JOIN, parte do objetivo."
+    },
+    "tipo": "dissertativa",
+    "enunciado": "Escreva a consulta que lista o nome das turmas sem alunos (aliases t e a).",
+    "resposta_referencia": "Resposta modelo: SELECT t.nome FROM turmas t LEFT JOIN alunos a ON a.turma_id = t.id WHERE a.id IS NULL;\nCritérios de correção: Aceitar com condição em qualquer ordem e com ou sem ponto e vírgula"
+  },
+  {
+    "id": "prog-3-02-01-e17",
+    "etapa": 3,
+    "dificuldade": 4,
+    "habilidade": "prog.sql.joins",
+    "dicas": [
+      "Pense em: WHERE após LEFT.",
+      "Diagnosticar a interação."
+    ],
+    "explicacao": "Nas turmas vazias, a.nota é NULL e falha no WHERE. Para manter as turmas, mova a condição para o ON.",
+    "meta": {
+      "origem": "les_prog_063_q17@2",
+      "categoria": "correcao_de_erro",
+      "conceito": "WHERE após LEFT",
+      "habilidade_descricao": "Corrigir filtro que anula o LEFT JOIN",
+      "nivel_cognitivo": "avaliar",
+      "dificuldade_origem": "dificil",
+      "tempo_estimado_segundos": 90,
+      "raciocinio_exigido": "Diagnosticar a interação.",
+      "justificativa_dificuldade": "Exige entender a ordem de avaliação.",
+      "justificativa_alinhamento": "Mede a combinação de tabelas com JOIN, parte do objetivo."
+    },
+    "tipo": "escolha",
+    "enunciado": "turmas t LEFT JOIN alunos a ON ... WHERE a.nota >= 6 deveria listar todas as turmas, mas as vazias somem. Por quê?",
+    "alternativas": [
+      "O LEFT JOIN está errado",
+      "O WHERE descarta as linhas com a.nota NULL",
+      "Faltou ORDER BY",
+      "O alias a é inválido"
+    ],
+    "correta": 1,
+    "erro_de_cada_alternativa": [
+      "O LEFT JOIN funcionou; o filtro posterior removeu as linhas.",
+      null,
+      "A ordem não afeta quais linhas ficam.",
+      "O alias é válido."
+    ]
+  },
+  {
+    "id": "prog-3-02-01-e18",
+    "etapa": 3,
+    "dificuldade": 4,
+    "habilidade": "prog.sql.joins",
+    "dicas": [
+      "Pense em: N:N.",
+      "Simular a junção."
+    ],
+    "explicacao": "Cada matrícula gera uma linha: 3 de Ana mais 2 de Bia.",
+    "meta": {
+      "origem": "les_prog_063_q18@2",
+      "categoria": "correcao_de_erro",
+      "conceito": "N:N",
+      "habilidade_descricao": "Contar linhas de um JOIN N:N",
+      "nivel_cognitivo": "avaliar",
+      "dificuldade_origem": "dificil",
+      "tempo_estimado_segundos": 90,
+      "criterios_correcao": [
+        "Aceitar 5",
+        "2 indica contar alunos em vez de matrículas"
+      ],
+      "raciocinio_exigido": "Simular a junção.",
+      "justificativa_dificuldade": "Exige contar pela tabela intermediária.",
+      "justificativa_alinhamento": "Mede a combinação de tabelas com JOIN, parte do objetivo."
+    },
+    "tipo": "numerica",
+    "enunciado": "Ana está em 3 disciplinas e Bia em 2. Quantas linhas traz alunos JOIN matriculas JOIN disciplinas?",
+    "resposta": 5
+  },
+  {
+    "id": "prog-3-02-01-e19",
+    "etapa": 3,
+    "dificuldade": 4,
+    "habilidade": "prog.sql.joins",
+    "dicas": [
+      "Pense em: tabelas envolvidas.",
+      "Contar as tabelas."
+    ],
+    "explicacao": "alunos, a tabela intermediária matriculas e disciplinas: três tabelas, dois JOINs.",
+    "meta": {
+      "origem": "les_prog_063_q19@2",
+      "categoria": "aplicacao",
+      "conceito": "tabelas envolvidas",
+      "habilidade_descricao": "Contar tabelas na junção N:N",
+      "nivel_cognitivo": "analisar",
+      "dificuldade_origem": "dificil",
+      "tempo_estimado_segundos": 90,
+      "criterios_correcao": [
+        "Aceitar 3"
+      ],
+      "raciocinio_exigido": "Contar as tabelas.",
+      "justificativa_dificuldade": "Exige o modelo N:N.",
+      "justificativa_alinhamento": "Mede a combinação de tabelas com JOIN, parte do objetivo."
+    },
+    "tipo": "numerica",
+    "enunciado": "Quantas tabelas aparecem numa consulta que liga alunos a disciplinas por uma relação N:N?",
+    "resposta": 3
+  },
+  {
+    "id": "prog-3-02-01-e20",
+    "etapa": 3,
+    "dificuldade": 4,
+    "habilidade": "prog.sql.joins",
+    "dicas": [
+      "Pense em: conceitos de JOIN.",
+      "Julgar afirmações."
+    ],
+    "explicacao": "As colunas da tabela da direita sem correspondência vêm NULL no LEFT JOIN.",
+    "meta": {
+      "origem": "les_prog_063_q20@2",
+      "categoria": "raciocinio_logico",
+      "conceito": "conceitos de JOIN",
+      "habilidade_descricao": "Avaliar afirmações sobre JOIN",
+      "nivel_cognitivo": "avaliar",
+      "dificuldade_origem": "dificil",
+      "tempo_estimado_segundos": 90,
+      "raciocinio_exigido": "Julgar afirmações.",
+      "justificativa_dificuldade": "Exige revisar vários conceitos.",
+      "justificativa_alinhamento": "Mede a combinação de tabelas com JOIN, parte do objetivo."
+    },
+    "tipo": "escolha",
+    "enunciado": "Sobre JOINs, qual afirmação é verdadeira?",
+    "alternativas": [
+      "INNER JOIN mantém linhas sem par",
+      "Esquecer o ON reduz as linhas",
+      "LEFT JOIN preenche com NULL o que falta",
+      "Aliases mudam o nome da tabela no banco"
+    ],
+    "correta": 2,
+    "erro_de_cada_alternativa": [
+      "INNER descarta linhas sem par.",
+      "Sem ON, as linhas se multiplicam.",
+      null,
+      "Aliases valem só na consulta."
+    ]
+  }
+]

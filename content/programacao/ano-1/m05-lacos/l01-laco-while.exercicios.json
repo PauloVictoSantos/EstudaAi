@@ -1,0 +1,596 @@
+[
+  {
+    "id": "prog-1-05-01-e1",
+    "etapa": 1,
+    "dificuldade": 1,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Reconhecimento direto."
+    ],
+    "explicacao": "Definição.",
+    "meta": {
+      "origem": "les_prog_007_q01",
+      "dificuldade_origem": "facil",
+      "tempo_estimado_segundos": 30,
+      "raciocinio_exigido": "Reconhecimento direto.",
+      "justificativa_alinhamento": "Usar o laço while em Python para repetir instruções enquanto uma condição for verdadeira, controlando contadores, acumuladores, break e evitando laços infinitos."
+    },
+    "tipo": "escolha",
+    "enunciado": "while repete:",
+    "alternativas": [
+      "enquanto a condição for verdadeira",
+      "um número fixo de vezes sempre",
+      "só uma vez",
+      "nunca"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-05-01-e2",
+    "etapa": 1,
+    "dificuldade": 1,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Reconhecimento direto."
+    ],
+    "explicacao": "Imprime 3 vezes: i vale 0, 1 e 2; com i = 3 a condição i < 3 fica falsa.",
+    "meta": {
+      "origem": "les_prog_007_q02",
+      "dificuldade_origem": "facil",
+      "tempo_estimado_segundos": 30,
+      "raciocinio_exigido": "Reconhecimento direto.",
+      "justificativa_alinhamento": "Usar o laço while em Python para repetir instruções enquanto uma condição for verdadeira, controlando contadores, acumuladores, break e evitando laços infinitos."
+    },
+    "tipo": "escolha",
+    "enunciado": "Quantas vezes imprime? i=0; while i<3: print(i); i+=1",
+    "alternativas": [
+      "3",
+      "2",
+      "4",
+      "infinito"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-05-01-e3",
+    "etapa": 1,
+    "dificuldade": 1,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Reconhecimento direto."
+    ],
+    "explicacao": "Contador.",
+    "meta": {
+      "origem": "les_prog_007_q03",
+      "dificuldade_origem": "facil",
+      "tempo_estimado_segundos": 30,
+      "raciocinio_exigido": "Reconhecimento direto.",
+      "justificativa_alinhamento": "Usar o laço while em Python para repetir instruções enquanto uma condição for verdadeira, controlando contadores, acumuladores, break e evitando laços infinitos."
+    },
+    "tipo": "escolha",
+    "enunciado": "Sem i += 1 em while i < 3, ocorre:",
+    "alternativas": [
+      "laço infinito",
+      "erro de sintaxe",
+      "nada",
+      "3 repetições"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-05-01-e4",
+    "etapa": 1,
+    "dificuldade": 1,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Reconhecimento direto."
+    ],
+    "explicacao": "break.",
+    "meta": {
+      "origem": "les_prog_007_q04",
+      "dificuldade_origem": "facil",
+      "tempo_estimado_segundos": 30,
+      "raciocinio_exigido": "Reconhecimento direto.",
+      "justificativa_alinhamento": "Usar o laço while em Python para repetir instruções enquanto uma condição for verdadeira, controlando contadores, acumuladores, break e evitando laços infinitos."
+    },
+    "tipo": "escolha",
+    "enunciado": "break serve para:",
+    "alternativas": [
+      "sair do laço",
+      "pular uma volta",
+      "reiniciar o laço",
+      "criar variável"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-05-01-e5",
+    "etapa": 1,
+    "dificuldade": 1,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Reconhecimento direto."
+    ],
+    "explicacao": "continue.",
+    "meta": {
+      "origem": "les_prog_007_q05",
+      "dificuldade_origem": "facil",
+      "tempo_estimado_segundos": 30,
+      "raciocinio_exigido": "Reconhecimento direto.",
+      "justificativa_alinhamento": "Usar o laço while em Python para repetir instruções enquanto uma condição for verdadeira, controlando contadores, acumuladores, break e evitando laços infinitos."
+    },
+    "tipo": "escolha",
+    "enunciado": "continue serve para:",
+    "alternativas": [
+      "pular para a próxima volta",
+      "sair do laço",
+      "parar o programa",
+      "duplicar o laço"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-05-01-e6",
+    "etapa": 1,
+    "dificuldade": 1,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Reconhecimento direto."
+    ],
+    "explicacao": "1+2+3+4.",
+    "meta": {
+      "origem": "les_prog_007_q06",
+      "dificuldade_origem": "facil",
+      "tempo_estimado_segundos": 30,
+      "raciocinio_exigido": "Reconhecimento direto.",
+      "justificativa_alinhamento": "Usar o laço while em Python para repetir instruções enquanto uma condição for verdadeira, controlando contadores, acumuladores, break e evitando laços infinitos."
+    },
+    "tipo": "numerica",
+    "enunciado": "Qual o valor final de soma? soma=0; i=1; while i<=4: soma+=i; i+=1",
+    "resposta": 10
+  },
+  {
+    "id": "prog-1-05-01-e7",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "Condição falsa de início.",
+    "meta": {
+      "origem": "les_prog_007_q07",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Usar o laço while em Python para repetir instruções enquanto uma condição for verdadeira, controlando contadores, acumuladores, break e evitando laços infinitos."
+    },
+    "tipo": "escolha",
+    "enunciado": "i=10; while i<5: print(i) — quantas impressões?",
+    "alternativas": [
+      "0",
+      "5",
+      "10",
+      "infinito"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-05-01-e8",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "Decremento.",
+    "meta": {
+      "origem": "les_prog_007_q08",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Usar o laço while em Python para repetir instruções enquanto uma condição for verdadeira, controlando contadores, acumuladores, break e evitando laços infinitos."
+    },
+    "tipo": "escolha",
+    "enunciado": "Saída: i=5; while i>0: print(i); i-=2",
+    "alternativas": [
+      "5 3 1",
+      "5 4 3 2 1",
+      "5 3 1 -1",
+      "5"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-05-01-e9",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "Laço infinito controlado.",
+    "meta": {
+      "origem": "les_prog_007_q09",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Usar o laço while em Python para repetir instruções enquanto uma condição for verdadeira, controlando contadores, acumuladores, break e evitando laços infinitos."
+    },
+    "tipo": "escolha",
+    "enunciado": "while True: … precisa de:",
+    "alternativas": [
+      "um break para terminar",
+      "nada",
+      "um else obrigatório",
+      "um for"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-05-01-e10",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "Conceito.",
+    "meta": {
+      "origem": "les_prog_007_q10",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Usar o laço while em Python para repetir instruções enquanto uma condição for verdadeira, controlando contadores, acumuladores, break e evitando laços infinitos."
+    },
+    "tipo": "escolha",
+    "enunciado": "Acumulador é:",
+    "alternativas": [
+      "variável que soma/acumula valores ao longo do laço",
+      "um contador de erros",
+      "um tipo de laço",
+      "uma função"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-05-01-e11",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "Decremento.",
+    "meta": {
+      "origem": "les_prog_007_q11",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Usar o laço while em Python para repetir instruções enquanto uma condição for verdadeira, controlando contadores, acumuladores, break e evitando laços infinitos."
+    },
+    "tipo": "numerica",
+    "enunciado": "Quantas vezes 'oi' aparece? n=3; while n>0: print('oi'); n-=1",
+    "resposta": 3
+  },
+  {
+    "id": "prog-1-05-01-e12",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "Saída 1 2 4 5: quando i vale 3, o continue pula o print.",
+    "meta": {
+      "origem": "les_prog_007_q12",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Usar o laço while em Python para repetir instruções enquanto uma condição for verdadeira, controlando contadores, acumuladores, break e evitando laços infinitos."
+    },
+    "tipo": "escolha",
+    "enunciado": "Saída: i=0; while i<5: i+=1; if i==3: continue; print(i)",
+    "alternativas": [
+      "1 2 4 5",
+      "1 2 3 4 5",
+      "1 2",
+      "3"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-05-01-e13",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "Validação.",
+    "meta": {
+      "origem": "les_prog_007_q13",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Usar o laço while em Python para repetir instruções enquanto uma condição for verdadeira, controlando contadores, acumuladores, break e evitando laços infinitos."
+    },
+    "tipo": "lacuna",
+    "enunciado": "Peça a senha até o usuário acertar ('abc'). Qual código?\n\nResposta: ___",
+    "respostas": [
+      "a"
+    ]
+  },
+  {
+    "id": "prog-1-05-01-e14",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "break.",
+    "meta": {
+      "origem": "les_prog_007_q14",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Usar o laço while em Python para repetir instruções enquanto uma condição for verdadeira, controlando contadores, acumuladores, break e evitando laços infinitos."
+    },
+    "tipo": "escolha",
+    "enunciado": "Saída: i=1; while i<=10: if i==4: break; print(i); i+=1",
+    "alternativas": [
+      "1 2 3",
+      "1 2 3 4",
+      "1…10",
+      "4"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-05-01-e15",
+    "etapa": 3,
+    "dificuldade": 4,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Combinar duas ideias ou mais passos."
+    ],
+    "explicacao": "Escolha.",
+    "meta": {
+      "origem": "les_prog_007_q15",
+      "dificuldade_origem": "dificil",
+      "tempo_estimado_segundos": 90,
+      "raciocinio_exigido": "Combinar duas ideias ou mais passos.",
+      "justificativa_alinhamento": "Usar o laço while em Python para repetir instruções enquanto uma condição for verdadeira, controlando contadores, acumuladores, break e evitando laços infinitos."
+    },
+    "tipo": "escolha",
+    "enunciado": "Quando preferir while a for?",
+    "alternativas": [
+      "quando não se sabe quantas repetições serão necessárias",
+      "sempre",
+      "nunca",
+      "só com listas"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-05-01-e16",
+    "etapa": 3,
+    "dificuldade": 4,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Combinar duas ideias ou mais passos."
+    ],
+    "explicacao": "1,2,4,…,64,128.",
+    "meta": {
+      "origem": "les_prog_007_q16",
+      "dificuldade_origem": "dificil",
+      "tempo_estimado_segundos": 90,
+      "raciocinio_exigido": "Combinar duas ideias ou mais passos.",
+      "justificativa_alinhamento": "Usar o laço while em Python para repetir instruções enquanto uma condição for verdadeira, controlando contadores, acumuladores, break e evitando laços infinitos."
+    },
+    "tipo": "numerica",
+    "enunciado": "Qual o valor final de x? x=1; while x<100: x*=2",
+    "resposta": 128
+  },
+  {
+    "id": "prog-1-05-01-e17",
+    "etapa": 3,
+    "dificuldade": 4,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Combinar duas ideias ou mais passos."
+    ],
+    "explicacao": "Conta dígitos.",
+    "meta": {
+      "origem": "les_prog_007_q17",
+      "dificuldade_origem": "dificil",
+      "tempo_estimado_segundos": 90,
+      "raciocinio_exigido": "Combinar duas ideias ou mais passos.",
+      "justificativa_alinhamento": "Usar o laço while em Python para repetir instruções enquanto uma condição for verdadeira, controlando contadores, acumuladores, break e evitando laços infinitos."
+    },
+    "tipo": "escolha",
+    "enunciado": "Valor final de c: c=0; n=12345; while n>0: n//=10; c+=1",
+    "alternativas": [
+      "5",
+      "4",
+      "6",
+      "12345"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-05-01-e18",
+    "etapa": 3,
+    "dificuldade": 4,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Combinar duas ideias ou mais passos."
+    ],
+    "explicacao": "Decremento.",
+    "meta": {
+      "origem": "les_prog_007_q18",
+      "dificuldade_origem": "dificil",
+      "tempo_estimado_segundos": 90,
+      "raciocinio_exigido": "Combinar duas ideias ou mais passos.",
+      "justificativa_alinhamento": "Usar o laço while em Python para repetir instruções enquanto uma condição for verdadeira, controlando contadores, acumuladores, break e evitando laços infinitos."
+    },
+    "tipo": "lacuna",
+    "enunciado": "Num jogo, o jogador tem 3 vidas e perde uma a cada rodada até zerar. Qual laço?\n\nResposta: ___",
+    "respostas": [
+      "a"
+    ]
+  },
+  {
+    "id": "prog-1-05-01-e19",
+    "etapa": 3,
+    "dificuldade": 4,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Combinar duas ideias ou mais passos."
+    ],
+    "explicacao": "Conceito.",
+    "meta": {
+      "origem": "les_prog_007_q19",
+      "dificuldade_origem": "dificil",
+      "tempo_estimado_segundos": 90,
+      "raciocinio_exigido": "Combinar duas ideias ou mais passos.",
+      "justificativa_alinhamento": "Usar o laço while em Python para repetir instruções enquanto uma condição for verdadeira, controlando contadores, acumuladores, break e evitando laços infinitos."
+    },
+    "tipo": "escolha",
+    "enunciado": "Um laço while que nunca termina por erro lógico é chamado:",
+    "alternativas": [
+      "laço infinito",
+      "laço aninhado",
+      "recursão",
+      "condicional"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-05-01-e20",
+    "etapa": 3,
+    "dificuldade": 4,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Combinar duas ideias ou mais passos."
+    ],
+    "explicacao": "Sentinela.",
+    "meta": {
+      "origem": "les_prog_007_q20",
+      "dificuldade_origem": "dificil",
+      "tempo_estimado_segundos": 90,
+      "raciocinio_exigido": "Combinar duas ideias ou mais passos.",
+      "justificativa_alinhamento": "Usar o laço while em Python para repetir instruções enquanto uma condição for verdadeira, controlando contadores, acumuladores, break e evitando laços infinitos."
+    },
+    "tipo": "lacuna",
+    "enunciado": "Leia notas até digitar -1 e mostre a média. Qual estrutura central?\n\nResposta: ___",
+    "respostas": [
+      "a"
+    ]
+  }
+]

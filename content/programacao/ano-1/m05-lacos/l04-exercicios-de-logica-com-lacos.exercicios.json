@@ -1,0 +1,596 @@
+[
+  {
+    "id": "prog-1-05-04-e1",
+    "etapa": 1,
+    "dificuldade": 1,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Reconhecimento direto."
+    ],
+    "explicacao": "1,2,3,4,6,12.",
+    "meta": {
+      "origem": "les_prog_018_q01",
+      "dificuldade_origem": "facil",
+      "tempo_estimado_segundos": 30,
+      "raciocinio_exigido": "Reconhecimento direto.",
+      "justificativa_alinhamento": "Resolver problemas clássicos com laços em Python — contagem, soma, máximo/mínimo, divisores, números primos, sequência de Fibonacci, dígitos de um número — combinando condicionais e acumuladores."
+    },
+    "tipo": "escolha",
+    "enunciado": "Quantos divisores tem 12?",
+    "alternativas": [
+      "6",
+      "4",
+      "5",
+      "12"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-05-04-e2",
+    "etapa": 1,
+    "dificuldade": 1,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Reconhecimento direto."
+    ],
+    "explicacao": "Definição.",
+    "meta": {
+      "origem": "les_prog_018_q02",
+      "dificuldade_origem": "facil",
+      "tempo_estimado_segundos": 30,
+      "raciocinio_exigido": "Reconhecimento direto.",
+      "justificativa_alinhamento": "Resolver problemas clássicos com laços em Python — contagem, soma, máximo/mínimo, divisores, números primos, sequência de Fibonacci, dígitos de um número — combinando condicionais e acumuladores."
+    },
+    "tipo": "escolha",
+    "enunciado": "Um número primo tem exatamente:",
+    "alternativas": [
+      "dois divisores (1 e ele mesmo)",
+      "um divisor",
+      "nenhum divisor",
+      "três divisores"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-05-04-e3",
+    "etapa": 1,
+    "dificuldade": 1,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Reconhecimento direto."
+    ],
+    "explicacao": "Sequência.",
+    "meta": {
+      "origem": "les_prog_018_q03",
+      "dificuldade_origem": "facil",
+      "tempo_estimado_segundos": 30,
+      "raciocinio_exigido": "Reconhecimento direto.",
+      "justificativa_alinhamento": "Resolver problemas clássicos com laços em Python — contagem, soma, máximo/mínimo, divisores, números primos, sequência de Fibonacci, dígitos de um número — combinando condicionais e acumuladores."
+    },
+    "tipo": "escolha",
+    "enunciado": "Os 6 primeiros termos de Fibonacci (a partir de 0):",
+    "alternativas": [
+      "0 1 1 2 3 5",
+      "1 2 3 4 5 6",
+      "0 1 2 3 5 8",
+      "1 1 2 4 8 16"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-05-04-e4",
+    "etapa": 1,
+    "dificuldade": 1,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Reconhecimento direto."
+    ],
+    "explicacao": "Dígitos.",
+    "meta": {
+      "origem": "les_prog_018_q04",
+      "dificuldade_origem": "facil",
+      "tempo_estimado_segundos": 30,
+      "raciocinio_exigido": "Reconhecimento direto.",
+      "justificativa_alinhamento": "Resolver problemas clássicos com laços em Python — contagem, soma, máximo/mínimo, divisores, números primos, sequência de Fibonacci, dígitos de um número — combinando condicionais e acumuladores."
+    },
+    "tipo": "escolha",
+    "enunciado": "n % 10 devolve:",
+    "alternativas": [
+      "o último dígito de n",
+      "n dividido por 10",
+      "o primeiro dígito",
+      "10"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-05-04-e5",
+    "etapa": 1,
+    "dificuldade": 1,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Reconhecimento direto."
+    ],
+    "explicacao": "Máximo.",
+    "meta": {
+      "origem": "les_prog_018_q05",
+      "dificuldade_origem": "facil",
+      "tempo_estimado_segundos": 30,
+      "raciocinio_exigido": "Reconhecimento direto.",
+      "justificativa_alinhamento": "Resolver problemas clássicos com laços em Python — contagem, soma, máximo/mínimo, divisores, números primos, sequência de Fibonacci, dígitos de um número — combinando condicionais e acumuladores."
+    },
+    "tipo": "escolha",
+    "enunciado": "Padrão para achar o maior valor:",
+    "alternativas": [
+      "if x > maior: maior = x",
+      "maior += x",
+      "maior = x sempre",
+      "if x < maior: maior = x"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-05-04-e6",
+    "etapa": 1,
+    "dificuldade": 1,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Reconhecimento direto."
+    ],
+    "explicacao": "2+0+2+6.",
+    "meta": {
+      "origem": "les_prog_018_q06",
+      "dificuldade_origem": "facil",
+      "tempo_estimado_segundos": 30,
+      "raciocinio_exigido": "Reconhecimento direto.",
+      "justificativa_alinhamento": "Resolver problemas clássicos com laços em Python — contagem, soma, máximo/mínimo, divisores, números primos, sequência de Fibonacci, dígitos de um número — combinando condicionais e acumuladores."
+    },
+    "tipo": "numerica",
+    "enunciado": "Qual a soma dos dígitos de 2026?",
+    "resposta": 10
+  },
+  {
+    "id": "prog-1-05-04-e7",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "Otimização.",
+    "meta": {
+      "origem": "les_prog_018_q07",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Resolver problemas clássicos com laços em Python — contagem, soma, máximo/mínimo, divisores, números primos, sequência de Fibonacci, dígitos de um número — combinando condicionais e acumuladores."
+    },
+    "tipo": "escolha",
+    "enunciado": "Para testar se n é primo, basta testar divisores até:",
+    "alternativas": [
+      "√n",
+      "n²",
+      "n/2 sempre obrigatoriamente",
+      "10"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-05-04-e8",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "Definição.",
+    "meta": {
+      "origem": "les_prog_018_q08",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Resolver problemas clássicos com laços em Python — contagem, soma, máximo/mínimo, divisores, números primos, sequência de Fibonacci, dígitos de um número — combinando condicionais e acumuladores."
+    },
+    "tipo": "escolha",
+    "enunciado": "1 é primo?",
+    "alternativas": [
+      "não",
+      "sim",
+      "depende",
+      "só em Python"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-05-04-e9",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "Caso limite.",
+    "meta": {
+      "origem": "les_prog_018_q09",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Resolver problemas clássicos com laços em Python — contagem, soma, máximo/mínimo, divisores, números primos, sequência de Fibonacci, dígitos de um número — combinando condicionais e acumuladores."
+    },
+    "tipo": "escolha",
+    "enunciado": "Inicializar maior = 0 falha quando:",
+    "alternativas": [
+      "todos os valores são negativos",
+      "há zeros",
+      "a lista é grande",
+      "há números pares"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-05-04-e10",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "0→1→1→2.",
+    "meta": {
+      "origem": "les_prog_018_q10",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Resolver problemas clássicos com laços em Python — contagem, soma, máximo/mínimo, divisores, números primos, sequência de Fibonacci, dígitos de um número — combinando condicionais e acumuladores."
+    },
+    "tipo": "escolha",
+    "enunciado": "Após a, b = 0, 1 e três vezes a, b = b, a + b, a vale:",
+    "alternativas": [
+      "2",
+      "1",
+      "3",
+      "5"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-05-04-e11",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "0,1,1,2,3,5,8,13,21,34.",
+    "meta": {
+      "origem": "les_prog_018_q11",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Resolver problemas clássicos com laços em Python — contagem, soma, máximo/mínimo, divisores, números primos, sequência de Fibonacci, dígitos de um número — combinando condicionais e acumuladores."
+    },
+    "tipo": "numerica",
+    "enunciado": "Escreva o 10º termo de Fibonacci começando em 0 (0, 1, 1, 2, …).",
+    "resposta": 34
+  },
+  {
+    "id": "prog-1-05-04-e12",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "Inversão.",
+    "meta": {
+      "origem": "les_prog_018_q12",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Resolver problemas clássicos com laços em Python — contagem, soma, máximo/mínimo, divisores, números primos, sequência de Fibonacci, dígitos de um número — combinando condicionais e acumuladores."
+    },
+    "tipo": "escolha",
+    "enunciado": "Inverter 123 com dígitos: r = 0; while n > 0: r = r*10 + n%10; n //= 10 → r =",
+    "alternativas": [
+      "321",
+      "123",
+      "6",
+      "312"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-05-04-e13",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "Laço aninhado.",
+    "meta": {
+      "origem": "les_prog_018_q13",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Resolver problemas clássicos com laços em Python — contagem, soma, máximo/mínimo, divisores, números primos, sequência de Fibonacci, dígitos de um número — combinando condicionais e acumuladores."
+    },
+    "tipo": "lacuna",
+    "enunciado": "Num desafio: mostre todos os primos até 30. Qual estratégia?\n\nResposta: ___",
+    "respostas": [
+      "a"
+    ]
+  },
+  {
+    "id": "prog-1-05-04-e14",
+    "etapa": 2,
+    "dificuldade": 3,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Aplicar a regra em um passo."
+    ],
+    "explicacao": "São 14: a divisão inteira 100 // 7 dá 14 (7 × 14 = 98).",
+    "meta": {
+      "origem": "les_prog_018_q14",
+      "dificuldade_origem": "media",
+      "tempo_estimado_segundos": 60,
+      "raciocinio_exigido": "Aplicar a regra em um passo.",
+      "justificativa_alinhamento": "Resolver problemas clássicos com laços em Python — contagem, soma, máximo/mínimo, divisores, números primos, sequência de Fibonacci, dígitos de um número — combinando condicionais e acumuladores."
+    },
+    "tipo": "escolha",
+    "enunciado": "Quantos números de 1 a 100 são múltiplos de 7?",
+    "alternativas": [
+      "14",
+      "15",
+      "7",
+      "13"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-05-04-e15",
+    "etapa": 3,
+    "dificuldade": 4,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Combinar duas ideias ou mais passos."
+    ],
+    "explicacao": "Padrão.",
+    "meta": {
+      "origem": "les_prog_018_q15",
+      "dificuldade_origem": "dificil",
+      "tempo_estimado_segundos": 90,
+      "raciocinio_exigido": "Combinar duas ideias ou mais passos.",
+      "justificativa_alinhamento": "Resolver problemas clássicos com laços em Python — contagem, soma, máximo/mínimo, divisores, números primos, sequência de Fibonacci, dígitos de um número — combinando condicionais e acumuladores."
+    },
+    "tipo": "escolha",
+    "enunciado": "Variável 'flag' serve para:",
+    "alternativas": [
+      "marcar se uma condição ocorreu durante o laço",
+      "contar repetições",
+      "somar valores",
+      "encerrar o programa"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-05-04-e16",
+    "etapa": 3,
+    "dificuldade": 4,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Combinar duas ideias ou mais passos."
+    ],
+    "explicacao": "Contagem.",
+    "meta": {
+      "origem": "les_prog_018_q16",
+      "dificuldade_origem": "dificil",
+      "tempo_estimado_segundos": 90,
+      "raciocinio_exigido": "Combinar duas ideias ou mais passos.",
+      "justificativa_alinhamento": "Resolver problemas clássicos com laços em Python — contagem, soma, máximo/mínimo, divisores, números primos, sequência de Fibonacci, dígitos de um número — combinando condicionais e acumuladores."
+    },
+    "tipo": "numerica",
+    "enunciado": "Quantos dígitos tem 1000000? (use a ideia de n //= 10)",
+    "resposta": 7
+  },
+  {
+    "id": "prog-1-05-04-e17",
+    "etapa": 3,
+    "dificuldade": 4,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Combinar duas ideias ou mais passos."
+    ],
+    "explicacao": "1+2+3.",
+    "meta": {
+      "origem": "les_prog_018_q17",
+      "dificuldade_origem": "dificil",
+      "tempo_estimado_segundos": 90,
+      "raciocinio_exigido": "Combinar duas ideias ou mais passos.",
+      "justificativa_alinhamento": "Resolver problemas clássicos com laços em Python — contagem, soma, máximo/mínimo, divisores, números primos, sequência de Fibonacci, dígitos de um número — combinando condicionais e acumuladores."
+    },
+    "tipo": "escolha",
+    "enunciado": "Número perfeito é igual à soma de seus divisores próprios. Qual é perfeito?",
+    "alternativas": [
+      "6",
+      "8",
+      "10",
+      "12"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-05-04-e18",
+    "etapa": 3,
+    "dificuldade": 4,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Combinar duas ideias ou mais passos."
+    ],
+    "explicacao": "Passo 2.",
+    "meta": {
+      "origem": "les_prog_018_q18",
+      "dificuldade_origem": "dificil",
+      "tempo_estimado_segundos": 90,
+      "raciocinio_exigido": "Combinar duas ideias ou mais passos.",
+      "justificativa_alinhamento": "Resolver problemas clássicos com laços em Python — contagem, soma, máximo/mínimo, divisores, números primos, sequência de Fibonacci, dígitos de um número — combinando condicionais e acumuladores."
+    },
+    "tipo": "lacuna",
+    "enunciado": "Calcule a soma dos pares de 1 a 100. Qual código?\n\nResposta: ___",
+    "respostas": [
+      "a"
+    ]
+  },
+  {
+    "id": "prog-1-05-04-e19",
+    "etapa": 3,
+    "dificuldade": 4,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Combinar duas ideias ou mais passos."
+    ],
+    "explicacao": "Soma dos pares.",
+    "meta": {
+      "origem": "les_prog_018_q19",
+      "dificuldade_origem": "dificil",
+      "tempo_estimado_segundos": 90,
+      "raciocinio_exigido": "Combinar duas ideias ou mais passos.",
+      "justificativa_alinhamento": "Resolver problemas clássicos com laços em Python — contagem, soma, máximo/mínimo, divisores, números primos, sequência de Fibonacci, dígitos de um número — combinando condicionais e acumuladores."
+    },
+    "tipo": "escolha",
+    "enunciado": "Valor de sum(range(2, 101, 2)):",
+    "alternativas": [
+      "2550",
+      "5050",
+      "2500",
+      "100"
+    ],
+    "correta": 0,
+    "erro_de_cada_alternativa": [
+      null,
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos.",
+      "Erro comum de leitura/posição dos algarismos."
+    ]
+  },
+  {
+    "id": "prog-1-05-04-e20",
+    "etapa": 3,
+    "dificuldade": 4,
+    "habilidade": "prog.py.lacos",
+    "dicas": [
+      "Releia o enunciado: o que ele pede?",
+      "Combinar duas ideias ou mais passos."
+    ],
+    "explicacao": "Depuração.",
+    "meta": {
+      "origem": "les_prog_018_q20",
+      "dificuldade_origem": "dificil",
+      "tempo_estimado_segundos": 90,
+      "raciocinio_exigido": "Combinar duas ideias ou mais passos.",
+      "justificativa_alinhamento": "Resolver problemas clássicos com laços em Python — contagem, soma, máximo/mínimo, divisores, números primos, sequência de Fibonacci, dígitos de um número — combinando condicionais e acumuladores."
+    },
+    "tipo": "lacuna",
+    "enunciado": "Seu programa de primo diz que 9 é primo. Qual bug provável?\n\nResposta: ___",
+    "respostas": [
+      "a"
+    ]
+  }
+]
