@@ -21,6 +21,7 @@ import { custoUSD } from '../src/lib/custos';
 import { GERADORES, geradorDaHabilidade } from '../src/lib/geradores';
 import { MATERIAS } from '../src/lib/trilha/materias';
 import { converterLicao, type LicaoOrigem, type QuestaoOrigem } from '../src/lib/trilha/importarCurriculo';
+import { complexidadeDe, diagnostico, MAX_QUESTOES_LICAO, MIN_QUESTOES_LICAO, minutosEstimados, propostaDeDivisao, QUESTOES_REFERENCIA } from '../src/lib/trilha/tamanhoLicao';
 
 const args = Object.fromEntries(process.argv.slice(3).map(a => { const [k, ...v] = a.replace(/^--/, '').split('='); return [k, v.length ? v.join('=') : true]; })) as Record<string, string | true>;
 const cmd = process.argv[2];
@@ -188,7 +189,7 @@ async function gerarLicao(m: ModuloCarregado, posicao: number, plano: { objetivo
   const pasta = pastaDoModulo(RAIZ, m);
   await mkdir(pasta, { recursive: true });
   const base = path.join(pasta, `l${String(posicao).padStart(2, '0')}-${slugify(titulo).slice(0, 40)}`);
-  const fm = { id, titulo, objetivos: plano?.objetivos?.length ? plano.objetivos : r.objetivos, habilidades: habsLicao, minutos: 12, status: 'rascunho', fonte: `${modelo('padrao')}${fonte ? `, ancorado em ${path.basename(arg('fonte')!)}` : ''}`, licenca: 'CC BY 4.0', revisado_em: null, ...(m.cefr ? { cefr: m.cefr } : {}) };
+  const fm = { id, titulo, objetivos: plano?.objetivos?.length ? plano.objetivos : r.objetivos, habilidades: habsLicao, status: 'rascunho', fonte: `${modelo('padrao')}${fonte ? `, ancorado em ${path.basename(arg('fonte')!)}` : ''}`, licenca: 'CC BY 4.0', revisado_em: null, ...(m.cefr ? { cefr: m.cefr } : {}) };
   await writeFile(`${base}.md`, `---\n${yaml(fm)}---\n\n## Por que isso importa\n\n${r.por_que_importa}\n\n## Explicação\n\n${r.explicacao_md}\n\n## Exemplo resolvido\n\n${r.exemplo_resolvido_md}\n\n## Resumo\n\n${r.resumo.map(s => `- ${s}`).join('\n')}\n`);
   await writeFile(`${base}.exercicios.json`, JSON.stringify(exercicios.map(e => Object.fromEntries(Object.entries(e).filter(([, v]) => v !== undefined && v !== null))), null, 2) + '\n');
   console.log(`✓ ${id} ${titulo} (rascunho · US$ ${custo.toFixed(4)})`);
@@ -335,7 +336,55 @@ async function importarCurriculo() {
   console.log('Próximo passo: npm run content:validar');
 }
 
-const COMANDOS: Record<string, () => Promise<void>> = { sync, validar, gerar: gerarCmd, publicar, importar };
+
+// ---------------- proposta (só leitura) ----------------
+/** Relatório de reorganização: lições curtas/longas, divisão sugerida (respeitando etapas) e tempo estimado. Não grava conteúdo nem banco. */
+async function proposta() {
+  const { mods, licoes } = await carregarTudo();
+  const alvo = arg('modulo') ?? arg('materia');
+  const lista = licoes.filter(l => !alvo || l.fm.id.startsWith(alvo));
+  const longas: string[] = [], curtas: string[] = [];
+  const porModulo = new Map<string, number>();
+  for (const l of lista) {
+    const mid = l.fm.id.split('-').slice(0, 3).join('-');
+    porModulo.set(mid, (porModulo.get(mid) ?? 0) + 1);
+    const n = l.exercicios.length, d = diagnostico(n), comp = complexidadeDe(l.exercicios), min = minutosEstimados(l.exercicios, l.palavras);
+    if (d === 'longa' && !l.fm.indivisivel) {
+      const partes = propostaDeDivisao(l.exercicios);
+      let ini = 0;
+      const desc = partes.map((p, i) => { const fatia = l.exercicios.slice(ini, ini + p); ini += p; return `parte ${i + 1}: questões ${ini - p + 1}–${ini} (${p}, ~${minutosEstimados(fatia, i === 0 ? l.palavras : 0)} min)`; });
+      longas.push(`| ${l.fm.id} | ${l.fm.titulo} | ${l.fm.status} | ${n} | ${comp} | ${min} | ${desc.join('<br>')} |`);
+    } else if (d === 'curta') curtas.push(`| ${l.fm.id} | ${l.fm.titulo} | ${n} | ${comp} | ${min} |`);
+  }
+  const vazios = mods.filter(m => (!alvo || m.id.startsWith(alvo)) && !porModulo.get(m.id)).map(m => m.id);
+  const md = `# Proposta de reorganização (só leitura)
+
+${new Date().toLocaleString('pt-BR')} · ${lista.length} lições analisadas · referência ${QUESTOES_REFERENCIA} questões, faixa ${MIN_QUESTOES_LICAO}–${MAX_QUESTOES_LICAO}
+
+Nada foi alterado. Dividir uma lição publicada cria IDs novos; antes disso é preciso o plano de migração do progresso
+(seção 6 da especificação). Lições marcadas \`indivisivel\` não aparecem como longas.
+
+## Lições acima de ${MAX_QUESTOES_LICAO} questões (${longas.length})
+
+| Lição | Título | Status | Questões | Complexidade | Min | Divisão sugerida (corte nas fronteiras de etapa) |
+|---|---|---|---|---|---|---|
+${longas.join('\n')}
+
+## Lições abaixo de ${MIN_QUESTOES_LICAO} questões (${curtas.length})
+
+| Lição | Título | Questões | Complexidade | Min |
+|---|---|---|---|---|
+${curtas.join('\n')}
+
+## Módulos sem nenhuma lição (${vazios.length})
+
+${vazios.join(', ') || 'nenhum'}
+`;
+  await writeFile(path.join(RAIZ, 'proposta-divisao.md'), md);
+  console.log(`${longas.length} lições longas · ${curtas.length} curtas · ${vazios.length} módulos vazios · relatório em content/proposta-divisao.md`);
+}
+
+const COMANDOS: Record<string, () => Promise<void>> = { sync, validar, gerar: gerarCmd, publicar, importar, proposta };
 const f = COMANDOS[cmd];
 if (!f) { console.error(`comandos: ${Object.keys(COMANDOS).join(', ')}`); process.exit(1); }
 const precisaBanco = cmd === 'sync';

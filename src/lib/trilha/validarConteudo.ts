@@ -5,8 +5,8 @@ import { MATERIA_IDS, MATERIAS, MODULES_PER_TRACK, type Materia } from './materi
 import { imagensDosBlocos } from './explicacao';
 import type { LicaoCarregada, ModuloCarregado } from './conteudo';
 
-export const MIN_QUESTOES_POR_ETAPA = 6;
-export const MIN_LICOES_POR_MODULO = 19;
+/** Cada etapa precisa de pelo menos uma questão; a quantidade da lição segue a faixa de tamanhoLicao.ts (5 a 12, só aviso). */
+export const MIN_QUESTOES_POR_ETAPA = 1;
 
 export interface ProblemaConteudo { onde: string; msg: string }
 export interface LinhaStatus { trilha: Materia; modulo: string; titulo: string; licoes: number; questoes: number; status: 'completo' | 'incompleto' | 'vazio' }
@@ -51,7 +51,7 @@ export function validarConteudo(e: EntradaValidacao): { problemas: ProblemaConte
       const doModulo = e.licoes.filter(l => l.fm.id.startsWith(`${m.id}-`)).sort((a, b) => a.fm.id.localeCompare(b.fm.id));
       const antes = problemas.length;
       for (const l of doModulo) validarLicaoEstrutura(l, e, add);
-      if (doModulo.length < MIN_LICOES_POR_MODULO) add(m.id, `módulo com ${doModulo.length} lições (mínimo ${MIN_LICOES_POR_MODULO})`);
+      // sem número mínimo nem máximo de lições: o módulo tem as lições que o conteúdo pede (vazio só aparece no status)
       const questoes = doModulo.reduce((s, l) => s + l.exercicios.length, 0);
       const ok = problemas.length === antes;
       if (ok) completos++;

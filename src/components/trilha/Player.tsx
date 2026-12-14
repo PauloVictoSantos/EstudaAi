@@ -272,6 +272,8 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
           {c!.correto ? (combo >= 3 && !repeticao ? `Isso aí! Combo ×${combo}` : 'Isso aí!') : c!.correto === false ? 'Quase' : 'Dispensada'}
         </strong>
         {c!.xp > 0 && <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 16, fontWeight: 900 }}><GameIcon tipo="xp" size={22} decorativo />+{c!.xp} XP</span>}
+        {/* a Gota pula do lado da questão para a barra (layout compartilhado: mesmo layoutId nos dois lugares) */}
+        <motion.span layoutId="gota-player" transition={{ type: 'spring', stiffness: 260, damping: 22 }} style={{ flex: 'none' }}><GotaComFala decisao={gota.decisao} tamanho={44} lado="esquerda" /></motion.span>
       </div>
       {errou && suaResposta && it.tipo !== 'escolha' && <p style={{ margin: 0, fontSize: 15 }}>Você respondeu: <strong style={{ color: 'var(--erro)', textDecoration: 'line-through' }}>{suaResposta}</strong></p>}
       {errou && it.tipo === 'escolha' && suaResposta && <p style={{ margin: 0, fontSize: 15, display: 'flex', gap: 6, alignItems: 'baseline' }}>Você marcou: <span style={{ color: 'var(--erro)', fontWeight: 700 }}><Markdown>{suaResposta}</Markdown></span></p>}
@@ -336,7 +338,7 @@ export function Player({ sessao, onFim, sair, titulo, motor }: { sessao: Sessao;
               {repeticao && <span className="pilula" style={{ background: 'color-mix(in srgb, var(--erro) 14%, transparent)', color: 'var(--erro)' }}><Icon name="rotate-ccw" size={13} />De novo</span>}
               {it.revisao && <span className="pilula" style={{ background: 'var(--ice-100)', color: 'var(--ice)' }}><Icon name="rotate-ccw" size={13} />Revisão</span>}
               {it.gerado && <span className="pilula" style={{ background: 'var(--color-bg)' }} title="Números sorteados: cada tentativa traz números novos"><Icon name="shuffle" size={13} />Gerado</span>}
-              <span style={{ marginLeft: 'auto', marginTop: -8 }}><GotaComFala decisao={gota.decisao} tamanho={44} lado="esquerda" /></span>
+              {!mostrarFeedback && <motion.span layoutId="gota-player" transition={{ type: 'spring', stiffness: 260, damping: 22 }} style={{ marginLeft: 'auto', marginTop: -8 }}><GotaComFala decisao={gota.decisao} tamanho={44} lado="esquerda" /></motion.span>}
             </div>
 
             {it.tipo === 'cartao' && it.palavra ? (
