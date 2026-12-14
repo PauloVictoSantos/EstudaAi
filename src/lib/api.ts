@@ -17,7 +17,7 @@ export function rota<T>(fn: (x: Ctx, req: Request, params: Record<string, string
       const r = await fn(await criarCtx(user as UserDoc), req, ((await ctx?.params) ?? {}) as Record<string, string>);
       return r instanceof NextResponse ? r : NextResponse.json(r);
     } catch (e) {
-      if (e instanceof ErroTrilha) return NextResponse.json({ error: e.codigo, message: e.message }, { status: e.status });
+      if (e instanceof ErroTrilha) return NextResponse.json({ error: e.codigo, message: e.message, ...(e.detalhes ? { details: e.detalhes } : {}) }, { status: e.status });
       if (e instanceof LimiteIA) return NextResponse.json({ error: e.motivo === 'sem_ia' ? 'SEM_IA' : 'LIMITE_IA', message: e.message }, { status: e.motivo === 'sem_ia' ? 503 : 429 });
       if (e instanceof z.ZodError) return NextResponse.json({ error: 'INVALID_INPUT', message: e.issues.map(i => `${i.path.join('.')}: ${i.message}`).join('; ') }, { status: 400 });
       if (e instanceof Error && e.message.startsWith('LLM_INVALID_OUTPUT')) return NextResponse.json({ error: 'LLM_INVALID_OUTPUT', message: 'Não consegui corrigir agora. Sua resposta foi guardada; tente de novo em instantes.' }, { status: 502 });

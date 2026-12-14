@@ -1,15 +1,36 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Brand, ThemeButton, api } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
-import { ease, item, Stagger } from '@/components/motion';
+import { Gota } from '@/components/jogo/Gota';
+import { ease } from '@/components/motion';
+import { BoasVindas, CHAVE_BOAS_VINDAS } from '@/components/BoasVindas';
+
+type Modo = 'entrar' | 'criar' | 'esqueci';
+
+const TITULO: Record<Modo, string> = { entrar: 'Entrar', criar: 'Criar conta', esqueci: 'Redefinir senha' };
+
+/** Força da senha em 0–4 (só visual; a regra real é o mínimo de 8 caracteres). */
+function forca(pw: string) {
+  if (!pw) return 0;
+  let n = pw.length >= 8 ? 1 : 0;
+  if (pw.length >= 12) n++;
+  if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) n++;
+  if (/\d/.test(pw) && /[^A-Za-z0-9]/.test(pw) || (n >= 2 && /\d/.test(pw))) n++;
+  return Math.min(4, n);
+}
 
 export default function LoginPage() {
+  const [modo, setModo] = useState<Modo>('entrar');
   const [email, setEmail] = useState(''), [pw, setPw] = useState('');
+  const [verSenha, setVerSenha] = useState(false);
   const [errs, setErrs] = useState<{ email?: string; pw?: string; form?: string }>({});
-  const [busy, setBusy] = useState(false);
-  const [esqueci, setEsqueci] = useState(false), [enviado, setEnviado] = useState(false);
+  const [busy, setBusy] = useState(false), [enviado, setEnviado] = useState(false);
+  // boas-vindas só na primeira visita (null = ainda não sabemos; evita piscar no carregamento)
+  const [boasVindas, setBoasVindas] = useState<boolean | null>(null);
+  useEffect(() => { try { setBoasVindas(!localStorage.getItem(CHAVE_BOAS_VINDAS)); } catch { setBoasVindas(false); } }, []);
+  const fimBoasVindas = (m: 'criar' | 'entrar') => { try { localStorage.setItem(CHAVE_BOAS_VINDAS, '1'); } catch {} setModo(m); setBoasVindas(false); };
 
   // sem resposta em 25 s, desiste e avisa (em vez de ficar em "Entrando…" para sempre)
   const comPrazo = { signal: AbortSignal.timeout(25_000) };
@@ -37,56 +58,105 @@ export default function LoginPage() {
     catch (err) { setErrs({ form: msgErro(err) }); }
     setBusy(false);
   };
-  const trocarModo = (v: boolean) => { setEsqueci(v); setEnviado(false); setErrs({}); };
+  const trocar = (m: Modo) => { setModo(m); setEnviado(false); setErrs({}); };
 
-  const err = (m?: string, id?: string) => (
-    <AnimatePresence>{m && <motion.p id={id} role="alert" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} style={{ margin: '6px 0 0', fontSize: 13, color: 'var(--color-accent-700)' }}>{m}</motion.p>}</AnimatePresence>
+  const erro = (m?: string, id?: string) => (
+    <AnimatePresence>{m && <motion.p id={id} role="alert" className="field-ajuda" data-tipo="erro" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} style={{ margin: 0 }}>{m}</motion.p>}</AnimatePresence>
+  );
+  const link: React.CSSProperties = { fontWeight: 800, color: 'var(--text-link)', textDecoration: 'none' };
+
+  const f = forca(pw);
+  const rotuloForca = pw.length < 8 ? `Mínimo de 8 caracteres (${pw.length}/8)` : ['', 'Senha ok', 'Senha boa', 'Senha forte', 'Senha muito forte'][f];
+
+  if (boasVindas === null) return null;
+  if (boasVindas) return (
+    <>
+      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 'var(--space-4) var(--space-4) 0' }}><Brand /><ThemeButton /></header>
+      <BoasVindas onFim={fimBoasVindas} />
+    </>
   );
 
   return (
     <>
-      <header style={{ display: 'flex', justifyContent: 'space-between', padding: 'var(--space-4)' }}><Brand /><ThemeButton /></header>
-      <main style={{ flex: 1, display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,320px),1fr))', maxWidth: 960, width: '100%', margin: '0 auto' }}>
-        <Stagger as="section" style={{ padding: 'var(--space-8) var(--space-4)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: 'var(--space-3)' }} delay={0.08}>
-          <motion.span variants={item} style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 99, background: 'var(--color-accent-100)', color: 'var(--color-accent-800)', fontSize: 12 }}>
-            <Icon name="graduation-cap" size={14} />Matemática · Português · Programação · Inglês
-          </motion.span>
-          <motion.h1 variants={item} style={{ margin: 0, fontSize: 'clamp(34px,8vw,56px)', textWrap: 'balance' }}>Estude no seu ritmo. Um pouco todo dia, por 5 anos.</motion.h1>
-          <motion.p variants={item} className="text-muted" style={{ maxWidth: '40ch' }}>Questões reais das provas anteriores que se ajustam ao seu nível, redação corrigida enquanto você escreve e um plano semanal até a data da prova.</motion.p>
-        </Stagger>
-        <motion.form initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease, delay: 0.2 }} noValidate onSubmit={e => { e.preventDefault(); if (esqueci) pedirLink(); else submit(false); }}
-          style={{ padding: 'var(--space-8) var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-4)', justifyContent: 'flex-end' }}>
-          <h3 style={{ margin: 0 }}>{esqueci ? 'Redefinir senha' : 'Entrar'}</h3>
-          {esqueci && !enviado && <p className="text-muted" style={{ margin: 0, fontSize: 14 }}>Informe o e-mail da sua conta. Vamos enviar um link para você criar uma senha nova.</p>}
-          {enviado ? (
-            <p role="status" style={{ margin: 0 }}>Se existir uma conta com <strong>{email}</strong>, enviamos um link para redefinir a senha. Ele vale por 1 hora. Confira também a caixa de spam.</p>
-          ) : (
-            <div className="field">
-              <label htmlFor="email">E-mail</label>
-              <input id="email" className="input" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} aria-invalid={!!errs.email} aria-describedby="email-err" style={{ minHeight: 44 }} />
-              {err(errs.email, 'email-err')}
-            </div>
-          )}
-          {!esqueci && (
-            <div className="field">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                <label htmlFor="pw">Senha</label>
-                <a href="#" style={{ fontSize: 13 }} onClick={e => { e.preventDefault(); trocarModo(true); }}>Esqueci minha senha</a>
+      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 'var(--space-4)' }}>
+        {modo === 'entrar'
+          ? <Brand />
+          : <button type="button" className="btn btn-ghost btn-icon" aria-label="Voltar" onClick={() => trocar('entrar')}><Icon name="chevron-left" size={22} /></button>}
+        <ThemeButton />
+      </header>
+      <main style={{ flex: 1, width: '100%', maxWidth: 420, margin: '0 auto', padding: '0 20px 34px', display: 'flex', flexDirection: 'column' }}>
+        <AnimatePresence mode="wait">
+          <motion.div key={modo} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.25, ease }} style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+            {modo === 'criar' ? (
+              <div style={{ display: 'flex', gap: 16, alignItems: 'center', marginTop: 8 }}>
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <h1 style={{ margin: 0, fontSize: 28, lineHeight: '36px', fontWeight: 900 }}>Crie sua conta</h1>
+                  <p className="text-muted" style={{ margin: 0, fontSize: 16, lineHeight: '24px' }}>Seu progresso fica salvo em qualquer aparelho.</p>
+                </div>
+                <Gota humor="incentivando" size={72} decorativa />
               </div>
-              <input id="pw" className="input" type="password" autoComplete="current-password" value={pw} onChange={e => setPw(e.target.value)} style={{ minHeight: 44 }} />
-              {err(errs.pw)}
-            </div>
-          )}
-          {err(errs.form)}
-          {!enviado && (
-            <motion.button whileTap={{ scale: 0.98 }} className="btn btn-primary btn-block" type="submit" disabled={busy} style={{ minHeight: 48, justifyContent: 'space-between' }}>
-              {esqueci ? (busy ? 'Enviando…' : 'Enviar link') : (busy ? 'Entrando…' : 'Entrar')} <Icon name="arrow-right" />
-            </motion.button>
-          )}
-          {esqueci
-            ? <p className="text-muted" style={{ margin: 0, fontSize: 13 }}><a href="#" onClick={e => { e.preventDefault(); trocarModo(false); }}>Voltar para o login</a></p>
-            : <p className="text-muted" style={{ margin: 0, fontSize: 13 }}>Sem conta? <a href="#" onClick={e => { e.preventDefault(); submit(true); }}>Criar conta com este e-mail</a></p>}
-        </motion.form>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, marginTop: 8, textAlign: 'center' }}>
+                <Gota humor={modo === 'esqueci' ? 'pensativo' : 'feliz'} size={80} decorativa />
+                <h1 style={{ margin: 0, fontSize: 24, lineHeight: '32px', fontWeight: 900 }}>{modo === 'esqueci' ? 'Esqueceu a senha?' : 'Que bom te ver de novo'}</h1>
+                {modo === 'esqueci' && !enviado && <p className="text-muted" style={{ margin: 0, fontSize: 15 }}>Informe o e-mail da sua conta. Vamos enviar um link para você criar uma senha nova.</p>}
+              </div>
+            )}
+
+            <form noValidate aria-label={TITULO[modo]} onSubmit={e => { e.preventDefault(); if (modo === 'esqueci') pedirLink(); else submit(modo === 'criar'); }}
+              style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: 24 }}>
+              {enviado ? (
+                <p role="status" className="card" style={{ margin: 0, padding: 16 }}>Se existir uma conta com <strong>{email}</strong>, enviamos um link para redefinir a senha. Ele vale por 1 hora. Confira também a caixa de spam.</p>
+              ) : (
+                <div className="field" style={{ gap: 8 }}>
+                  <label htmlFor="email">E-mail</label>
+                  <input id="email" className="input" type="email" autoComplete="email" placeholder="voce@email.com" value={email} onChange={e => setEmail(e.target.value)} aria-invalid={!!errs.email} aria-describedby="email-err" />
+                  {erro(errs.email, 'email-err')}
+                </div>
+              )}
+
+              {modo !== 'esqueci' && (
+                <div className="field" style={{ gap: 8 }}>
+                  <label htmlFor="pw">Senha</label>
+                  <div style={{ position: 'relative', display: 'flex' }}>
+                    <input id="pw" className="input" type={verSenha ? 'text' : 'password'} autoComplete={modo === 'criar' ? 'new-password' : 'current-password'}
+                      placeholder={modo === 'criar' ? 'Mínimo de 8 caracteres' : 'Sua senha'} value={pw} onChange={e => setPw(e.target.value)}
+                      aria-invalid={!!errs.pw} aria-describedby="pw-err" style={{ paddingRight: 52 }} />
+                    <button type="button" aria-label={verSenha ? 'Esconder senha' : 'Mostrar senha'} aria-pressed={verSenha} onClick={() => setVerSenha(v => !v)}
+                      style={{ position: 'absolute', right: 4, top: 4, width: 44, height: 44, border: 'none', background: 'transparent', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+                      <Icon name={verSenha ? 'eye-off' : 'eye'} size={20} />
+                    </button>
+                  </div>
+                  {modo === 'criar' && pw && (
+                    <>
+                      <div aria-hidden style={{ display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: 4 }}>
+                        {[1, 2, 3, 4].map(i => <span key={i} style={{ height: 6, borderRadius: 999, background: pw.length >= 8 && i <= f ? 'var(--color-primary)' : 'var(--border-default)', transition: 'background .2s' }} />)}
+                      </div>
+                      <span className="field-ajuda" data-tipo={pw.length >= 8 ? 'ok' : undefined} aria-live="polite">{rotuloForca}</span>
+                    </>
+                  )}
+                  {erro(errs.pw, 'pw-err')}
+                  {modo === 'entrar' && (
+                    <a href="#" onClick={e => { e.preventDefault(); trocar('esqueci'); }} style={{ ...link, alignSelf: 'flex-end', minHeight: 32, display: 'flex', alignItems: 'center', fontSize: 14 }}>Esqueci minha senha</a>
+                  )}
+                </div>
+              )}
+
+              {erro(errs.form)}
+              {!enviado && (
+                <motion.button whileTap={{ y: 2 }} className="btn btn-primary btn-lg btn-block" type="submit" disabled={busy}>
+                  {modo === 'esqueci' ? (busy ? 'Enviando…' : 'Enviar link') : modo === 'criar' ? (busy ? 'Criando…' : 'Criar conta') : (busy ? 'Entrando…' : 'Entrar')}
+                </motion.button>
+              )}
+            </form>
+
+            <p style={{ margin: 'auto 0 0', paddingTop: 32, textAlign: 'center', fontSize: 15, fontWeight: 600 }}>
+              {modo === 'entrar' && <>Novo por aqui? <a href="#" style={link} onClick={e => { e.preventDefault(); trocar('criar'); }}>Criar conta</a></>}
+              {modo === 'criar' && <>Já tem conta? <a href="#" style={link} onClick={e => { e.preventDefault(); trocar('entrar'); }}>Entrar</a></>}
+              {modo === 'esqueci' && <a href="#" style={link} onClick={e => { e.preventDefault(); trocar('entrar'); }}>Voltar para o login</a>}
+            </p>
+          </motion.div>
+        </AnimatePresence>
       </main>
     </>
   );

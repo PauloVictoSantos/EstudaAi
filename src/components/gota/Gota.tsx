@@ -39,7 +39,7 @@ function lerPartida(): Partida | null {
   } catch { return null; }
 }
 
-export function Gota({ decisao, tamanho = 64, olharX = 0, falando = false, rotulo = 'Gota, a mascote' }: { decisao: Decisao | null; tamanho?: number; olharX?: number; falando?: boolean; rotulo?: string }) {
+export function Gota({ decisao, tamanho = 64, olharX = 0, falando = false, rotulo = 'Gota, a mascote', humorBase = 'normal', decorativa = false }: { decisao: Decisao | null; tamanho?: number; olharX?: number; falando?: boolean; rotulo?: string; humorBase?: string; decorativa?: boolean }) {
   const raiz = useRef<HTMLSpanElement>(null);
   const els = useRef<Record<string, unknown>>({ parts: [] as unknown[] });
   const motor = useRef<MotorGota | null>(null);
@@ -52,7 +52,7 @@ export function Gota({ decisao, tamanho = 64, olharX = 0, falando = false, rotul
     const p = red ? null : lerPartida();
     const meu = raiz.current?.getBoundingClientRect();
     const ini = p && meu && meu.width ? { x: p.x - meu.left, y: p.y - meu.top, s: p.w / meu.width } : { x: 0, y: 0, s: 1 };
-    const m = E.make(els.current, { size: tamanho, w: tamanho, h: Math.round(tamanho * 1.1), mood: 'normal', idle: true, breath: true, reduced: red, idleSet: OCIOSOS_CALMOS, idleK: 0.7, ...ini });
+    const m = E.make(els.current, { size: tamanho, w: tamanho, h: Math.round(tamanho * 1.1), mood: humorBase, idle: true, breath: true, reduced: red, idleSet: OCIOSOS_CALMOS, idleK: 0.7, ...ini });
     motor.current = m; m.kick();
     if (ini.x || ini.y) m.play('deslocar', { tx: 0, ty: 0, ts: 1, variant: 0, dur: 900, then: [{ name: 'quiqueLeve' }] });
 
@@ -66,7 +66,9 @@ export function Gota({ decisao, tamanho = 64, olharX = 0, falando = false, rotul
     };
     document.addEventListener('click', aoClicar, true);
     return () => { document.removeEventListener('click', aoClicar, true); m.stop(); };
-  }, [tamanho]);
+  }, [tamanho]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => { if (!decisao) motor.current?.setMood(humorBase); }, [humorBase, decisao]);
 
   useEffect(() => {
     const m = motor.current; if (!m || !decisao) return;
@@ -84,7 +86,7 @@ export function Gota({ decisao, tamanho = 64, olharX = 0, falando = false, rotul
 
   const st = { position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' } as const;
   return (
-    <span ref={raiz} role="img" aria-label={rotulo} className="gota" style={{ display: 'inline-block', width: tamanho, height: Math.round(tamanho * 1.1), position: 'relative', flexShrink: 0 }}>
+    <span ref={raiz} role={decorativa ? undefined : 'img'} aria-hidden={decorativa || undefined} aria-label={decorativa ? undefined : rotulo} className="gota" style={{ display: 'inline-block', width: tamanho, height: Math.round(tamanho * 1.1), position: 'relative', flexShrink: 0 }}>
       <span ref={r('shadow')} aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', transformOrigin: '50% 55%' }}>
         <svg viewBox="0 0 200 220" style={st}><ellipse cx="100" cy="214" rx="46" ry="6" fill="#1E4000" opacity="0.18" /></svg>
       </span>

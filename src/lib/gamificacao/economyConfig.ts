@@ -99,3 +99,12 @@ export const CRISTAIS_CHEFAO_PERFEITO = 30;
 export const CRISTAIS_MARCOS: readonly (readonly [number, number])[] = [[365, 100], [100, 50], [30, 30], [7, 15], [0, 5]];
 export const PRECO_PROTETOR = PRECOS_LOJA.protetor;
 export const MAX_PROTETORES = 2;
+
+// ---------- Energia / raio (GAM-001 §7, BR-GAM-001..004) ----------
+/** Máximo de energia; aluno novo começa cheio. */
+export const ENERGIA_MAX = 25;
+/** +1 de energia a cada ENERGIA_RECARGA_MIN minutos, até o máximo. */
+export const ENERGIA_RECARGA_MIN = 20;
+/** Custo ao iniciar a sessão: aula nova e avaliação do módulo (chefão). Revisão, prática, vocabulário e refazer aula: 0. */
+export const ENERGIA_CUSTO_LICAO_NOVA = 1;
+export const ENERGIA_CUSTO_CHEFAO = 3;

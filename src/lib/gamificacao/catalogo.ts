@@ -4,7 +4,9 @@
 export type Contador =
   | 'licoes' | 'licoesPerfeitas' | 'licoesSemDica' | 'semDicaSeguidos' | 'semDicaRecorde' | 'revisaoZeradaSeguidos' | 'revisaoZeradaRecorde'
   | 'diasAntes7' | 'diasDepois22' | 'chefoes' | 'chefaoPerfeito' | 'redacoes' | 'maiorRedacao' | 'codigoCorrigido' | 'projetos'
-  | 'conversas' | 'audios' | 'palavrasEstudadas' | 'palavras3' | 'habilidades5' | 'retornos' | 'nivel' | 'seq' | 'fracoesDominadas' | 'ano1Concluido';
+  | 'conversas' | 'audios' | 'palavrasEstudadas' | 'palavras3' | 'habilidades5' | 'retornos' | 'nivel' | 'seq' | 'fracoesDominadas' | 'ano1Concluido'
+  // medalhas (GAM-002): acertos na 1ª tentativa, de programação, módulos concluídos e semanas com a meta em 5 dias
+  | 'acertos' | 'acertosProg' | 'modulos' | 'semanasMeta';
 
 export type Gatilho = 'licao' | 'exercicio' | 'dia' | 'revisao' | 'chefao' | 'redacao' | 'codigo' | 'conversa' | 'palavra' | 'coroas' | 'nivel' | 'retorno';
 
@@ -35,9 +37,9 @@ export const CONQUISTAS: Conquista[] = [
   { id: 'tagarela', nome: 'Tagarela', descricao: '50 conversas em inglês', icone: 'message-circle', categoria: 'Inglês', gatilhos: ['conversa'], teste: ge('conversas', 50), xp: 0, cristais: 50 },
   { id: 'palavras_500', nome: '500 palavras', descricao: '500 palavras com 3+ coroas', icone: 'languages', categoria: 'Inglês', gatilhos: ['palavra'], teste: ge('palavras3', 500), xp: 0, cristais: 50 },
   { id: 'ngsl_completa', nome: 'NGSL completa', descricao: 'As 2.809 palavras da NGSL estudadas', icone: 'book-open', categoria: 'Inglês', gatilhos: ['palavra'], teste: ge('palavrasEstudadas', 2809), xp: 0, cristais: 100 },
-  { id: 'ano1_concluido', nome: 'Ano 1 concluído', descricao: 'Todos os módulos do Ano 1 de uma matéria', icone: 'graduation-cap', categoria: 'Marco', gatilhos: ['chefao'], teste: ge('ano1Concluido', 1), xp: 0, cristais: 100 },
+  { id: 'ano1_concluido', nome: 'Trilha concluída', descricao: 'Todos os módulos de uma matéria', icone: 'graduation-cap', categoria: 'Marco', gatilhos: ['chefao'], teste: ge('ano1Concluido', 1), xp: 0, cristais: 100 },
   { id: 'de_volta', nome: 'De volta ao jogo', descricao: 'Voltar depois de 7+ dias parado e cumprir 3 dias seguidos', icone: 'rotate-cw', categoria: 'Volta', gatilhos: ['retorno'], teste: ge('retornos', 1), xp: 0, cristais: 20 },
-  { id: 'lenda', nome: 'Lenda dos 5 Anos', descricao: 'Chegar ao nível 50', icone: 'medal', categoria: 'Secreta', gatilhos: ['nivel'], teste: ge('nivel', 50), xp: 0, cristais: 100, secreta: true },
+  { id: 'lenda', nome: 'Lenda', descricao: 'Chegar ao nível 50', icone: 'medal', categoria: 'Secreta', gatilhos: ['nivel'], teste: ge('nivel', 50), xp: 0, cristais: 100, secreta: true },
 ];
 export const conquista = (id: string) => CONQUISTAS.find(c => c.id === id);
 

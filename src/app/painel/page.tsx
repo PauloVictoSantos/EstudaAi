@@ -67,7 +67,7 @@ export default function PainelPage() {
                       <button className="btn btn-primary" onClick={() => { setReviewing(due[0]?.id ?? null); setRevealed(false); }} disabled={!due.length} style={{ minHeight: 48, paddingInline: 20 }}><Icon name="play" size={16} />Revisar vencidas</button>
                     </div>
                     <Segmented label="Filtro" value={filter} onChange={setFilter} options={[{ v: 'due', label: 'Vencidas' }, { v: 'all', label: 'Todas' }]} />
-                    {(filter === 'due' ? due : cards).length === 0 && <p style={{ margin: 0, padding: 'var(--space-6)', borderRadius: 'var(--radius-lg)', background: 'var(--ok-100)', color: 'var(--ok)' }}>{cards.length ? 'Tudo em dia. Nenhuma revisão vencida.' : 'Nenhum erro guardado ainda. Questões que você errar aparecem aqui.'}</p>}
+                    {(filter === 'due' ? due : cards).length === 0 && <p style={{ margin: 0, padding: 'var(--space-6)', borderRadius: 'var(--radius-xl)', background: 'var(--ok-100)', color: 'var(--ok)' }}>{cards.length ? 'Tudo em dia. Nenhuma revisão vencida.' : 'Nenhum erro guardado ainda. Questões que você errar aparecem aqui.'}</p>}
                     <Stagger key={filter} style={{ display: 'flex', flexDirection: 'column', gap: 8 }} delay={0.04}>
                       {(filter === 'due' ? due : cards).map(c => {
                         const late = c.card.dueAt <= now, d = Math.round((c.card.dueAt - now) / DAY);

@@ -4,15 +4,18 @@ import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
 import { Brand, ThemeButton, api } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
-import { ease, Segmented, spring, Stagger, item } from '@/components/motion';
+import { ease, Segmented, Stagger, item } from '@/components/motion';
 import { AREAS, type Area } from '@/lib/areas';
+import { Gota, type HumorGota } from '@/components/jogo/Gota';
 
 interface Source { id: string; title: string; kind: string; status: 'PARSED' | 'NEEDS_KEY'; questionCount: number; keyedCount: number; files: string[]; areas: Record<string, number> }
 type ExamType = 'ENEM' | 'CONCURSO' | 'OUTRA';
 type Plan = { weeks: number; days: number; week1: { f: string; q: string }[] };
 
 const LABELS = ['Nome', 'Tipo', 'Provas', 'Data', 'Redação', 'Plano'];
+const HUMOR: HumorGota[] = ['feliz', 'pensativo', 'explicando', 'incentivando', 'pensativo', 'comemorando'];
 const COMPS = ['Norma culta', 'Compreensão do tema', 'Argumentação', 'Coesão', 'Proposta de intervenção'];
+const H2: React.CSSProperties = { margin: 0, paddingRight: 76, minHeight: 64, display: 'flex', alignItems: 'center', fontSize: 26, lineHeight: '34px', fontWeight: 900, textWrap: 'balance' };
 const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
   
 export default function Onboarding() {
@@ -71,53 +74,48 @@ export default function Onboarding() {
   };
 
   const keyed = useMemo(() => (sources ?? []).filter(s => picked.includes(s.id)).reduce((n, s) => n + s.keyedCount, 0), [sources, picked]);
-  const radio = (on: boolean): React.CSSProperties => ({ all: 'unset', boxSizing: 'border-box', cursor: 'pointer', display: 'flex', gap: 12, alignItems: 'center', padding: '12px 16px', borderRadius: 'var(--radius-md)', minHeight: 60, border: `1.5px solid ${on ? 'var(--color-accent)' : 'var(--line)'}`, background: on ? 'var(--color-accent-100)' : 'transparent', transition: 'all .2s' });
+  const radio = (on: boolean): React.CSSProperties => ({ all: 'unset', boxSizing: 'border-box', cursor: 'pointer', display: 'flex', gap: 12, alignItems: 'center', padding: '12px 16px', minHeight: 60, border: `2px solid ${on ? 'var(--color-secondary)' : 'var(--border-default)'}`, borderRadius: 16, boxShadow: `0 4px 0 ${on ? 'var(--blue-600)' : 'var(--border-default)'}`, marginBottom: 4, background: on ? 'var(--blue-50)' : 'var(--surface-card)', fontWeight: 700, transition: 'all .2s' });
 
   return (
     <>
-      <header style={{ display: 'flex', justifyContent: 'space-between', padding: 'var(--space-4)' }}><Brand /><ThemeButton /></header>
-      <main style={{ flex: 1, display: 'grid', placeItems: 'center', padding: 'var(--space-3)' }}>
-        <motion.div layout initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={spring} className="dialog" style={{ width: 'min(580px,100%)', padding: 0, gap: 0, overflow: 'hidden' }}>
-          <div style={{ padding: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', borderBottom: '1px solid var(--line)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <button className="btn btn-secondary btn-icon" onClick={() => go(-1)} disabled={step === 1} aria-label="Voltar"><Icon name="chevron-left" /></button>
-              <span style={{ fontSize: 12, letterSpacing: '.08em', textTransform: 'uppercase' }}>Etapa {step} de 6</span>
-            </div>
-            <ol aria-label="Progresso do cadastro" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(6,1fr)', gap: 4 }}>
+      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 'var(--space-4)' }}><Brand /><ThemeButton /></header>
+      <main style={{ flex: 1, width: '100%', maxWidth: 560, margin: '0 auto', padding: '0 20px 34px', display: 'flex', flexDirection: 'column' }}>
+          <div style={{ height: 56, display: 'flex', alignItems: 'center', gap: 12 }}>
+            <button className="btn btn-ghost btn-icon" onClick={() => go(-1)} disabled={step === 1} aria-label="Voltar" style={{ marginLeft: -10, visibility: step === 1 ? 'hidden' : undefined }}><Icon name="chevron-left" size={22} /></button>
+            <ol aria-label={`Etapa ${step} de 6: ${LABELS[step - 1]}`} style={{ flex: 1, listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(6,minmax(0,1fr))', gap: 6 }}>
               {LABELS.map((l, i) => (
-                <li key={l} aria-current={i + 1 === step ? 'step' : undefined} style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 11 }}>
-                  <span style={{ height: 4, borderRadius: 4, background: 'var(--color-divider)', overflow: 'hidden' }}>
-                    <motion.span animate={{ width: i + 1 <= step ? '100%' : '0%' }} transition={{ duration: 0.4, ease }} style={{ display: 'block', height: '100%', background: 'var(--color-accent)' }} />
-                  </span>
-                  <span style={{ color: i + 1 === step ? 'var(--color-text)' : 'var(--color-muted)' }}>{l}</span>
+                <li key={l} aria-current={i + 1 === step ? 'step' : undefined} style={{ height: 12, borderRadius: 999, background: 'var(--border-default)', overflow: 'hidden' }}>
+                  <motion.span animate={{ width: i + 1 <= step ? '100%' : '0%' }} transition={{ duration: 0.4, ease }} style={{ display: 'block', height: '100%', borderRadius: 999, background: 'var(--color-primary)' }} />
                 </li>
               ))}
             </ol>
+            <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--text-secondary)' }}>{step}/6</span>
           </div>
-          <div style={{ padding: 'var(--space-6) var(--space-4)', minHeight: 320, position: 'relative' }}>
+          <div style={{ paddingTop: 16, minHeight: 320, position: 'relative' }}>
             <AnimatePresence mode="wait" custom={dir}>
               <motion.div key={step} custom={dir} initial={{ opacity: 0, x: 30 * dir }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 * dir }} transition={{ duration: 0.28, ease }} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+                <div aria-hidden style={{ alignSelf: 'flex-end', marginBottom: -48 }}><Gota humor={HUMOR[step - 1]} size={64} decorativa /></div>
                 {step === 1 && <>
-                  <h2 id="ob-title" style={{ margin: 0 }}>Qual prova você vai fazer?</h2>
+                  <h2 id="ob-title" style={H2}>Qual prova você vai fazer?</h2>
                   <div className="field">
                     <label htmlFor="exam-name">Nome da prova</label>
-                    <input id="exam-name" className="input" maxLength={60} placeholder="ENEM 2026" value={name} onChange={e => setName(e.target.value)} style={{ minHeight: 44 }} autoFocus />
+                    <input id="exam-name" className="input" maxLength={60} placeholder="ENEM 2026" value={name} onChange={e => setName(e.target.value)}  autoFocus />
                     <p className="text-muted" style={{ margin: 0, fontSize: 12 }}>{name.trim().length}/60</p>
                   </div>
                 </>}
                 {step === 2 && <>
-                  <h2 style={{ margin: 0 }}>Tipo da prova</h2>
+                  <h2 style={H2}>Tipo da prova</h2>
                   <Stagger style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     {([['ENEM', 'ENEM', 'Quatro áreas e redação', 'school'], ['CONCURSO', 'Concurso', 'Edital e banca específicos', 'landmark'], ['OUTRA', 'Outra prova', 'Vestibular, certificação, etc.', 'clipboard-list']] as const).map(([v, l, d, ic]) => (
                       <motion.button variants={item} key={v} role="radio" aria-checked={type === v} onClick={() => { setType(v); if (v === 'ENEM') setHasEssay(true); setErr(''); }} style={radio(type === v)}>
-                        <span style={{ display: 'grid', placeItems: 'center', width: 36, height: 36, borderRadius: 10, background: 'var(--color-bg)', color: 'var(--color-accent)' }}><Icon name={ic} /></span>
+                        <span style={{ display: 'grid', placeItems: 'center', width: 36, height: 36, borderRadius: 10, background: 'var(--color-bg)', color: 'var(--color-secondary)' }}><Icon name={ic} /></span>
                         <span style={{ display: 'flex', flexDirection: 'column' }}><strong>{l}</strong><span className="text-muted" style={{ fontSize: 13 }}>{d}</span></span>
                       </motion.button>
                     ))}
                   </Stagger>
                 </>}
                 {step === 3 && <>
-                  <h2 style={{ margin: 0 }}>Provas de referência</h2>
+                  <h2 style={H2}>Provas de referência</h2>
                   {sources === null && <p className="text-muted">Carregando provas…</p>}
                   {sources?.length === 0 && (
                     <div style={{ padding: 'var(--space-4)', borderRadius: 'var(--radius-md)', background: 'var(--warn-100)', color: 'var(--warn)', fontSize: 14, display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -143,14 +141,14 @@ export default function Onboarding() {
                   <p className="text-muted" style={{ margin: 0, fontSize: 13 }}>{picked.length ? `${keyed} questões prontas para praticar. ` : ''}Questões sem gabarito são puladas nas sessões.</p>
                 </>}
                 {step === 4 && <>
-                  <h2 style={{ margin: 0 }}>Quando é a prova?</h2>
+                  <h2 style={H2}>Quando é a prova?</h2>
                   <div className="field">
                     <label htmlFor="exam-date">Data da prova</label>
-                    <input id="exam-date" className="input" type="date" min={new Date(Date.now() + 864e5).toISOString().slice(0, 10)} value={date} onChange={e => setDate(e.target.value)} style={{ minHeight: 44 }} />
+                    <input id="exam-date" className="input" type="date" min={new Date(Date.now() + 864e5).toISOString().slice(0, 10)} value={date} onChange={e => setDate(e.target.value)}  />
                   </div>
                 </>}
                 {step === 5 && <>
-                  <h2 style={{ margin: 0 }}>A prova tem redação?</h2>
+                  <h2 style={H2}>A prova tem redação?</h2>
                   <Segmented label="Tem redação" value={hasEssay === null ? null : hasEssay ? 'sim' : 'nao'} onChange={v => { setHasEssay(v === 'sim'); setErr(''); }} options={[{ v: 'sim', label: 'Sim' }, { v: 'nao', label: 'Não' }]} />
                   <AnimatePresence>
                     {hasEssay && (
@@ -161,7 +159,7 @@ export default function Onboarding() {
                             <div key={t} style={{ display: 'grid', gridTemplateColumns: '40px 1fr 96px', alignItems: 'center', gap: 8, padding: '8px 0', borderBottom: '1px solid var(--line)' }}>
                               <strong>C{i + 1}</strong>
                               <label htmlFor={`c${i}`} style={{ fontSize: 14 }}>{t}</label>
-                              <select id={`c${i}`} className="input" value={scores[i] ?? ''} onChange={e => { const s = [...scores]; s[i] = e.target.value === '' ? null : +e.target.value; setScores(s); }} style={{ minHeight: 44 }}>
+                              <select id={`c${i}`} className="input" value={scores[i] ?? ''} onChange={e => { const s = [...scores]; s[i] = e.target.value === '' ? null : +e.target.value; setScores(s); }} >
                                 <option value="">—</option>
                                 {Array.from({ length: 6 }, (_, k) => <option key={k} value={k * 40}>{k * 40}</option>)}
                               </select>
@@ -173,10 +171,10 @@ export default function Onboarding() {
                   </AnimatePresence>
                 </>}
                 {step === 6 && <>
-                  <h2 style={{ margin: 0 }}>Seu plano de estudo</h2>
+                  <h2 style={H2}>Seu plano de estudo</h2>
                   {!plan && !planning && <>
                     <p style={{ margin: 0 }}>Vamos dividir o tempo até a prova em semanas, com mais tempo para os pontos que precisam de atenção.</p>
-                    <button className="btn btn-secondary" onClick={genPlan} style={{ alignSelf: 'flex-start', minHeight: 44 }}><Icon name="wand-sparkles" size={16} />Gerar plano</button>
+                    <button className="btn btn-azul" onClick={genPlan} style={{ alignSelf: 'flex-start' }}><Icon name="wand-sparkles" size={16} />Gerar plano</button>
                   </>}
                   {planning && <p role="status" style={{ margin: 0, animation: 'pulse 1s infinite' }}>Montando as semanas…</p>}
                   {plan && (
@@ -191,14 +189,13 @@ export default function Onboarding() {
                 </>}
               </motion.div>
             </AnimatePresence>
-            <AnimatePresence>{err && <motion.p role="alert" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} style={{ margin: 'var(--space-3) 0 0', fontSize: 13, color: 'var(--color-accent-700)' }}>{err}</motion.p>}</AnimatePresence>
+            <AnimatePresence>{err && <motion.p role="alert" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} style={{ margin: 'var(--space-3) 0 0', fontSize: 13, color: 'var(--color-error-text)', fontWeight: 700 }}>{err}</motion.p>}</AnimatePresence>
           </div>
-          <div style={{ padding: 'var(--space-4)', borderTop: '1px solid var(--line)' }}>
-            <motion.button whileTap={{ scale: 0.98 }} className="btn btn-primary btn-block" onClick={next} disabled={(step === 6 && !plan) || saving} style={{ minHeight: 48, justifyContent: 'space-between' }}>
-              {step === 6 ? (saving ? 'Salvando…' : 'Ver minha prova') : 'Continuar'} <Icon name="arrow-right" />
+          <div style={{ marginTop: 'auto', paddingTop: 24 }}>
+            <motion.button whileTap={{ y: 2 }} className="btn btn-primary btn-lg btn-block" onClick={next} disabled={(step === 6 && !plan) || saving}>
+              {step === 6 ? (saving ? 'Salvando…' : 'Ver minha prova') : 'Continuar'}
             </motion.button>
           </div>
-        </motion.div>
       </main>
     </>
   );

@@ -1,17 +1,19 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Space_Grotesk } from 'next/font/google';
+import { JetBrains_Mono, Nunito } from 'next/font/google';
 import { Providers } from '@/components/Providers';
 import 'katex/dist/katex.min.css';
+import './ds-tokens.css';
 import './globals.css';
 import './trilha.css';
 import './game.css';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
-const grotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-grotesk', weight: ['500', '700'] });
+// Fontes do DS (Tipografia): Nunito para a interface, JetBrains Mono para matemática, código e números alinhados.
+const nunito = Nunito({ subsets: ['latin'], variable: '--font-nunito', weight: ['500', '600', '700', '800', '900'] });
+const jetbrains = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains', weight: ['500', '700'] });
 
 export const metadata: Metadata = {
   title: 'EstudaAI',
-  description: 'Sua trilha de 5 anos: Matemática, Português, Programação e Inglês, e questões reais do ENEM.',
+  description: 'Sua trilha de estudos: Matemática, Português, Programação e Inglês, e questões reais do ENEM.',
   manifest: '/manifest.json',
   icons: { icon: '/icon.svg', apple: '/icon-192.png' },
   appleWebApp: { capable: true, title: 'EstudaAI', statusBarStyle: 'default' },
@@ -24,7 +26,7 @@ const themeScript = `try{var d=document.documentElement;d.dataset.theme=localSto
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${inter.variable} ${grotesk.variable}`} suppressHydrationWarning>
+    <html lang="pt-BR" className={`${nunito.variable} ${jetbrains.variable}`} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
       <body>
         <Providers>

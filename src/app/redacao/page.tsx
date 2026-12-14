@@ -153,7 +153,7 @@ export default function RedacaoPage() {
       <main className="page redacao-main" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-4)', alignItems: 'flex-start' }}>
         <style>{`
 main.redacao-main{max-width:none;padding-inline:clamp(8px,2vw,32px)}
-.redacao-paper{--ml:72px;border-radius:var(--radius-lg);background-color:var(--color-surface);background-image:linear-gradient(to right,transparent calc(var(--ml) - 17px),color-mix(in srgb,var(--color-accent) 45%,transparent) calc(var(--ml) - 17px) calc(var(--ml) - 15.5px),transparent calc(var(--ml) - 15.5px)),repeating-linear-gradient(to bottom,transparent 0 35px,var(--line) 35px 36px);background-position:0 0,0 24px;background-size:100% 100%,100% 36px;background-repeat:no-repeat,repeat-y}
+.redacao-paper{--ml:72px;border-radius:var(--radius-xl);background-color:var(--color-surface);background-image:linear-gradient(to right,transparent calc(var(--ml) - 17px),color-mix(in srgb,var(--color-accent) 45%,transparent) calc(var(--ml) - 17px) calc(var(--ml) - 15.5px),transparent calc(var(--ml) - 15.5px)),repeating-linear-gradient(to bottom,transparent 0 35px,var(--line) 35px 36px);background-position:0 0,0 24px;background-size:100% 100%,100% 36px;background-repeat:no-repeat,repeat-y}
 .redacao-text{padding:24px 16px 24px var(--ml);font:400 18px/36px var(--font-body)}
 .redacao-nums{width:calc(var(--ml) - 28px)}
 .redacao-aside{position:sticky;top:16px}

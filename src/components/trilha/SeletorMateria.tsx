@@ -3,6 +3,7 @@
 // modal centralizado no desktop) com as 7 áreas; Linguagens mostra Inglês, Espanhol e Francês com progresso próprio.
 // Acessível: role=dialog, foco preso dentro, Esc, clique fora, botão X e o "voltar" do celular fecham; o foco
 // volta para o botão. A escolha é salva no aparelho (ver lembrarMateria).
+import { SimboloMateria } from '@/components/trilha/SimboloMateria';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '@/components/Icon';
@@ -19,22 +20,16 @@ export function materiaLembrada(): Materia | null {
 export function lembrarMateria(m: Materia) { try { localStorage.setItem(CHAVE, m); } catch { /* modo privado */ } }
 
 type Resumos = Partial<Record<Materia, ResumoTrilha>> | null;
-const pctTxt = (r?: ResumoTrilha) => (r ? `${Math.round(r.pct * 100)}%` : '…');
 
-/** Bolinha colorida com o ícone da matéria (ou a bandeira, nas línguas). */
+/** Bolinha colorida com o símbolo da matéria (ou a bandeira, nas línguas). */
 export function SeloMateria({ m, size = 36 }: { m: Materia; size?: number }) {
-  const t = MATERIAS[m];
   return (
     <span aria-hidden style={{ position: 'relative', display: 'grid', placeItems: 'center', width: size, height: size, borderRadius: '50%', flex: 'none', background: `var(--${m})`, color: 'var(--texto-sobre-materia)' }}>
-      <Icon name={t.icone} size={Math.round(size * 0.5)} />
-      {'bandeira' in t && <span style={{ position: 'absolute', right: -4, bottom: -4, fontSize: Math.round(size * 0.42), lineHeight: 1 }}>{t.bandeira}</span>}
+      <SimboloMateria m={m} size={Math.round(size * 0.5)} selo={size} />
     </span>
   );
 }
 
-function Barra({ m, pct }: { m: Materia; pct: number }) {
-  return <span style={{ display: 'block', height: 6, borderRadius: 99, background: 'var(--line)', overflow: 'hidden' }}><span style={{ display: 'block', height: '100%', width: `${Math.round(pct * 1000) / 10}%`, background: `var(--${m})`, borderRadius: 99 }} /></span>;
-}
 
 function CartaoTrilha({ m, atual, r, escolher, sub = false }: { m: Materia; atual: boolean; r?: ResumoTrilha; escolher: (m: Materia) => void; sub?: boolean }) {
   const t = MATERIAS[m];
@@ -42,17 +37,7 @@ function CartaoTrilha({ m, atual, r, escolher, sub = false }: { m: Materia; atua
     <button type="button" className="sm-cartao" data-sub={sub || undefined} aria-current={atual ? 'true' : undefined} onClick={() => escolher(m)}
       style={{ ['--c' as string]: `var(--${m})` }} data-materia={m}>
       <SeloMateria m={m} size={sub ? 32 : 40} />
-      <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <span style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-          <strong style={{ fontSize: sub ? 15 : 16 }}>{t.nome}</strong>
-          {atual && <span className="sm-atual">atual</span>}
-          <span className="tnum" style={{ marginLeft: 'auto', fontWeight: 800, fontSize: 14, color: `var(--${m})` }}>{pctTxt(r)}</span>
-        </span>
-        <Barra m={m} pct={r?.pct ?? 0} />
-        <span className="text-muted tnum" style={{ fontSize: 12 }}>
-          {r ? `${r.concluidas}/${r.licoes} lições · ${r.etapas} etapas` : 'carregando…'}
-        </span>
-      </span>
+      <strong style={{ flex: 1, minWidth: 0, fontSize: sub ? 15 : 16 }}>{t.nome}</strong>
     </button>
   );
 }
@@ -60,14 +45,11 @@ function CartaoTrilha({ m, atual, r, escolher, sub = false }: { m: Materia; atua
 function GrupoArea({ a, atual, resumos, escolher }: { a: Area; atual: Materia; resumos: Resumos; escolher: (m: Materia) => void }) {
   const trilhas = a.trilhas as readonly Materia[];
   if (trilhas.length === 1) return <CartaoTrilha m={trilhas[0]} atual={atual === trilhas[0]} r={resumos?.[trilhas[0]]} escolher={escolher} />;
-  const doGrupo = trilhas.map(t => resumos?.[t]).filter(Boolean) as ResumoTrilha[];
-  const etapas = doGrupo.reduce((s, r) => s + r.etapas, 0), total = doGrupo.reduce((s, r) => s + r.etapasTotal, 0);
   return (
     <div className="sm-grupo" role="group" aria-labelledby={`sm-area-${a.id}`} style={{ ['--c' as string]: `var(--${a.id})` }} data-ativo={trilhas.includes(atual) || undefined}>
       <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <span aria-hidden style={{ display: 'grid', placeItems: 'center', width: 40, height: 40, borderRadius: '50%', background: `var(--${a.id})`, color: 'var(--texto-sobre-materia)' }}><Icon name={a.icone} size={20} /></span>
         <strong id={`sm-area-${a.id}`} style={{ fontSize: 16, flex: 1 }}>{a.nome}</strong>
-        {total > 0 && <span className="text-muted tnum" style={{ fontSize: 12 }}>{Math.round((etapas / total) * 100)}% no total</span>}
       </span>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         {trilhas.map(t => <CartaoTrilha key={t} m={t} sub atual={atual === t} r={resumos?.[t]} escolher={escolher} />)}
