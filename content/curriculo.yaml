@@ -780,17 +780,8 @@ programacao:
           - Seu primeiro print
           - Sequência de instruções
           - Pseudocódigo
-          - Comentários e legibilidade
-          - Números e operações no Python
-          - Divisão inteira e resto
-          - Textos (strings) e aspas
-          - Juntando textos
-          - Erros comuns e como ler mensagens de erro
-          - Fluxogramas
-          - Depurando passo a passo
-          - Pequenos desafios de lógica
-          - Projeto - cartão de apresentação
-          - Revisão do módulo
+          - O que é um programa
+          - Operadores
       - id: prog-1-02
         titulo: Variáveis, tipos e input
         projeto: Conversor de unidades
