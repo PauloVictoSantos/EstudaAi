@@ -1,6 +1,6 @@
 # Relatório de validação
 
-14/12/2026, 12:39:26 · 835 lições · 48 erros
+14/12/2026, 15:58:32 · 901 lições · 48 erros
 
 ## fis-1-01-01 — Grandezas e medidas
 
@@ -1973,6 +1973,216 @@
 ## prog-1-01-05 — Pseudocódigo
 
 - ⚠️ `prog-1-01-05` 7 exercícios (o padrão é 3 etapas × 6 = 18; ver npm run validate-content)
+
+## prog-1-01-06 — O que é um programa
+
+- ⚠️ `prog-1-01-06-e16` numérica sem verificacao_python
+
+## prog-1-01-07 — Operadores
+
+- ⚠️ `prog-1-01-07-e6` numérica sem verificacao_python
+- ⚠️ `prog-1-01-07-e11` numérica sem verificacao_python
+
+## prog-1-02-02 — Entrada e saída
+
+- ⚠️ `prog-1-02-02-e16` numérica sem verificacao_python
+
+## prog-1-03-01 — Strings
+
+- ⚠️ `prog-1-03-01-e16` numérica sem verificacao_python
+
+## prog-1-05-01 — Laço while
+
+- ⚠️ `prog-1-05-01-e6` numérica sem verificacao_python
+- ⚠️ `prog-1-05-01-e11` numérica sem verificacao_python
+- ⚠️ `prog-1-05-01-e16` numérica sem verificacao_python
+
+## prog-1-05-02 — Laço for
+
+- ⚠️ `prog-1-05-02-e6` numérica sem verificacao_python
+- ⚠️ `prog-1-05-02-e16` numérica sem verificacao_python
+
+## prog-1-05-03 — Laços aninhados
+
+- ⚠️ `prog-1-05-03-e6` numérica sem verificacao_python
+- ⚠️ `prog-1-05-03-e11` numérica sem verificacao_python
+- ⚠️ `prog-1-05-03-e16` numérica sem verificacao_python
+
+## prog-1-05-04 — Exercícios de lógica com laços
+
+- ⚠️ `prog-1-05-04-e6` numérica sem verificacao_python
+- ⚠️ `prog-1-05-04-e11` numérica sem verificacao_python
+- ⚠️ `prog-1-05-04-e16` numérica sem verificacao_python
+
+## prog-1-06-01 — Funções: parâmetros e retorno
+
+- ⚠️ `prog-1-06-01-e6` numérica sem verificacao_python
+- ⚠️ `prog-1-06-01-e16` numérica sem verificacao_python
+
+## prog-1-06-02 — Escopo
+
+- ⚠️ `prog-1-06-02-e6` numérica sem verificacao_python
+- ⚠️ `prog-1-06-02-e16` numérica sem verificacao_python
+
+## prog-1-06-04 — Recursão: ideia básica
+
+- ⚠️ `prog-1-06-04-e6` numérica sem verificacao_python
+- ⚠️ `prog-1-06-04-e11` numérica sem verificacao_python
+- ⚠️ `prog-1-06-04-e16` numérica sem verificacao_python
+
+## prog-1-07-01 — Listas básicas
+
+- ⚠️ `prog-1-07-01-e6` numérica sem verificacao_python
+- ⚠️ `prog-1-07-01-e11` numérica sem verificacao_python
+
+## prog-1-08-01 — Dicionários e mapas
+
+- ⚠️ `prog-1-08-01-e6` numérica sem verificacao_python
+- ⚠️ `prog-1-08-01-e16` numérica sem verificacao_python
+
+## prog-1-08-02 — Conjuntos
+
+- ⚠️ `prog-1-08-02-e16` numérica sem verificacao_python
+
+## prog-1-09-04 — JSON
+
+- ⚠️ `prog-1-09-04-e16` numérica sem verificacao_python
+
+## prog-1-09-05 — Tratamento de exceções
+
+- ⚠️ `prog-1-09-05-e17` numérica sem verificacao_python
+
+## prog-1-10-02 — Projeto: CLI com arquivos e testes
+
+- ⚠️ `prog-1-10-02-e16` numérica sem verificacao_python
+- ⚠️ `prog-1-10-02-e19` numérica sem verificacao_python
+
+## prog-2-03-01 — Módulos e organização
+
+- ⚠️ `prog-2-03-01-e17` numérica sem verificacao_python
+
+## prog-2-04-01 — Testes: casos normais
+
+- ⚠️ `prog-2-04-01-e4` numérica sem verificacao_python
+- ⚠️ `prog-2-04-01-e12` numérica sem verificacao_python
+- ⚠️ `prog-2-04-01-e18` numérica sem verificacao_python
+
+## prog-2-04-02 — Testes: casos vazios
+
+- ⚠️ `prog-2-04-02-e4` numérica sem verificacao_python
+- ⚠️ `prog-2-04-02-e18` numérica sem verificacao_python
+
+## prog-2-04-03 — Testes: bordas
+
+- ⚠️ `prog-2-04-03-e4` numérica sem verificacao_python
+- ⚠️ `prog-2-04-03-e17` numérica sem verificacao_python
+- ⚠️ `prog-2-04-03-e19` numérica sem verificacao_python
+
+## prog-2-05-04 — Git: merge e conflitos
+
+- ⚠️ `prog-2-05-04-e10` numérica sem verificacao_python
+- ⚠️ `prog-2-05-04-e18` numérica sem verificacao_python
+
+## prog-2-05-05 — Git: repositório remoto
+
+- ⚠️ `prog-2-05-05-e17` numérica sem verificacao_python
+
+## prog-2-06-01 — Pilhas
+
+- ⚠️ `prog-2-06-01-e6` numérica sem verificacao_python
+
+## prog-2-06-02 — Filas
+
+- ⚠️ `prog-2-06-02-e6` numérica sem verificacao_python
+
+## prog-2-08-02 — Busca linear e binária
+
+- ⚠️ `prog-2-08-02-e16` numérica sem verificacao_python
+
+## prog-3-01-01 — SQL: tabelas e tipos
+
+- ⚠️ `prog-3-01-01-e16` numérica sem verificacao_python
+
+## prog-3-01-02 — SQL: SELECT e filtros
+
+- ⚠️ `prog-3-01-02-e18` numérica sem verificacao_python
+- ⚠️ `prog-3-01-02-e19` numérica sem verificacao_python
+
+## prog-3-02-01 — SQL: JOIN
+
+- ⚠️ `prog-3-02-01-e11` numérica sem verificacao_python
+- ⚠️ `prog-3-02-01-e18` numérica sem verificacao_python
+- ⚠️ `prog-3-02-01-e19` numérica sem verificacao_python
+
+## prog-3-02-02 — SQL: agregações
+
+- ⚠️ `prog-3-02-02-e11` numérica sem verificacao_python
+- ⚠️ `prog-3-02-02-e16` numérica sem verificacao_python
+- ⚠️ `prog-3-02-02-e19` numérica sem verificacao_python
+
+## prog-3-03-01 — SQL: chaves
+
+- ⚠️ `prog-3-03-01-e19` numérica sem verificacao_python
+
+## prog-3-03-02 — SQL: transações
+
+- ⚠️ `prog-3-03-02-e16` numérica sem verificacao_python
+- ⚠️ `prog-3-03-02-e19` numérica sem verificacao_python
+
+## prog-3-03-03 — SQL: índices
+
+- ⚠️ `prog-3-03-03-e16` numérica sem verificacao_python
+- ⚠️ `prog-3-03-03-e19` numérica sem verificacao_python
+
+## prog-3-07-01 — DNS
+
+- ⚠️ `prog-3-07-01-e16` numérica sem verificacao_python
+- ⚠️ `prog-3-07-01-e19` numérica sem verificacao_python
+
+## prog-3-07-02 — HTTP: requisições e respostas
+
+- ⚠️ `prog-3-07-02-e4` numérica sem verificacao_python
+- ⚠️ `prog-3-07-02-e11` numérica sem verificacao_python
+- ⚠️ `prog-3-07-02-e16` numérica sem verificacao_python
+
+## prog-3-07-04 — Status codes
+
+- ⚠️ `prog-3-07-04-e9` numérica sem verificacao_python
+- ⚠️ `prog-3-07-04-e16` numérica sem verificacao_python
+- ⚠️ `prog-3-07-04-e19` numérica sem verificacao_python
+
+## prog-3-07-05 — Cabeçalhos
+
+- ⚠️ `prog-3-07-05-e9` numérica sem verificacao_python
+
+## prog-3-07-06 — APIs REST: desenho
+
+- ⚠️ `prog-3-07-06-e4` numérica sem verificacao_python
+- ⚠️ `prog-3-07-06-e16` numérica sem verificacao_python
+
+## prog-3-07-07 — APIs: validação de entrada
+
+- ⚠️ `prog-3-07-07-e9` numérica sem verificacao_python
+
+## prog-3-07-08 — APIs: erros úteis
+
+- ⚠️ `prog-3-07-08-e16` numérica sem verificacao_python
+
+## prog-3-07-09 — APIs: paginação
+
+- ⚠️ `prog-3-07-09-e4` numérica sem verificacao_python
+- ⚠️ `prog-3-07-09-e9` numérica sem verificacao_python
+- ⚠️ `prog-3-07-09-e16` numérica sem verificacao_python
+- ⚠️ `prog-3-07-09-e19` numérica sem verificacao_python
+
+## prog-4-04-01 — Autenticação: sessões e tokens
+
+- ⚠️ `prog-4-04-01-e4` numérica sem verificacao_python
+- ⚠️ `prog-4-04-01-e9` numérica sem verificacao_python
+
+## prog-5-08-02 — Big-O: comparando algoritmos
+
+- ⚠️ `prog-5-08-02-e11` numérica sem verificacao_python
 
 ## qui-1-01-01 — Estados físicos
 

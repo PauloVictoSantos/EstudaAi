@@ -6,7 +6,6 @@ import { useSearchParams } from 'next/navigation';
 import { AppShell, api } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
 import { GameIcon } from '@/components/jogo/GameIcon';
-import { Coroas } from '@/components/trilha/Resumo';
 import { Chefao, statusDaLicao, type Licao, type Modulo } from '@/components/trilha/partesModulo';
 import { isMateria, MATERIAS, type Materia } from '@/lib/trilha/materias';
 import { EstadoCarregando, EstadoErro, EstadoVazio } from '@/components/Estados';
@@ -30,7 +29,7 @@ function Linha({ l }: { l: Licao }) {
         {v.icone && <Icon name={v.icone} size={15} />}
       </span>
       <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: v.peso, color: l.status === 'em_producao' ? 'var(--text-secondary)' : 'var(--text-heading)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{l.posicao}. {l.titulo}</span>
-      {l.coroas > 0 && !l.atual ? <Coroas n={l.coroas} /> : <span style={{ fontSize: 13, fontWeight: 700, color: st.cor, whiteSpace: 'nowrap' }}>{l.atual ? st.texto : st.texto}</span>}
+      <span style={{ fontSize: 13, fontWeight: 700, color: st.cor, whiteSpace: 'nowrap' }}>{st.texto}</span>
     </>
   );
   const estilo: React.CSSProperties = { minHeight: 48, padding: '0 12px', borderRadius: 14, border: `2px solid ${v.borda}`, background: v.fundo, display: 'flex', alignItems: 'center', gap: 12, textDecoration: 'none', color: 'inherit' };
@@ -101,7 +100,7 @@ function ModuloConteudo({ id }: { id: string }) {
             <h2 style={{ margin: '8px 0 0', fontSize: 18, fontWeight: 900, color: 'var(--text-heading)' }}>Habilidades</h2>
             {md.habilidades.map(h => (
               <Link key={h.id} href={`/treino/${encodeURIComponent(h.id)}`} className="card card-acao" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: '10px 14px' }} aria-label={`Treinar ${h.nome}`}>
-                <span style={{ flex: 1, fontWeight: 700 }}>{h.nome}</span><Coroas n={h.coroas} /><Icon name="target" size={16} />
+                <span style={{ flex: 1, fontWeight: 700 }}>{h.nome}</span><Icon name="target" size={16} />
               </Link>
             ))}
           </section>

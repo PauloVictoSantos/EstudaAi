@@ -63,6 +63,9 @@ async function fazerLicao(x: Ctx, id: string, certo = true) {
 }
 const licao = async (x: Ctx, id: string) => (await estadoTrilha(x, 'mat')).flatMap(m => m.licoes).find(l => l.id === id)!;
 
+// a trilha regular, sem o módulo opcional de base (mat-1-00), que fica sempre liberado e não trava nada
+const trilhaMat = async (x: Parameters<typeof estadoTrilha>[0]) => (await estadoTrilha(x, 'mat')).filter(m => !/-00$/.test(m.id));
+
 describe('progressão entre lições', () => {
   it('antes de concluir, a próxima recusa com o motivo "lição anterior"', async () => {
     const x = await criarCtx(user, dia(0));
@@ -113,7 +116,7 @@ describe('progressão entre lições', () => {
     const doModulo = await c.licoes.find({ moduloId: 'mat-1-01', status: 'publicado' }).toArray();
     for (const l of doModulo) await c.progresso.updateOne({ userId: user._id, licaoId: l._id },
       { $setOnInsert: { moduloId: l.moduloId, materia: l.materia, status: 'concluida', coroas: 1, etapas: 3, etapasEscala: 3, precisao: 1, melhor: 1, iniciadaEm: x.agora, concluidaEm: x.agora, diaConclusao: x.dia } }, { upsert: true });
-    const mods = await estadoTrilha(x, 'mat');
+    const mods = await trilhaMat(x);
     expect(mods[0].chefao.status).toBe('disponivel');
     const primeiraDoMod2 = mods[1].licoes.find(l => l.id)!;
     const e = await iniciarExecucao(x, 'licao', primeiraDoMod2.id!).catch(err => err);

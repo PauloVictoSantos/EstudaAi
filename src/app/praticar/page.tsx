@@ -10,7 +10,7 @@ import { Icon } from '@/components/Icon';
 import { isMateria, MATERIA_IDS, MATERIAS, type Materia } from '@/lib/trilha/materias';
 import { Segmented, Tabs } from '@/components/motion';
 import { Player, type Resultado, type Sessao } from '@/components/trilha/Player';
-import { Coroas, Resumo } from '@/components/trilha/Resumo';
+import { Resumo } from '@/components/trilha/Resumo';
 import { EstadoCarregando } from '@/components/Estados';
 
 type M = Materia;
@@ -97,7 +97,7 @@ function Conteudo() {
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 8, marginTop: 6 }}>
                     {md.habilidades.map(h => (
                       <button key={h.id} className="opcao" style={{ minHeight: 0, padding: '10px 12px', flexDirection: 'column', alignItems: 'flex-start', gap: 4 }} onClick={() => comecar(`hab:${h.id}`, h.nome)} disabled={carregando}>
-                        <span style={{ display: 'flex', width: '100%', justifyContent: 'space-between', gap: 8 }}><strong style={{ fontSize: 15 }}>{h.nome}</strong><Coroas n={h.coroas} size={12} /></span>
+                        <span style={{ display: 'flex', width: '100%', justifyContent: 'space-between', gap: 8 }}><strong style={{ fontSize: 15 }}>{h.nome}</strong></span>
                         <span className="text-muted" style={{ fontSize: 12 }}>{h.infinitos ? 'exercícios infinitos' : `${h.exercicios} exercícios`}{h.precisao != null ? ` · acerto ${Math.round(h.precisao * 100)}%` : ''}</span>
                       </button>
                     ))}

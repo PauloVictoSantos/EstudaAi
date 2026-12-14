@@ -10,7 +10,6 @@ import { cor, isMateria, MATERIA_IDS, MATERIAS, type Materia } from '@/lib/trilh
 import { Toast } from '@/components/motion';
 import { lembrarMateria, materiaLembrada, SeletorMateria } from '@/components/trilha/SeletorMateria';
 import type { ResumoTrilha } from '@/lib/trilha/resumoTrilhas';
-import { Coroas } from '@/components/trilha/Resumo';
 import { NoCaminho, type EstadoNo } from '@/components/trilha/NoCaminho';
 import { CabecalhoCurso, LateralCurso } from '@/components/trilha/CursoDesktop';
 import { Chefao, statusDaLicao, type Licao, type Modulo } from '@/components/trilha/partesModulo';
@@ -62,7 +61,6 @@ function Caminho({ mods, m, aoEscolher, avisar }: { mods: Modulo[]; m: M; aoEsco
                       display: 'flex', flexDirection: 'column', gap: 2, textAlign: noEsquerda ? 'left' : 'right', overflowWrap: 'anywhere' }}>
                       <span style={{ fontSize: 16, lineHeight: '21px', fontWeight: 800, color: fechado ? 'var(--text-secondary)' : 'var(--text-heading)', textWrap: 'balance' }}>{l.titulo}</span>
                       {st.texto && <span style={{ fontSize: 13, lineHeight: '18px', fontWeight: 700, color: st.cor }}>{st.texto}</span>}
-                      {l.coroas > 0 && !l.atual && <span style={{ display: 'flex', justifyContent: noEsquerda ? 'flex-start' : 'flex-end' }}><Coroas n={l.coroas} size={12} /></span>}
                     </span>
                   </div>
                 );
@@ -99,7 +97,7 @@ function Detalhe({ md, m }: { md: Modulo; m: M }) {
       <strong style={{ fontSize: 14 }}>Habilidades</strong>
       {md.habilidades.map(h => (
         <div key={h.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 14, alignItems: 'center' }}>
-          <span>{h.nome}</span><span style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Coroas n={h.coroas} /><Link href={`/treino/${encodeURIComponent(h.id)}`} aria-label={`Treinar ${h.nome}`} title="Treinar"><Icon name="target" size={16} /></Link></span>
+          <span>{h.nome}</span><span style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Link href={`/treino/${encodeURIComponent(h.id)}`} aria-label={`Treinar ${h.nome}`} title="Treinar"><Icon name="target" size={16} /></Link></span>
         </div>
       ))}
       <Link href={`/trilha/modulo/${md.id}?m=${m}`} className="btn btn-secondary">Ver módulo</Link>
