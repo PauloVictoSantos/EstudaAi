@@ -165,7 +165,7 @@ export function converterLicao(l: LicaoOrigem, qs: QuestaoOrigem[], d: Destino):
   const fm = {
     id: d.licaoId, titulo: l.titulo, objetivos: [l.objetivo_observavel], habilidades: [d.habilidade], ...(d.cefr ? { cefr: d.cefr } : {}),
     // leitura (~5 min) + tempo estimado das questões, no intervalo aceito pelo frontmatter
-    minutos: Math.min(30, Math.max(5, Math.round(segundos / 60) + 5)),
+    minutos: Math.min(60, Math.max(5, Math.round(segundos / 60) + 5)),
     status: 'rascunho', fonte: `${d.arquivoOrigem} (${l.id}${l.versao ? ` v${l.versao}` : ''})`, revisado_em: null,
   };
   return { md: `---\n${yaml(fm)}---\n\n${markdownDaLicao(l)}`, exercicios };

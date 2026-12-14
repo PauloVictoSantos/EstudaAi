@@ -5,6 +5,7 @@ import { HARNESS_PY, type ResultadoExecucao } from '@/lib/execucao/harness';
 import type { LicaoCarregada, ModuloCarregado } from './conteudo';
 import { materiaDoId, moduloDoId } from './materias';
 import { tipoCabeNaMateria } from './modelos';
+import { diagnostico, MAX_QUESTOES_LICAO, MIN_QUESTOES_LICAO, QUESTOES_REFERENCIA } from './tamanhoLicao';
 
 export interface Problema { id: string; nivel: 'erro' | 'aviso'; msg: string }
 
@@ -71,7 +72,11 @@ export function validarLicao(l: LicaoCarregada, modulos: Map<string, ModuloCarre
   for (const h of fm.habilidades) if (!habilidades.has(h)) add(fm.id, `habilidade "${h}" não está no curriculo.yaml`);
   const k = checarKatex([l.porQueImporta, l.explicacao, l.exemplo, ...l.resumo].join('\n'));
   if (k) add(fm.id, k);
-  if (l.exercicios.length && l.exercicios.length < 18) add(fm.id, `${l.exercicios.length} exercícios (o padrão é 3 etapas × 6 = 18; ver npm run validate-content)`, 'aviso');
+  if (l.exercicios.length) {
+    const d = diagnostico(l.exercicios.length);
+    if (d === 'curta') add(fm.id, `${l.exercicios.length} exercícios (abaixo de ${MIN_QUESTOES_LICAO}; a referência é ${QUESTOES_REFERENCIA})`, 'aviso');
+    if (d === 'longa') add(fm.id, `${l.exercicios.length} exercícios (acima de ${MAX_QUESTOES_LICAO}; ver npm run content:proposta para dividir)`, 'aviso');
+  }
 
   const ids = new Set<string>();
   for (const e of l.exercicios) {

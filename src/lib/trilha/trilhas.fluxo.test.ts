@@ -33,7 +33,7 @@ function conteudo(): { mods: ModuloCarregado[]; licoes: LicaoCarregada[] } {
       })));
       const corpo = '## Explicação\n\n### A\n\nTexto.\n\n## Resumo\n\n- a\n- b\n- c\n';
       licoes.push({
-        arquivo: `${id}.md`, fm: FrontmatterLicao.parse({ id, titulo: l === 1 ? 'Lição A' : 'Lição B', objetivos: ['aprender'], habilidades: [hab], status: 'publicado' }),
+        arquivo: `${id}.md`, fm: FrontmatterLicao.parse({ id, titulo: l === 1 ? 'Lição A' : 'Lição B', objetivos: ['aprender'], habilidades: [hab], status: 'publicado', minutos: 12 }) as LicaoCarregada['fm'],
         porQueImporta: '', explicacao: '### A\n\nTexto.', exemplo: '', resumo: ['a', 'b', 'c'], blocos: blocosDaLicao(corpo, ['aprender']), exercicios, hash: `h-${id}`, palavras: 1,
       });
     }

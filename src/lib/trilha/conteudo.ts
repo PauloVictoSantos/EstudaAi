@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { GERADORES } from '@/lib/geradores';
 import { MATERIAS, materiaPorSlug, RE_MATERIA, type Materia } from './materias';
 import { blocosDaLicao, type BlocoExplicacao } from './explicacao';
+import { minutosEstimados } from './tamanhoLicao';
 
 /** Muda quando o formato gravado no banco muda: força o content:sync a regravar todas as lições. */
 const VERSAO_FORMATO = 'f2';
@@ -202,11 +203,14 @@ export const FrontmatterLicao = z.object({
   habilidades: z.array(z.string()).min(1),
   bncc: z.array(z.string()).optional(),
   cefr: z.string().optional(),
-  minutos: z.number().int().min(3).max(30).default(12),
+  /** opcional: sem ele, o tempo é estimado pelas questões e pela teoria (tamanhoLicao.ts) */
+  minutos: z.number().int().min(3).max(60).optional(),
   status: z.enum(STATUS),
   fonte: z.string().optional(),
   licenca: z.string().optional(),
   icone: z.string().regex(/^[a-z0-9-]+$/).optional(),
+  /** conteúdo que não pode ser separado: fica numa lição só, mesmo acima de 12 questões */
+  indivisivel: z.boolean().optional(),
   revisado_em: z.union([z.string(), z.date()]).nullable().optional(),
 });
 
@@ -221,13 +225,13 @@ export const ModuloCurriculo = z.object({
   /** módulo de base/reforço: sempre liberado, não trava o seguinte e só aparece com lição publicada */
   opcional: z.boolean().optional(),
   habilidades: z.record(z.string()).default({}),
-  licoes: z.array(z.string()).max(30).default([]),
+  licoes: z.array(z.string()).default([]), // sem teto: o módulo cresce com o conteúdo
 });
 export const Curriculo = z.record(z.array(z.object({ ano: z.number().int().min(1).max(5), modulos: z.array(ModuloCurriculo) })));
 export type ModuloCurriculo = z.infer<typeof ModuloCurriculo>;
 
 export interface LicaoCarregada {
-  arquivo: string; fm: z.infer<typeof FrontmatterLicao>; porQueImporta: string; explicacao: string; exemplo: string; resumo: string[];
+  arquivo: string; fm: z.infer<typeof FrontmatterLicao> & { minutos: number }; porQueImporta: string; explicacao: string; exemplo: string; resumo: string[];
   /** explicação estruturada (objetivo, seções, exemplos, erros comuns, glossário, vocabulário…): ver explicacao.ts */
   blocos: BlocoExplicacao[];
   exercicios: (ExercicioArquivo & { tipo: TipoExercicio })[]; hash: string; palavras: number;
@@ -283,7 +287,8 @@ export async function lerLicao(arquivo: string): Promise<LicaoCarregada> {
   const exercicios = brutos.map((e, i) => ({ e, i })).sort((a, b) => (a.e.etapa ?? 0) - (b.e.etapa ?? 0) || a.i - b.i).map(({ e }) => normalizarExercicio(e));
   const hash = createHash('sha256').update(VERSAO_FORMATO).update(texto).update(exTexto).digest('hex').slice(0, 16);
   const blocos = blocosDaLicao(corpo, fm.objetivos);
-  return { arquivo, fm, ...s, blocos, exercicios, hash, palavras: contarPalavras(s.explicacao) };
+  const palavras = contarPalavras(s.explicacao);
+  return { arquivo, fm: { ...fm, minutos: fm.minutos ?? minutosEstimados(exercicios, palavras) }, ...s, blocos, exercicios, hash, palavras };
 }
 
 export async function listarArquivosDeLicao(raiz = RAIZ): Promise<string[]> {
